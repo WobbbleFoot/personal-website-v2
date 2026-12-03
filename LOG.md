@@ -62,3 +62,4 @@ the old ID.
 | L-0030 | 2026-12-02 | OWNER | -- | owner | Master gets Matt Pocock's grill-me skill; drops using-git-worktrees to stay at 7 | grill-me + grilling copied to .claude/skills (MIT) |
 | L-0031 | 2026-12-02 | DECISION | P0 | planner | Own Herdr session `pw2`; message names prefixed `pw-` (pw-master …) | Hercules uses default session and its own `master` |
 | L-0032 | 2026-12-02 | OWNER | -- | owner | Master + all leads start each session in plan mode; owner approves each plan, then auto | plan before acting |
+| L-0033 | 2026-12-02 | EVENT | P0 | planner | Fixed log-guard false positives (reads like `tail LOG.md 2>/dev/null` allowed) and comms wording | review of setup |

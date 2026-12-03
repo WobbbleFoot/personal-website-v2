@@ -41,8 +41,9 @@ the owner's go after it (L-0028).
   `pw-` prefix is required. Claude session names are machine-wide, and project-hercules runs its own
   `master`, so a bare `master` would be ambiguous (comms-guard blocks it).
 - Enforcement: `.claude/hooks/comms-guard.sh` runs as a PreToolUse hook in every lead and Chat file.
-  It blocks `SendMessage` to a peer, and blocks `herdr agent prompt|send-keys` and `herdr pane run`
-  from anyone but Master.
+  It blocks `SendMessage` to a peer in all of them. In the UI and Dev leads it also blocks
+  `herdr agent prompt|send-keys|start` and `herdr pane run|send-keys|split`. Research and Chat have no
+  Bash tool, so they can't run Herdr commands at all.
 - Master may also use Herdr (`herdr agent list|get|read|wait`) to see whether a lead is idle,
   working or blocked before messaging it.
 

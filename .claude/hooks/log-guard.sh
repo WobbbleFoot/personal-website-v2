@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse guard: LOG.md is append-only and Master-only.
 # Wired into every non-Master agent that has write tools (ui-lead, dev-lead, ui-worker, dev-worker).
+# Blocks real writes to LOG.md; reads such as `tail -40 LOG.md 2>/dev/null` stay allowed.
 # Exit 2 = block; stderr is shown to the agent.
 set -euo pipefail
 
@@ -15,9 +16,19 @@ case "$tool" in
     ;;
   Bash)
     cmd="$(jq -r '.tool_input.command // empty' <<<"$input")"
-    if grep -q 'LOG\.md' <<<"$cmd" && grep -Eq '(>|tee|sed[[:space:]]+-i|perl[[:space:]]+-[a-z]*i|truncate|[[:space:]](rm|mv|cp)[[:space:]]|git[[:space:]]+(checkout|restore|rm))' <<<"$cmd"; then
-      echo "$msg" >&2; exit 2
-    fi
+    grep -q 'LOG\.md' <<<"$cmd" || exit 0
+    # A redirect whose target is LOG.md (>, >>, >|, with or without a path).
+    if grep -Eq '>[>|]?[[:space:]]*[^[:space:];&|<>]*LOG\.md' <<<"$cmd"; then echo "$msg" >&2; exit 2; fi
+    # Check each command segment that names LOG.md for a writing command.
+    while IFS= read -r seg; do
+      grep -q 'LOG\.md' <<<"$seg" || continue
+      if grep -Eq '(^|[[:space:]])tee([[:space:]]|$)' <<<"$seg" \
+        || grep -Eq '^[[:space:]]*(sudo[[:space:]]+)?(sed|perl)[[:space:]](.*[[:space:]])?-[a-zA-Z]*i' <<<"$seg" \
+        || grep -Eq '^[[:space:]]*(sudo[[:space:]]+)?(truncate|rm|mv|cp|dd|install|ln|chmod)([[:space:]]|$)' <<<"$seg" \
+        || grep -Eq '^[[:space:]]*git[[:space:]]+(checkout|restore|rm|mv|reset)([[:space:]]|$)' <<<"$seg"; then
+        echo "$msg" >&2; exit 2
+      fi
+    done < <(sed -E 's/(&&|\|\||;|\|)/\n/g' <<<"$cmd")
     ;;
 esac
 exit 0
