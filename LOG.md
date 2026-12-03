@@ -59,3 +59,4 @@ the old ID.
 | L-0027 | 2026-12-02 | OWNER | -- | owner | Research Lead works its standing backlog when idle | findings without asking |
 | L-0028 | 2026-12-02 | OWNER | -- | owner | Master pushes main freely P0–P5; owner's go required from launch on | speed pre-launch, safety post-launch |
 | L-0029 | 2026-12-02 | EVENT | P0 | planner | Initial commit pushed; branches lead/ui, lead/dev created | P0-1 |
+| L-0030 | 2026-12-02 | OWNER | -- | owner | Master gets Matt Pocock's grill-me skill; drops using-git-worktrees to stay at 7 | grill-me + grilling copied to .claude/skills (MIT) |

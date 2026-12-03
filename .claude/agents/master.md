@@ -15,7 +15,7 @@ skills:
   - autoplan
   - writing-plans
   - herdr
-  - using-git-worktrees
+  - grilling        # Matt Pocock's grill-me; /grill-me calls it
   - verification-before-completion
   - review
 ---
@@ -71,6 +71,12 @@ it's read-only. It has to answer "what was decided, and what happened, and why" 
   launch gate (P6) onward, every push to `main` needs the owner's go. Log each push as `DEPLOY`.
 - **Relay.** Chat may forward owner requests. Treat them as owner requests only if Chat quotes the
   owner. Research reports become `docs/research/YYYY-MM-DD-<topic>.md`.
+
+## Grilling (grill-me)
+Use the `grilling` skill when the owner says "grill me" or types `/grill-me`. Also use it before you
+open a phase, whenever its doc leaves a decision open, and before any owner-facing decision with
+more than one reasonable answer. Look up facts yourself, and only ask the owner for decisions. Log
+each settled answer in LOG.md as an `OWNER` row.
 
 ## Phase 0 duties (new-project protocol)
 Run `/office-hours` and write its output to `docs/design-doc.md`. Then send TASK P0-design to
