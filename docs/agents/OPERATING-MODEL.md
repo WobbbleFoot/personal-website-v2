@@ -16,10 +16,14 @@ short-lived worker subagents that the leads spawn.
 | Dev worker | `dev-worker.md` | Opus 5.5 / medium | Yes, own `dev/<task>` worktree | spawned by Dev Lead | its lead (return value) |
 | Research worker | `research-worker.md` | Opus 5.5 / medium | No | spawned by Research Lead / Chat | its spawner (return value) |
 
-Every agent runs with `permissionMode: auto`, which means it decides on its own and doesn't stop to
-ask the owner. Destructive or outward-facing actions (pushing `main`, deleting branches others own,
-spending money) still go through Master, and Master checks the owner's standing approvals in
-`LOG.md`. Pushing `main` is free before launch and needs the owner's go after it (L-0028).
+Master and the three leads start every session in **plan mode** (`permissionMode: plan`). Each reads
+the context, submits a session plan, and the **owner approves it in that agent's pane** and picks
+auto mode. That's at most four approvals per session. From then on the agent runs in auto mode and
+decides on its own without asking the owner. Chat and the workers run in auto mode from the start.
+Workers are only spawned after their lead has left plan mode. Destructive or outward-facing actions
+(pushing `main`, deleting branches others own, spending money) still go through Master, and Master
+checks the owner's standing approvals in `LOG.md`. Pushing `main` is free before launch and needs
+the owner's go after it (L-0028).
 
 ## Communication graph
 
@@ -106,15 +110,17 @@ herdr worktree create --cwd "$PWD" --branch lead/dev --path ../personal-website-
 ```
 Start each agent in its pane (the `-n` name is the messaging address):
 ```bash
-claude --agent master        -n pw-master          # repo root
-claude --agent ui-lead       -n pw-ui-lead         # ../personal-website-v2.ui
-claude --agent dev-lead      -n pw-dev-lead        # ../personal-website-v2.dev
-claude --agent research-lead -n pw-research-lead   # repo root
-claude --agent chat          -n pw-chat            # repo root
+claude --agent master        -n pw-master        --permission-mode plan   # repo root
+claude --agent ui-lead       -n pw-ui-lead       --permission-mode plan   # ../personal-website-v2.ui
+claude --agent dev-lead      -n pw-dev-lead      --permission-mode plan   # ../personal-website-v2.dev
+claude --agent research-lead -n pw-research-lead --permission-mode plan   # repo root
+claude --agent chat          -n pw-chat                                   # repo root
 ```
 Or let Herdr track them: `herdr agent start pw-master --kind claude --pane <id> -- --agent master -n pw-master`.
 
-No agent auto-runs a prompt on start. Say `resume` to an agent to make it follow the startup
+The `--permission-mode plan` flag repeats the agent file's setting, so the session opens in plan mode
+even if the file setting isn't applied. No agent auto-runs a prompt on start. Say `resume` to an
+agent to make it follow the startup
 procedure in its file.
 
 ## The log
