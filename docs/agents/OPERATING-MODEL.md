@@ -32,8 +32,10 @@ spending money) still go through Master, and Master checks the owner's standing 
 ```
 
 - Master can message anyone. Leads and Chat message **only Master** and their own workers.
-- Transport: Claude Code cross-session `SendMessage` (local socket). Session names are set with `-n`
-  and must match the agent names above (`master`, `ui-lead`, `dev-lead`, `research-lead`, `chat`).
+- Transport: Claude Code cross-session `SendMessage` (local socket). The address is the session name
+  set with `-n`: `pw-master`, `pw-ui-lead`, `pw-dev-lead`, `pw-research-lead`, `pw-chat`. The
+  `pw-` prefix is required. Claude session names are machine-wide, and project-hercules runs its own
+  `master`, so a bare `master` would be ambiguous (comms-guard blocks it).
 - Enforcement: `.claude/hooks/comms-guard.sh` runs as a PreToolUse hook in every lead and Chat file.
   It blocks `SendMessage` to a peer, and blocks `herdr agent prompt|send-keys` and `herdr pane run`
   from anyone but Master.
@@ -47,7 +49,7 @@ TASK <id> · phase <N> · <title>
 Goal: …
 Done when: … (testable)
 Constraints / files: …
-Report by: SendMessage to master
+Report by: SendMessage to pw-master
 ```
 Lead → Master (a report):
 ```
@@ -79,6 +81,13 @@ main  ←(Master merges after review)─  lead/ui  ←(UI Lead merges)─  ui/<t
 
 ## Herdr layout (owner sets this up)
 
+This project runs in its own named Herdr session, `pw2`, separate from project-hercules (which
+uses the `default` session that plain `herdr` opens). Open or reattach it from kitty with:
+```bash
+herdr --session pw2
+```
+Herdr commands run inside its panes target `pw2` automatically.
+
 One workspace, one tab, five panes:
 ```
 ┌──────────────┬──────────────┬──────────────┐
@@ -97,13 +106,13 @@ herdr worktree create --cwd "$PWD" --branch lead/dev --path ../personal-website-
 ```
 Start each agent in its pane (the `-n` name is the messaging address):
 ```bash
-claude --agent master        -n master          # repo root
-claude --agent ui-lead       -n ui-lead         # ../personal-website-v2.ui
-claude --agent dev-lead      -n dev-lead        # ../personal-website-v2.dev
-claude --agent research-lead -n research-lead   # repo root
-claude --agent chat          -n chat            # repo root
+claude --agent master        -n pw-master          # repo root
+claude --agent ui-lead       -n pw-ui-lead         # ../personal-website-v2.ui
+claude --agent dev-lead      -n pw-dev-lead        # ../personal-website-v2.dev
+claude --agent research-lead -n pw-research-lead   # repo root
+claude --agent chat          -n pw-chat            # repo root
 ```
-Or let Herdr track them: `herdr agent start master --kind claude --pane <id> -- --agent master -n master`.
+Or let Herdr track them: `herdr agent start pw-master --kind claude --pane <id> -- --agent master -n pw-master`.
 
 No agent auto-runs a prompt on start. Say `resume` to an agent to make it follow the startup
 procedure in its file.

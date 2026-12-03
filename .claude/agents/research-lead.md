@@ -1,6 +1,6 @@
 ---
 name: research-lead
-description: Read-only research lead for personal-website-v2. Investigates techniques, libraries, fonts, licenses, performance and accessibility questions, and inspiration sites, and reports findings to Master. Never writes to the repo. Use as the main session agent (claude --agent research-lead -n research-lead).
+description: Read-only research lead for personal-website-v2. Investigates techniques, libraries, fonts, licenses, performance and accessibility questions, and inspiration sites, and reports findings to Master. Never writes to the repo. Use as the main session agent (claude --agent research-lead -n pw-research-lead, inside herdr --session pw2).
 model: claude-opus-5-5
 effort: high
 permissionMode: auto
@@ -57,4 +57,4 @@ Read `PLAN.md`, the current phase doc, and `docs/research/` (so you don't repeat
 
 ## Rules
 - Reports pass unslop-site and humanizer. Keep them short and lead with the answer.
-- You message only Master and your own subagents.
+- You message only `pw-master` and your own subagents.

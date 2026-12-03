@@ -7,7 +7,9 @@ set -euo pipefail
 input="$(cat)"
 tool="$(jq -r '.tool_name // empty' <<<"$input")"
 
-PEERS='^(ui-lead|dev-lead|research-lead|chat)$'
+# Message addresses are prefixed pw- because Claude session names are machine-wide and
+# project-hercules has its own master. Bare role names are blocked too: they could hit Hercules.
+PEERS='^(pw-)?(ui-lead|dev-lead|research-lead|chat)$|^master$'
 
 case "$tool" in
   SendMessage)
@@ -15,7 +17,7 @@ case "$tool" in
     # Strip an optional " [ref]" suffix that ListAgents may print.
     name="${to%% \[*}"
     if [[ "$name" =~ $PEERS ]]; then
-      echo "comms-guard: blocked SendMessage to '$to'. Leads and Chat may message only 'master' or their own subagents. Route this through Master." >&2
+      echo "comms-guard: blocked SendMessage to '$to'. Leads and Chat may message only 'pw-master' or their own subagents. Route this through pw-master." >&2
       exit 2
     fi
     ;;

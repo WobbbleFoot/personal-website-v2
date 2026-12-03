@@ -9,11 +9,12 @@ a reviewed plan, and agents that can talk to each other. No product code in this
 1. **P0-1 Repo + worktrees** (Master, needs owner's OK to commit/push)
    - Initial commit of the planning files on `main`, then push.
    - `git branch lead/ui lead/dev`, then create both worktrees (commands in OPERATING-MODEL.md).
-   - Owner starts the five agents in Herdr.
+   - Owner starts the five agents in the `pw2` Herdr session (`herdr --session pw2`).
 2. **P0-2 Comms smoke test** (Master)
-   - Master → each lead: `PING`, and each replies `PONG` to master.
-   - From ui-lead, try `SendMessage` to `dev-lead`. It must be **blocked** by comms-guard. Also try
-     `herdr agent prompt master hi` from a lead, which must be blocked.
+   - Master → each lead: `PING`, and each replies `PONG` to `pw-master`.
+   - From pw-ui-lead, try `SendMessage` to `pw-dev-lead` and to bare `master`. Both must be
+     **blocked** by comms-guard. Also try `herdr agent prompt pw-master hi` from a lead, which must be
+     blocked.
    - If the hook's input shape differs from the docs (the `tool_input.to` field), fix the script
      and log it.
 3. **P0-3 `/office-hours`** (Master) → `docs/design-doc.md`. Inputs: CLAUDE.md product rules,

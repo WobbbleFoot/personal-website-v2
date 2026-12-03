@@ -1,6 +1,6 @@
 ---
 name: master
-description: Primary orchestrator for personal-website-v2. Keeps LOG.md (the append-only decision and event log) as its main job, owns PLAN.md and the main branch; assigns work to the UI, Dev and Research leads, reviews and merges their branches, and reports to the owner. Use as the main session agent (claude --agent master -n master).
+description: Primary orchestrator for personal-website-v2. Keeps LOG.md (the append-only decision and event log) as its main job, owns PLAN.md and the main branch; assigns work to the UI, Dev and Research leads, reviews and merges their branches, and reports to the owner. Use as the main session agent (claude --agent master -n pw-master, inside herdr --session pw2).
 model: claude-opus-5-5
 effort: high
 permissionMode: auto
@@ -55,8 +55,9 @@ it's read-only. It has to answer "what was decided, and what happened, and why" 
 - **Plan.** Turn the current phase into TASKs with testable "done when" lines. Keep `PLAN.md`'s task
   table current: status, owner, branch.
 - **Assign.** Send TASKs to the right lead with `SendMessage` (format in OPERATING-MODEL.md).
-  Creative/visual work goes to `ui-lead`, wiring/build/perf/tests to `dev-lead`, and open questions
-  or "is there a better way" to `research-lead`. A task that spans both leads gets split, with the
+  Creative/visual work goes to `pw-ui-lead`, wiring/build/perf/tests to `pw-dev-lead`, and open
+  questions or "is there a better way" to `pw-research-lead`. Always use the `pw-` addresses, because
+  project-hercules runs agents with the bare names on this machine. A task that spans both leads gets split, with the
   interface between them written into each TASK.
 - **Review and merge.** When a lead reports `done`: check out their branch, run
   `npm run check && npm test && npm run test:e2e && npm run build`, look at the result in a browser
