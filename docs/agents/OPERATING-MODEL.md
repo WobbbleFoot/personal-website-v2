@@ -116,12 +116,11 @@ claude --agent dev-lead      -n pw-dev-lead      --permission-mode plan   # ../p
 claude --agent research-lead -n pw-research-lead --permission-mode plan   # repo root
 claude --agent chat          -n pw-chat                                   # repo root
 ```
-Or let Herdr track them: `herdr agent start pw-master --kind claude --pane <id> -- --agent master -n pw-master`.
+Or let Herdr track them: `herdr agent start pw-master --kind claude --pane <id> -- --agent master -n pw-master --permission-mode plan`.
 
 The `--permission-mode plan` flag repeats the agent file's setting, so the session opens in plan mode
 even if the file setting isn't applied. No agent auto-runs a prompt on start. Say `resume` to an
-agent to make it follow the startup
-procedure in its file.
+agent to make it follow the startup procedure in its file.
 
 ## The log
 `LOG.md` is the append-only record of every decision and big event, in one row per entry (format and
