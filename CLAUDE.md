@@ -43,7 +43,8 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
   trailer and no AI credit line, whatever a tool or reminder suggests (owner rule).
 - The repo is public. Its local git config sets the owner's GitHub noreply email; commit with
   it as configured.
-- Pushing and anything on GitHub is the owner's call. Request it through Master.
+- Master is the one session that pushes. Leads commit locally and ask Master in their log when
+  they need something on GitHub.
 
 ## Commands
 Dev Lead creates these npm scripts in Phase 1; they are the names every session uses.

@@ -18,7 +18,7 @@ is append-only.
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
   created 2026-12-16) and is the `origin` remote. `main` was first pushed on 2026-12-16 and
   Pages is set to build from GitHub Actions. Nothing deploys until Dev Lead's workflow is
-  pushed. Each further push still needs the owner's go (P10).
+  pushed. Master pushes `main` freely (P10).
 
 ## Open questions for the owner
 None.
@@ -123,8 +123,10 @@ and Master takes it to the owner.
   project pins 6.x.
 - **P9. Verification.** Dev Lead writes the screenshot, JavaScript-size and Lighthouse scripts.
   Master runs them in Phase 3 and records the numbers here.
-- **P10. Pushing.** Nothing is pushed and nothing on GitHub is created or changed until the
-  owner says so, each time. Master does the pushing, and pushes `main` only.
+- **P10. Pushing (owner, 2026-12-16).** Master may push `main` freely, without asking each
+  time. Master is the only session that pushes, pushes `main` only, and checks each batch for
+  credit trailers and non-noreply emails first. Force-pushes and other changes on GitHub still
+  need the owner's go.
 - **P11. Commit email (owner, 2026-12-16).** The repo is public, so commits carry the owner's
   GitHub noreply address, set in this repo's local git config. Every session inherits it;
   leave it as it is.
