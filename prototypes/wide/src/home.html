@@ -1,0 +1,51 @@
+<main class="flow home" id="main">
+
+<section class="hero flow" id="hero">
+<pre class="art art-xl" data-hero aria-hidden="true">
+__ART_XL__</pre>
+<pre class="art art-wide" data-hero aria-hidden="true">
+__ART_WIDE__</pre>
+<pre class="art art-narrow" data-hero aria-hidden="true">
+__ART_NARROW__</pre>
+<h1 class="vh">WobbbleFoot</h1>
+<p style="--n: 29"><span class="typewriter">Personal site, set on a grid.</span><span class="cursor" aria-hidden="true">█</span></p>
+<script>
+// The prototype has no assemble: the wordmark is at rest at once (spec 6.3 sets data-live first).
+(function () {
+  var pres = document.querySelectorAll("pre[data-hero]"), i;
+  for (i = 0; i < pres.length; i++) pres[i].setAttribute("data-live", "session");
+})();
+</script>
+</section>
+
+<section class="flow" aria-labelledby="about">
+<p class="rule-title" id="about">About</p>
+<p>Hello. This is where my projects and notes will live. More soon.</p>
+<p><a class="btn" href="#">More about me</a></p>
+</section>
+
+<section class="flow" aria-labelledby="projects">
+<p class="rule-title" id="projects">Projects</p>
+<div class="box">
+  <div class="box-title">Project one</div>
+  <div class="box-in"><p>One line on what it is and why it exists.</p></div>
+</div>
+<div class="box">
+  <div class="box-title">Project two</div>
+  <div class="box-in"><p>One line on what it is and why it exists.</p></div>
+</div>
+</section>
+
+<section class="flow" aria-labelledby="writing">
+<p class="rule-title" id="writing">Writing</p>
+<ul class="posts">
+  <li><time datetime="2026-12-16">2026-12-16</time><a href="__DIR__-post.html">Notes on a character grid</a></li>
+</ul>
+</section>
+
+<section class="flow" aria-labelledby="contact">
+<p class="rule-title" id="contact">Contact</p>
+<p>Ways to reach me are coming soon.</p>
+</section>
+
+</main>

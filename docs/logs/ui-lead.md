@@ -367,3 +367,138 @@ with the grid overlay. Setup for a fresh session: `python -m venv <dir>` and
    intro plays once and not again on coming back to the home page; sections below the fold
    rise in on scrolling.
 5. **`README.md` or `CLAUDE.md`:** nothing needed from this entry.
+
+## 2026-12-17 16:35 · Phase 2 · wide-screen directions ready for Master
+**Done:** UL-26. Three directions for screens wider than the 80-column sheet, each as a
+prototype of the home page and of a blog post. Nothing in `docs/design/spec.md`, `proto.css`,
+`index.html` or the guarded files changed. Commit: made right after this entry; see
+`git log -- prototypes/wide`.
+- `prototypes/wide/`: `a-home.html`, `a-post.html`, `b-home.html`, `b-post.html`, `c-home.html`,
+  `c-post.html`, and `index.html`, which links them. The six pages share one markup (the site's)
+  and differ in `data-dir` on the root, which picks a block of `prototypes/wide/wide.css`.
+  Sources in `prototypes/wide/src/`; new art `prototypes/wide/art/wordmark-xl.txt` and its hop
+  frame (146 x 11, direction C only).
+- `prototypes/tools/`: `gen-wide.mjs` (builds the pages), `gen-wordmark-xl.py` (the double-size
+  wordmark, from the pixel map of `gen-wordmark.py`, which is untouched), `wide-shots.mjs`
+  (screenshots and grid audit).
+- `docs/design/screenshots/wide/`: 30 files.
+- `npm test` after the last change: 198 of 198 pass (UL-16).
+
+**State:** ready for the owner's choice. To see a direction, open `prototypes/wide/index.html`
+in a window at least 1920px wide; add `?grid` to a page's address for the overlay. To rebuild
+and re-measure: `node prototypes/tools/gen-wide.mjs`, then
+`node prototypes/tools/wide-shots.mjs docs/design/screenshots/wide`.
+
+**The three directions.** Screenshots are the viewport as a reader first sees it, in
+`docs/design/screenshots/wide/`. `<n>` is 1920 (1920 x 1080) or 2560 (2560 x 1440). Each also
+has a `.grid.png` with the overlay, and each post a `.full.png` of the whole page.
+
+| | A. Magnify | B. Rail | C. Wide (recommended) |
+|---|---|---|---|
+| Idea | the same sheet, with a larger cell | the phone header stands beside the column | a sheet as wide as a double-size wordmark |
+| Home | `wide.a.home.<n>.png` | `wide.b.home.<n>.png` | `wide.c.home.<n>.png` |
+| Post | `wide.a.post.<n>.png` | `wide.b.post.<n>.png` | `wide.c.post.<n>.png` |
+| Starts at | 1600px | 1200px | 1480px |
+| At 1920px | 80 columns, cell 15 x 33: 1200px, 62% | 118 columns, cell 10 x 22: 1180px, 61% | 146 columns, cell 10 x 22: 1460px, 76% |
+| At 2560px | 80 columns, cell 20 x 44: 1600px, 62% | 118 columns, cell 15 x 33: 1770px, 69% | 146 columns, cell 15 x 33: 2190px, 86% |
+| Text size at 1920 / 2560 | 24px / 32px | 16px / 24px | 16px / 24px |
+| Home page at 1920 x 1080 | 48 rows of 33px: 1.5 screens | 33 rows: one screen | 39 rows: one screen |
+| Changes at 1440px | no | yes | no |
+
+- **A. Magnify.** One line: nothing moves and nothing is added; the sheet comes closer.
+  The 80-column sheet stays and the cell grows to 15 x 33px from 1600px and 20 x 44px from
+  2400px. It is two media queries on `--fs` and `--lh`. What it costs: text is 1.5 and 2 times
+  the size a reader expects on a desk screen; a 1080px screen shows 32 rows, so the home page
+  no longer fits one screen; 360px each side is still empty at 1920px.
+- **B. Rail.** One line: the column never changes; the 34-column header and the narrow
+  wordmark, which the site already has for phones, stand beside it and stay while it scrolls.
+  From 1200px: a rail of 34, a gap of 4, the column of 80. On a post the rail holds the nav
+  and the post's contents. No new art and no new component form. What it costs: the largest
+  screens get the smallest wordmark, where D6 asks for a large one; it fills least; on a long
+  page the rail is empty below its last line; 1440px changes, so the 1440px evidence of
+  "Done when" would be this layout.
+- **C. Wide.** One line: the name is the one loud thing on the page, and the sheet is exactly
+  as wide as the name: 146 = 73 x 2 = 72 + 2 + 72, a double-size wordmark over two columns of
+  the prose measure. From 1480px. Home: nav and wordmark span the sheet; About and Projects
+  sit side by side, then Writing and Contact, in reading order. Post: prose keeps the left
+  column; the contents, code, tables and images stand in the right one, each starting on the
+  row where it comes in the text. What it costs: a third wordmark in the page and the script;
+  a post with no code or images leaves its right half empty below the contents.
+
+**Recommendation: C.** It answers the owner's sentence most directly: the width carries the
+name and the four sections the page already has, nothing is added, and 1440px and below stay
+as they are. Its width is not a taste call; it falls out of the wordmark and the measure. Text
+stays at reading size up to 2240px. A is the cheapest and B the quietest, and both leave about
+38% of a 1920px screen empty.
+
+**What each direction changes**
+
+| | A. Magnify | B. Rail | C. Wide |
+|---|---|---|---|
+| Nav bar (4.3) | unchanged, drawn larger | from 1200px the 34-column form (5 rows) in the rail, sticky; no new form | the 50-and-up form at 146 columns; no new form |
+| Wordmark art (6.1) | unchanged | the narrow form from 1200px; the wide form only from 750 to 1199px | new third form `wordmark-xl`, 146 x 11, full blocks only, with a hop frame; shown from 1480px |
+| Hero script (6.3) | unchanged | the test that picks the `pre` gains an upper bound (wide from 46.875rem to under 75rem) | three `pre`s and a second query (92.5rem); a third hop constant; the pointer radius doubles in that form |
+| Post page (7.4) | unchanged | new contents block, built from the post's headings, in the rail under the nav; hidden below 1200px | the same contents block at the top right; `pre.code`, table and `figure.media` float into the right column; `hr` keeps to 72 |
+| Stub and 404 pages | unchanged | nav in the rail, page in the column | nav at 146; content in the left column |
+| Styleguide (7.2) | unchanged | nav in the rail, no wordmark; the nav table says the 34-column form is also the rail | sections two by two as on the home page; the Hero section shows the third form |
+| Grid audit, added widths | 1600, 1920, 2400, 2560 | 1200, 1920, 2240, 2560; 1440 now differs | 1480, 1920, 2240, 2560 |
+| First second (5.7) | same markup and script; measure again at the larger cell | same script, no new bytes; measure again | 110 B more HTML gzipped for the art (measured in the prototype); the assemble writes 1,606 cells a frame in place of 438; the 2,500 B cap on inline scripts, of which 2,460 B are used, has to rise for the third hop frame; the 800ms and 1,000ms budgets stand and must be measured at 1920 and 2560px |
+
+- **None of the three needs the root font size to change.** The larger cell is `--fs` and
+  `--lh` on the root in a media query; the root stays at 16px and the breakpoints, in rem, do
+  not move. `CLAUDE.md` would change in one sentence, whichever is picked: the cell is 10 x 22px
+  up to a width, then 15 x 33px (and in A, 20 x 44px).
+- In B and C the cell becomes 15 x 33px from 2240px, so the same arrangement fills a 2560px
+  screen. That step is a part of each direction the owner could drop: B then fills 46% and C
+  57% at 2560px.
+
+**Measured** (Playwright's Chromium, device pixel ratio 1, reduced motion on, this working
+tree on top of `0b24e23`)
+- Grid audit, `wide-shots.mjs`: 48 runs (3 directions x 2 pages x 8 widths: 1920, 2560, one
+  pixel below and at each breakpoint, 360 and 1440). No box off the grid, no sideways scroll.
+  This audit also checks that every width is whole characters, which `shots.mjs` does not.
+- Unchanged where it must be: at 360px all six pages are 34 columns, at 1199 and 1479px 80
+  columns, the same row counts as the 80-column layout.
+- Soft pixels in the wordmark (neither page nor text colour), counted in the screenshots: A at
+  1920px 415 in 4 rows; B at 2560px 532 in 6 rows; C none at either size; A at 2560px and B at
+  1920px none. At a cell of 15 x 33px a half block is 16.5px tall, so its edge is half a pixel
+  of grey at 100% scaling. C's wordmark has no half blocks.
+
+**Decisions**
+- Three ideas, one lever each: a larger cell (A), a rail (B), a wider composed page with a
+  larger wordmark (C). The larger cell comes back in B and C only above 2240px.
+- A's cell steps are 1.5 and 2 times, never 1.25: the cell must stay whole pixels, and that
+  needs a font size that is a multiple of 8px.
+- B's rail reuses the phone forms unchanged instead of a new vertical nav: no new component,
+  and the rail is something the site already draws.
+- C's home sections fill a two-column grid in source order, so an empty section left out
+  (7.1) closes up without a rule of its own.
+- C's post uses floats, not a grid: an exhibit stays where it is in the text for a screen
+  reader and for narrow screens, and no script places it.
+
+**Not verified**
+- Firefox and WebKit: none of the six pages was opened in either.
+- The rail and the contents block while scrolling: `position: sticky` was measured at the top
+  of the page only.
+- Motion: the prototypes have no assemble. The double-size wordmark's assemble, hop and
+  pointer reaction do not exist yet, and its first-second numbers above are an estimate
+  except the 110 B.
+- The seam test of 6.1 at the 15 x 33px cell and on `wordmark-xl`; fractional device pixel
+  ratios on any of the six pages.
+- C's post with real posts: one with no exhibits, and one with several in a row.
+
+**Next:** UL-23 (the pointer effect and the seam guard), then UL-24, UL-25 and UL-27, in the
+brief's order. When the owner has picked a direction: write it into spec 1.2, 4.3, 6.1, 6.3
+and section 7, and move the picked block of `wide.css` into `proto.css`.
+
+**Requests for Master:**
+1. **Take the three to the owner**, with the six home and post screenshots at 1920px and the
+   six at 2560px. My recommendation is C. The owner's screen is 1920px wide: the 1920px
+   screenshots are the ones to judge by.
+2. **A second question, only if the owner picks C:** on a post, should code, tables and images
+   stand in the right column (as prototyped), or stay in the text with only the contents at
+   the right? The first uses the width; the second is calmer.
+3. **`CLAUDE.md`, after the pick:** the Grid rules sentence that gives the cell as 10 x 22px
+   needs the larger cell added. B also changes what a 1440px screenshot shows.
+4. **Dev Lead, for information:** C needs the inline-script cap of DL-16 raised; I will put a
+   number in spec 6.3 when I settle UL-23, which touches the same cap.
