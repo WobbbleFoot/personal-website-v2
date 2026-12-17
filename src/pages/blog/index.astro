@@ -1,26 +1,11 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { href } from '../../lib/paths';
-import { getPosts, isoDate } from '../../lib/posts';
+import PostList from '../../components/PostList.astro';
+import Stub from '../../layouts/Stub.astro';
+import { getPosts } from '../../lib/posts';
 
 const posts = await getPosts();
 ---
 
-<Base title="Blog" description="Posts by WobbbleFoot.">
-  <h1>Blog</h1>
-  {
-    posts.length === 0 ? (
-      <p>No posts yet.</p>
-    ) : (
-      <ul>
-        {posts.map((post) => (
-          <li>
-            <a href={href(`/blog/${post.id}`)}>{post.data.title}</a>{' '}
-            <time datetime={isoDate(post.data.pubDate)}>{isoDate(post.data.pubDate)}</time>
-            <p>{post.data.description}</p>
-          </li>
-        ))}
-      </ul>
-    )
-  }
-</Base>
+<Stub title="Blog" description="Posts, newest first.">
+  <PostList posts={posts} />
+</Stub>

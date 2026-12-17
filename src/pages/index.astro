@@ -1,11 +1,62 @@
 ---
 import Art from '../components/Art.astro';
+import Box from '../components/Box.astro';
+import Button from '../components/Button.astro';
+import PostList from '../components/PostList.astro';
+import RuleTitle from '../components/RuleTitle.astro';
 import Base from '../layouts/Base.astro';
+import { href } from '../lib/paths';
+import { getPosts } from '../lib/posts';
+
+const posts = await getPosts();
+// Placeholder copy (owner decision Q12). With its cursor the line must fit 30 columns, so it
+// is at most 29 characters (spec 5.2).
+const tagline = 'Personal site, set on a grid.';
+const projects = [
+  { title: 'Project one', text: 'One line on what it is and why it exists.' },
+  { title: 'Project two', text: 'One line on what it is and why it exists.' },
+];
 ---
 
 <Base title="WobbbleFoot" description="WobbbleFoot's personal site.">
-  <Art name="wordmark-wide" class="art-wide" hero />
-  <Art name="wordmark-narrow" class="art-narrow" hero />
-  <h1>WobbbleFoot</h1>
-  <p>Placeholder. The wordmark hero and the home page content arrive in Phase 2.</p>
+  <section class="hero flow" id="hero">
+    <Art name="wordmark-wide" class="art-wide" hero />
+    <Art name="wordmark-narrow" class="art-narrow" hero />
+    <h1 class="vh">WobbbleFoot</h1>
+    <p>{tagline}</p>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="about">
+    <RuleTitle title="About" id="about" />
+    <p>
+      Two or three sentences of introduction. Placeholder copy until real content exists; it is
+      out of scope for the first pass.
+    </p>
+    <p><Button label="More about me" href={href('/about')} /></p>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="projects">
+    <RuleTitle title="Projects" id="projects" />
+    {
+      projects.length === 0 ? (
+        <p>No projects yet.</p>
+      ) : (
+        projects.map((project) => (
+          <Box title={project.title}>
+            <p>{project.text}</p>
+          </Box>
+        ))
+      )
+    }
+  </section>
+
+  <section class="flow reveal" aria-labelledby="writing">
+    <RuleTitle title="Writing" id="writing" />
+    <PostList posts={posts} />
+  </section>
+
+  <section class="flow reveal" aria-labelledby="contact">
+    <RuleTitle title="Contact" id="contact" />
+    <p>One line on how to get in touch.</p>
+  </section>
 </Base>

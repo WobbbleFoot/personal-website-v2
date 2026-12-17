@@ -1,0 +1,19 @@
+---
+// A stub page (spec 7.3): heading, one plain line or the slot, and the way home.
+import Button from '../components/Button.astro';
+import { href } from '../lib/paths';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<Base title={title} description={description} noindex>
+  <h1>{title}</h1>
+  <slot><p>This page is a stub. Real content is out of scope for the first pass.</p></slot>
+  <p><Button label="Back to home" href={href('/')} /></p>
+</Base>

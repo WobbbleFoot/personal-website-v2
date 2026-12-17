@@ -1,0 +1,28 @@
+---
+// The three-row button (spec 4.5), as a link when it has `href` and a button otherwise.
+import Scramble from './Scramble.astro';
+
+interface Props {
+  label: string;
+  href?: string;
+  disabled?: boolean;
+  /** `is-hover`, `is-focus` or `is-active`: draws that state at rest, for the styleguide. */
+  class?: string;
+}
+
+const { label, href, disabled = false, class: extra } = Astro.props;
+// 30 columns less the frame and its padding (spec 4.5). A button does not wrap.
+if ([...label].length > 26) throw new Error(`Button label "${label}" is over 26 characters (spec 4.5).`);
+---
+
+{
+  href !== undefined && !disabled ? (
+    <a class:list={['btn', extra]} href={href}>
+      <Scramble label={label} />
+    </a>
+  ) : (
+    <button class:list={['btn', extra]} type="button" disabled={disabled}>
+      <Scramble label={label} />
+    </button>
+  )
+}

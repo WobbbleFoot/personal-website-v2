@@ -1,0 +1,26 @@
+---
+// The post list (spec 7.1): date and title, one blank row between posts.
+import { href } from '../lib/paths';
+import { isoDate, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+  posts.length === 0 ? (
+    <p>No posts yet.</p>
+  ) : (
+    <ul class="posts">
+      {posts.map((post) => (
+        <li>
+          <time datetime={isoDate(post.data.pubDate)}>{isoDate(post.data.pubDate)}</time>
+          <a href={href(`/blog/${post.id}`)}>{post.data.title}</a>
+        </li>
+      ))}
+    </ul>
+  )
+}

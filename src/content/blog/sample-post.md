@@ -1,7 +1,8 @@
 ---
-title: Sample post
+title: Notes on a character grid
 description: A placeholder post that uses every prose element, so the prose styles can be proven against it.
 pubDate: 2026-12-16
+noindex: true
 ---
 
 This post is a fixture. It contains each element a real post can contain, so that the prose

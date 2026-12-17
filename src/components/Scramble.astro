@@ -1,0 +1,15 @@
+---
+// A label with its two scrambled stand-ins for the hover effect (spec 5.4). The stand-ins are
+// generated content, so the accessible name is the label alone.
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+const chars = [...label];
+const half = Math.floor(chars.length / 2);
+const reversed = chars.toReversed().join('');
+const swapped = [...chars.slice(half), ...chars.slice(0, half)].join('');
+---
+
+<span class="scramble" data-a={reversed} data-b={swapped}><span>{label}</span></span>

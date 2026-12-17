@@ -1,0 +1,29 @@
+---
+// The nav bar (spec 4.3): the home link and four links. Its three forms are CSS only.
+import { navItems } from '../lib/nav';
+import { href } from '../lib/paths';
+import Scramble from './Scramble.astro';
+
+const here = Astro.url.pathname;
+const home = href('/');
+// A post under /blog/ marks "blog" as current, as the wireframe of spec 7.4 draws it.
+const isCurrent = (url: string) => here === url || here.startsWith(url);
+---
+
+<nav class="nav" aria-label="Site">
+  <a class="nav-home" href={home}><Scramble label="WobbbleFoot" /></a>
+  <ul class="nav-links">
+    {
+      navItems.map((item) => {
+        const url = href(item.path);
+        return (
+          <li>
+            <a href={url} aria-current={isCurrent(url) ? 'page' : undefined}>
+              <Scramble label={item.label} />
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

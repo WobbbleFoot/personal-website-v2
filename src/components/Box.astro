@@ -1,0 +1,16 @@
+---
+// A box of any height (spec 4.2). The border is four pieces of generated text.
+interface Props {
+  title?: string;
+  /** The title is real text: a heading by default. */
+  titleTag?: 'h2' | 'h3' | 'h4' | 'p' | 'div';
+  class?: string;
+}
+
+const { title, titleTag: Title = 'h3', class: extra } = Astro.props;
+---
+
+<div class:list={['box', extra]}>
+  {title && <Title class="box-title">{title}</Title>}
+  <div class="box-in"><slot /></div>
+</div>

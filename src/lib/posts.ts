@@ -12,3 +12,9 @@ export async function getPosts(): Promise<Post[]> {
 export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
+
+/** Whole minutes to read a post's Markdown at 200 words a minute, at least 1. */
+export function minutesToRead(markdown: string): number {
+  const words = markdown.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+  return Math.max(1, Math.ceil(words / 200));
+}

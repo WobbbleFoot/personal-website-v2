@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { href } from '../../lib/paths';
-import { getPosts, isoDate, type Post } from '../../lib/posts';
+import { getPosts, isoDate, minutesToRead, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -14,26 +14,31 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, description, pubDate, updatedDate } = post.data;
+const { title, description, pubDate, updatedDate, noindex } = post.data;
 const { Content } = await render(post);
+const minutes = minutesToRead(post.body ?? '');
 ---
 
-<Base title={title} description={description}>
-  <article>
+<Base title={title} description={description} noindex={noindex}>
+  <article class="flow">
     <header>
       <h1>{title}</h1>
       <p>
-        <time datetime={isoDate(pubDate)}>{isoDate(pubDate)}</time>
-        {
-          updatedDate && (
-            <span>
-              , updated <time datetime={isoDate(updatedDate)}>{isoDate(updatedDate)}</time>
-            </span>
-          )
-        }
+        <small>
+          <time datetime={isoDate(pubDate)}>{isoDate(pubDate)}</time>
+          {' · '}{minutes} min read{
+            updatedDate && (
+              <Fragment>
+                {' · updated '}
+                <time datetime={isoDate(updatedDate)}>{isoDate(updatedDate)}</time>
+              </Fragment>
+            )
+          }
+        </small>
       </p>
     </header>
     <Content />
   </article>
-  <p><a href={href('/blog')}>All posts</a></p>
+  <hr />
+  <p><a href={href('/blog')}>← All posts</a></p>
 </Base>

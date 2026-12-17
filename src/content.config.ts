@@ -10,6 +10,8 @@ const blog = defineCollection({
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     draft: z.boolean().default(false),
+    /** Keep the post out of search engines: the sample post is a fixture, not writing. */
+    noindex: z.boolean().default(false),
   }),
 });
 

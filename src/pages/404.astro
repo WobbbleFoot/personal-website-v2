@@ -1,10 +1,13 @@
 ---
 import Art from '../components/Art.astro';
+import Button from '../components/Button.astro';
 import Base from '../layouts/Base.astro';
+import { href } from '../lib/paths';
 ---
 
-<Base title="Page not found" description="Nothing lives at this address.">
+<Base title="Page not found" description="Nothing lives at this address." noindex>
   <Art name="404" />
   <h1>Page not found</h1>
   <p>Nothing lives at this address.</p>
+  <p><Button label="Back to home" href={href('/')} /></p>
 </Base>

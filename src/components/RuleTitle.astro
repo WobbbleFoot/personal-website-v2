@@ -1,0 +1,14 @@
+---
+// A titled rule (spec 4.9): the label of a section. A heading, so the page has an outline.
+// The title is a prop, not a slot: the rule is laid out with `white-space: pre`, so stray
+// whitespace around slotted text would take up cells.
+interface Props {
+  title: string;
+  as?: 'h2' | 'h3' | 'p';
+  id?: string;
+}
+
+const { title, as: Tag = 'h2', id } = Astro.props;
+---
+
+<Tag class="rule-title" id={id}>{title}</Tag>
