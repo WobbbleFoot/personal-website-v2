@@ -1,14 +1,18 @@
 // Run axe-core on prototypes/index.html: the target-size rule (the one behind Lighthouse's
 // target-size audit) and, for context, every other rule.
 // usage: node axe-targets.mjs <prototypes dir> <output dir>      (needs playwright and axe-core)
+// Exits 1 on any violation.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const [, , protoDir, outDir] = process.argv;
+if (!protoDir || !outDir) { console.error('usage: node axe-targets.mjs <prototypes dir> <output dir>'); process.exit(2); }
+let failed = 0;
 const axeSource = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const url = 'file://' + path.resolve(protoDir, 'index.html');
+const url = pathToFileURL(path.resolve(protoDir, 'index.html')).href;
 const lines = [];
 const browser = await chromium.launch();
 for (const width of [320, 360, 768, 1440]) {
@@ -25,6 +29,7 @@ for (const width of [320, 360, 768, 1440]) {
   });
   lines.push(`width ${width}px, axe-core ${r.version}: target-size passes ${r.pass.length}, fails ${r.fail.length}, needs review ${r.incomplete.length}`);
   for (const f of r.fail) lines.push('   FAIL ' + f);
+  failed += r.fail.length + r.other.length;
   for (const f of r.incomplete) lines.push('   REVIEW ' + f);
   lines.push(`   other axe violations: ${r.other.length ? '' : 'none'}`);
   for (const o of r.other) lines.push('      ' + o);
@@ -33,3 +38,4 @@ for (const width of [320, 360, 768, 1440]) {
 await browser.close();
 fs.writeFileSync(path.join(outDir, 'axe.results.txt'), lines.join('\n') + '\n');
 console.log(lines.join('\n'));
+process.exit(failed ? 1 : 0);

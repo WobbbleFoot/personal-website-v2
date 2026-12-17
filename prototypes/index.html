@@ -6,6 +6,13 @@
 <meta name="color-scheme" content="dark">
 <title>WobbbleFoot prototype</title>
 <link rel="icon" href="art/favicon.svg" type="image/svg+xml">
+<script>
+try {
+  var s = sessionStorage, k = "wf-intro";
+  if (s.getItem(k) && !/[?&]intro=1(&|$)/.test(location.search)) document.documentElement.classList.add("no-intro");
+  s.setItem(k, "1");
+} catch (e) {}
+</script>
 <link rel="stylesheet" href="runs.css">
 <link rel="stylesheet" href="proto.css">
 </head>
@@ -43,15 +50,29 @@
 █    ▀▄▄▀ ▀▄▄▀  █▄              </pre>
 <h1 class="vh">WobbbleFoot</h1>
 <p style="--n: 29"><span class="typewriter">Personal site, set on a grid.</span><span class="cursor" aria-hidden="true">█</span></p>
+<script>
+// The first statements of the hero script, exactly as spec 6.3 gives them.
+(function () {
+  var doc = document, root = doc.documentElement, pres = doc.querySelectorAll("pre[data-hero]"),
+      pre = pres[matchMedia("(min-width: 46.875rem)").matches ? 0 : 1], late = false, i, path;
+  try { late = pre.getAnimations().some(function (a) { return a.currentTime >= 600; }); } catch (e) {}
+  path = !matchMedia("(prefers-reduced-motion: no-preference)").matches ? "reduced"
+       : root.classList.contains("no-intro") ? "session" : late ? "late" : "intro";
+  for (i = 0; i < pres.length; i++) pres[i].setAttribute("data-live", path);
+  performance.mark("hero:live");
+  // The site's script goes on from here: frame 0 and the assemble when path is "intro", rest otherwise.
+  // The prototype has no assemble, so it is at rest at once.
+  performance.mark("hero:rest");
+})();
+</script>
 </section>
 
 <section class="box" aria-labelledby="ctl-title">
 <div class="box-title" id="ctl-title">Prototype controls</div>
 <div class="box-in">
-  <div class="ctl"><span>Grid</span>
-    <input class="vh" type="checkbox" id="grid"><label for="grid">overlay</label>
-  </div>
-  <div class="ctl" style="margin-top:0"><span>Pages</span><a href="font-test.html">font and seam test</a></div>
+  <p><label class="check needs-has"><input class="vh" type="checkbox" id="grid"><span>grid overlay</span></label></p>
+  <p><a class="solo" href="font-test.html">Font and seam test →</a></p>
+  <p><a class="solo" href="index.html?intro=1">Replay the intro →</a></p>
 </div>
 </section>
 
@@ -90,6 +111,12 @@
   <div><small>active</small><a class="is-active" href="#links">a link</a></div>
 </div>
 <div class="states">
+  <div><small>standalone</small><a class="solo" href="#links">All posts →</a></div>
+  <div><small>hover</small><a class="solo is-hover" href="#links">All posts →</a></div>
+  <div><small>focus-visible</small><a class="solo is-focus" href="#links">All posts →</a></div>
+  <div><small>active</small><a class="solo is-active" href="#links">All posts →</a></div>
+</div>
+<div class="states">
   <div><small>default</small><a class="btn" href="#links">Read more</a></div>
   <div><small>hover</small><a class="btn is-hover" href="#links">Read more</a></div>
   <div><small>focus-visible</small><a class="btn is-focus" href="#links">Read more</a></div>
@@ -100,6 +127,9 @@
   <div><small>one-row</small><a class="btn-inline" href="#links">copy</a></div>
   <div><small>hover</small><a class="btn-inline is-hover" href="#links">copy</a></div>
   <div><small>focus-visible</small><a class="btn-inline is-focus" href="#links">copy</a></div>
+  <div><small>disabled</small><button class="btn-inline" disabled>copy</button></div>
+  <div><small>checkbox</small><label class="check"><input class="vh" type="checkbox"><span>option</span></label></div>
+  <div><small>checked</small><label class="check"><input class="vh" type="checkbox" checked><span>option</span></label></div>
 </div>
 <div class="states">
   <div><small>nav item</small><span class="nav-demo"><a href="#links">about</a></span></div>
@@ -133,11 +163,26 @@
     <p>It grows a row at a time.</p>
   </div>
 </div>
+<div class="box">
+  <div class="box-title">Project one</div>
+  <div class="box-in">
+    <p>One line on what it is and why it exists.</p>
+    <p><a class="solo" href="#projects">Project page →</a></p>
+  </div>
+</div>
 <hr>
-<figure class="media" style="--ar: calc(640 / 370)">
+<figure class="media" style="--ar: calc(640 / 370); --w: 640">
   <img src="art/sample.svg" width="640" height="370" alt="Grey test card, 640 by 370 pixels">
 </figure>
-<p><small>The image above is 640 by 370. Its box is rounded up to whole rows, so this caption lands on the grid.</small></p>
+<p><small>The image above is 640 by 370. It is drawn at most 64 cells wide and its box is rounded up to whole rows, so this caption lands on the grid.</small></p>
+<figure class="media" style="--ar: calc(300 / 400); --w: 300">
+  <a href="#projects"><img src="art/sample-portrait.svg" width="300" height="400" alt="Grey test card, 300 by 400 pixels, inside a link"></a>
+</figure>
+<p><small>A small portrait image, 300 by 400, inside a link: never drawn larger than its own pixels.</small></p>
+<figure class="media" style="--ar: calc(1200 / 1600); --w: 1200">
+  <img src="art/sample-portrait.svg" width="1200" height="1600" alt="Grey test card, as a 1200 by 1600 image">
+</figure>
+<p><small>A large portrait image, 1200 by 1600: capped at 30 rows tall.</small></p>
 </section>
 
 <section class="flow reveal" id="writing">
@@ -145,7 +190,24 @@
 <ul class="posts">
   <li><time datetime="2026-12-16">2026-12-16</time><a href="#writing">Notes on a character grid</a></li>
   <li><time datetime="2026-12-02">2026-12-02</time><a href="#writing">A second post, with a title long enough to wrap onto another row</a></li>
+  <li><time datetime="2026-11-20">2026-11-20</time><a href="#writing">A third post</a></li>
 </ul>
+<p><a class="solo" href="#writing">All posts →</a></p>
+</section>
+
+<section class="flow reveal" id="worst">
+<p class="rule-title">Worst case, at 30 columns</p>
+<div class="worst flow">
+  <p>Nothing here yet.</p>
+  <ul class="posts">
+    <li><time datetime="2026-12-16">2026-12-16</time><a href="#worst">A sixty-character title, to show how a long one wraps in 18.</a></li>
+  </ul>
+  <div class="box">
+    <div class="box-title">A box title that is longer than its box</div>
+    <div class="box-in"><p>The title is cut to fit, with an ellipsis.</p></div>
+  </div>
+  <pre class="code" data-title="a-file-name-longer-than…"><code>/* cut at 24 characters */</code></pre>
+</div>
 </section>
 
 <section class="flow reveal" id="blog">
@@ -159,9 +221,24 @@
 
 </main>
 
-<footer class="flow" id="contact">
+<footer id="contact">
 <hr>
 <p><small>Prototype for docs/design/spec.md. Not the site.</small></p>
 </footer>
+<script>
+(function () {
+  if (!("IntersectionObserver" in window) || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+  var first = true, io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var c = e.target.classList;
+      if (e.isIntersecting) { if (c.contains("is-waiting")) { c.remove("is-waiting"); c.add("is-in"); } io.unobserve(e.target); }
+      else if (first && e.boundingClientRect.top > 0) c.add("is-waiting");
+      else if (first) io.unobserve(e.target);
+    });
+    first = false;
+  });
+  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+})();
+</script>
 </body>
 </html>

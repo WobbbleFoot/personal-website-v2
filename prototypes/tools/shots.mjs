@@ -2,12 +2,15 @@
 // usage: node shots.mjs <prototypes dir> <output dir>      (needs playwright)
 // The audit checks that every block-level box starts on a whole column and row and is a whole
 // number of rows tall, measured from the top left of <body>. Exempt: anything clipped to nothing
-// (.vh, and the skip link while it does not have focus).
+// (.vh, and the skip link while it does not have focus). Exits 1 if any box is off the grid.
 import { chromium, firefox } from 'playwright';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const [, , protoDir, outDir] = process.argv;
-const url = 'file://' + path.resolve(protoDir, 'index.html');
+if (!protoDir || !outDir) { console.error('usage: node shots.mjs <prototypes dir> <output dir>'); process.exit(2); }
+let offGrid = 0;
+const url = pathToFileURL(path.resolve(protoDir, 'index.html')).href;
 const audit = `(() => {
   const body = document.body, o = body.getBoundingClientRect();
   const probe = document.createElement('span'); probe.textContent = '0'.repeat(20); probe.style.cssText = 'position:absolute;visibility:hidden';
@@ -37,6 +40,7 @@ async function shoot(browser, name, { width, grid = true, skip = false }) {
   await page.screenshot({ path: path.join(outDir, name + '.png'), fullPage: true });
   console.log(`${name}: cell ${a.cell}, ${a.columns} columns, ${a.rows} rows, ${a.boxes} boxes, ${a.offGrid.length} off grid`);
   for (const line of a.offGrid) console.log('   ' + line);
+  offGrid += a.offGrid.length;
   await ctx.close();
 }
 
@@ -52,3 +56,5 @@ await browser.close();
 const ff = await firefox.launch();
 for (const width of [360, 1440]) await shoot(ff, `proto.${width}.grid.firefox`, { width });
 await ff.close();
+console.log(offGrid ? `FAIL  ${offGrid} boxes off the grid` : 'PASS  no box off the grid');
+process.exit(offGrid ? 1 : 0);

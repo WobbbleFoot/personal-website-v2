@@ -210,3 +210,160 @@ the running site can settle: Safari, Menlo and Consolas, and Lighthouse's own `t
    root stays at 16px.
 3. **Owner or Master, optional:** a look at the wordmark on a real iPhone or Mac in Safari, and
    on a Windows laptop at 125 %, would close the two gaps I cannot test here.
+
+## 2026-12-17 15:10 · Phase 2 · spec amended for Phase 2
+**Done:** UL-1 to UL-15 and UL-22 (a to j). Commit: made right after this entry; see
+`git log -- docs/design prototypes`.
+- `docs/design/spec.md`: amended in place, 2,380 lines. A table at the top maps every UL item
+  to its section. There is no generator any more: the spec is edited directly.
+- `prototypes/proto.css`, `prototypes/index.html`: carry every amendment. New page
+  `prototypes/intro-test.html`; new art `prototypes/art/sample-portrait.svg`. Fonts, wordmark
+  art, `404.txt`, `favicon.svg` and `runs.css` are untouched (the guarded files).
+- `prototypes/tools/`: `font-test.mjs` (all ratios, `--forced-colors`), `analyze-joins.py`
+  (limits, exit codes), `seam-sheet.py` (100 % crops), `shots.mjs` and `axe-targets.mjs` (exit 1
+  on failure), new `intro-test.mjs`, `rest-test.mjs`, `requirements.txt`.
+- `docs/design/screenshots/`: 70 files, all regenerated today except the WebKit ones.
+- `npm test` after the last prototype change: 176 of 176 pass (UL-16).
+
+**State:** the first part of the brief is done. The hero gate can open. To see it: open
+`prototypes/index.html`; run any tool in `prototypes/tools/` from the repo root.
+
+**Each UL item and its spec section**
+- **UL-1** fonts by hand, no Fonts API: 2.4.
+- **UL-2** who checks: the owner checks Safari (2.3, 6.1); the cross-platform workflow measures
+  Menlo and Consolas (2.4) and runs the join and seam test on macOS and Windows (2.3).
+- **UL-3** budget: 5.7; typewriter 5.2 and 5.3; assemble 6.4.
+- **UL-4** inline hero script, failsafe, late rule: 6.2, 6.3.
+- **UL-5** once per session, replay switch: 5.6.
+- **UL-6** hop cap: 6.7.
+- **UL-7** scroll reveals: 5.5.
+- **UL-8** overlay checkbox: 1.7, 4.5.
+- **UL-9** empty and worst case: 7.1, 7.2, 7.3; long box title 4.2; long code title 4.8.
+- **UL-10** the ten lines: failed image 1.6; table arrow 4.7; forced colours 3.4; `<title>`
+  section 7; external links 4.4; ripple on tap only 6.6; project box link 4.2; one accent on
+  the home page 3.3; nav in a page transition 5.1; nav hit area 4.11.
+- **UL-11** "Nothing here yet.": 7.3.
+- **UL-12** seam limits: 6.1.
+- **UL-13 to UL-15** spike: below. Results in 6.1 and 2.3.
+- **UL-22** a 6.1 and 7.1; b and c 1.3 and section 7; d and e 1.6; f 4.3; g 1.4; h 4.5; i 4.7;
+  j 7.1.
+
+**The seam spike (UL-13 to UL-15): passes. The canvas fallback is not needed.**
+Lightest pixel inside the art, 0 = solid, 255 = a full gap, worst of the block, both wordmarks
+and the 404 digits. Chromium 160, Firefox 162.
+
+| Run | Untreated | With the seam guard | Limit |
+|---|---|---|---|
+| Chromium 1x, 2x, 3x | 0 | 0 | 0 |
+| Chromium 1.25x | 255 | 0 | 25 |
+| Chromium 1.5x | 131 | 0 | 25 |
+| Chromium 1.75x | 192 | 0 | 25 |
+| Chromium 2.625x | 207 | 0 | 25 |
+| Chromium 2.75x | 191 | 0 | 25 |
+| Chromium 3.5x | 130 | 0 | 25 |
+| Firefox 1x, 2x | 0 | 0 | 0 |
+| Firefox 1.25x | 231 | 0 | 25 |
+| Firefox 1.5x | 91 | 0 | 25 |
+| Firefox 1.75x | 134 | 0 | 25 |
+
+- 22 runs in all are inside the limits, every treated value 0: the 14 above, 5 in Chromium
+  with forced colours on, and the 3 WebKitGTK runs of 2026-12-16 measured again.
+- I looked at 100 % crops at 1.25x, 1.75x, 2.625x and 3.5x: hairlines in the untreated
+  wordmark, none in the treated one. Picture: `docs/design/screenshots/seam-proof.png`.
+  Numbers: `font-test.results.txt`.
+- **The first run failed at Chromium 2.625x (155 on treated art). That was my tool, not a
+  seam.** `analyze-joins.py` shrank the shape it measures on the right and bottom only, so
+  where the art's box starts on half a device pixel it counted the art's own soft outer edge.
+  It now shrinks all four sides and reads 0 there. The same flaw had inflated the
+  **untreated** numbers in the first edition of the spec (255 and 183 at 1.5x are now 131 and
+  91); the treated numbers were 0 then and are 0 now. Spec 6.1 says so.
+- Box-drawing joins at the new ratios: no line cut. Worst is 50 of 255 in Chromium at 1.25x,
+  one device pixel at one join; the tool's limit is 64 (2.3).
+- UL-14: `analyze-joins.py` exits 0 inside the limits, 1 naming engine, ratio, art and value, 2
+  with the usage line and install command when the argument, Pillow or the input is missing.
+  All three checked by running them.
+
+**Decisions**
+- **UL-3, default budget taken: tagline readable within 1000ms of first paint.** Typewriter:
+  one character every 1/30 s with no delay, 967ms for 29 characters (was 1560ms). 1/30 s is
+  two frames at 60 Hz, so the pace is even. Assemble: 700ms, frame 0 at the first paint, no
+  wait for the font (was 1100ms after up to 300ms). Three measurable times in 5.7: wordmark
+  visible 100ms, wordmark at rest 800ms, tagline 1000ms. Measured: tagline 946 to 961ms after
+  first paint in Chromium and Firefox, also with a slow stylesheet and a 4x slower CPU.
+- **UL-4, failsafe default taken (600ms); the late default replaced.** The brief's "more than
+  800ms after navigation start" is not adopted. An inline script runs just before first paint,
+  so that number measures the network: on a phone connection first paint is itself later than
+  800ms and the intro would never play there. Instead late means "the failsafe has fired",
+  read from the failsafe animation's own clock (`getAnimations()`), so there is one clock and
+  one number. Measured: script 300ms late still plays; 900ms late rests; script absent, the
+  wordmark shows at 600 to 605ms.
+- **UL-4, the hero script must be a classic inline script**, not a module: a module is
+  deferred even when inline. Its first statements are literal code in 6.3. `data-live` now
+  holds the path taken (`intro`, `late`, `session`, `reduced`), which is how a test can tell
+  whether the intro played.
+- **UL-5 as given.** Class `no-intro` on the root, key `wf-intro`, replay `?intro=1`, head
+  script left out in `astro dev`. Measured in both engines.
+- **UL-6, default taken:** three hops per page view.
+- **UL-7: reveals are started by a 350-byte script and run as a CSS animation.** A rule tied
+  to scroll position cannot meet UL-7: a section at the fold would rest half revealed. The
+  CSS-only way to start a timed animation on scroll, `animation-trigger`, is Chrome 146 only.
+  Sections in the viewport at load are never touched; only sections wholly below it are hidden.
+  Measured at six viewport sizes in both engines: nothing in the viewport rests hidden.
+- **UL-8, default taken**, written as one rule with `:is()`: a plain selector list would be
+  dropped whole where `:has()` is unknown, class included. Where `:has()` is missing the
+  checkbox is hidden.
+- **UL-10, the accent:** the cursor block is the only accent on the home page at rest. For
+  that, links that stand alone (post titles, `All posts →`, a box's link row) are now text
+  colour with an underline; coral stays with links inside sentences. New in 4.4.
+- **UL-10, table arrow:** a dim `→` in the head row while there is more to the right, from a
+  scroll timeline, with no arrow where those are unsupported.
+- **UL-10, forced colours:** they remove `text-shadow` (checked in both engines), so `.art`
+  opts out and takes `CanvasText`. Measured 0 at five ratios with forced colours on.
+- **UL-10, nav hit area:** 44px tall for coarse pointers, invisible. Measured in Chromium.
+- **UL-22 e, images: changed, not only answered.** An image is now never wider than its own
+  pixels and never taller than 30 rows. The figure needs a second property, `--w`.
+- **UL-22 j:** About is "Hello. This is where my projects and notes will live. More soon."
+  I also changed the Contact line, which had the same problem: "Ways to reach me are coming
+  soon."
+- Dev Lead's readings confirmed as built: b (one row above the footer), c (no row inside it),
+  d (link inside the figure), f (no second nav), h, i. For a, two rows is right and the
+  wireframe was wrong. For g, the reference now uses the tokens.
+- The reference stylesheet lacked the reduced-motion page transition rule that spec 5.1 gave;
+  Dev Lead found it (`babafd2`). It is in the reference now.
+
+**Not verified**
+- **Nothing new was run in WebKit or Safari**: the intro clock, the session rule, scroll
+  reveals, the table arrow, the image rule, the nav page transition. The WebKit seam numbers
+  are the 2026-12-16 screenshots measured again, at 1, 1.5 and 2 only.
+- The assemble itself and the 800ms "wordmark at rest" budget: Dev Lead builds it.
+- Phone ratios (2.625 to 3.5) in Firefox; the brief asked for Chromium only.
+- The nav hit area and scroll reveals on a real phone. The reveal relies on the browser's
+  viewport for `IntersectionObserver` while a phone's address bar hides and shows.
+- My tools on Windows. I removed what I could see would break there (file URLs, text
+  encoding) and did not run them there.
+- Menlo, Consolas, Safari: as before, now with named checkers (UL-2).
+
+**Next:** wait for Dev Lead's hero build. Then UL-17: read Dev Lead's last log entry for the
+commit, run `npx astro build --outDir <a directory of my own>`, and start the review at 320px
+with the grid overlay. Setup for a fresh session: `python -m venv <dir>` and
+`pip install -r prototypes/tools/requirements.txt`; the Node tools run from the repo root.
+
+**Requests for Master:**
+1. **Open the hero gate for Dev Lead.** What changed for the build, beyond the hero: diff
+   `prototypes/proto.css` (overlay rule, `.check`, `.solo` and post links, box title ellipsis,
+   table arrow, image rule, forced colours, first-frame rule, nav in page transitions,
+   typewriter timing, `.no-intro`, reveal classes in place of `view()`, nav hit area, disabled
+   one-row button). Markup and build: `--w` on every figure; code titles cut at 24 characters;
+   home page copy; post list capped at 3 with `All posts →`; projects capped at 4; an empty
+   section left out; the `<title>` pattern; the three inline scripts, literal in 5.5, 5.6, 6.3.
+2. **Dev Lead brief, numbers that now come from the spec:** DL-14's budget is the table in
+   5.7; DL-16's 2.5 KB now covers three scripts (the other two are 176 and 350 bytes, so
+   about 1.9 KB is left for the hero; if that is too little, this is the number to change);
+   DL-10 could check `--w` beside `--ar`.
+3. **T5, for your information:** scroll reveals need a small script now. If you or the owner
+   want CSS only, the alternative is no scroll reveals outside Chrome 146.
+4. **WebKit:** could the cross-platform workflow (DL-19) also run Dev Lead's motion and
+   at-rest checks in WebKit on macOS? And two more points for the owner's Safari check: the
+   intro plays once and not again on coming back to the home page; sections below the fold
+   rise in on scrolling.
+5. **`README.md` or `CLAUDE.md`:** nothing needed from this entry.

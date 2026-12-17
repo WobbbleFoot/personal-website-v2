@@ -1,0 +1,28 @@
+chromium: scroll reveals
+    360 x 500   at load: 0 in view, all at rest; 6 waiting below.  33 scroll stops, reveals seen running 6, 0 left waiting
+    360 x 900   at load: 1 in view, all at rest; 5 waiting below.  19 scroll stops, reveals seen running 5, 0 left waiting
+    360 x 1400  at load: 1 in view, all at rest; 5 waiting below.  12 scroll stops, reveals seen running 5, 0 left waiting
+   1440 x 500   at load: 0 in view, all at rest; 6 waiting below.  29 scroll stops, reveals seen running 6, 0 left waiting
+   1440 x 900   at load: 1 in view, all at rest; 5 waiting below.  16 scroll stops, reveals seen running 5, 0 left waiting
+   1440 x 1400  at load: 1 in view, all at rest; 5 waiting below.  11 scroll stops, reveals seen running 5, 0 left waiting
+chromium: table arrow
+    320px  scroll() timelines yes; table overflows by 120px; arrow opacity at start 1, part way 1, at the end 0
+    360px  scroll() timelines yes; table overflows by 80px; arrow opacity at start 1, part way 1, at the end 0
+   1440px  scroll() timelines yes; table overflows by 0px; arrow opacity at start 0, part way 0, at the end 0
+chromium: nav hit area, coarse pointer
+    320px  pointer coarse true; 4 links, each 22px tall, taking taps 10px above and below: true; taking taps 12px away: false
+    360px  pointer coarse true; 4 links, each 22px tall, taking taps 10px above and below: true; taking taps 12px away: false
+   1440px  pointer coarse true; 4 links, each 22px tall, taking taps 10px above and below: true; taking taps 12px away: false
+firefox: scroll reveals
+    360 x 500   at load: 0 in view, all at rest; 6 waiting below.  33 scroll stops, reveals seen running 6, 0 left waiting
+    360 x 900   at load: 1 in view, all at rest; 5 waiting below.  19 scroll stops, reveals seen running 5, 0 left waiting
+    360 x 1400  at load: 1 in view, all at rest; 5 waiting below.  12 scroll stops, reveals seen running 5, 0 left waiting
+   1440 x 500   at load: 0 in view, all at rest; 6 waiting below.  29 scroll stops, reveals seen running 6, 0 left waiting
+   1440 x 900   at load: 1 in view, all at rest; 5 waiting below.  16 scroll stops, reveals seen running 5, 0 left waiting
+   1440 x 1400  at load: 1 in view, all at rest; 5 waiting below.  11 scroll stops, reveals seen running 5, 0 left waiting
+firefox: table arrow
+    320px  scroll() timelines yes; table overflows by 120px; arrow opacity at start 1, part way 1, at the end 0
+    360px  scroll() timelines yes; table overflows by 80px; arrow opacity at start 1, part way 1, at the end 0
+   1440px  scroll() timelines yes; table overflows by 0px; arrow opacity at start 0, part way 0, at the end 0
+
+PASS  nothing in the viewport rests hidden or moved; the table arrow follows the overflow; nav links take taps over 44px

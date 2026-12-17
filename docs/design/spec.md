@@ -10,6 +10,29 @@ tools in `prototypes/tools/`.
 touch targets in 4.11, the skip link in 4.12, the 404 page in 7.5. There is no theme toggle and no
 light theme (3.4).
 
+**Amended for Phase 2 on 2026-12-17.** The font, the accent, the theme, the cell and every token
+are unchanged. What changed, by item of the UI Lead brief:
+
+| Item | Change | Section |
+|---|---|---|
+| UL-1 | `@font-face` rules are written by hand; Astro's Fonts API is not used | 2.4 |
+| UL-2 | who checks Safari, Menlo and Consolas | 2.3, 2.4, 6.1 |
+| UL-3 | the first second has a budget; typewriter and assemble retimed | 5.2, 5.3, 5.7, 6.4 |
+| UL-4 | the hero script is inline; failsafe 600ms; the late rule | 6.2, 6.3 |
+| UL-5 | the intro plays once per session; replay switch | 5.6 |
+| UL-6 | at most three idle hops per page view | 6.7 |
+| UL-7 | scroll reveals are triggered, not tied to scroll position, and rest | 5.5 |
+| UL-8 | the grid overlay toggle is a checkbox that works without JavaScript | 1.7, 4.5 |
+| UL-9 | empty and worst-case states | 4.2, 4.8, 7.1, 7.2, 7.3 |
+| UL-10 | ten small decisions | 1.6, 3.3, 3.4, 4.2, 4.4, 4.7, 4.11, 5.1, 6.6, 7 |
+| UL-11 | stub pages say "Nothing here yet." | 7.3 |
+| UL-12 | seam limits for every measured ratio | 6.1 |
+| UL-22 | ten questions from Dev Lead and Master, a to j | a 6.1, 7.1; b, c 1.3, 7; d, e 1.6; f 4.3, 7.2; g 1.4; h 4.5; i 4.7; j 7.1 |
+
+Also new since the first edition: standalone links (4.4), the one-row checkbox (4.5), and the
+first statements of the hero script as literal code (6.3). Measurements for the amendments were
+taken on 2026-12-17 with the same tools; the evidence list is in section 8.
+
 ## 0. Direction
 
 From `/design-consultation`, run with the closed decisions as constraints.
@@ -111,13 +134,16 @@ All spacing is space **above**, in whole rows, set by the flow rule. No element 
 | Between | Blank rows |
 |---|---|
 | top of page and nav; last element and bottom of page | 1 (`body` padding) |
+| the last block of `main` and the footer's rule | 1, on every page (UL-22 b) |
+| the footer's rule and its line | 0 (UL-22 c) |
 | any two blocks | 1 |
 | anything and a following `h1`, `h2`, `h3` or `section` | 2 |
 | `h3` or `h4` and the block after it | 0 |
 | rows inside a box, above and below its content | 0 (the border row is the padding) |
 | list items | 0 |
 
-`body`, `main`, each `section`, `.box-in`, `blockquote` and the footer are flow containers.
+`body`, `main`, each `section`, `.box-in` and `blockquote` are flow containers. The footer is not:
+its line sits directly under its rule, as a heading's rule sits under the heading.
 
 ### 1.4 Tokens
 
@@ -143,7 +169,9 @@ All spacing is space **above**, in whole rows, set by the flow rule. No element 
 }
 ```
 
-Plus the six run tokens in 1.5. There are no other design tokens.
+Plus the six run tokens in 1.5. There are no other design tokens. `--ease-out` and `--ease-in`
+are used by the page transition (5.1) and the scroll reveal (5.5); the reference stylesheet now
+defines them and uses them there (UL-22 g).
 
 ### 1.5 Borders
 
@@ -217,65 +245,113 @@ oversized text overflows up and to the left, where it is clipped.
 
 ### 1.6 Images and media
 
-An image is as wide as its container and its box is rounded **up** to whole rows. The image keeps
-its aspect ratio, pinned top left; the spare space, less than one row, is below it.
+An image is as wide as its container, **but never wider than its own pixels and never taller
+than 30 rows**. Its width is a whole number of cells and its box is rounded **up** to whole rows.
+The image keeps its aspect ratio, pinned top left; the spare space, less than one row, is below it.
 
 ```css
 .media { container-type: inline-size; }
-.media > img { display: block; width: 100%; height: auto; }                 /* fallback */
+.media > img, .media > a > img { display: block; max-width: 100%; height: auto; color: var(--dim); }   /* fallback */
 @supports (height: round(up, 1px, 1px)) {
-  .media > img { height: round(up, calc(100cqi / var(--ar)), var(--lh));
-                 object-fit: contain; object-position: left top; }
+  .media > img, .media > a > img {
+    --iw: min(100cqi, round(down, calc(var(--w, 100000) * 1px), 1ch), round(down, calc(30 * var(--lh) * var(--ar)), 1ch));
+    width: var(--iw); max-width: none; height: round(up, calc(var(--iw) / var(--ar)), var(--lh));
+    object-fit: contain; object-position: left top;
+  }
 }
+.media > a { display: block; width: fit-content; }
+.media > a:hover, .media > a:focus-visible, .media > a:active { background: none; }
 ```
 
-- Markup: `<figure class="media" style="--ar: calc(640 / 370)"><img width="640" height="370" ...></figure>`.
-  `--ar` is intrinsic width over height, written by the component from the image's own size.
-- A 640 x 370 image in the 80-column layout gets an 800 x 484px box (22 rows).
+- Markup: `<figure class="media" style="--ar: calc(640 / 370); --w: 640"><img width="640" height="370" ...></figure>`.
+  `--ar` is intrinsic width over height and **`--w` is the intrinsic width in px, without a
+  unit**. The component writes both from the image's own size.
+- **Small and portrait images (UL-22 e).** The first edition drew every image the full width of
+  the column, so a 300 x 400 image became 800 x 1067px. That was not intended. `--iw` is the
+  smallest of three widths: the column; the image's own width, rounded down to whole cells; and
+  the width at which it is 30 rows (660px) tall, rounded down to whole cells.
+
+| Image | At 80 columns | At 34 columns | At 30 columns |
+|---|---|---|---|
+| 640 x 370 | 640 x 374px (17 rows) | 340 x 198px (9 rows) | 300 x 176px (8 rows) |
+| 300 x 400 | 300 x 418px (19 rows) | 300 x 418px | 300 x 418px |
+| 1200 x 1600 | 490 x 660px (30 rows, the cap) | 340 x 462px (21 rows) | 300 x 418px (19 rows) |
+
+  Measured in Chromium and Firefox; every figure is whole rows tall. The image is at the left
+  of the column; the figure itself is still the column's full width.
+- **A linked image (UL-22 d):** the link goes inside the figure,
+  `<figure class="media" ...><a href="…"><img ...></a></figure>`, as Dev Lead built it. The link
+  is a block as wide as the image and shows no hover fill; with keyboard focus it shows the
+  link outline (4.4) around the image.
 - `video`, `iframe` and `canvas` use the same rule.
 - A `figcaption` is `--dim` text one row below (normal flow spacing).
-- Markdown images need this wrapper and `--ar`; the scaffold's default markup has neither.
+- Markdown images need this wrapper, `--ar` and `--w`; the scaffold's default markup has none.
+- **An image that fails to load** keeps its box, because the size comes from `--ar` and `--w`
+  and not from the file, and shows its `alt` text in `--dim`. The build fails on an image it
+  cannot read, so this state means a file went missing after the build.
 
 ### 1.7 Grid overlay and audit
 
-The styleguide's overlay is a pseudo-element on `body`, one line per cell edge:
+The overlay is a pseudo-element on `body`, one line per cell edge. **One rule, two ways in:**
 
 ```css
 body { position: relative; }
-body.show-grid::after {
+body:is(.show-grid, :has(#grid:checked))::after {
   content: ""; position: absolute; inset: 0; z-index: 10; pointer-events: none;
   background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
                     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 1ch var(--lh);
 }
+@supports not selector(:has(*)) { .check.needs-has { display: none; } }
 ```
 
-The toggle is a one-row button (4.5), `[ ] grid overlay` / `[x] grid overlay`, that sets the class.
+- **`body.show-grid` is the hook for scripts.** The rule is in the global stylesheet, so the
+  screenshot tool can turn the overlay on by class on every route.
+- **`#grid` is a real checkbox** on the styleguide, so the toggle works with JavaScript off. It
+  is the one-row checkbox of 4.5, drawn `[ ] grid overlay` / `[x] grid overlay`:
+  `<label class="check needs-has"><input class="vh" type="checkbox" id="grid"><span>grid overlay</span></label>`.
+  No script is attached to it and its state is not stored: a reload clears it.
+- **Why `:is()`.** Written as the list `body.show-grid::after, body:has(#grid:checked)::after`, the
+  whole rule is dropped by a browser that does not know `:has()`, class included. `:is()` takes a
+  forgiving list and drops only the part it does not know.
+- **Fallback where `:has()` is missing** (before Chrome 105, Firefox 121, Safari 15.4): the
+  checkbox could not do anything, so the `@supports` line hides it. The class still works.
 
 `tools/shots.mjs` also audits the grid: every block-level box must start on a whole column and row
-and be a whole number of rows tall. Result for the prototype: **144 boxes, 0 off grid**, at 320,
-360, 768 and 1440px in Chromium and at 360 and 1440px in Firefox; and 145 boxes, 0 off grid,
-with the skip link focused at 360 and 1440px.
+and be a whole number of rows tall. Result for the prototype: **188 boxes, 0 off grid**, at 320,
+360, 768 and 1440px in Chromium; 187 boxes, 0 off grid, at 360 and 1440px in Firefox (which
+counts a `button` drawn inline as inline, and so skips it); and 189 boxes, 0 off grid, with the
+skip link focused at 360 and 1440px. The tool exits 1 if any box is off the grid.
 
 The audit skips elements that are clipped to nothing: `.vh` and its descendants, and
 `.skip-link:not(:focus)` (4.12). It also skips inline boxes, `tr`, `thead`, `tbody` and `img`,
 and allows a pressed button (`.btn:active`) to sit 1px low. Dev Lead's port should have the same
-exemptions and no others.
+exemptions and no others. With motion on, the audit is taken once every animation has finished:
+a section waiting to be revealed (5.5) sits exactly one row low, which is on the grid.
 
 ### 1.8 Newer CSS the design relies on
 
-Support read from MDN browser-compat-data on 2026-12-16.
+Support read from MDN browser-compat-data: 2026-12-16, and version 8.1.14 on 2026-12-17 for the
+rows added in Phase 2.
 
 | Feature | Used for | Chrome | Firefox | Safari | Without it |
 |---|---|---|---|---|---|
 | `round()` | column width, image height | 125 | 118 | 15.4 | `@supports` fallbacks in 1.2 and 1.6: the column may end on a part character, an image may end between rows. Nothing overlaps. |
 | `cqi` units, `container-type` | image height | 105 | 110 | 16 | same fallback as `round()` |
 | `content` alt text (`/ ""`) | hiding borders from screen readers | 77 | 128 | 17.4 | first `content` line applies; a screen reader may read border characters |
-| `@media (scripting: enabled)` | hiding the wordmark until it assembles (6.2) | 120 | 113 | 17 | the finished wordmark shows for a moment before it assembles |
-| `ch` unit, `text-shadow` | everything; seam guard (6.1) | all | all | all | none needed |
+| `@media (scripting: enabled)` | hiding the wordmark for the moment before the hero script takes it over (6.2) | 120 | 113 | 17 | the wordmark is never hidden; the script still writes its first frame before the first paint |
+| `:has()` | the grid overlay checkbox (1.7) | 105 | 121 | 15.4 | the checkbox is not shown; the class still turns the overlay on |
+| `animation-timeline: scroll()` | the arrow on a table that scrolls sideways (4.7) | 115 | 159 | 26 | no arrow; the table scrolls all the same |
+| `forced-color-adjust` | keeping the seam guard in forced colours (3.4) | 89 | 113 | no | Safari has no forced-colours mode, so there is nothing to keep |
+| `ch` unit, `text-shadow`, `position: sticky`, `IntersectionObserver` | everything; seam guard (6.1); table arrow (4.7); scroll reveals (5.5) | all | all | all | none needed |
 
-Motion features are in section 5. Not used, on purpose: the `lh` unit (Chrome 109, Firefox 120,
-Safari 16.4). `var(--lh)` does the same job everywhere and keeps one source for the row height.
+Motion features are in section 5. Not used, on purpose:
+- the `lh` unit (Chrome 109, Firefox 120, Safari 16.4). `var(--lh)` does the same job everywhere
+  and keeps one source for the row height.
+- `animation-timeline: view()` for scroll reveals. It ties the animation to the scroll position,
+  so a section at the fold rests half revealed (5.5).
+- `animation-trigger`, which would start a timed animation on scroll in CSS alone: Chrome 146
+  only. Scroll reveals use a 0.3 KB script to start a CSS animation instead (5.5).
 
 ## 2. Font
 
@@ -325,27 +401,44 @@ reports the worst step minus the typical step: 0 is a perfect join, 255 a line c
 | Run | Gap in vertical lines | Gap in horizontal lines | Cell |
 |---|---|---|---|
 | Chromium 160, 1x | 0 | 0 | 10 x 22 |
+| Chromium 160, 1.25x | 0 | 50 | 10 x 22 |
 | Chromium 160, 1.5x | 0 | 0 | 10 x 22 |
+| Chromium 160, 1.75x | 0 | 13 | 10 x 22 |
 | Chromium 160, 2x | 0 | 0 | 10 x 22 |
+| Chromium 160, 2.625x, 2.75x, 3x, 3.5x | 0 | 0 | 10 x 22 |
 | Firefox 162, 1x | 19 | 13 | 10 x 22 |
-| Firefox 162, 1.5x | 0 | 0 | 10 x 22 |
-| Firefox 162, 2x | 0 | 0 | 10 x 22 |
+| Firefox 162, 1.25x | 0 | 3 | 10 x 22 |
+| Firefox 162, 1.5x, 1.75x, 2x | 0 | 0 | 10 x 22 |
 | WebKitGTK 2.54.5, 1x | 19 | 13 | 10 x 22 |
 | WebKitGTK 2.54.5, zoom 1.5 | 0 | 0 | 10 x 22 |
 | WebKitGTK 2.54.5, zoom 2 | 0 | 0 | 10 x 22 |
 
 - **No gaps:** no line is cut in any run. **No visible overlaps:** borders are one opaque colour,
   so the overlap that makes the join cannot be seen.
+- **Limit: 64.** A line that is cut scores near 255; `analyze-joins.py` exits 1 above 64.
 - The 19 and 13 in Firefox and WebKit at 1x are a ripple of about 7 % in the darkness of the
-  1.67px-wide lines where glyphs overlap. The lines are continuous; it cannot be seen at normal size.
+  1.67px-wide lines where glyphs overlap. The 50 in Chromium at 1.25x (Windows at 125 %) is one
+  device pixel, one fifth lighter than the rest of the line, at one join in four cells. The
+  lines are continuous; neither can be seen at normal size.
+- The ratios: 1.25, 1.5 and 1.75 are Windows display scaling; 2.625, 2.75, 3 and 3.5 are common
+  phones, measured in Chromium only. The Chromium and Firefox rows at 1, 1.5 and 2 were measured
+  on 2026-12-16 and again on 2026-12-17: the screenshots are identical byte for byte.
 - **How WebKit was tested.** The WebKit here is the system WebKitGTK, driven headless. It can
   only run at a device pixel ratio of 1. Its 1.5 and 2 rows use CSS `zoom` at ratio 1, which
   produces the same glyph sizes and cell geometry in device pixels as a 1.5x or 2x screen but is
   not the same code path. Chromium and Firefox rows are real device pixel ratios.
-- **Not tested:** Safari on macOS or iOS (Apple's text rasteriser). UI Lead checks it in Phase 2.
+- **Not tested here, and who checks it.** Safari on macOS and iOS uses Apple's text rasteriser,
+  which does not run on the test machine.
+  - **The owner checks the live site in Safari on an iPhone or a Mac**, at the hero checkpoint and
+    again at the end (owner decision Q9), against four points: the wordmark is solid with no
+    hairlines; box borders meet at every corner; nothing jumps when the font loads; moving
+    between pages is smooth or plainly instant.
+  - **The cross-platform workflow** runs this join and seam test in WebKit on GitHub's macOS
+    machine and in Chromium at 1, 1.25 and 1.5x on its Windows machine (owner decision Q10).
 - Raw numbers: `docs/design/screenshots/font-test.results.txt`. Screenshots:
-  `font-test.chromium.{1,1.5,2}x.png`, `font-test.firefox.{1,1.5,2}x.png` and
-  `font-test.webkit.*.png` (one per test block), all in `docs/design/screenshots/`.
+  `font-test.chromium.{1,1.25,1.5,1.75,2,2.625,2.75,3,3.5}x.png`,
+  `font-test.firefox.{1,1.25,1.5,1.75,2}x.png` and `font-test.webkit.*.png` (one per test block,
+  from 2026-12-16), all in `docs/design/screenshots/`.
 
 Block art (the wordmark) has its own test and treatment in 6.1.
 
@@ -382,14 +475,21 @@ re-wraps and no box moves.
 - **Measured** in Chromium and Firefox with DejaVu Sans Mono and Liberation Mono: cell 10.000px,
   page height identical, first baseline identical (17px from the top of the row) before and
   after the swap.
-- **Not measured:** Menlo and Consolas are not installed on the test machine. Their values come
-  from the fonts' published advance widths. Check both in Phase 2.
+- **Not measured here, and who measures it.** Menlo and Consolas are not installed on the test
+  machine; their values come from the fonts' published advance widths. The cross-platform
+  workflow (owner decision Q10) does a run with the web font blocked on GitHub's macOS machine,
+  which has Menlo, and on its Windows machine, which has Consolas, and measures the same three
+  things: cell, page height, first baseline. If either differs from 10 x 22 px, only the numbers
+  in the table above change.
 - Safari applies `size-adjust` (17+) but not the three override descriptors (preview only). The
   line-height is fixed, so no box moves; text may sit about 1px higher or lower until the swap.
 - The last entry, plain `monospace`, is unadjusted. It is reached only where none of the named
   fonts exist.
-- If the Astro Fonts API cannot emit these descriptors or would rewrite the font file, write
-  the `@font-face` rules by hand.
+- **The site uses these `@font-face` rules as hand-written CSS, exactly as given here and at the
+  top of `prototypes/proto.css`. Astro's Fonts API is not used** (owner decision Q8; T6): it cannot
+  produce the measured fallback faces. The preload `href` is the same URL the first rule uses.
+- Block art does not wait for the web font (6.4). In the fallback font the wordmark has the same
+  shape in the same cells and is solid; checked with DejaVu Sans Mono and the web font blocked.
 
 ### 2.5 Emphasis
 
@@ -423,13 +523,18 @@ Coral against the surrounding `--fg` text is 1.99:1, below the 3:1 a colour-only
 ### 3.3 Where the accent may appear
 
 Only here:
-1. Link text and its underline, in running text (4.4).
-2. The link hover fill (4.4).
+1. Link text and its underline, for a link inside a sentence (4.4). Standalone links are `--fg`.
+2. The hover fill of a link inside a sentence (4.4).
 3. The focus-visible indicator of any control: its fill, its ring, or its frame (4.3 to 4.5).
 4. The brackets around the current page in the nav (4.3).
 5. The cursor block `█` on the typewriter line (5.2, 5.3).
 
 Nowhere else: not headings, borders, the hero, code, buttons at rest, or the favicon.
+
+**On the home page at rest, exactly one element carries the accent: the cursor block after the
+tagline.** The home page has no current nav item, and its links are buttons and standalone links,
+which are `--fg`. For that to stay true, home page copy puts no link inside a sentence: a link
+there gets a line to itself, as a standalone link.
 
 ### 3.4 One theme
 
@@ -440,7 +545,13 @@ preference and no `prefers-color-scheme` query.
   form controls, scrollbars and the first paint are dark.
 - `html { background: var(--bg); color: var(--fg); }`.
 - Selection: `::selection { background: var(--fg); color: var(--bg); }`.
-- Forced colours: nothing to do. Every border is text, so it takes the system text colour.
+- **Forced colours.** Every border is text, so it takes the system text colour with no rule.
+  Block art needs one rule: forced colours remove `text-shadow`, and with it the seam guard
+  (6.1). So the art opts out and takes the system text colour itself:
+  `@media (forced-colors: active) { .art { forced-color-adjust: none; color: CanvasText; } }`.
+  Measured: without the rule `text-shadow` computes to `none` in Chromium and Firefox; with it
+  the shadows are kept and the seam test reads 0 in Chromium at 1, 1.25, 1.5, 1.75 and 2x with
+  forced colours on.
 - Print is out of scope for the first pass.
 
 ## 4. Component inventory
@@ -518,10 +629,32 @@ Regular weight, uppercase, dim.
 - Technique: 1.5, unknown height. `padding: var(--lh) 2ch`.
 - Title (optional): `.box-title`, bold, `position: absolute; top: 0; left: 2ch; padding: 0 1ch;
   background: var(--bg)`, so it covers part of the top run. It is real text (a heading or a
-  `figcaption`), `white-space: nowrap; overflow: hidden; max-width: calc(100% - 4ch)`.
+  `figcaption`), `white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: calc(100% - 4ch)`.
 - A box is always the full width of its container. Boxes do not nest.
 - States: a box is not interactive and has one state. A box that is one link is not part of the
   system; put a link inside it.
+- **A box may hold one link, as its last row:** a standalone link (4.4) after one blank row. A
+  project box on the home page (7.1) has it when the project has a page to go to.
+
+```text
+┌─ Project one ────────────────────────────────────────────────────────────────┐
+│ One line on what it is and why it exists.                                    │
+│                                                                              │
+│ Project page →                                                               │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **A title longer than its box** is cut to the box's width less 4 cells and ends in `…`
+  (`text-overflow: ellipsis` on `.box-title`). At 30 columns that is 23 characters and the
+  ellipsis. The full title is still in the markup.
+
+```text
+┌─ A box title that is lon… ─┐
+│ The title is cut to fit,   │
+│ with an ellipsis.          │
+└────────────────────────────┘
+```
 
 **At 360px (34 columns):**
 
@@ -609,20 +742,42 @@ States of one item:
 | current page | `aria-current="page"`; label bold; the two padding cells become `[` and `]` in `--accent`, weight 400. Width does not change. On hover or focus the brackets take the text colour. |
 | disabled | not used |
 
-The nav bar has `view-transition-name: site-nav` (5.1).
+The nav bar has `view-transition-name: site-nav` and does not animate during a page transition
+(5.1). On touch screens each link takes taps over a taller, invisible area (4.11).
+
+**In the styleguide (UL-22 f): no second `.nav`.** A second bar would put `site-nav` on two
+elements and stop page transitions. The styleguide's Nav bar section shows the five item states
+as single specimens in an element that is not `.nav`, and a table of the three forms with their
+column ranges and row counts. The bar at the top of the page is the live specimen of the form
+for the current width. This is what Dev Lead built.
 
 ### 4.4 Links
 
-| State | Rendering |
-|---|---|
-| default | `--accent` text; underline 1px, `text-underline-offset: 3px`, `text-decoration-skip-ink: none` |
-| visited | same as default |
-| hover | fill `--accent`, text `--bg`, no underline |
-| focus-visible | as hover, plus `outline: 2px solid var(--accent); outline-offset: 2px` |
-| active | fill `--fg`, text `--bg` |
-| current page | only in the nav (4.3) |
-| disabled | not used; a link that goes nowhere is plain text |
+There are two kinds. A **link inside a sentence** is coral. A **standalone link** is a link that
+is a whole line or a whole list row, and is the colour of text.
 
+| State | Link inside a sentence | Standalone link |
+|---|---|---|
+| default | `--accent` text; underline 1px, `text-underline-offset: 3px`, `text-decoration-skip-ink: none` | `--fg` text; the same underline |
+| visited | same as default | same as default |
+| hover | fill `--accent`, text `--bg`, no underline | fill `--fg`, text `--bg`, no underline |
+| focus-visible | as hover, plus `outline: 2px solid var(--accent); outline-offset: 2px` | fill `--accent`, text `--bg`, no underline, the same outline |
+| active | fill `--fg`, text `--bg` | fill `--dim`, text `--bg` |
+| current page | only in the nav (4.3) | |
+| disabled | not used; a link that goes nowhere is plain text | |
+
+```text
+a link in a sentence     All posts →     ← All posts     Project page →
+(coral, underlined)      (text colour, underlined: standalone)
+```
+
+- **Standalone links are:** post titles in a post list (7.1), `All posts →` and `All projects →`
+  on the home page, `← All posts` under a post (7.4), and the link row of a box (4.2). Class
+  `solo`; a link inside `ul.posts` is standalone without the class.
+- **Arrows** mark direction: `←` before the label goes back or up a level, `→` after it goes on.
+  Nav links and buttons carry no arrow.
+- **External links are not marked** and open in the same tab: no icon, no `target`. (`↗` is not
+  in the font subset.)
 - A link's fill covers only its own cells. A link that wraps fills each row's run of cells.
 - The outline is the one place a line is drawn off the grid; it is paint only and moves nothing.
 - **At 360px:** the same.
@@ -656,9 +811,24 @@ Left: default, and the frame of hover, focus-visible and active. Right: disabled
   or stretch.
 - Two buttons side by side are 2ch apart; stacked, they are 1 row apart.
 
-**One-row button**, for dense places (the grid overlay toggle, small actions): the label between
-brackets, `[ copy ]`. Brackets are `--dim` generated content, `"[ "` and `" ]"`. Hover: fill
-`--fg`, text and brackets `--bg`. Focus-visible: fill `--accent`. Disabled: all `--faint`.
+**One-row button**, for small actions in dense places: the label between brackets, `[ copy ]`.
+Brackets are `--dim` generated content, `"[ "` and `" ]"`. Hover: fill `--fg`, text and brackets
+`--bg`. Focus-visible: fill `--accent`. Disabled: text and brackets `--faint`,
+`cursor: not-allowed`, no hover fill (UL-22 h; the reference stylesheet now has the rule).
+
+**One-row checkbox**, for a setting that is on or off (the grid overlay, 1.7):
+
+```text
+[ ] grid overlay    [x] grid overlay
+```
+
+- Markup: `<label class="check"><input class="vh" type="checkbox"><span>grid overlay</span></label>`.
+  The input is a real checkbox, visually hidden; the label is the target.
+- The box is generated content at the start of the `span`: `"[ ] "`, or `"[x] "` when the input
+  is checked, in `--dim`, four cells with its space. The label text is `--fg`.
+- Hover: fill `--fg` across box and label, text `--bg`. Focus-visible on the input: fill
+  `--accent`, text `--bg`. No disabled state in the first pass.
+- It works without script: the state is the input's own.
 
 **At 360px:** the same.
 
@@ -721,6 +891,47 @@ Box        two elements, four pieces   any
   none }`), `tabindex="0"`, `role="region"`, an `aria-label`, and the link focus outline. The
   scrollbar is hidden because a classic scrollbar is not a whole row tall. Markdown tables need
   this wrapper added at build time.
+- **The region's `aria-label` (UL-22 i)** is the word `Table`, a colon, and the column headings
+  joined by commas: `aria-label="Table: Component, Border, Rows"`. A table with no head row is
+  just `Table`. This is what Dev Lead built.
+- **What signals that a table scrolls sideways: a `→` in `--dim` in the last visible cell of the
+  head row**, for as long as there is more to the right. It goes when the table has been scrolled
+  to its end, and it never shows on a table that fits.
+
+```text
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Component  Border                →
+──────────────────────────────────
+Nav bar    one element, two pieces
+Button     one element, two pieces
+Box        two elements, four piec
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+```css
+.scroll-x { display: grid; overflow-x: auto; scrollbar-width: none; }
+.scroll-x > table { grid-area: 1 / 1; justify-self: start; }
+.scroll-x::after {
+  content: "→"; grid-area: 1 / 1; justify-self: end; align-self: start; position: sticky; right: 0;
+  width: 1ch; height: var(--lh); margin-top: var(--lh);
+  background: var(--bg); color: var(--dim); pointer-events: none; opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-x::after { animation: more-right linear both; animation-timeline: scroll(nearest inline); }
+}
+@keyframes more-right { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+```
+
+  - The wrapper is a grid of one cell so that the arrow can share the cell with the table and
+    stick to the right edge of what is visible. `justify-self: start` keeps the table at the
+    width of its content.
+  - A scroll timeline is inactive while nothing overflows. That is what keeps the arrow hidden
+    on a table that fits: the animation has no effect and the `opacity: 0` stands.
+  - It is a state, not motion, so it is outside the reduced-motion query. Add the empty alt text
+    to the `content`, as in 1.5.
+  - Without scroll timelines (1.8) there is no arrow. Measured in Chromium and Firefox at 320,
+    360 and 1440px: opacity 1 at the start and part way, 0 at the end, 0 on a table that fits
+    (`rest-test.results.txt`, `table-arrow.{chromium,firefox}.png`).
 
 ### 4.8 Code
 
@@ -752,6 +963,9 @@ with `display: block`).
 
 - The title is optional: `data-title` on the `pre` (file name, else the language), drawn by
   the first piece: `content: "┌─ " attr(data-title) " " var(--run-h) "\A" var(--run-v)`.
+- **A `data-title` is at most 24 characters.** The component cuts a longer one to 23 characters
+  and `…` at build time. Generated content cannot take an ellipsis, and 24 is what leaves a
+  space and one `─` before the corner at 30 columns.
 - **Long lines wrap**: `white-space: pre-wrap; overflow-wrap: anywhere`. Nothing on the site
   scrolls sideways by default.
 - Opt-out for diagrams and ASCII art: class `nowrap` gives `white-space: pre`, and the inner
@@ -842,7 +1056,9 @@ How each case meets them:
 | home link | 130 x 22px | rule 1: the divider row lies between it and the links |
 | three-row button | at least 50 x 66px | size |
 | one-row button, such as `[ copy ]` or `[x] grid overlay` | at least 50 x 22px (the brackets are part of it) | rules 1 and 2: it never sits directly above or below another target |
-| a short link by itself, such as `← All posts` | at least 30 x 22px | rules 1 and 2: its label is at least 3 characters and it has a blank row above and below (normal flow spacing) |
+| a standalone link by itself, such as `← All posts` or `All posts →` | at least 30 x 22px | rules 1 and 2: its label is at least 3 characters and it has a blank row above and below (normal flow spacing) |
+| the link row of a box (4.2) | at least 30 x 22px | rule 1: a blank row above it, the border row below it |
+| one-row checkbox, `[ ] grid overlay` | 160 x 22px | rules 1 and 2: the whole label is the target |
 | post list titles (7.1) | 22px tall, or 44px when wrapped | rule 1: posts are one blank row apart |
 | links in running text | 22px tall | exempt (inline) |
 | skip link (4.12) | 170 x 22px | rule 1: it is in row 0; row 1 is the nav's border |
@@ -852,11 +1068,34 @@ post list has). A bracketed control is never narrower than `[x]` (3 cells) and s
 label inside the target, as `[x] grid overlay` does.
 
 **Measured** with axe-core 4.14.1, the engine behind Lighthouse's audit, on the prototype at
-320, 360, 768 and 1440px: 26 targets, 0 `target-size` failures, and 0 violations of any other
-axe rule (`docs/design/screenshots/axe.results.txt`, tool `tools/axe-targets.mjs`). As a control,
-with the blank row removed at 320px the same run fails on `about` and `contact` with a spacing
-of 22 against the required 24. Lighthouse itself was not run on the prototype; Dev Lead's
-`npm run lighthouse` is the check on the site.
+320, 360, 768 and 1440px: 38 targets, 0 `target-size` failures, and 0 violations of any other
+axe rule (`docs/design/screenshots/axe.results.txt`, tool `tools/axe-targets.mjs`, which exits 1
+on a violation). As a control on 2026-12-16, with the blank row removed at 320px the same run
+failed on `about` and `contact` with a spacing of 22 against the required 24. Lighthouse itself
+was not run on the prototype; Dev Lead's `npm run lighthouse` is the check on the site.
+
+**Nav links have a larger, invisible hit area on touch screens.** The rules above pass the
+audit; this makes the links easier to hit.
+
+```css
+@media (pointer: coarse) {
+  .nav a { position: relative; }
+  .nav a:not([aria-current="page"])::after { content: ""; position: absolute; inset: calc(var(--lh) / -2) 0; }
+}
+```
+
+- Each link, the home link included, takes taps half a row (11px) above and below itself: 44px
+  tall in all, the size Apple's guidelines ask for.
+- The extra area lies in rows that hold no other target: the border rows, the divider row, and
+  the blank row between wrapped link rows. Two neighbours' areas meet in the middle of the row
+  between them and do not overlap.
+- Nothing visible changes and nothing moves. The audit numbers above are unchanged, because
+  axe measures the link's own box.
+- The current page's link is left out: its two pseudo-elements draw the brackets, and it needs
+  no bigger target.
+- Only for `pointer: coarse`, so with a mouse the hover fill still starts at the label's own row.
+- Measured in Chromium with a touch screen emulated, at 320, 360 and 1440px: every link is 22px
+  tall, takes a tap 10px above and 10px below, and not 12px away (`rest-test.results.txt`).
 
 ### 4.12 Skip link
 
@@ -885,36 +1124,51 @@ clipped to nothing until it has focus:
 Easing tokens: `--ease-out: cubic-bezier(0, 0, 0.2, 1)` and `--ease-in: cubic-bezier(0.4, 0, 1, 1)`.
 Every animation is inside `@media (prefers-reduced-motion: no-preference)`. With reduced motion
 nothing below runs and every element is in its end state from the first paint (T4). Only
-`transform` and `opacity` are animated (T3). Support is from MDN browser-compat-data, 2026-12-16.
+`transform` and `opacity` are animated (T3). Support is from MDN browser-compat-data, 2026-12-16
+and 2026-12-17.
 
 | | 5.1 Page transition | 5.2 Typewriter | 5.3 Cursor | 5.4 Scramble | 5.5 Scroll reveal |
 |---|---|---|---|---|---|
-| Trigger | navigation between pages | page load, once | end of the typewriter | pointer enters a nav link, the home link or a button | a section enters the viewport |
-| Duration | old page 120ms; new page 240ms after a 60ms delay | 40ms x `n` characters, after a 400ms delay | 1000ms per blink, 4 blinks, then on | 240ms: 3 steps of 80ms | tied to scroll, over the first 45 % of the element's entry |
-| Easing | old `cubic-bezier(0.4, 0, 1, 1)`; new `cubic-bezier(0, 0, 0.2, 1)` | `steps(n, end)` | `steps(1, end)` | `steps(1, end)` | `linear` on the scroll timeline |
+| Trigger | navigation between pages | first paint of the home page, once per session (5.6) | end of the typewriter | pointer enters a nav link, the home link or a button | a section that started below the viewport first enters it |
+| Duration | old page 120ms; new page 240ms after a 60ms delay; the nav does not animate | 1/30 s x `n` characters, no delay: 967ms for 29 | 1000ms per blink, 4 blinks, then on | 240ms: 3 steps of 80ms | 240ms |
+| Easing | old `--ease-in`; new `--ease-out` | `steps(n, end)` | `steps(1, end)` | `steps(1, end)` | `--ease-out` |
 | Properties | `opacity`; new page also `transform: translateY(8px)` to 0 | `transform: translateX` of a cover | `opacity` | `opacity` of three stacked strings | `opacity` 0 to 1, `transform: translateY(var(--lh))` to 0 |
 | Reduced motion | instant navigation | text shown at once, no cover | solid block, no blink | none | none; content visible |
-| CSS only | yes | yes | yes | yes | yes |
-| Support | `@view-transition`: Chrome 126, Firefox 162, Safari 18.2 | all | all | all | `animation-timeline: view()`: Chrome 115, Firefox 159, Safari 26 |
-| Without support | plain navigation (T1) | | | on touch: none (`hover: hover` only) | content simply visible (`@supports`) |
+| CSS only | yes | yes | yes | yes | the animation is CSS; a 0.3 KB script starts it |
+| Support | `@view-transition`: Chrome 126, Firefox 162, Safari 18.2 | all | all | all | all (`IntersectionObserver`) |
+| Without support, or without script | plain navigation (T1) | | | on touch: none (`hover: hover` only) | content simply visible |
+
+The first second of the home page has a budget: 5.7.
 
 ### 5.1 Page transitions
 
 ```css
 @view-transition { navigation: auto; }
 .nav { view-transition-name: site-nav; }
+::view-transition-group(site-nav), ::view-transition-old(site-nav), ::view-transition-new(site-nav) { animation: none; }
+::view-transition-old(site-nav) { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root) { animation: vt-out 120ms cubic-bezier(0.4, 0, 1, 1) both; }
-  ::view-transition-new(root) { animation: vt-in 240ms cubic-bezier(0, 0, 0.2, 1) 60ms both; }
+  ::view-transition-old(root) { animation: vt-out 120ms var(--ease-in) both; }
+  ::view-transition-new(root) { animation: vt-in 240ms var(--ease-out) 60ms both; }
 }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in  { from { opacity: 0; transform: translateY(8px); } }
 ```
 
-The nav bar has its own transition name, so it holds still while the page under it changes.
-Astro prefetch stays on; there is no client router. Cross-document transitions do not run
-between `file://` pages, so the prototype cannot show this one.
+- **The nav does not animate.** It has its own transition name, which lifts it out of the page's
+  fade. Its group and both of its images have `animation: none`, and the old image is not
+  displayed, so the new bar, with the brackets on the new current page, is there from the first
+  frame of the transition. Like every other state change on the site it is instant.
+- Exactly one element on a page carries `view-transition-name: site-nav`, whatever the nav form.
+- The new page is drawn live while it fades in, so on a first visit to the home page the intro
+  (5.2, 6.4) runs under the fade and is not cut short by it.
+- Astro prefetch stays on; there is no client router.
+- **Measured** between two pages of the prototype in Chromium and Firefox: the transition ran
+  and finished, the page's old and new images ran `vt-out` and `vt-in`, and no animation
+  existed on any `site-nav` pseudo-element. With reduced motion no transition ran
+  (`intro-test.results.txt`). Cross-document transitions do not run between `file://` pages, so
+  the tool serves the prototype over http; opened from disk the prototype cannot show this one.
 
 ### 5.2 Typewriter (the T3 answer)
 
@@ -926,24 +1180,32 @@ and steps off to the right, one cell per step. Only the cover's `transform` anim
               overflow: hidden; white-space: nowrap; }
 .typewriter::after {
   content: "█"; position: absolute; inset: 0; background: var(--bg); color: var(--accent);
-  animation: tw-cover calc(var(--n) * 40ms) steps(var(--n), end) 400ms both;
+  animation: tw-cover calc(var(--n) * 1s / 30) steps(var(--n), end) both;
 }
 @keyframes tw-cover { from { transform: translateX(0); } to { transform: translateX(100%); } }
 ```
 
 ```text
-t=0      █
-t=3      Per█
-t=14     Personal site,█
-t=29     Personal site, set on a grid.█
+0ms      █
+100ms    Per█
+467ms    Personal site,█
+967ms    Personal site, set on a grid.█
 ```
 
+- **One character every 1/30 of a second, from the first paint, with no delay.** 1/30 s is two
+  frames on a 60 Hz screen and four at 120 Hz, so every character lands on a frame and the pace
+  is even on both. The longest line the layout allows, 29 characters, takes 967ms. (Was 40ms a
+  character after a 400ms wait: 1560ms.) The budget is in 5.7.
 - `--n` is the number of characters, set inline on the paragraph: `<p style="--n: 29">`.
 - The cover's own content is a `█` at its left edge, so the cursor rides the reveal.
 - One line only, on a plain `--bg` background. With its cursor it must fit 30 columns, so the
   text is at most 29 characters. The home page tagline is the only use in the first pass.
 - The text is real text from the start: readable by screen readers, selectable, and complete
   with CSS off. There is no layout change at any point.
+- It starts with the wordmark's assemble (6.4) and outlasts it by about a quarter of a second:
+  both run left to right, the wordmark settles first, and the last characters of the line and
+  then the cursor's blink are the closing beat.
+- It plays once per session (5.6).
 
 ### 5.3 Blinking cursor
 
@@ -952,15 +1214,16 @@ A `<span class="cursor" aria-hidden="true">█</span>` straight after the typewr
 
 ```css
 .typewriter + .cursor {
-  animation: tw-show 1ms linear calc(400ms + var(--n) * 40ms) both,
-             blink 1000ms steps(1, end) calc(400ms + var(--n) * 40ms) 4;
+  animation: tw-show 1ms linear calc(var(--n) * 1s / 30) both,
+             blink 1000ms steps(1, end) calc(var(--n) * 1s / 30) 4;
 }
 @keyframes tw-show { from { opacity: 0; } to { opacity: 1; } }
 @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
 ```
 
-Four blinks, then solid: blinking stops inside 5 seconds, which WCAG 2.2.2 requires of anything
-that starts by itself.
+Four blinks, then solid. The blinking lasts 4 seconds and has ended 5 seconds after the first
+paint (967ms + 4000ms), inside the 5 seconds WCAG 2.2.2 allows anything that starts by itself.
+At rest the cursor is a solid coral block: the one accent on the home page (3.3).
 
 ### 5.4 Scramble on hover
 
@@ -993,20 +1256,154 @@ its own letters. On hover the copies show for 80ms each, then the label returns.
 
 ### 5.5 Scroll reveals
 
+A section that starts wholly below the viewport rises one row and fades in, once, when it first
+enters. **At rest nothing inside the viewport is ever hidden or off its row**: at load, at any
+viewport height, and wherever scrolling stops.
+
+- **Sections that are in the viewport at load are never touched**, including one that straddles
+  the fold: it is simply visible, whole.
+- A section is hidden only after the script has found it wholly below the viewport. It is
+  revealed the moment any part of it enters, and the reveal then runs on time, not on scroll
+  position, so it always finishes.
+
 ```css
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal { animation: reveal linear both; animation-timeline: view();
-              animation-range: entry 0% entry 45%; }
-  }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .reveal.is-waiting { opacity: 0; transform: translateY(var(--lh)); }
+  .reveal.is-in { animation: reveal 240ms var(--ease-out); }
 }
-@keyframes reveal { from { opacity: 0; transform: translateY(var(--lh)); } to { opacity: 1; transform: none; } }
+@keyframes reveal { from { opacity: 0; transform: translateY(var(--lh)); } }
 ```
 
-- `animation-timeline` must come after the `animation` shorthand.
+```html
+<script>
+(function () {
+  if (!("IntersectionObserver" in window) || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+  var first = true, io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var c = e.target.classList;
+      if (e.isIntersecting) { if (c.contains("is-waiting")) { c.remove("is-waiting"); c.add("is-in"); } io.unobserve(e.target); }
+      else if (first && e.boundingClientRect.top > 0) c.add("is-waiting");
+      else if (first) io.unobserve(e.target);
+    });
+    first = false;
+  });
+  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+})();
+</script>
+```
+
+- The script is inline, classic, at the end of `body`, on pages that use `.reveal`. It is 350
+  bytes gzipped as written. It only adds and removes two classes; the animation is CSS.
+- How it decides. The observer's first report covers every `.reveal`. One that intersects the
+  viewport is left alone for good. One that does not and whose top is below 0 is below the
+  viewport: it gets `is-waiting`. One above the viewport (the page was opened part way down) is
+  left alone. Later, when a waiting section intersects, `is-waiting` becomes `is-in`.
+- The observer has no margin and a threshold of 0: a section is revealed when its first pixel
+  enters, so a waiting section never has a visible part.
+- The animation has no fill mode. Its first frame equals the waiting state and when it ends the
+  section has no transform left.
+- **Why a script, when T5 prefers CSS.** The first edition tied the reveal to scroll position
+  with `animation-timeline: view()`. Any rule of that kind makes a section's look a function of
+  where it is on screen, so a section that sits at the fold rests half revealed, at load and at
+  every scroll stop. The CSS feature that starts a timed animation on scroll,
+  `animation-trigger`, is in Chrome 146 only (1.8). The script is the fallback T5 asks for, and
+  the fallback under it is plain: without script, without `IntersectionObserver`, or with
+  reduced motion, nothing is ever hidden.
 - Used on: each home page `section` after the hero, and each styleguide section. Not on blog
   prose, the nav or the footer.
-- An element rests exactly on the grid: it travels one row and stops.
+- `screen` in the media query keeps a waiting section from being hidden in print.
+- **Measured** on the prototype in Chromium and Firefox, at 360 and 1440px wide and 500, 900 and
+  1400px tall: at load every section in the viewport is at full opacity with no transform, every
+  section below is waiting; over 8 to 27 scroll stops per run each waiting section was seen
+  animating once, nothing in the viewport rested below full opacity or with a transform, and
+  none was left waiting at the bottom (`rest-test.results.txt`, tool `tools/rest-test.mjs`).
+
+### 5.6 The intro plays once per session
+
+Owner decision Q13. **The intro is the typewriter (5.2), its cursor's blink (5.3) and the
+wordmark's assemble (6.4).** It plays the first time the home page loads in a tab. Coming back
+from another page, or reloading, shows the hero at rest.
+
+A small blocking script in the `<head>` of the home page, and only there, decides:
+
+```html
+<script>
+try {
+  var s = sessionStorage, k = "wf-intro";
+  if (s.getItem(k) && !/[?&]intro=1(&|$)/.test(location.search)) document.documentElement.classList.add("no-intro");
+  s.setItem(k, "1");
+} catch (e) {}
+</script>
+```
+
+The CSS that rests the hero when the class is present, inside the same reduced-motion block
+and after the rules of 5.2 and 5.3:
+
+```css
+.no-intro .typewriter::after { animation: none; transform: translateX(100%); }   /* the cover has left */
+.no-intro .typewriter + .cursor { animation: none; }                             /* a solid block */
+```
+
+The wordmark needs no rule of its own: the selector that hides it in 6.2 excludes `.no-intro`,
+and the hero script reads the class and goes straight to rest (6.3).
+
+- **Placement:** inline, classic, in `<head>` **before any stylesheet link**, so that it never
+  waits for a stylesheet. 176 bytes gzipped as written.
+- **A session** is the browser's `sessionStorage`: one tab, until it is closed. A new tab plays
+  the intro again. The key, `wf-intro`, is this site's own, because other sites on the same
+  host share the storage.
+- **Storage blocked:** reading it throws, the `catch` leaves the class off, and the intro plays
+  on every load.
+- **JavaScript off:** the typewriter and blink are CSS and play on every load. The wordmark is
+  at rest, as always without script.
+- **Replay switch:** `?intro=1` on the home URL plays the intro whatever is stored. In
+  `astro dev` the head script is left out of the page (`import.meta.env.DEV`), so the intro plays
+  on every reload while it is being tuned.
+- A page the browser restores from its page cache on Back is shown as it was left; nothing
+  replays.
+- **Measured** on `prototypes/intro-test.html` in Chromium and Firefox: on the second visit in
+  a tab the root has `no-intro` before the first paint, the cover has `transform:
+  translateX(100%)` and no animation, the cursor is at opacity 1 with no animation, and the
+  wordmark is never hidden; `?intro=1` plays it again (`intro-test.results.txt`).
+
+### 5.7 The first second
+
+**Budget: on a first visit, the tagline is fully readable within 1000ms of first contentful
+paint, and the wordmark is at rest before it.** All three times are measured after first
+contentful paint (FCP), with motion allowed.
+
+| | What is measured | Budget | By design |
+|---|---|---|---|
+| Wordmark visible | the visible `pre.art[data-hero]` has computed `opacity: 1` and text that is not blank | 100ms | 0: the hero script writes its first frame before the first paint (6.2) |
+| Wordmark at rest | the `hero:rest` mark (6.3) | 800ms | 700ms after the script's first animation frame (6.4) |
+| Tagline readable | the cover has fully left: `startTime + endTime` of the `tw-cover` animation | 1000ms | 967ms for 29 characters (5.2) |
+
+- Where the numbers come from on a page: FCP is `performance.getEntriesByName("first-contentful-paint")`;
+  the cover is in `document.getAnimations()`; the wordmark's two times are the `hero:live` and
+  `hero:rest` marks.
+- **When the hero script is late or absent** (6.3) the first row is bounded by the failsafe
+  instead: 600ms after the hero was first styled, and the wordmark is then at rest at once.
+  The tagline's time does not depend on the script.
+- The assemble's length and the typing pace can be tuned at the owner checkpoint, but only
+  inside this budget. A slower intro means changing the budget here first.
+- **Measured** on `prototypes/intro-test.html`, which has the hero's markup, this CSS and the
+  first statements of the hero script but no assemble (`intro-test.results.txt`):
+
+| Run | Chromium 160 | Firefox 162 |
+|---|---|---|
+| wordmark visible, first visit at 1440px and at 360px | 18 and 5ms before FCP | 6ms before FCP, and at FCP |
+| tagline readable, first visit at 1440px | 958ms | 955ms |
+| tagline readable, at 360px | 961ms | 948ms |
+| tagline readable, stylesheet delayed 1500ms | 959ms | 946ms |
+| tagline readable, CPU slowed 4x | 946ms | not measured (the tool can only slow Chromium) |
+| hero script never runs: wordmark visible by the failsafe | 605ms | 600ms |
+
+  One run each; over three runs of the tool the tagline read between 928 and 961ms. The tagline reads a
+  little under 967ms because the animation starts with the frame and FCP is stamped when that
+  frame reaches the screen. With the stylesheet 1500ms late the hero script still ran before
+  the first paint and the wordmark was never hidden.
+- Not measured here: the wordmark-at-rest row, since the assemble is Dev Lead's to build; and
+  anything in WebKit.
 
 ## 6. Hero
 
@@ -1049,9 +1446,14 @@ over "Foot". Row 0 is headroom and row 4 is blank. File: `art/wordmark-narrow.tx
 | 360 to 749px | 34 to 72 | narrow | inside the column, from column 0 |
 | 750px and up | 73 to 80 | wide | inside the column, from column 0 |
 
-- Markup: both forms are in the page, each a `<pre class="art" data-hero aria-hidden="true">`;
-  CSS shows one (`display: none` on the other). After them, `<h1 class="vh">WobbbleFoot</h1>`
-  (visually hidden) and the tagline.
+- Markup: both forms are in the page, the wide one first, each a
+  `<pre class="art" data-hero aria-hidden="true">`; CSS shows one (`display: none` on the other).
+  After them, `<h1 class="vh">WobbbleFoot</h1>` (visually hidden) and the tagline.
+- **Two blank rows lie between the nav and the first inked row of the wordmark, in both forms
+  (UL-22 a).** For the wide form they are the flow space and the art's own empty first row. For
+  the narrow form they are the flow space above the hero and the flow space the narrow `pre`
+  takes as a second child. That second row is intended; the 360px wireframe in 7.1 showed one
+  row and was wrong.
 - The hero is: wordmark, one blank row, the tagline with typewriter and cursor (5.2, 5.3).
 - The wordmark is `--fg` only.
 
@@ -1072,83 +1474,192 @@ solid. Each glyph is painted again 1px away in every direction, so neighbouring 
 by 2px and no hairline can show between them or on the outline. It applies to every `.art`
 (wordmark and 404 digits). It costs nothing in layout; the art is 1px fatter on every side.
 
-Why it is needed: at 1x and 2x the rebuilt font puts every block edge on a whole device pixel
-and there are no seams even without it. At 1.5x the baseline lands on a half pixel and
-untreated blocks show a hairline between rows.
+Why it is needed: at 1x, 2x and 3x the rebuilt font puts every block edge on a whole device
+pixel and there are no seams even without it. At every other ratio a block edge lands on part
+of a pixel and untreated blocks show a hairline between cells.
 
 Test: `prototypes/font-test.html` renders a solid 24 x 4 block, both wordmarks and the 404
 digits, untreated and treated, in black on white. `tools/analyze-joins.py` builds the shape each
-piece of art should have, shrinks it by 2 device pixels, and reports the lightest pixel inside:
-0 is solid, 255 a full gap.
+piece of art should have, shrinks it by 2 device pixels on every side, and reports the lightest
+pixel inside: 0 is solid, 255 a full gap.
 
-| Run | Untreated, worst of the four | **Treated, worst of the four** |
-|---|---|---|
-| Chromium 160, 1x | 0 | **0** |
-| Chromium 160, 1.5x | 255 | **0** |
-| Chromium 160, 2x | 0 | **0** |
-| Firefox 162, 1x | 0 | **0** |
-| Firefox 162, 1.5x | 183 | **0** |
-| Firefox 162, 2x | 0 | **0** |
-| WebKitGTK 2.54.5, 1x | 0 | **0** |
-| WebKitGTK 2.54.5, zoom 1.5 | 183 | **0** |
-| WebKitGTK 2.54.5, zoom 2 | 102 | **0** |
+**Limits.** For treated art, the lightest pixel inside is:
+- **0 at every whole-number device pixel ratio;**
+- **at most 25 of 255 at every fractional ratio;**
+- **and no seam can be seen in the screenshot at 100 %.**
 
-- Proof to look at: `docs/design/screenshots/seam-proof.png` puts the untreated and treated
-  wordmark side by side for all nine runs, enlarged. Numbers: `font-test.results.txt`.
-- The WebKit rows at 1.5 and 2 are CSS zoom, not a real device pixel ratio (see 2.3). Safari on
-  Apple hardware is not tested.
-- Beyond the brief: an earlier four-shadow version was also measured at 1.25x and 1.75x in
-  Chromium and Firefox. It left faint traces there (at most 25 of 255, plus one pixel at 67 in
-  Chromium at 1.25x). The eight-shadow version was not measured at those two ratios.
-- If Phase 2 finds a seam on a real Safari, the fallback inside T2 is to draw the wordmark on a
-  `canvas` once the script runs; the `pre` stays as the first frame.
+`analyze-joins.py` enforces the two numbers and exits 1 naming the engine, ratio, art and value.
+`seam-proof.png` is the picture for the third: every run, untreated beside treated, one
+screenshot pixel to one picture pixel.
+
+| Run | Untreated, worst of the four | **Treated, worst of the four** | Limit |
+|---|---|---|---|
+| Chromium 160, 1x | 0 | **0** | 0 |
+| Chromium 160, 1.25x | 255 | **0** | 25 |
+| Chromium 160, 1.5x | 131 | **0** | 25 |
+| Chromium 160, 1.75x | 192 | **0** | 25 |
+| Chromium 160, 2x | 0 | **0** | 0 |
+| Chromium 160, 2.625x | 207 | **0** | 25 |
+| Chromium 160, 2.75x | 191 | **0** | 25 |
+| Chromium 160, 3x | 0 | **0** | 0 |
+| Chromium 160, 3.5x | 130 | **0** | 25 |
+| Firefox 162, 1x | 0 | **0** | 0 |
+| Firefox 162, 1.25x | 231 | **0** | 25 |
+| Firefox 162, 1.5x | 91 | **0** | 25 |
+| Firefox 162, 1.75x | 134 | **0** | 25 |
+| Firefox 162, 2x | 0 | **0** | 0 |
+| WebKitGTK 2.54.5, 1x | 0 | **0** | 0 |
+| WebKitGTK 2.54.5, zoom 1.5 | 91 | **0** | 25 |
+| WebKitGTK 2.54.5, zoom 2 | 102 | **0** | 0 |
+| Chromium 160, forced colours, 1x and 2x | 0 | **0** | 0 |
+| Chromium 160, forced colours, 1.25x, 1.5x, 1.75x | 255, 131, 192 | **0** | 25 |
+
+- **22 runs, 22 inside the limits, every treated value 0.** In the 100 % crops the untreated
+  wordmark shows hairlines at every fractional ratio and the treated one shows none.
+- 1.25, 1.5 and 1.75 are Windows display scaling. 2.625, 2.75, 3 and 3.5 are common phones
+  (Pixel, iPhone, Galaxy), measured in Chromium, the engine those ratios ship with on Android.
+- **The untreated column differs from the first edition of this table** (which had 255 for
+  Chromium at 1.5x and 183 for Firefox and WebKit). The tool then shrank the shape on its right
+  and bottom edges only, so at the top and left it counted the art's own antialiased outline
+  as a gap. It now shrinks all four sides. The treated column was 0 then and is 0 now. The
+  same flaw first made Chromium at 2.625x read 155 on treated art, where the art's box starts
+  on half a device pixel; corrected, it reads 0, and the 100 % crop shows no seam.
+- The WebKit rows are the screenshots of 2026-12-16, measured again with the corrected tool.
+  Their 1.5 and 2 are CSS zoom, not a real device pixel ratio (see 2.3).
+- Forced colours: see 3.4. The rule there is what keeps the last two rows at 0.
+- **Not tested here:** Safari on Apple hardware. The owner checks it on an iPhone or Mac, and
+  the cross-platform workflow runs this test in WebKit on macOS and in Chromium on Windows
+  (2.3).
+- **If either finds a seam**, it is a problem with this spec, not with the build. The remedy on
+  the table is to draw the wordmark on a `canvas` once the script runs, with the `pre` kept as
+  the first frame; that stays inside T2. UI Lead takes it to Master. It was not needed for any
+  ratio measured here, so it is not prototyped.
 
 ### 6.2 Server-rendered first frame
 
 The resting wordmark above **is** the first frame: literal text in the HTML. Its box is 6 or 9
 rows from the first paint, so nothing shifts. Without JavaScript the page is complete and still.
 
-To stop the finished wordmark flashing before it assembles, it is hidden only when scripting is
-on and motion is allowed, with no inline script:
+**The wordmark never waits on a download.** The home page carries two inline scripts and its
+first second depends on no other: the head script of 5.6 and the hero script of 6.3. (The first
+edition said "no inline script" and loaded the hero as a module.) The hero script runs while
+the page is being parsed, before the first paint, and writes the first frame of the assemble
+into the `pre` there and then. So the reader does not see the wordmark finished and then
+scrambled, and does not see a hole where it will be.
+
+One rule covers the case that should not happen, a paint that comes before the script has run:
 
 ```css
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .art[data-hero] { opacity: 0; animation: art-failsafe 1ms linear 1500ms forwards; }
-  .art[data-hero][data-live] { opacity: 1; animation: none; }
+  html:not(.no-intro) .art[data-hero]:not([data-live]) { opacity: 0; animation: art-failsafe 1ms linear 600ms forwards; }
 }
 @keyframes art-failsafe { to { opacity: 1; } }
 ```
 
-The hero script sets `data-live` on its first frame. If the script never runs, the wordmark
-appears by itself after 1.5 seconds. Browsers without the `scripting` query (1.8) skip the
-block and show the wordmark from the start. This block is specified, not prototyped: the
-prototype has no hero script.
+- Until the script marks the `pre` with `data-live`, the wordmark is hidden, so it cannot show
+  finished before it assembles.
+- **Failsafe: 600ms** (was 1500ms). If the script never runs, because it was blocked or failed
+  to parse, the wordmark appears by itself 600ms after the browser first styled it.
+- The rule does not apply, and the wordmark is simply visible, once `data-live` is set; when
+  the root has `no-intro` (5.6); with reduced motion; with scripting off; and in a browser
+  without the `scripting` query (1.8).
+- **Measured** (`intro-test.results.txt`), Chromium and Firefox: with the script in place the
+  wordmark was hidden for 0ms, also when the stylesheet arrived 1500ms late (the script ran 8
+  and 13ms before first contentful paint). With the script held back 300ms it was hidden for
+  about 280ms and the intro then played. With the script removed the failsafe showed the
+  wordmark 605 and 600ms after first contentful paint.
 
 ### 6.3 Script rules (T2)
 
-- One module, at most **2.5 KB gzipped**, loaded with `type="module"`. No dependencies.
+- **Inline and classic.** One `<script>` in the page, the last child of the hero `section`: no
+  `src`, no `type="module"`, no `async`, no `defer`. A classic inline script runs during
+  parsing, after the stylesheets before it have loaded and before the first paint. A module is
+  deferred even when it is inline, and can run after the first paint.
+- **Size.** The hero script, the head script (5.6) and the reveal script (5.5) together are at
+  most **2.5 KB gzipped**; `npm run size` checks the home page's script total less the prefetch
+  script. As written in this spec the other two are 176 and 350 bytes, which leaves about
+  1.9 KB for the hero. No dependencies.
+- **Its first statements are these, in this order**, before any other work. Names and
+  minification are free; the calls and their order are not:
+
+```js
+var doc = document, root = doc.documentElement, pres = doc.querySelectorAll("pre[data-hero]"),
+    pre = pres[matchMedia("(min-width: 46.875rem)").matches ? 0 : 1], late = false, i, path;
+try { late = pre.getAnimations().some(function (a) { return a.currentTime >= 600; }); } catch (e) {}
+path = !matchMedia("(prefers-reduced-motion: no-preference)").matches ? "reduced"
+     : root.classList.contains("no-intro") ? "session" : late ? "late" : "intro";
+for (i = 0; i < pres.length; i++) pres[i].setAttribute("data-live", path);
+performance.mark("hero:live");
+```
+
+  - **`data-live` is set before anything that can throw.** The one call before it that can fail
+    is inside `try`. From that line on the wordmark is visible whatever happens next. It is set
+    on both `pre` elements, so the hidden form is not caught by the rule of 6.2 if the viewport
+    later crosses 46.875rem.
+  - **`data-live` holds the path taken:** `intro`, `late`, `session` or `reduced`. CSS reads only
+    that it is present. Tests read its value to know whether the intro played.
+- **The late rule and the failsafe use one clock: the failsafe's own.**
+  - The script keeps no timer for this. It asks the visible `pre` for its animations. The only
+    one it can have is `art-failsafe`, and that animation's clock starts when the browser first
+    styles the hero. A `currentTime` of 600 or more means the failsafe has fired: the reader
+    has already seen the wordmark at rest.
+  - **Late means exactly that**, and then the path is `late`: no assemble, straight to rest.
+    There is one number, 600ms, and it is in the CSS.
+  - When the script runs before the hero was ever styled, which is the normal case, the
+    animation does not exist yet or its time is 0, and the intro plays.
+  - **Not adopted: "late is more than 800ms after navigation start"** (the default in the
+    brief). An inline script runs just before the first paint, so time since navigation start
+    measures the network, not the script. On an ordinary phone connection the first paint is
+    itself later than 800ms, and the intro would never play there. Counting from the hero's
+    first styling asks what matters: has the reader already seen the wordmark?
+  - `late` does not touch the typewriter. It is CSS, runs on its own clock from the first
+    paint, and ends inside its budget either way.
+- **What each path does.**
+  - `intro`: writes frame 0 of the assemble (6.4) into the visible `pre` at once, in the same
+    synchronous run, then animates.
+  - `late`, `session`, `reduced`: writes nothing. The resting text stays.
+  - Every path calls `performance.mark("hero:rest")` when the wordmark first rests: at once on
+    the three rest paths, at the end of the assemble on `intro`.
+- **Errors.** Everything after the first statements runs inside `try`/`catch`, the frame
+  callback included. On any error the script writes the resting text back and stops for good.
+  A failure can leave a still wordmark; it cannot leave a scrambled one.
 - It works on the visible `pre` only and writes `pre.textContent` **at most once per frame**,
   and only when the text changed. It never creates elements.
 - State is one number per cell (energy, 0 to 1) plus the resting text.
 - A frame is 33ms (30 per second), driven by `requestAnimationFrame`. The loop runs only while
   something is moving, and stops otherwise.
 - It stops, and restores the resting text, while the hero is off screen
-  (`IntersectionObserver`, threshold 0) or the tab is hidden (`visibilitychange`).
+  (`IntersectionObserver`, threshold 0) or the tab is hidden (`visibilitychange`). An assemble
+  cut short this way is over; it does not resume.
 - If `(prefers-reduced-motion: reduce)` matches, at load or later, it does nothing and restores
   the resting text.
-- If the viewport crosses 46.875rem it re-reads which `pre` is visible and starts from rest.
+- If the viewport crosses 46.875rem it re-reads which `pre` is visible and starts from rest,
+  with no assemble.
+- **Measured** on `prototypes/intro-test.html`, which runs these first statements and nothing
+  else, in Chromium and Firefox: path `intro` on a first visit; `session` on the second visit in
+  a tab; `reduced` with reduced motion; `intro` when the statements run 300ms late; `late` when
+  they run 900ms late (`intro-test.results.txt`).
 
 ### 6.4 Assemble on load
 
-Starts when `document.fonts.ready` resolves or after 300ms, whichever is first. Lasts 1100ms.
+Plays on the `intro` path only (6.3). **Lasts 700ms** (was 1100ms after a wait of up to 300ms
+for the font).
 
-- Each cell gets a resolve time: `t = 100 + 700 * easeOut(column / (columns - 1)) + random(0, 300)`
-  milliseconds, with `easeOut(u) = 1 - (1 - u)^3`. So the wordmark settles left to right.
+- **Frame 0 is written by the script's synchronous run**, before the first paint: every cell
+  unresolved. The clock `t` starts at the script's first animation frame, which is the frame of
+  the first paint.
+- **It does not wait for the font.** While it waited, the wordmark was invisible. If the web
+  font arrives during the assemble, the noise changes face once and nothing moves (2.4).
+- Each cell gets a resolve time: `t = 60 + 440 * easeOut(column / (columns - 1)) + random(0, 200)`
+  milliseconds, with `easeOut(u) = 1 - (1 - u)^3`. The wordmark settles left to right: the
+  left-most column between 60 and 260ms, the right-most between 500 and 700ms.
 - Before its time, a cell that is filled at rest shows a random character from `░▒▓█▀▄`,
   re-rolled every second frame (66ms). A cell that is empty at rest shows `░` with probability
-  0.12, else a space, re-rolled the same way.
+  0.12, else a space, re-rolled the same way. So frame 0 is the wordmark's shape in noise: it
+  is never blank.
 - From its time on, a cell shows its resting character.
-- At 1100ms every cell is at rest and the loop stops.
+- At 700ms every cell is at rest, the loop stops, and the script marks `hero:rest`. The budget
+  for that mark is 800ms after first contentful paint (5.7).
 
 ### 6.5 Cursor reaction
 
@@ -1165,15 +1676,29 @@ For mouse and pen (`pointermove` on the hero section, `pointerType` not `touch`)
 
 ### 6.6 Touch
 
-`pointerdown` with `pointerType` of `touch` starts a **ripple** from the touch point: a ring of
-radius `240 * easeOut(t / 600)` px over 600ms, 30px wide either side. A cell gets energy
-`max(current, 1 - |distance - radius| / 30)` while the ring covers it, then decays as in 6.5.
-The script never calls `preventDefault`, so scrolling is unaffected.
+**A tap on the hero starts a ripple; a scroll that starts on the hero does not.** On a phone the
+hero fills the top of the screen, so most scrolls begin on it.
+
+- The script notes `pointerdown` with `pointerType` of `touch` and starts nothing yet.
+- If `pointerup` follows with no `pointercancel` in between (the browser sends `pointercancel`
+  when it takes the touch for scrolling) and the pointer moved less than 10px, that was a tap:
+  the ripple starts from the point of the `pointerdown`.
+- The ripple: a ring of radius `240 * easeOut(t / 600)` px over 600ms, 30px wide either side. A
+  cell gets energy `max(current, 1 - |distance - radius| / 30)` while the ring covers it, then
+  decays as in 6.5.
+- The script never calls `preventDefault` and its listeners are passive, so scrolling is
+  unaffected.
 
 ### 6.7 Idle
 
-When the assemble has finished, every cell's energy is below 0.02, and the hero is on screen:
+When the wordmark is at rest, every cell's energy is below 0.02, and the hero is on screen:
 every 6000ms the three b's hop one pixel (half a row, 11px), one after another.
+
+**At most three hops per page view.** After the third the idle timer is not set again. The
+wordmark still answers the pointer and touch. A hop that input cancels counts as one of the
+three. The count belongs to the page view: it is not stored and does not reset when the tab is
+hidden and shown, so the motion that starts by itself is three hops of 360ms and then none
+(WCAG 2.2.2).
 
 - Hop frame: the same art with the three b's raised one pixel. Files `art/wordmark-wide-hop.txt`
   and `art/wordmark-narrow-hop.txt`; the script holds them as strings.
@@ -1203,11 +1728,15 @@ every 6000ms the three b's hop one pixel (half a row, 11px), one after another.
   after the hop starts, and from the resting frame otherwise. A hop takes 360ms in all.
 - Columns of the three b's, 0-based, inclusive. Wide: 16-21, 23-28, 30-35, all 6 rows.
   Narrow: 11-14, 16-19, 21-24, rows 0 to 3.
-- Any pointer or touch input cancels a hop in progress and restarts the 6000ms wait.
+- Any pointer or touch input cancels a hop in progress and restarts the 6000ms wait, if hops
+  remain.
 
 ### 6.8 Reduced motion and no script
 
 Both show the resting frame of 6.1 and nothing else. No assemble, no reaction, no hop.
+
+A page that carries `no-intro` (5.6), or took the `late` path (6.3), shows the resting frame
+with no assemble; the cursor reaction, the touch ripple and the idle hops still run.
 
 ## 7. Page layouts
 
@@ -1216,14 +1745,47 @@ Each wireframe is the page column, character for character. At 1440px the column
 blank, are the `body` padding. Trailing spaces are trimmed; every row is as wide as the column.
 Copy is placeholder (real content is out of scope).
 
-Common to every page: the nav bar (4.3), then `main`, then a footer of an `hr` and one `--dim` line.
+Common to every page: the nav bar (4.3), then `main`, then one blank row and a footer: an `hr`
+with one `--dim` line directly under it (UL-22 b and c; the first edition's wireframes showed
+two blank rows above the rule on some pages and one on others).
+
+**Page `<title>`:** the home page is `WobbbleFoot`. Every other page is its own title, a middle
+dot between spaces, and the site name: `About · WobbbleFoot`, `Notes on a character grid ·
+WobbbleFoot`, `Page not found · WobbbleFoot`.
 
 ### 7.1 Home
 
 Sections after the hero each start with a titled rule and carry `.reveal`. Projects are boxes.
 Writing is a list of posts: `ul.posts`, no markers, each item a two-column grid
 (`grid-template-columns: 10ch 1fr; column-gap: 2ch`) of the date in `--dim` and the title as a
-link, so a long title wraps under itself. Posts are one blank row apart (4.11).
+standalone link (4.4), so a long title wraps under itself. Posts are one blank row apart (4.11).
+
+**Empty and full.**
+
+| Section | Zero items | Up to the cap | More than the cap |
+|---|---|---|---|
+| Writing | the whole section is left out, titled rule included | the 3 newest posts, newest first | the 3 newest, one blank row, then the standalone link `All posts →` to the blog index |
+| Projects | the whole section is left out, titled rule included | up to 4 boxes, in the order given | the first 4, one blank row, then the standalone link `All projects →` to the projects page |
+
+- With no posts and no projects the home page is the hero, About and Contact.
+- A project box may end with one standalone link (4.2). The two placeholder projects have none,
+  because they have nowhere to go.
+- The home page holds no link inside a sentence (3.3).
+- **Placeholder copy is in the owner's voice (UL-22 j)**, as on the stub pages, and says
+  nothing about the site's construction. About: "Hello. This is where my projects and notes will live. More soon." Contact: "Ways to reach me are coming soon."
+  The project boxes keep their named placeholders until the content pass.
+
+```text
+── Writing ─────────────────────────────────────────────────────────────────────
+
+2026-12-16  Notes on a character grid
+
+2026-12-02  A second post
+
+2026-11-20  A third post
+
+All posts →
+```
 
 **1440px**
 
@@ -1245,8 +1807,7 @@ Personal site, set on a grid.█
 
 ── About ───────────────────────────────────────────────────────────────────────
 
-Two or three sentences of introduction. Placeholder copy until real
-content exists; it is out of scope for the first pass.
+Hello. This is where my projects and notes will live. More soon.
 
 ┌───────────────┐
 │ More about me │
@@ -1271,7 +1832,7 @@ content exists; it is out of scope for the first pass.
 
 ── Contact ─────────────────────────────────────────────────────────────────────
 
-One line on how to get in touch.
+Ways to reach me are coming soon.
 
 ────────────────────────────────────────────────────────────────────────────────
 © 2026 WobbbleFoot
@@ -1288,6 +1849,7 @@ One line on how to get in touch.
 │ about  projects  blog  contact │
 └────────────────────────────────┘
 
+
 ▄   ▄      ▄    ▄    ▄    ▄
 █   █  ▄▄  █▄▄  █▄▄  █▄▄  █  ▄▄
 █ █ █ █  █ █  █ █  █ █  █ █ █▄▄█
@@ -1303,10 +1865,8 @@ Personal site, set on a grid.█
 
 ── About ─────────────────────────
 
-Two or three sentences of
-introduction. Placeholder copy
-until real content exists; it is
-out of scope for the first pass.
+Hello. This is where my projects
+and notes will live. More soon.
 
 ┌───────────────┐
 │ More about me │
@@ -1334,7 +1894,7 @@ out of scope for the first pass.
 
 ── Contact ───────────────────────
 
-One line on how to get in touch.
+Ways to reach me are coming soon.
 
 ──────────────────────────────────
 © 2026 WobbbleFoot
@@ -1343,9 +1903,15 @@ One line on how to get in touch.
 
 ### 7.2 Styleguide
 
-One section per component of section 4, plus Motion and Hero, each under a titled rule and
-showing every state as drawn in this spec. The grid overlay toggle (1.7) is the first thing
-under the heading.
+One section per component of section 4, plus Worst case, Motion and Hero, each under a titled
+rule and showing every state as drawn in this spec. The grid overlay checkbox (1.7, 4.5) is the
+first thing under the heading. The styleguide is reachable by URL only; it is not in the nav.
+
+**The worst-case block** is a column 30 characters wide (`width: 30ch; max-width: 100%`), the
+320px layout, so it shows the same at every viewport. It holds, in this order: the line of an
+empty list or stub page (7.3); a post whose title is 60 characters, wrapping in the 18 columns
+the date leaves it; a box whose title is longer than the box (4.2); a code block whose title was
+cut at 24 characters (4.8). It is drawn in both wireframes below.
 
 **1440px**
 
@@ -1406,6 +1972,25 @@ STYLEGUIDE
 (every state of the component, as drawn in section 4)
 
 
+── Worst case ──────────────────────────────────────────────────────────────────
+
+Nothing here yet.
+
+2026-12-16  A sixty-character
+            title, to show how
+            a long one wraps
+            in 18.
+
+┌─ A box title that is lon… ─┐
+│ The title is cut to fit,   │
+│ with an ellipsis.          │
+└────────────────────────────┘
+
+┌─ a-file-name-longer-than… ─┐
+│ /* cut at 24 characters */ │
+└────────────────────────────┘
+
+
 ── Motion ──────────────────────────────────────────────────────────────────────
 
 (every state of the component, as drawn in section 4)
@@ -1414,7 +1999,6 @@ STYLEGUIDE
 ── Hero ────────────────────────────────────────────────────────────────────────
 
 (every state of the component, as drawn in section 4)
-
 
 ────────────────────────────────────────────────────────────────────────────────
 © 2026 WobbbleFoot
@@ -1491,6 +2075,25 @@ drawn in section 4)
 drawn in section 4)
 
 
+── Worst case ────────────────────
+
+Nothing here yet.
+
+2026-12-16  A sixty-character
+            title, to show how
+            a long one wraps
+            in 18.
+
+┌─ A box title that is lon… ─┐
+│ The title is cut to fit,   │
+│ with an ellipsis.          │
+└────────────────────────────┘
+
+┌─ a-file-name-longer-than… ─┐
+│ /* cut at 24 characters */ │
+└────────────────────────────┘
+
+
 ── Motion ────────────────────────
 
 (every state of the component, as
@@ -1501,7 +2104,6 @@ drawn in section 4)
 
 (every state of the component, as
 drawn in section 4)
-
 
 ──────────────────────────────────
 © 2026 WobbbleFoot
@@ -1521,12 +2123,11 @@ drawn in section 4)
 ABOUT
 ═════
 
-This page is a stub. Real content is out of scope for the first pass.
+Nothing here yet.
 
 ┌──────────────┐
 │ Back to home │
 └──────────────┘
-
 
 ────────────────────────────────────────────────────────────────────────────────
 © 2026 WobbbleFoot
@@ -1546,21 +2147,25 @@ This page is a stub. Real content is out of scope for the first pass.
 ABOUT
 ═════
 
-This page is a stub. Real content
-is out of scope for the first
-pass.
+Nothing here yet.
 
 ┌──────────────┐
 │ Back to home │
 └──────────────┘
-
 
 ──────────────────────────────────
 © 2026 WobbbleFoot
 
 ```
 
-The blog index is this layout with the post list of 7.1 in place of the paragraph.
+**A stub page says one plain line, in the owner's voice: "Nothing here yet."** It is an ordinary
+paragraph in `--fg`. The same line is the empty state of any list.
+
+| Page | Zero items | With items |
+|---|---|---|
+| Blog index | the line "Nothing here yet." | this layout with the post list of 7.1 in place of the line: every post, newest first, in one list. No paging and no grouping in the first pass. |
+| Projects | the line "Nothing here yet." | a stub in the first pass, whatever the home page shows |
+| About, contact | the line "Nothing here yet." | |
 
 ### 7.4 Blog post
 
@@ -1708,7 +2313,6 @@ Nothing lives at this address.
 │ Back to home │
 └──────────────┘
 
-
 ────────────────────────────────────────────────────────────────────────────────
 © 2026 WobbbleFoot
 
@@ -1739,7 +2343,6 @@ Nothing lives at this address.
 │ Back to home │
 └──────────────┘
 
-
 ──────────────────────────────────
 © 2026 WobbbleFoot
 
@@ -1754,11 +2357,24 @@ All in `docs/design/screenshots/`, made by the tools in `prototypes/tools/`.
 | `proto.{320,360,768,1440}.grid.png` | the prototype at each width with the grid overlay (Chromium) | `shots.mjs` |
 | `proto.{360,1440}.png` | the same without the overlay | `shots.mjs` |
 | `proto.{360,1440}.grid.firefox.png` | with the overlay in Firefox | `shots.mjs` |
-| `font-test.{chromium,firefox}.{1,1.5,2}x.png` | join and seam test, real device pixel ratios | `font-test.mjs` |
-| `font-test.webkit.{1x,1.5x-zoom,2x-zoom}.*.png` | the same in WebKitGTK, one shot per test block | `font-test-webkit.py` |
-| `font-test.results.txt` | every number in 2.3 and 6.1 | `analyze-joins.py` |
-| `seam-proof.png` | untreated and treated wordmark side by side, nine runs | `seam-sheet.py` |
 | `proto.{360,1440}.skip-link.png` | the skip link focused, with the grid overlay | `shots.mjs` |
+| `font-test.chromium.{1,1.25,1.5,1.75,2,2.625,2.75,3,3.5}x.png`, `font-test.firefox.{1,1.25,1.5,1.75,2}x.png` | join and seam test, real device pixel ratios | `font-test.mjs` |
+| `font-test.chromium.forced.{1,1.25,1.5,1.75,2}x.png` | the same with forced colours on | `font-test.mjs --forced-colors` |
+| `font-test.webkit.{1x,1.5x-zoom,2x-zoom}.*.png` | the same in WebKitGTK, one shot per test block (2026-12-16) | `font-test-webkit.py` |
+| `font-test.results.txt` | every number in 2.3 and 6.1, with the limits and PASS or FAIL | `analyze-joins.py` |
+| `seam-proof.png` | untreated and treated wordmark side by side at 100 %, 22 runs | `seam-sheet.py` |
+| `intro-test.results.txt` | the first second: typewriter timing, session rule, failsafe, late rule (5.2, 5.6, 5.7, 6.2, 6.3); the page transition (5.1) | `intro-test.mjs` |
+| `rest-test.results.txt` | scroll reveals at rest, the table arrow, the nav hit area (5.5, 4.7, 4.11) | `rest-test.mjs` |
+| `table-arrow.{chromium,firefox}.png` | the arrow on a table that scrolls, at 360px | `rest-test.mjs` |
 | `axe.results.txt` | axe-core `target-size` and all other rules at four widths | `axe-targets.mjs` |
 
-To see it live: open `prototypes/index.html` from disk. Its controls box switches the grid overlay.
+The tools that check something exit 1 when it fails: `analyze-joins.py`, `shots.mjs`,
+`axe-targets.mjs`, `intro-test.mjs`, `rest-test.mjs`. The Python tools need
+`prototypes/tools/requirements.txt`; the Node tools need the repo's `npm ci` and
+`npx playwright install chromium firefox`.
+
+To see it live: open `prototypes/index.html` from disk. Its controls box has the grid overlay
+checkbox and a link that replays the intro. `prototypes/intro-test.html` is the page behind
+`intro-test.mjs`. The prototype now carries three inline scripts, each literal text from this
+spec: the head script (5.6), the first statements of the hero script (6.3) and the reveal
+script (5.5). It has no assemble: that is Dev Lead's to build.

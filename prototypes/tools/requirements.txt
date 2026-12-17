@@ -1,0 +1,5 @@
+# Python packages for the tools in this directory.
+# install: python -m pip install -r prototypes/tools/requirements.txt
+Pillow>=10      # analyze-joins.py, seam-sheet.py
+fonttools>=4.50 # build-fonts.py
+brotli>=1.1     # build-fonts.py (woff2 output)

@@ -1,26 +1,72 @@
 BOX-DRAWING JOINS  gap in vertical lines / gap in horizontal lines (0 = none), and the measured cell in CSS px
-  chromium  1.5x         0 /   0    cell 10 x 22
-  chromium  1x           0 /   0    cell 10 x 22
-  chromium  2x           0 /   0    cell 10 x 22
-  firefox   1.5x         0 /   0    cell 10 x 22
-  firefox   1x          19 /  13    cell 10 x 22
-  firefox   2x           0 /   0    cell 10 x 22
-  webkit    1.5x-zoom    0 /   0    cell 10 x 22
-  webkit    1x          19 /  13    cell 10 x 22
-  webkit    2x-zoom      0 /   0    cell 10 x 22
+  chromium         1x           0 /   0    cell 10 x 22
+  chromium         1.25x        0 /  50    cell 10 x 22
+  chromium         1.5x         0 /   0    cell 10 x 22
+  chromium         1.75x        0 /  13    cell 10 x 22
+  chromium         2x           0 /   0    cell 10 x 22
+  chromium         2.625x       0 /   0    cell 10 x 22
+  chromium         2.75x        0 /   0    cell 10 x 22
+  chromium         3x           0 /   0    cell 10 x 22
+  chromium         3.5x         0 /   0    cell 10 x 22
+  chromium-forced  1x           0 /   0    cell 10 x 22
+  chromium-forced  1.25x        0 /  50    cell 10 x 22
+  chromium-forced  1.5x         0 /   0    cell 10 x 22
+  chromium-forced  1.75x        0 /  13    cell 10 x 22
+  chromium-forced  2x           0 /   0    cell 10 x 22
+  firefox          1x          19 /  13    cell 10 x 22
+  firefox          1.25x        0 /   3    cell 10 x 22
+  firefox          1.5x         0 /   0    cell 10 x 22
+  firefox          1.75x        0 /   0    cell 10 x 22
+  firefox          2x           0 /   0    cell 10 x 22
+  webkit           1x          19 /  13    cell 10 x 22
+  webkit           1.5x-zoom    0 /   0    cell 10 x 22
+  webkit           2x-zoom      0 /   0    cell 10 x 22
 
 BLOCK-ART SEAMS  lightest pixel inside the art (0 = solid, 255 = a full gap); in brackets, pixels lighter than 12
   treatment: plain
-                                    ch 1.5x         ch 1x         ch 2x       fi 1.5x         fi 1x         fi 2x  we 1.5x-zoom         we 1x    we 2x-zoom
-    block                         255 [358]         0 [0]         0 [0]    183 [1432]         0 [0]         0 [0]    183 [1432]         0 [0]         0 [0]
-    wordmark-wide                 131 [143]         0 [0]         0 [0]     91 [1464]         0 [0]         0 [0]     91 [2642]         0 [0]      102 [19]
-    wordmark-narrow                131 [81]         0 [0]         0 [0]      91 [386]         0 [0]         0 [0]      91 [386]         0 [0]         0 [0]
-    404                           255 [188]         0 [0]         0 [0]     183 [686]         0 [0]         0 [0]     183 [686]         0 [0]         0 [0]
+    chromium                         1x       1.25x        1.5x       1.75x          2x      2.625x       2.75x          3x        3.5x
+      block                       0 [0]  192 [1840]       0 [0]  192 [2204]       0 [0]  207 [2377]  191 [3500]       0 [0]       0 [0]
+      wordmark-wide               0 [0]  255 [1656]   131 [143]  192 [2219]       0 [0]  207 [3074]  191 [3630]       0 [0]   130 [363]
+      wordmark-narrow             0 [0]   255 [337]    131 [77]   131 [363]       0 [0]   192 [803]   131 [629]       0 [0]   130 [217]
+      404                         0 [0]   192 [690]    131 [26]   192 [962]       0 [0]  207 [1277]  191 [1560]       0 [0]    130 [66]
+    chromium-forced                  1x       1.25x        1.5x       1.75x          2x
+      block                       0 [0]  192 [1840]       0 [0]  192 [2204]       0 [0]
+      wordmark-wide               0 [0]  255 [1656]   131 [143]  192 [2219]       0 [0]
+      wordmark-narrow             0 [0]   255 [337]    131 [77]   131 [363]       0 [0]
+      404                         0 [0]   192 [690]    131 [26]   192 [962]       0 [0]
+    firefox                          1x       1.25x        1.5x       1.75x          2x
+      block                       0 [0]  144 [1840]   51 [1068]  134 [2204]       0 [0]
+      wordmark-wide               0 [0]  231 [1656]   91 [1456]  134 [2219]       0 [0]
+      wordmark-narrow             0 [0]   231 [337]    91 [374]   115 [363]       0 [0]
+      404                         0 [0]   144 [690]    91 [520]   134 [962]       0 [0]
+    webkit                           1x   1.5x-zoom     2x-zoom
+      block                       0 [0]   51 [1068]       0 [0]
+      wordmark-wide               0 [0]   91 [2634]    102 [19]
+      wordmark-narrow             0 [0]    91 [374]       0 [0]
+      404                         0 [0]    91 [520]       0 [0]
     worst over all art and runs: 255
   treatment: treated
-                                    ch 1.5x         ch 1x         ch 2x       fi 1.5x         fi 1x         fi 2x  we 1.5x-zoom         we 1x    we 2x-zoom
-    block                             0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]
-    wordmark-wide                     0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]
-    wordmark-narrow                   0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]
-    404                               0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]
+    chromium                         1x       1.25x        1.5x       1.75x          2x      2.625x       2.75x          3x        3.5x
+      block                       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+      wordmark-wide               0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+      wordmark-narrow             0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+      404                         0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+    chromium-forced                  1x       1.25x        1.5x       1.75x          2x
+      block                       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+      wordmark-wide               0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+      wordmark-narrow             0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+      404                         0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+    firefox                          1x       1.25x        1.5x       1.75x          2x
+      block                       0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+      wordmark-wide               0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+      wordmark-narrow             0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+      404                         0 [0]       0 [0]       0 [0]       0 [0]       0 [0]
+    webkit                           1x   1.5x-zoom     2x-zoom
+      block                       0 [0]       0 [0]       0 [0]
+      wordmark-wide               0 [0]       0 [0]       0 [0]
+      wordmark-narrow             0 [0]       0 [0]       0 [0]
+      404                         0 [0]       0 [0]       0 [0]
     worst over all art and runs: 0
+
+LIMITS  treated art: 0 at whole-number ratios, 25 at fractional ratios; joins: 64
+PASS  22 runs, all inside the limits

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Intro test: session rule, failsafe and late rule</title>
+<script>
+try {
+  var s = sessionStorage, k = "wf-intro";
+  if (s.getItem(k) && !/[?&]intro=1(&|$)/.test(location.search)) document.documentElement.classList.add("no-intro");
+  s.setItem(k, "1");
+} catch (e) {}
+</script>
+<link rel="stylesheet" href="runs.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body class="flow">
+<main class="flow" id="main">
+<p>Test page for docs/design/spec.md 5.2, 5.6, 6.2 and 6.3, measured by tools/intro-test.mjs. It has the home page's hero and the first statements of the hero script. Hooks: <code>?hold=900</code> runs those statements 900ms late; <code>?nohero=1</code> never runs them; <code>?intro=1</code> replays the intro. <a href="index.html">Back to the prototype</a>.</p>
+<section class="hero flow" id="hero">
+<pre class="art art-wide" data-hero aria-hidden="true">                                                                         
+██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀                    
+██ ██ ██        ██     ██     ██     ██        ██                    ██  
+██ ██ ██ ▄█▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██ ▄█▀▀█▄ ██▀▀▀  ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
+██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██     ██  ██ ██  ██  ██  
+▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██     ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄</pre>
+<pre class="art art-narrow" data-hero aria-hidden="true">▄   ▄      ▄    ▄    ▄    ▄     
+█   █  ▄▄  █▄▄  █▄▄  █▄▄  █  ▄▄ 
+█ █ █ █  █ █  █ █  █ █  █ █ █▄▄█
+▀▄▀▄▀ ▀▄▄▀ █▄▄▀ █▄▄▀ █▄▄▀ █ ▀▄▄▄
+                                
+▄▄▄▄                            
+█     ▄▄   ▄▄  ▄█▄              
+█▀▀  █  █ █  █  █               
+█    ▀▄▄▀ ▀▄▄▀  █▄              </pre>
+<h1 class="vh">WobbbleFoot</h1>
+<p style="--n: 29"><span class="typewriter">Personal site, set on a grid.</span><span class="cursor" aria-hidden="true">█</span></p>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), hold = +q.get("hold");
+  if (q.get("nohero")) return;
+  function start() {
+      var doc = document, root = doc.documentElement, pres = doc.querySelectorAll("pre[data-hero]"),
+          pre = pres[matchMedia("(min-width: 46.875rem)").matches ? 0 : 1], late = false, i, path;
+      try { late = pre.getAnimations().some(function (a) { return a.currentTime >= 600; }); } catch (e) {}
+      path = !matchMedia("(prefers-reduced-motion: no-preference)").matches ? "reduced"
+           : root.classList.contains("no-intro") ? "session" : late ? "late" : "intro";
+      for (i = 0; i < pres.length; i++) pres[i].setAttribute("data-live", path);
+      performance.mark("hero:live");
+      // The site's script goes on from here: frame 0 and the assemble when path is "intro", rest otherwise.
+      // The prototype has no assemble, so it is at rest at once.
+      performance.mark("hero:rest");
+  }
+  if (hold) setTimeout(start, hold); else start();
+})();
+</script>
+</section>
+</main>
+</body>
+</html>
