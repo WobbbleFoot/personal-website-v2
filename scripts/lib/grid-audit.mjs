@@ -11,8 +11,14 @@
 //   - an element with no box at all (`display: none`, its own or an ancestor's, or
 //     `display: contents`) is not a box, so it is not counted;
 //   - a pressed button may sit on its row or 1px below it, where the tool required 1px below,
-//     and so may a box inside it. With motion on, the label's `.scramble` is an inline-block
-//     (spec 5.4), so it is a box of its own, and it moves with its button.
+//     and so may every box inside it (spec 1.7, UL-25). With motion on, the label's `.scramble`
+//     is an inline-block (spec 5.4), so it is a box of its own, and it moves with its button.
+//
+// Limits. With the web font a box is on the grid within 0.05px (spec 1.7). In a fallback font
+// (`{ fallback: true }`, the font-blocked audit) a box may be 0.25px from its column, because
+// Menlo and Consolas are that far off in single items; rows keep 0.05px, since a row is
+// `--lh` and does not depend on the font (spec 2.4, UL-27). In both cases the cell must be
+// within 0.01px of 0.625em wide: 10px at 16px, 15px at 24px.
 
 export function installGridTools() {
   // Spec 1.7, and no others. Not audited: `.vh` and its descendants, the skip link until it
@@ -23,8 +29,13 @@ export function installGridTools() {
   // Spec 1.7: a pressed button may sit 1px low. What is inside it is pressed with it.
   const PRESSED = '.btn:active, .btn.is-active';
   const TOLERANCE_PX = 0.05;
+  // Spec 2.4: the two limits for text set in a fallback font, and the cell's width in em.
+  const FALLBACK_COLUMN_PX = 0.25;
+  const CELL_TOLERANCE_PX = 0.01;
+  const CELL_EM = 0.625;
 
-  const near = (value, unit) => Math.abs(value / unit - Math.round(value / unit)) * unit < TOLERANCE_PX;
+  const near = (value, unit, tolerance = TOLERANCE_PX) => Math.abs(value / unit - Math.round(value / unit)) * unit < tolerance;
+  const columnLimit = (options) => (options?.fallback ? FALLBACK_COLUMN_PX : TOLERANCE_PX);
   const round = (value) => Math.round(value * 1000) / 1000;
   const boxless = (el) => el.getClientRects().length === 0;
   const exempt = (el) =>
@@ -53,32 +64,39 @@ export function installGridTools() {
     return { left: origin.left, top: origin.top, width: origin.width, height: origin.height, cell: cell() };
   }
 
-  /** Where a box is, and whether that is on the grid. */
-  function place(el, g) {
+  /** Where a box is, and whether that is on the grid. `columnPx` is how far it may be from its column. */
+  function place(el, g, columnPx = TOLERANCE_PX) {
     const rect = el.getBoundingClientRect();
     const x = rect.left - g.left;
     const y = rect.top - g.top;
     const onRow = near(y, g.cell.height) || (el.closest(PRESSED) !== null && near(y - 1, g.cell.height));
     return {
       rect,
-      onGrid: near(x, g.cell.width) && onRow && near(rect.height, g.cell.height),
+      onGrid: near(x, g.cell.width, columnPx) && onRow && near(rect.height, g.cell.height),
       text: `${describe(el)} x=${x.toFixed(2)} y=${y.toFixed(2)} h=${rect.height.toFixed(2)}`,
     };
   }
 
-  /** The audit over the whole page. */
-  function audit() {
+  /**
+   * The audit over the whole page.
+   * @param {{ fallback?: boolean }} [options]  `fallback`: the text is set in a fallback font
+   */
+  function audit(options) {
     const g = grid();
     const offGrid = [];
     let boxes = 0;
     for (const el of document.body.querySelectorAll('*')) {
       if (boxless(el) || exempt(el)) continue;
       boxes++;
-      const at = place(el, g);
+      const at = place(el, g, columnLimit(options));
       if (!at.onGrid) offGrid.push(at.text);
     }
+    const cellExpected = parseFloat(getComputedStyle(document.body).fontSize) * CELL_EM;
     return {
       cellWidth: round(g.cell.width),
+      cellExpected: round(cellExpected),
+      cellOk: Math.abs(g.cell.width - cellExpected) <= CELL_TOLERANCE_PX,
+      columnLimit: columnLimit(options),
       cellHeight: round(g.cell.height),
       columns: round(g.width / g.cell.width),
       rows: round(g.height / g.cell.height),
@@ -113,7 +131,7 @@ export function installGridTools() {
   }
 
   /** Spec 4.12, after a Tab from the top of the page: the focused skip link, on the grid. */
-  function skipLink() {
+  function skipLink(options) {
     if (document.querySelector('.skip-link') === null) return { problem: 'the page has no .skip-link' };
     const el = document.activeElement;
     if (el === null || !el.matches('.skip-link')) {
@@ -121,7 +139,7 @@ export function installGridTools() {
       return { problem: `Tab from the top of the page focused ${got}, not the skip link` };
     }
     const g = grid();
-    const at = place(el, g);
+    const at = place(el, g, columnLimit(options));
     return {
       onGrid: at.onGrid,
       text: at.text,
@@ -243,7 +261,7 @@ export function installGridTools() {
    * fully inside the viewport, with everything in it. That is a scroll reveal on its way in;
    * it is not at rest until it is fully in view, and then it is checked like anything else.
    */
-  function atRest() {
+  function atRest(options) {
     const viewWidth = document.documentElement.clientWidth;
     const viewHeight = window.innerHeight;
     const inView = (r) => r.bottom > 0 && r.top < viewHeight && r.right > 0 && r.left < viewWidth;
@@ -288,7 +306,7 @@ export function installGridTools() {
         }
       }
       if (!exempt(el)) {
-        const at = place(el, g);
+        const at = place(el, g, columnLimit(options));
         if (!at.onGrid) offGrid.push(at.text);
       }
     }

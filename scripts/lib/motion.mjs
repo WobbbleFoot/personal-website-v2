@@ -6,7 +6,14 @@
 //                  `hero:rest` marks (lib/motion-budget.mjs holds the budget). The home page is
 //                  loaded three times: unthrottled, throttled, and with its own scripts
 //                  blocked, which is the load the wordmark's failsafe exists for. Other routes
-//                  are loaded once; the hero's marks are not looked for there.
+//                  are loaded once; the hero's marks are not looked for there. The time of
+//                  every animation frame is kept too: it says whether a late wordmark was the
+//                  page or the engine's frames (DL-30).
+//   warm-up        One load before the judged ones. The first page a browser draws after it
+//                  starts pays for the start: on the macOS runner WebKit's first load put the
+//                  wordmark at rest 1,292 ms after first paint, and its next load of the home
+//                  page 731 ms (run 50157939412). The warm-up is measured and printed, not
+//                  judged.
 //   filmstrip      Frames of the home page at fixed times after navigation start. Evidence
 //                  for people; nothing is asserted from it.
 //   at rest        A page is scrolled a viewport at a time, at two viewport heights. At every
@@ -39,13 +46,15 @@ const PAINT_WAIT_MS = 5_000;
 /** How long a scroll stop may take to come to rest. */
 const REST_WAIT_MS = 15_000;
 const MAX_STOPS = 200;
+/** Animation frames kept per load: more than a minute at 120 a second. */
+const MAX_FRAMES = 8000;
 /** Elements listed per failed check at a scroll stop before the rest are only counted. */
 const LIST_LIMIT = 8;
 
 // Runs in the page before any of its own code. `document.getAnimations()` forgets an animation
 // once it has finished without a fill, or was cancelled, so every one is noted when first seen.
-function recordMotion() {
-  const log = { fcp: null, animations: [] };
+function recordMotion(maxFrames) {
+  const log = { fcp: null, animations: [], frames: [] };
   const seen = new Map();
   try {
     new PerformanceObserver((entries) => {
@@ -89,7 +98,9 @@ function recordMotion() {
       record.endTime = plain(timing.endTime);
     }
   }
-  const everyFrame = () => {
+  const everyFrame = (now) => {
+    // The frame's own time, on the clock of the marks.
+    if (log.frames.length < maxFrames) log.frames.push(now);
     look();
     requestAnimationFrame(everyFrame);
   };
@@ -124,6 +135,7 @@ function readMotion() {
   };
   return {
     fcp: log.fcp ?? performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null,
+    frames: log.frames,
     marks,
     animations: log.animations,
     unfinished: document
@@ -174,7 +186,7 @@ const untilTimeout = (waiting) =>
 async function measureIntro(browser, url, { run, isHome, width, dpr, blockFonts }) {
   const { context, page } = await newPage(browser, { width, dpr, motion: true, blockFonts });
   try {
-    await page.addInitScript(recordMotion);
+    await page.addInitScript(recordMotion, MAX_FRAMES);
     if (run === 'throttled') await throttle(page);
     if (run === 'script blocked') await blockPageScripts(context);
     await visit(page, url);
@@ -226,7 +238,7 @@ async function checkAtRest(browser, url, fileFor, { width, height, dpr, blockFon
     while (result.stops < MAX_STOPS) {
       await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
       const still = await page.evaluate((wait) => window.__grid.comeToRest(wait), REST_WAIT_MS);
-      const rest = await page.evaluate(() => window.__grid.atRest());
+      const rest = await page.evaluate((options) => window.__grid.atRest(options), { fallback: blockFonts });
       if (rest.scrollY <= before) break; // the page would not scroll further
       before = rest.scrollY;
       if (fileFor) {
@@ -255,18 +267,19 @@ async function checkAtRest(browser, url, fileFor, { width, height, dpr, blockFon
 
 const shown = (value) => (value === undefined || value === null ? 'none' : `${Math.round(value * 10) / 10} ms`);
 
-function printIntro(heading, measured, verdict) {
+/** One load as lines. A load that is not judged prints `over` where a judged one prints `FAIL`. */
+function printIntro(heading, measured, verdict, judged = true) {
   console.log(heading);
   const marks = measured.isHome && measured.run !== 'script blocked'
     ? `; hero:live ${shown(measured.marks['hero:live'])}, hero:rest ${shown(measured.marks['hero:rest'])}`
     : '';
-  console.log(`  first contentful paint ${shown(measured.fcp)}${marks}  (after navigation start)`);
+  console.log(`  first contentful paint ${measured.fcp === null ? 'not reported' : shown(measured.fcp)}${marks}  (after navigation start)`);
   if (measured.isHome && measured.run !== 'script blocked') console.log(`  hero intro: ${verdict.intro}`);
   for (const animation of measured.animations) console.log(`  animation  ${animationLine(animation, measured.fcp)}`);
   if (measured.animations.length === 0) console.log('  animation  none');
   for (const note of verdict.notes) console.log(`  note  ${note}`);
   for (const line of verdict.passed) console.log(`  ok    ${line}`);
-  for (const line of verdict.failed) console.log(`  FAIL  ${line}`);
+  for (const line of verdict.failed) console.log(`  ${judged ? 'FAIL' : 'over'}  ${line}`);
 }
 
 /**
@@ -298,6 +311,11 @@ export async function runMotion({ browser, origin, routes, widths, introWidths, 
       ? `throttled load: ${THROTTLE.latencyMs} ms latency, ${THROTTLE.downloadKbps} kbit/s down, CPU ${THROTTLE.cpuSlowdown}x slower\n`
       : `${engine} cannot throttle (the script throttles through Chromium's DevTools protocol): unthrottled loads only\n`,
   );
+
+  // The browser's first page, at the first width that will be judged.
+  const first = routes[0];
+  const warmUp = await measureIntro(browser, origin + first, { run: 'unthrottled', isHome: first === `${BASE}/`, width: introWidths[0], ...shared });
+  printIntro(`warm-up, measured and not judged: the browser's first page, ${label(first)} at ${introWidths[0]} px`, warmUp, judgeIntro(warmUp), false);
 
   let loads = 0;
   for (const route of routes) {
@@ -355,7 +373,7 @@ export async function runMotion({ browser, origin, routes, widths, introWidths, 
   return {
     failures,
     summary: [
-      `intro: ${loads} page loads at ${list(introWidths)} px (${canThrottle ? 'unthrottled, throttled and script-blocked' : 'unthrottled and script-blocked; no throttled load in ' + engine})`,
+      `intro: ${loads} page loads at ${list(introWidths)} px (${canThrottle ? 'unthrottled, throttled and script-blocked' : 'unthrottled and script-blocked; no throttled load in ' + engine}), after one warm-up load`,
       `at rest: ${stops} scroll stops at ${list(widths)} px wide and ${list(REST_HEIGHTS)} px tall, ${checked} elements checked, ${entering} left out as still entering, ${captures} captures`,
     ],
   };

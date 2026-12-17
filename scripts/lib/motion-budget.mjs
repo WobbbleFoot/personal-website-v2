@@ -26,6 +26,17 @@
 //  is late when `hero:live` comes after the failsafe has shown the wordmark, which is the
 //  failsafe animation's own start plus its delay. A late script must skip the intro, and a
 //  script that is on time must play it.
+//
+//  First contentful paint is the engine's own entry. WebKit leaves it out of some loads (the
+//  same page reports it in one load and not in the next; DL-30). Then the start of the
+//  page's first time-based animation stands in for it, and the verdict says so: an animation
+//  starts in the frame its element is first styled for, which is the frame that paints it.
+//  Measured on 2026-12-17 in loads that did report the entry: the first animation started 11
+//  to 29 ms before it in Chromium and 35 to 164 ms before it in Firefox (12 loads each, on a
+//  busy machine), 33 and 64 ms before it in WebKit on macOS (4 loads of run 50157939412), and
+//  never after it. So a time counted from the stand-in is a little longer than the real one,
+//  never shorter. (The first animation frame with a <body> was tried and is too early: up to
+//  104 ms before the paint in Chromium.)
 // =========================================================================================
 export const BUDGET_STATUS = 'from the spec as amended for Phase 2 (5.3, 5.7, 6.2)';
 
@@ -58,6 +69,10 @@ export const LATE_MARGIN_MS = 50;
 export const SKIPPED_BELOW_MS = 100;
 /** Watch the home page at least this long after navigation start, so a late script is seen. */
 export const WATCH_AT_LEAST_MS = 2000;
+/** Spec 6.4: the assemble lasts this long on its own clock, which starts at its first frame. */
+export const ASSEMBLE_MS = 700;
+/** A frame is 33 ms (spec 6.3). The frame the wordmark rests on may be this much late. */
+export const FRAME_SLACK_MS = 50;
 // ============================== end of the budget ==========================================
 
 /** What an animation row measures: the animation, and first contentful paint, in. */
@@ -79,6 +94,48 @@ export function budgetLines(budget = INTRO_BUDGET) {
   const on = (row) => (row.animation ? `${row.on} ${row.animation}` : `${row.from} to ${row.to}`);
   const pad = Math.max(...budget.map((row) => on(row).length));
   return budget.map((row) => `${on(row).padEnd(pad)}  ${show(row.limit, row.unit).padStart(9)}  ${row.animation ? row.measured : 'time between the two'}`);
+}
+
+/**
+ * What the animation frames between `hero:live` and `hero:rest` say about an assemble (DL-30).
+ * The hero asks for its first frame when it goes live, and its clock starts there. It rests on
+ * the first frame it is given at or after ASSEMBLE_MS on that clock.
+ * @param {number[]} frames  the time of every animation frame of the load, ms after navigation start
+ * @returns {null | { count: number, first: number, due: number | null, longest: number, from: number, to: number }}
+ *   `first` is the frame the clock started at, `due` the first frame at or after the end of the
+ *   assemble (null when none came), `longest` the longest wait for a frame, from `from` to `to`.
+ */
+export function assembleFrames(frames, live, rest) {
+  const between = frames.filter((time) => time >= live && time <= rest);
+  if (between.length === 0) return null;
+  const first = between[0];
+  let longest = first - live;
+  let from = live;
+  let to = first;
+  for (let i = 1; i < between.length; i++) {
+    if (between[i] - between[i - 1] > longest) [longest, from, to] = [between[i] - between[i - 1], between[i - 1], between[i]];
+  }
+  return { count: between.length, first, due: frames.find((time) => time >= first + ASSEMBLE_MS) ?? null, longest, from, to };
+}
+
+/**
+ * Where the time went when the wordmark rested late: the page, or the frames it was given.
+ * The assemble is on a clock, so a wait for a frame at its start or its end is the engine's.
+ */
+function whyLate(frames, live, rest, paint) {
+  const clock = `the assemble's clock started with the frame at ${ms(frames.first)}`;
+  if (frames.due !== null && rest > frames.due + FRAME_SLACK_MS) {
+    return `the page: ${clock}, a frame came at ${ms(frames.due)}, at or after its ${ASSEMBLE_MS} ms, and the wordmark was not at rest until ${ms(rest)}`;
+  }
+  const waitedToStart = frames.first - live;
+  const waitedToEnd = Math.max(0, (frames.due ?? rest) - (frames.first + ASSEMBLE_MS));
+  if (waitedToStart > FRAME_SLACK_MS || waitedToEnd > FRAME_SLACK_MS) {
+    return (
+      `frames were held back, and the page was on time by its clock: it waited ${ms(waitedToStart)} for its first frame after hero:live; ${clock}; ` +
+      `the first frame at or after its ${ASSEMBLE_MS} ms came ${ms(waitedToEnd)} late, at ${ms(frames.due ?? rest)}, and the wordmark rested on it`
+    );
+  }
+  return `the script: hero:live came ${ms(live - paint)} after first paint, and the assemble took its ${ASSEMBLE_MS} ms from the next frame`;
 }
 
 /** A time on the page's clock, also counted from first contentful paint when that is known. */
@@ -120,10 +177,12 @@ export function animationLine(a, fcp) {
  *   unfinished: string[],
  *   waitedMs: number,
  *   hero: { target: string, opacity: number, live: string | null }[],
+ *   frames?: number[],
  * }} measured
  *   `fcp` and `marks` are ms after navigation start. `unfinished` names the time-based
  *   animations still running when the wait of `waitedMs` ran out. `hero` is the visible
- *   wordmark at the end of the load, with its `data-live` attribute.
+ *   wordmark at the end of the load, with its `data-live` attribute. `frames` are the times
+ *   of the load's animation frames, ms after navigation start.
  * @returns {{ intro: string, passed: string[], failed: string[], notes: string[] }}
  *   `intro` says whether the hero intro played or was skipped. Each line of `passed` and
  *   `failed` names the element or mark, the measured value and the budgeted one.
@@ -135,6 +194,18 @@ export function judgeIntro(measured, budget = INTRO_BUDGET) {
   const rows = budget.filter((row) => row.runs.includes(measured.run));
   const timed = measured.animations.filter((a) => a.timeline === 'document');
   let intro = 'not looked for';
+
+  // First contentful paint, or what stands in for it: the start of the first animation.
+  const starts = timed.filter((a) => typeof a.startTime === 'number').map((a) => a.startTime);
+  const standIn = measured.fcp === null && starts.length > 0;
+  const paint = standIn ? Math.min(...starts) : measured.fcp;
+  const counted = standIn ? ' (counted from the start of the first animation)' : '';
+  if (standIn) {
+    notes.push(
+      `the engine reported no first contentful paint in this load; the start of the page's first animation, ${ms(paint)} after navigation start, stands in for it. ` +
+        'An animation starts in the frame that first paints its element, so no time is understated',
+    );
+  }
 
   // The hero's marks are a failed check when missing on the home page, and are not looked
   // for on any other route or when the page's scripts are blocked.
@@ -177,15 +248,28 @@ export function judgeIntro(measured, budget = INTRO_BUDGET) {
       }
 
       // The times of the marks. A late script answers to the failsafe's row instead.
-      const moment = (name) => (name === 'navigation' ? 0 : name === 'fcp' ? measured.fcp : measured.marks[name]);
+      const moment = (name) => (name === 'navigation' ? 0 : name === 'fcp' ? paint : measured.marks[name]);
+      // What the frames say about the assemble: was the wordmark late, or were its frames?
+      const frames = played && measured.frames ? assembleFrames(measured.frames, live, rest) : null;
+      if (frames) {
+        notes.push(
+          `${frames.count} animation frame${frames.count === 1 ? '' : 's'} from hero:live to hero:rest; ` +
+            `the longest wait for one was ${ms(frames.longest)} (${ms(frames.from)} to ${ms(frames.to)} after navigation start)`,
+        );
+      }
       for (const r of rows.filter((candidate) => candidate.from)) {
         const from = moment(r.from);
         const to = moment(r.to);
         const budgeted = `budget ${show(r.limit, r.unit)}`;
+        const fromFcp = r.from === 'fcp' ? counted : '';
         if (lateBy > LATE_MARGIN_MS) notes.push(`${r.from} to ${r.to} is not asserted for a late script (${budgeted})`);
         else if (from === null || to === null) failed.push(`${r.from} to ${r.to}: measured nothing, first contentful paint was not reported, ${budgeted}`);
         else if (from === undefined || to === undefined) failed.push(`${r.from} to ${r.to}: measured nothing, a mark is missing, ${budgeted}`);
-        else (to - from <= r.limit ? passed : failed).push(`${r.from} to ${r.to}: measured ${show(to - from, r.unit)}, ${budgeted}`);
+        else if (to - from <= r.limit) passed.push(`${r.from} to ${r.to}: measured ${show(to - from, r.unit)}${fromFcp}, ${budgeted}`);
+        else {
+          failed.push(`${r.from} to ${r.to}: measured ${show(to - from, r.unit)}${fromFcp}, ${budgeted}`);
+          if (r.to === 'hero:rest' && frames) notes.push(`why hero:rest was late: ${whyLate(frames, live, rest, from)}`);
+        }
       }
     }
   }
@@ -200,8 +284,9 @@ export function judgeIntro(measured, budget = INTRO_BUDGET) {
       failed.push(`${r.on} ${r.animation}: measured no such animation, budget ${r.measured} of ${show(r.limit, r.unit)}`);
     }
     for (const a of found) {
-      const value = READ[r.measured](a, measured.fcp);
-      const line = `${a.target} ${a.name} ${r.measured}: measured ${show(value, r.unit)}, budget ${show(r.limit, r.unit)}`;
+      const value = READ[r.measured](a, paint);
+      const fromFcp = r.measured.includes('first contentful paint') && Number.isFinite(value) ? counted : '';
+      const line = `${a.target} ${a.name} ${r.measured}: measured ${show(value, r.unit)}${fromFcp}, budget ${show(r.limit, r.unit)}`;
       if (Number.isFinite(value) && value <= r.limit + 0.01) passed.push(line);
       else failed.push(line);
     }

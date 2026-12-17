@@ -1,7 +1,7 @@
 // Run with `npm test`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { animationLine, budgetLines, FAILSAFE_ANIMATION, INTRO_BUDGET, judgeIntro, LATE_MARGIN_MS } from './motion-budget.mjs';
+import { animationLine, ASSEMBLE_MS, assembleFrames, budgetLines, FAILSAFE_ANIMATION, INTRO_BUDGET, judgeIntro, LATE_MARGIN_MS } from './motion-budget.mjs';
 
 const limit = (id) => INTRO_BUDGET.find((row) => row.id === id).limit;
 
@@ -220,15 +220,85 @@ test('with the scripts blocked the failsafe and the tagline are asserted, and th
   assert.deepEqual(onlyTheHiddenOne.failed, ['.art[data-hero] art-failsafe: measured no such animation, budget end time of 601 ms']);
 });
 
-test('without first contentful paint nothing can be placed, which fails', () => {
-  const verdict = judgeIntro(load({ fcp: null }));
-  assert.deepEqual(verdict.failed, [
+test('without first contentful paint and without an animation that started, nothing can be placed, which fails', () => {
+  const verdict = judgeIntro(load({ fcp: null, animations: [] }));
+  assert.deepEqual(verdict.failed.slice(0, 2), [
     'fcp to hero:live: measured nothing, first contentful paint was not reported, budget 100 ms',
     'fcp to hero:rest: measured nothing, first contentful paint was not reported, budget 800 ms',
-    'span.typewriter::after tw-cover end after first contentful paint: measured nothing, budget 1000 ms',
-    'span.cursor blink end after first contentful paint: measured nothing, budget 5000 ms',
   ]);
+  assert.deepEqual(verdict.notes, []);
   assert.match(verdict.passed[0], /^hero:live: measured 80 ms after navigation start, and the failsafe was not seen to fire/);
+});
+
+test('when the engine reports no first contentful paint, the start of the first animation stands in and the verdict says so', () => {
+  // WebKit with the page's scripts blocked, as on the macOS runner: the animations ran from
+  // 64 ms and the paint entry never came (run 50157939412, 360 px).
+  const at = (animations) => animations.map((a) => ({ ...a, startTime: 64 }));
+  const blocked = judgeIntro(
+    load({ run: 'script blocked', fcp: null, marks: {}, animations: at([...css(), failsafe()]), hero: [{ target: 'pre.art.art-narrow', opacity: 1, live: null }] }),
+  );
+  assert.deepEqual(blocked.failed, []);
+  assert.equal(blocked.passed[0], 'span.typewriter::after tw-cover end after first contentful paint: measured 966.7 ms (counted from the start of the first animation), budget 1000 ms');
+  assert.deepEqual(blocked.notes, [
+    "the engine reported no first contentful paint in this load; the start of the page's first animation, 64 ms after navigation start, stands in for it. An animation starts in the frame that first paints its element, so no time is understated",
+  ]);
+
+  // The marks are counted from it too. The earliest start counts, and one that never started does not.
+  const early = css();
+  early[2] = { ...early[2], startTime: 90 };
+  const marks = judgeIntro(load({ fcp: null, animations: [...early, failsafe({ target: 'pre.art.art-wide', startTime: null, cancelledAt: 30 })] }));
+  assert.deepEqual(marks.failed, []);
+  assert.ok(marks.passed.includes('fcp to hero:live: measured -10 ms (counted from the start of the first animation), budget 100 ms'));
+  assert.ok(marks.passed.includes('fcp to hero:rest: measured 710 ms (counted from the start of the first animation), budget 800 ms'));
+  const late = judgeIntro(load({ fcp: null, animations: early, marks: { 'hero:live': 80, 'hero:rest': 900 } }));
+  assert.deepEqual(late.failed, ['fcp to hero:rest: measured 810 ms (counted from the start of the first animation), budget 800 ms']);
+
+  // A reported paint is used as it is.
+  assert.deepEqual(judgeIntro(load()).notes, []);
+});
+
+/** A frame every `every` ms from `from` to `to`, both included. */
+const frames = (from, to, every = 1000 / 60) => Array.from({ length: Math.floor((to - from) / every) + 1 }, (_, i) => from + i * every);
+
+test('the frames of an assemble: its first frame, the frame it is due on, the longest wait', () => {
+  assert.equal(assembleFrames([], 80, 800), null);
+  assert.equal(assembleFrames([10, 20, 900], 80, 800), null, 'no frame between the marks');
+  const steady = assembleFrames(frames(0, 2000, 20), 85, 805);
+  assert.deepEqual(steady, { count: 36, first: 100, due: 800, longest: 20, from: 100, to: 120 });
+  // Two frames, 1,240 ms apart, as WebKitGTK gave a first load on 2026-12-17.
+  assert.deepEqual(assembleFrames([96, 1336, 2335], 75, 1337), { count: 2, first: 96, due: 1336, longest: 1240, from: 96, to: 1336 });
+  assert.equal(assembleFrames([96, 400], 75, 500).due, null, 'no frame came after the 700 ms');
+  assert.equal(ASSEMBLE_MS, 700);
+});
+
+test('a wordmark that rests late says why: its frames, the page or the script', () => {
+  // On time: the frames are counted and nothing more is said.
+  const onTime = judgeIntro(load({ frames: frames(100, 3000) }));
+  assert.deepEqual(onTime.failed, []);
+  assert.deepEqual(onTime.notes, ['43 animation frames from hero:live to hero:rest; the longest wait for one was 20 ms (80 ms to 100 ms after navigation start)']);
+
+  // Frames held back at the end: WebKit's first load on the macOS runner had these marks.
+  const held = judgeIntro(load({ fcp: 157, marks: { 'hero:live': 101, 'hero:rest': 1449 }, frames: [...frames(157, 800), 1448, ...frames(1465, 3000)] }));
+  assert.deepEqual(held.failed, ['fcp to hero:rest: measured 1292 ms, budget 800 ms']);
+  assert.match(held.notes[0], /^40 animation frames from hero:live to hero:rest; the longest wait for one was 6\d\d(\.\d)? ms/);
+  assert.match(held.notes[1], /^why hero:rest was late: frames were held back, and the page was on time by its clock: it waited 56 ms for its first frame after hero:live; the assemble's clock started with the frame at 157 ms; the first frame at or after its 700 ms came 591 ms late, at 1448 ms, and the wordmark rested on it$/);
+
+  // Frames held back at the start: nothing between going live and a first frame 600 ms on.
+  const lateStart = judgeIntro(load({ marks: { 'hero:live': 80, 'hero:rest': 1400 }, frames: frames(680, 3000, 20) }));
+  assert.match(lateStart.notes[1], /^why hero:rest was late: frames were held back, and the page was on time by its clock: it waited 600 ms for its first frame/);
+
+  // Frames all along and a wordmark still assembling: that is the page.
+  const page = judgeIntro(load({ marks: { 'hero:live': 80, 'hero:rest': 1400 }, frames: frames(100, 3000, 20) }));
+  assert.deepEqual(page.failed, ['fcp to hero:rest: measured 1300 ms, budget 800 ms']);
+  assert.equal(page.notes[1], "why hero:rest was late: the page: the assemble's clock started with the frame at 100 ms, a frame came at 800 ms, at or after its 700 ms, and the wordmark was not at rest until 1400 ms");
+
+  // Frames all along, an assemble of 700 ms, and a script that went live long after the paint.
+  const script = judgeIntro(load({ marks: { 'hero:live': 300, 'hero:rest': 1020 }, frames: frames(100, 3000, 20) }));
+  assert.deepEqual(script.failed, ['fcp to hero:live: measured 200 ms, budget 100 ms', 'fcp to hero:rest: measured 920 ms, budget 800 ms']);
+  assert.equal(script.notes[1], 'why hero:rest was late: the script: hero:live came 200 ms after first paint, and the assemble took its 700 ms from the next frame');
+
+  // Without the frames the verdict is what it was.
+  assert.deepEqual(judgeIntro(load({ marks: { 'hero:live': 80, 'hero:rest': 1400 } })).notes, []);
 });
 
 test('the budget can be edited: other moments, other measures, a row removed', () => {

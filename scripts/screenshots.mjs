@@ -8,7 +8,8 @@
 // 4.12), and a full-page screenshot is saved.
 //
 //   --block-fonts     the same, with every woff2 request aborted: the audit must pass on the
-//                     fallback font (DL-13)
+//                     fallback font (DL-13), where a box may be 0.25 px from its column
+//                     (spec 2.4). In every mode the cell must be within 0.01 px of 0.625 em
 //   --motion          reduced motion off: the intro budget, a filmstrip and the at-rest check
 //                     (DL-14, DL-15; see lib/motion.mjs and lib/motion-budget.mjs). The budget
 //                     and the filmstrip are taken at 360 and 1440 px and the at-rest check at
@@ -81,12 +82,12 @@ const shownDir = (dir) => (relative(ROOT, dir).startsWith('..') ? dir : relative
  */
 async function focusSkipLink(page) {
   await page.keyboard.press('Tab');
-  const skip = await page.evaluate(() => window.__grid.skipLink());
+  const skip = await page.evaluate((options) => window.__grid.skipLink(options), { fallback: blockFonts });
   if (!skip.problem || browserName !== 'webkit') return skip;
-  const byScript = await page.evaluate(() => {
+  const byScript = await page.evaluate((options) => {
     document.querySelector('.skip-link')?.focus();
-    return window.__grid.skipLink();
-  });
+    return window.__grid.skipLink(options);
+  }, { fallback: blockFonts });
   return byScript.problem ? byScript : { ...byScript, focusedByScript: true };
 }
 
@@ -114,7 +115,7 @@ async function runAudit(browser, origin) {
         await page.evaluate(installGridTools);
         const overlay = await page.evaluate(() => window.__grid.showGrid());
         await page.waitForTimeout(150);
-        const audit = await page.evaluate(() => window.__grid.audit());
+        const audit = await page.evaluate((options) => window.__grid.audit(options), { fallback: blockFonts });
         const fonts = await page.evaluate(() => window.__grid.fonts());
         const name = `${routeName(route)}.${width}`;
         if (outDir) await page.screenshot({ path: join(outDir, `${name}.grid${suffix}.png`), fullPage: true });
@@ -140,6 +141,7 @@ async function runAudit(browser, origin) {
         if (!skip.problem && !skip.onGrid) console.log(`   ${skip.text} (focused)`);
 
         if (audit.offGrid.length > 0) fail(route, width, `${audit.offGrid.length} box${audit.offGrid.length === 1 ? '' : 'es'} off the grid`);
+        if (!audit.cellOk) fail(route, width, `the cell is ${audit.cellWidth} px wide, more than 0.01 px from ${audit.cellExpected} px (0.625 em, spec 1.1 and 2.4)`);
         if (overlay === 'script') fail(route, width, 'no overlay for body.show-grid (spec 1.7), so the script drew its own');
         if (skip.problem) fail(route, width, `skip link: ${skip.problem}`);
         else if (!skip.onGrid) fail(route, width, `the focused skip link is off the grid: ${skip.text}`);
@@ -167,7 +169,9 @@ async function runAudit(browser, origin) {
   return {
     failures: [...failed].map(([what, at]) => `${what} (at ${list(at)} px)`),
     summary,
-    passed: `every box and the focused skip link on the grid at ${list(widths)} px${blockFonts ? ', on the fallback font' : ''}`,
+    passed:
+      `every box and the focused skip link on the grid at ${list(widths)} px` +
+      (blockFonts ? ', on the fallback font (a box within 0.25 px of its column, the cell within 0.01 px of its width; spec 2.4)' : ''),
   };
 }
 
