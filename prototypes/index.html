@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>WobbbleFoot prototype</title>
 <link rel="icon" href="art/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="runs.css">
 <link rel="stylesheet" href="proto.css">
 </head>
 <body class="flow">
-<input type="checkbox" id="flip" class="vh" aria-label="Switch theme">
-
+<a class="skip-link" href="#main">Skip to content</a>
 <header>
 <nav class="nav" aria-label="Site">
   <a class="nav-home" href="index.html"><span class="scramble" data-a="tooFelbbboW" data-b="leFootWobbb"><span>WobbbleFoot</span></span></a>
@@ -20,20 +20,19 @@
     <li><a href="#blog"><span class="scramble" data-a="golb" data-b="ogbl"><span>blog</span></span></a></li>
     <li><a href="#contact"><span class="scramble" data-a="tcatnoc" data-b="tactcon"><span>contact</span></span></a></li>
   </ul>
-  <label class="nav-toggle" for="flip">dark</label>
 </nav>
 </header>
 
-<main class="flow">
+<main class="flow" id="main">
 
 <section class="hero flow" id="hero">
-<pre class="art art-wide" aria-hidden="true">                                                                         
+<pre class="art art-wide" data-hero aria-hidden="true">                                                                         
 ██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀                    
 ██ ██ ██        ██     ██     ██     ██        ██                    ██  
 ██ ██ ██ ▄█▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██ ▄█▀▀█▄ ██▀▀▀  ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
 ██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██     ██  ██ ██  ██  ██  
 ▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██     ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄</pre>
-<pre class="art art-narrow" aria-hidden="true">▄   ▄      ▄    ▄    ▄    ▄     
+<pre class="art art-narrow" data-hero aria-hidden="true">▄   ▄      ▄    ▄    ▄    ▄     
 █   █  ▄▄  █▄▄  █▄▄  █▄▄  █  ▄▄ 
 █ █ █ █  █ █  █ █  █ █  █ █ █▄▄█
 ▀▄▀▄▀ ▀▄▄▀ █▄▄▀ █▄▄▀ █▄▄▀ █ ▀▄▄▄
@@ -49,21 +48,10 @@
 <section class="box" aria-labelledby="ctl-title">
 <div class="box-title" id="ctl-title">Prototype controls</div>
 <div class="box-in">
-  <div class="ctl"><span>Accent</span>
-    <input class="vh" type="radio" name="accent" id="a-amber" checked><label for="a-amber">amber</label>
-    <input class="vh" type="radio" name="accent" id="a-cobalt"><label for="a-cobalt">cobalt</label>
-    <input class="vh" type="radio" name="accent" id="a-coral"><label for="a-coral">coral</label>
-  </div>
-  <div class="ctl" style="margin-top:0"><span>Font</span>
-    <input class="vh" type="radio" name="font" id="f-inc" checked><label for="f-inc">Inconsolata</label>
-    <input class="vh" type="radio" name="font" id="f-jbm"><label for="f-jbm">JetBrains Mono</label>
-    <input class="vh" type="radio" name="font" id="f-one"><label for="f-one">One Mono</label>
-  </div>
-  <div class="ctl" style="margin-top:0"><span>Grid</span>
+  <div class="ctl"><span>Grid</span>
     <input class="vh" type="checkbox" id="grid"><label for="grid">overlay</label>
   </div>
-  <div class="ctl" style="margin-top:0"><span>Theme</span><span>follows the system; the nav toggle flips it</span></div>
-  <div class="ctl" style="margin-top:0"><span>Pages</span><a href="font-test.html">font test</a></div>
+  <div class="ctl" style="margin-top:0"><span>Pages</span><a href="font-test.html">font and seam test</a></div>
 </div>
 </section>
 
@@ -150,6 +138,14 @@
   <img src="art/sample.svg" width="640" height="370" alt="Grey test card, 640 by 370 pixels">
 </figure>
 <p><small>The image above is 640 by 370. Its box is rounded up to whole rows, so this caption lands on the grid.</small></p>
+</section>
+
+<section class="flow reveal" id="writing">
+<p class="rule-title">Post list</p>
+<ul class="posts">
+  <li><time datetime="2026-12-16">2026-12-16</time><a href="#writing">Notes on a character grid</a></li>
+  <li><time datetime="2026-12-02">2026-12-02</time><a href="#writing">A second post, with a title long enough to wrap onto another row</a></li>
+</ul>
 </section>
 
 <section class="flow reveal" id="blog">

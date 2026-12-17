@@ -1,36 +1,34 @@
 # Design spec
 
-The design system for WobbbleFoot's personal site. Dev Lead builds from this file alone.
+The design system for WobbbleFoot's personal site. **Final** as of 2026-12-16: the owner chose
+JetBrains Mono, the coral accent and a single dark theme. Dev Lead builds from this file alone.
 `prototypes/proto.css` is the reference implementation: where prose and CSS disagree, tell UI Lead
 and take the CSS. Every measurement below was taken from the prototype on 2026-12-16 with the
 tools in `prototypes/tools/`.
 
-**Open until the checkpoint:** the font (section 2) and the accent (section 3). The spec is written
-for the recommended font, Inconsolata, and the first accent, amber. Section 2.6 lists what changes
-if the owner picks a runner-up. Nothing else changes with the accent but one token.
-
-**Answers to Dev Lead's four questions:** code colours in 4.8, theme toggle in 4.10, favicon in
-4.11, 404 page in 7.5.
+**Answers to Dev Lead's questions:** code colours in 4.8, table alignment in 4.7, favicon in 4.10,
+touch targets in 4.11, the skip link in 4.12, the 404 page in 7.5. There is no theme toggle and no
+light theme (3.4).
 
 ## 0. Direction
 
 From `/design-consultation`, run with the closed decisions as constraints.
 
-- **One sentence:** a terminal's discipline on paper-calm neutrals, where the only thing out of
-  place is the name, which wobbles.
-- **Aesthetic:** utilitarian and minimal. Type and box-drawing do all the work. No shadows, no
-  gradients, no rounded corners, no glow, no icons.
+- **One sentence:** a terminal's discipline in the dark, where the only thing out of place is
+  the name, which wobbles.
+- **Aesthetic:** utilitarian and minimal. Type and box-drawing do all the work. No gradients, no
+  rounded corners, no glow, no icons, no drop shadows.
 - **Layout:** grid-disciplined, one column, left-aligned. Nothing is centred but the column itself.
-- **Colour:** restrained. Two neutrals and two greys per theme, one accent in five named places.
+- **Colour:** restrained. One near-black, one off-white, two greys, one accent in five named places.
 - **Motion:** state changes are instant, like a terminal. The authored moments are the hero, the
   typewriter line and page transitions.
-- **Safe choices:** an 80-column measure, underlined links, a plain nav bar, system-following themes.
+- **Safe choices:** an 80-column measure, underlined links, a plain nav bar, a familiar typeface.
 - **Deliberate risks:**
   1. Borders are real box-drawing text, not CSS borders. Both prior-art projects draw CSS lines
      through the middle of cells. Ours are glyphs, so a border has the weight and texture of the
      type. Cost: a border technique to maintain (1.5).
-  2. A condensed humanist monospace at a custom width, not one of the default developer fonts.
-     It buys 43 columns on a phone where the usual fonts give 34. Cost: no true italic (2.5).
+  2. The font file's em is redefined so that 16px text gives a cell of exactly 10 x 22 px. Cost:
+     the file must be built by our script and shipped untouched (2.2).
   3. The three b's of the wordmark hop at idle. It is the one playful thing on the site. Cost:
      about 2.5 KB of script (6).
 
@@ -38,24 +36,26 @@ From `/design-consultation`, run with the closed decisions as constraints.
 
 ### 1.1 The cell
 
-| Token | Value | At the default root size |
+| Token | Value | In pixels |
 |---|---|---|
-| `--fs` | `1.09375rem` | font size 17.5px |
-| `--lh` | `1.5rem` | line-height 24px |
-| one cell | `1ch` x `var(--lh)` | **8px x 24px** |
+| `--fs` | `1rem` | font size 16px |
+| `--lh` | `1.375rem` | line-height 22px |
+| one cell | `1ch` x `var(--lh)` | **10px x 22px** |
 
-- Set `font: var(--w-regular) var(--fs) / var(--lh) var(--font)` on `body`, **not on the root**.
-  If the root's font size changes, `1rem` stops being 16px and `--lh` stops being 24px.
-- The font file is built so one character is exactly 512/1120 em wide. 512/1120 x 17.5px = 8px.
-- Why 8 x 24: both numbers stay whole in device pixels at 100, 125, 150, 175 and 200 % display
-  scaling, so glyph edges never land between pixels. A 10px cell is fractional at 125 and 175 %.
+- The font file is built so one character is exactly 0.625 em wide (2.2). 0.625 x 16px = 10px.
+  A solid block `█` is exactly 22px tall, the font's ascent 17px and its descent 5px.
+- Set `font: var(--w-regular) var(--fs) / var(--lh) var(--font)` on `body`. **Never set a font
+  size on the root**: `rem` and `--lh` depend on the root staying at the browser's 16px.
+- The cell is whole device pixels at 100, 150, 200 and 300 % display scaling. At 125 and 175 %
+  it is not (12.5 and 17.5 px wide); see the note in 6.1.
 - Use `1ch` for every width and `var(--lh)` for every height, margin and padding. Do not use the
   `lh` unit (see 1.8) or raw px.
 - Also on `body`: `font-variant-ligatures: none; font-kerning: none; font-optical-sizing: none;
-  font-synthesis-weight: none; tab-size: 4; overflow-wrap: break-word`.
+  font-synthesis: none; tab-size: 4; overflow-wrap: break-word`.
 - On the root: `-webkit-text-size-adjust: 100%; text-size-adjust: 100%`, or iOS inflates text in
   landscape and breaks the grid.
-- Never: `letter-spacing`, `word-spacing`, `text-align: justify`, a second font size, `hyphens: auto`.
+- Never: `letter-spacing`, `word-spacing`, `text-align: justify` or `center`, a second font
+  size, `hyphens: auto`.
 
 ### 1.2 The column
 
@@ -74,24 +74,27 @@ body { margin: 0 auto; padding: var(--lh) 0; width: min(80ch, 100% - 2ch); }    
 
 | Viewport | Columns | Column width | Left margin | Right margin |
 |---|---|---|---|---|
-| 320px (smallest supported) | 38 | 304px | 1ch (8px) | 1ch (8px) |
-| 360px | 43 | 344px | 1ch (8px) | 1ch (8px) |
-| 768px | 80 | 640px | 8ch (64px) | 8ch (64px) |
-| 1440px | 80 | 640px | 50ch (400px) | 50ch (400px) |
+| 320px (smallest supported) | 30 | 300px | 1ch (10px) | 1ch (10px) |
+| 360px | 34 | 340px | 1ch (10px) | 1ch (10px) |
+| 768px | 74 | 740px | 1ch (10px) | 18px |
+| 1440px | 80 | 800px | 32ch (320px) | 32ch (320px) |
+
+All four rows were measured in the prototype.
 
 - **Narrowing rule:** the column is 80 characters wide whenever the viewport is at least 82
-  characters (656px). Below that it loses one whole character for every 8px, keeping a gutter of
-  at least 1ch on each side. The left margin is always a whole number of characters, so the column
-  starts on a whole pixel.
-- **Breakpoints** are column counts written in rem (1ch = 0.5rem). There are exactly three:
+  characters (820px). Below that it loses one whole character for every 10px, keeping a gutter
+  of at least 1ch on each side. The left margin is always a whole number of characters, so the
+  column starts on a whole pixel; the right margin takes what is left over (under 1ch more).
+- **Breakpoints** are column counts written in rem (1ch = 0.625rem). There are exactly three,
+  all `min-width`, smallest layout first:
 
 | Media query | Viewport | Columns | What changes |
 |---|---|---|---|
-| `(min-width: 31rem)` | 496px | 60 | nav bar goes from two rows to one (4.3) |
-| `(min-width: 37.5rem)` | 600px | 73 | hero uses the wide wordmark (6.1) |
-| (none needed) | 656px | 80 | column stops growing |
+| `(min-width: 22.5rem)` | 360px | 34 | nav links fit on one row (4.3); the narrow wordmark stops borrowing the gutters (6.1) |
+| `(min-width: 32.5rem)` | 520px | 50 | nav bar becomes a single row (4.3) |
+| `(min-width: 46.875rem)` | 750px | 73 | hero uses the wide wordmark (6.1) |
 
-- Every component must fit in **34 columns**. That covers a 320px phone and both runner-up fonts.
+- Every component must fit in **30 columns** (a 320px viewport, which WCAG reflow requires).
 - The measure for prose (`p`, `ul`, `ol`, `blockquote`) is `--measure: 72ch`. Boxes, code blocks,
   tables, dividers and the hero may use all 80.
 
@@ -120,20 +123,23 @@ All spacing is space **above**, in whole rows, set by the flow rule. No element 
 
 ```css
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#f4f3ee, #0e0e0d);
-  --fg: light-dark(#151513, #e9e7e0);
-  --dim: light-dark(#5b5a54, #a09e96);
-  --faint: light-dark(#8a8880, #6e6c66);
-  --accent: light-dark(#8f5200, #f2a93b);
+  color-scheme: dark;
+  --bg: #0e0e0d;
+  --fg: #e9e7e0;
+  --dim: #a09e96;
+  --faint: #6e6c66;
+  --accent: #ff7f6e;
   --rule: var(--dim);
-  --font: "Inconsolata WF", "WF Fallback Menlo", "WF Fallback Consolas", "WF Fallback DejaVu",
+  --grid-line: rgb(255 255 255 / 0.18);
+  --font: "JetBrains Mono WF", "WF Fallback Menlo", "WF Fallback Consolas", "WF Fallback DejaVu",
           "WF Fallback Liberation", monospace;
-  --fs: 1.09375rem;
-  --lh: 1.5rem;
+  --fs: 1rem;
+  --lh: 1.375rem;
   --w-regular: 400;
   --w-bold: 700;
   --measure: 72ch;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
 }
 ```
 
@@ -142,10 +148,10 @@ Plus the six run tokens in 1.5. There are no other design tokens.
 ### 1.5 Borders
 
 **Borders are box-drawing characters, drawn as generated text and clipped to size.** No element in
-the system has a CSS `border`, `outline` (except focus, 4.4) or `box-shadow`.
+the system has a CSS `border` or `box-shadow`, and `outline` is used only for focus (4.4).
 
 **The runs.** `prototypes/runs.css` (generated by `tools/gen-runs.py`, 6.6 KB raw, 204 bytes
-gzipped) defines six strings:
+gzipped) defines six strings. Copy the file as it is.
 
 | Token | Content |
 |---|---|
@@ -189,13 +195,13 @@ oversized text overflows up and to the left, where it is clipped.
 **Why corners and junctions connect.**
 1. Every piece is the same font, size and line-height as the text, so a border character sits in a
    cell exactly like a letter. The grid audit in 1.7 measures this.
-2. In the font, `│` is 1.4 em tall against a 1.371 em line, and `─` overshoots its cell by 0.073 em
+2. In the font, `│` is 25.3px tall against a 22px row, and `─` overshoots its 10px cell by 0.33px
    on each side, so neighbouring glyphs overlap instead of abutting. Section 2.3 has the pixel
    measurements in three engines.
 3. Where a clipped run meets a corner glyph, the long pieces extend **2px into the corner cell**
    (the `- 2px` above). The overlap lies under the corner glyph's own arm, so it is invisible, and
    it removes a hairline seam Chromium shows when a clipped glyph ends exactly on the cell edge.
-4. Junctions (`├ ┤` in the two-row nav) are characters inside the same string as the runs they
+4. Junctions (`├ ┤` in the multi-row nav) are characters inside the same string as the runs they
    join, so they are placed by the same text layout.
 
 **Rules.**
@@ -205,7 +211,7 @@ oversized text overflows up and to the left, where it is clipped.
   it: `content: "┐"; content: "┐" / "";`. Browsers without the alt syntax keep the first line.
 - Border colour is `--rule`. Interactive frames (buttons) use `--fg`.
 - A piece never animates and never receives pointer events.
-- Limits: 200 columns wide, 400 rows (9600px) tall. Beyond 400 rows a box loses its side borders.
+- Limits: 200 columns wide, 400 rows (8800px) tall. Beyond 400 rows a box loses its side borders.
 - Rounded corners, double-line boxes and heavy boxes are not part of the system. Heavy and double
   runs are used for horizontal rules only (4.1, 4.7).
 
@@ -225,7 +231,7 @@ its aspect ratio, pinned top left; the spare space, less than one row, is below 
 
 - Markup: `<figure class="media" style="--ar: calc(640 / 370)"><img width="640" height="370" ...></figure>`.
   `--ar` is intrinsic width over height, written by the component from the image's own size.
-- Measured: a 640 x 370 image in the 80-column layout gets a 640 x 384px box (16 rows).
+- A 640 x 370 image in the 80-column layout gets an 800 x 484px box (22 rows).
 - `video`, `iframe` and `canvas` use the same rule.
 - A `figcaption` is `--dim` text one row below (normal flow spacing).
 - Markdown images need this wrapper and `--ar`; the scaffold's default markup has neither.
@@ -242,253 +248,200 @@ body.show-grid::after {
                     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 1ch var(--lh);
 }
-/* --grid-line: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.18)) */
 ```
 
-The toggle is a one-row button, `[ ] grid overlay` / `[x] grid overlay`, that sets the class.
+The toggle is a one-row button (4.5), `[ ] grid overlay` / `[x] grid overlay`, that sets the class.
 
 `tools/shots.mjs` also audits the grid: every block-level box must start on a whole column and row
-and be a whole number of rows tall. Result for the prototype: **149 boxes, 0 off grid**, at 360,
-768 and 1440px, in both themes, in Chromium and Firefox. Dev Lead's screenshot script should run
-the same check.
+and be a whole number of rows tall. Result for the prototype: **144 boxes, 0 off grid**, at 320,
+360, 768 and 1440px in Chromium and at 360 and 1440px in Firefox; and 145 boxes, 0 off grid,
+with the skip link focused at 360 and 1440px.
 
-### 1.8 Newer CSS the grid relies on
+The audit skips elements that are clipped to nothing: `.vh` and its descendants, and
+`.skip-link:not(:focus)` (4.12). It also skips inline boxes, `tr`, `thead`, `tbody` and `img`,
+and allows a pressed button (`.btn:active`) to sit 1px low. Dev Lead's port should have the same
+exemptions and no others.
+
+### 1.8 Newer CSS the design relies on
 
 Support read from MDN browser-compat-data on 2026-12-16.
 
 | Feature | Used for | Chrome | Firefox | Safari | Without it |
 |---|---|---|---|---|---|
 | `round()` | column width, image height | 125 | 118 | 15.4 | `@supports` fallbacks in 1.2 and 1.6: the column may end on a part character, an image may end between rows. Nothing overlaps. |
-| `light-dark()` | colour tokens | 123 | 120 | 17.5 | fallback block in 3.4 |
 | `cqi` units, `container-type` | image height | 105 | 110 | 16 | same fallback as `round()` |
 | `content` alt text (`/ ""`) | hiding borders from screen readers | 77 | 128 | 17.4 | first `content` line applies; a screen reader may read border characters |
-| `:has()` | prototype switches only | 105 | 121 | 15.4 | not used in production |
-| `ch` unit | everything | 27 | 1 | 7 | none needed |
+| `@media (scripting: enabled)` | hiding the wordmark until it assembles (6.2) | 120 | 113 | 17 | the finished wordmark shows for a moment before it assembles |
+| `ch` unit, `text-shadow` | everything; seam guard (6.1) | all | all | all | none needed |
 
-Not used, on purpose: the `lh` unit (Chrome 109, Firefox 120, Safari 16.4). `var(--lh)` does the
-same job everywhere and keeps one source for the row height.
+Motion features are in section 5. Not used, on purpose: the `lh` unit (Chrome 109, Firefox 120,
+Safari 16.4). `var(--lh)` does the same job everywhere and keeps one source for the row height.
 
 ## 2. Font
 
-### 2.1 Recommendation and runners-up
+### 2.1 JetBrains Mono
 
-| | **Inconsolata** (recommended) | JetBrains Mono | Intel One Mono |
-|---|---|---|---|
-| Version | 3.001, variable | 2.304, variable | 1.006, variable |
-| Licence | SIL OFL 1.1, no reserved name | SIL OFL 1.1, no reserved name | SIL OFL 1.1, reserved name "Intel" |
-| Self-host and subset | allowed | allowed | allowed, but the subset must be renamed (ours: "One Mono WF") |
-| Weights in the subset | 400 to 700, one variable file | 400 to 700, one variable file | 400 to 700, one variable file |
-| True italic | **none** | yes, second file | yes, second file |
-| woff2 after subsetting | **21,472 bytes** | 16,684 + 18,112 italic | 19,564 + 21,012 italic |
-| Box drawing U+2500-257F | 128 of 128 | 128 of 128 | 128 of 128 |
-| Block elements U+2580-259F | 32 of 32 | 32 of 32 | 32 of 32 |
-| Font size | 17.5px | 16.667px | 16.287px |
-| Cell | 8 x 24px | 10 x 22px | 10 x 22px |
-| Columns at 360 / 768 / 1440px | 43 / 80 / 80 | 34 / 74 / 80 | 34 / 74 / 80 |
-| Whole device pixels at 125 % and 175 % scaling | yes | no | no |
-| File | `fonts/inconsolata-wf.woff2` | `fonts/jetbrains-mono-wf.woff2`, `-italic-wf.woff2` | `fonts/one-mono-wf.woff2`, `-italic-wf.woff2` |
-
-Licence texts are in `prototypes/fonts/OFL-*.txt` and must ship beside the font files.
-
-**The case for each.**
-- **Inconsolata:** the cleanest joins of any font tested, the most columns on a phone, one small
-  file, and a face that is not on every developer site.
-- **JetBrains Mono:** the safe, familiar choice with a real italic, at the cost of nine columns on
-  a phone and faint seams in solid block art in four of seven test runs.
-- **Intel One Mono:** the most legible and friendliest of the three, with clean joins, but it
-  must be renamed to be subset and it lacks arrows and some symbols.
-
-Also tested and rejected: Monaspace Neon (clean, but a 1.24 line-height and a reserved name),
-Iosevka Fixed (uneven lines in Firefox and WebKit at 1x), IBM Plex Mono and Geist Mono (gaps in
-vertical lines in Firefox), Cascadia Mono (vertical lines break at any line-height above 1.16),
-Commit Mono and JuliaMono (solid blocks are far shorter than a comfortable line), Fira Code,
-Source Code Pro and Noto Sans Mono (seams), 0xProto (no block elements), Departure Mono (one weight).
+| | |
+|---|---|
+| Family and version | JetBrains Mono 2.304, variable |
+| Licence | SIL OFL 1.1, no reserved font name. Self-hosting, subsetting and modifying are allowed. The licence text, `prototypes/fonts/OFL-JetBrainsMono.txt`, must ship beside the font files. |
+| Files | `prototypes/fonts/jetbrains-mono-wf.woff2` (upright), `prototypes/fonts/jetbrains-mono-italic-wf.woff2` (italic) |
+| Size | 16,688 bytes + 18,124 bytes |
+| Weights | 400 to 700 as a variable axis in each file. The design uses 400 and 700 only. |
+| Characters | 401 |
+| Box drawing U+2500-257F | 128 of 128 |
+| Block elements U+2580-259F | 32 of 32 |
+| CSS family name | `"JetBrains Mono WF"` |
 
 ### 2.2 How the subset is built
 
-`prototypes/tools/build-fonts.py` (fonttools). For Inconsolata it:
-1. rescales the em from 1000 to 1120 units,
-2. pins the width axis at 89.2857 (between SemiCondensed 87.5 and Normal 100), which makes the
-   advance exactly 512/1120 em, and keeps weight 400 to 700 as an axis,
-3. keeps Basic Latin, Latin-1, general punctuation, arrows, Box Drawing, Block Elements and a few
-   symbols (393 characters; the list is `UNICODES` in the script),
-4. drops hinting and OpenType layout features, and writes woff2.
+`prototypes/tools/build-fonts.py` (fonttools). For each file it:
+1. narrows the weight axis to 400-700,
+2. keeps Basic Latin, Latin-1, general punctuation, arrows, Box Drawing, Block Elements and a few
+   symbols (the list is `UNICODES` in the script),
+3. drops hinting and OpenType layout features,
+4. **redefines the em from 1000 to 960 units without scaling the outlines**, and writes woff2.
 
-Not in the Inconsolata subset: U+2011, U+201B, U+201F and the geometric squares and triangles
-(U+25A0, 25A1, 25AA, 25AB, 25B2, 25B6, 25BC, 25C0).
+Step 4 is what puts the site on whole pixels. Every glyph is 600 units wide, so one character is
+600/960 = 0.625 em: 10px at 16px. A block is 1320 units tall: 22px. With the font's original em
+the same cell needs a font size of 16.667px, which WebKitGTK rounds, giving a 9.994px cell.
+Measured with the rebuilt file: 10 x 22 px exactly in Chromium, Firefox and WebKit.
 
-**Characters the design may use:** ASCII, Latin-1, `– — ‘ ’ “ ” • …`, Box Drawing, Block Elements.
-All three fonts have these. Do not use arrows or geometric shapes in components: Intel One Mono
-has no arrows.
+Not in the font: U+2011, U+2012, U+2015.
 
-Copy `prototypes/fonts/inconsolata-wf.woff2` into the site unchanged. Do not let the build subset
-or re-encode it again.
+**Characters the design may use:** ASCII, Latin-1, `– — ‘ ’ “ ” • …`, the arrows `← ↑ → ↓`,
+Box Drawing, Block Elements.
+
+Copy the two woff2 files into the site unchanged. **Do not let the build subset, optimise or
+re-encode them**, and do not install the font from npm or a font provider: an unmodified JetBrains
+Mono gives a 9.6px cell at 16px and every measurement in this spec is then wrong.
 
 ### 2.3 Join test
 
-Page: `prototypes/font-test.html`. For each font it draws a 24 x 6 lattice of `┌ ┬ ┐ ├ ┼ ┤ └ ┴ ┘`
-(a line through every cell edge) and a 24 x 4 block of `█`, in black on white.
-`tools/analyze-joins.py` walks every line pixel by pixel.
+Page: `prototypes/font-test.html`. It draws a 24 x 6 lattice of `┌ ┬ ┐ ├ ┼ ┤ └ ┴ ┘` (a line through
+every cell edge) in black on white. `tools/analyze-joins.py` walks every line pixel by pixel and
+reports the worst step minus the typical step: 0 is a perfect join, 255 a line cut through.
 
-Engines: Chromium 160.0.8195.19 and Firefox 162.0 (Playwright, headless) at device pixel ratios
-1, 1.5 and 2; WebKitGTK 2.54.5 (the system engine, headless) at 1.
+| Run | Gap in vertical lines | Gap in horizontal lines | Cell |
+|---|---|---|---|
+| Chromium 160, 1x | 0 | 0 | 10 x 22 |
+| Chromium 160, 1.5x | 0 | 0 | 10 x 22 |
+| Chromium 160, 2x | 0 | 0 | 10 x 22 |
+| Firefox 162, 1x | 19 | 13 | 10 x 22 |
+| Firefox 162, 1.5x | 0 | 0 | 10 x 22 |
+| Firefox 162, 2x | 0 | 0 | 10 x 22 |
+| WebKitGTK 2.54.5, 1x | 19 | 13 | 10 x 22 |
+| WebKitGTK 2.54.5, zoom 1.5 | 0 | 0 | 10 x 22 |
+| WebKitGTK 2.54.5, zoom 2 | 0 | 0 | 10 x 22 |
 
-Each cell reads: gap in vertical lines / gap in horizontal lines / lightest pixel inside the solid
-block. All on a 0 to 255 scale, where 0 is a perfect join and 255 is a line cut through.
-
-| | Chromium 1x | Chromium 1.5x | Chromium 2x | Firefox 1x | Firefox 1.5x | Firefox 2x | WebKit 1x |
-|---|---|---|---|---|---|---|---|
-| **Inconsolata** | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 7 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 7 / 0 / 0 |
-| JetBrains Mono | 0 / 0 / 0 | 0 / 0 / 12 | 0 / 0 / 12 | 19 / 14 / 0 | 0 / 0 / 51 | 0 / 0 / 0 | 35 / 13 / 49 |
-| Intel One Mono | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 4 / 3 / 5 | 0 / 0 / 2 | 0 / 0 / 0 | 4 / 3 / 5 |
-
-- **No gaps:** no line is cut in any font in any run. **No visible overlaps:** borders are one
-  opaque colour, so the overlap that makes the join cannot be seen.
-- The 7 for Inconsolata is a 3 % ripple in the darkness of vertical lines at 1x in the two
-  FreeType-based engines. It cannot be seen at normal size.
-- Measured cell: 8 x 24px for Inconsolata in all three engines. The runners-up measure 10 x 22 in
-  Chromium and Firefox and 9.994 x 22 in WebKit, which rounds their fractional font size down.
+- **No gaps:** no line is cut in any run. **No visible overlaps:** borders are one opaque colour,
+  so the overlap that makes the join cannot be seen.
+- The 19 and 13 in Firefox and WebKit at 1x are a ripple of about 7 % in the darkness of the
+  1.67px-wide lines where glyphs overlap. The lines are continuous; it cannot be seen at normal size.
+- **How WebKit was tested.** The WebKit here is the system WebKitGTK, driven headless. It can
+  only run at a device pixel ratio of 1. Its 1.5 and 2 rows use CSS `zoom` at ratio 1, which
+  produces the same glyph sizes and cell geometry in device pixels as a 1.5x or 2x screen but is
+  not the same code path. Chromium and Firefox rows are real device pixel ratios.
+- **Not tested:** Safari on macOS or iOS (Apple's text rasteriser). UI Lead checks it in Phase 2.
 - Raw numbers: `docs/design/screenshots/font-test.results.txt`. Screenshots:
-  `font-test.chromium.{1,1.5,2}x.png`, `font-test.firefox.{1,1.5,2}x.png`,
-  `font-test.webkit.font-{inc,jbm,one}.1x.png`, all in `docs/design/screenshots/`.
-- **Not tested:** Safari on macOS or iOS. WebKitGTK shares WebKit's layout but not Apple's text
-  rasteriser. UI Lead checks Safari in the Phase 2 review; if it shows a seam, the fix is one
-  more pixel of overlap in 1.5.
+  `font-test.chromium.{1,1.5,2}x.png`, `font-test.firefox.{1,1.5,2}x.png` and
+  `font-test.webkit.*.png` (one per test block), all in `docs/design/screenshots/`.
+
+Block art (the wordmark) has its own test and treatment in 6.1.
 
 ### 2.4 Loading and the fallback stack
 
 ```html
-<link rel="preload" href="…/inconsolata-wf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="…/jetbrains-mono-wf.woff2" as="font" type="font/woff2" crossorigin>
 ```
 ```css
-@font-face { font-family: "Inconsolata WF"; src: url("…/inconsolata-wf.woff2") format("woff2");
+@font-face { font-family: "JetBrains Mono WF"; src: url("…/jetbrains-mono-wf.woff2") format("woff2");
              font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono WF"; src: url("…/jetbrains-mono-italic-wf.woff2") format("woff2");
+             font-weight: 400 700; font-style: italic; font-display: swap; }
 ```
 
-Until it loads, text is set in a system monospace scaled so that **one character is still
-0.457143 em (8px) wide**, with the same ascent and descent. Nothing re-wraps and no box moves.
+Preload the upright file only. Until it loads, text is set in a system monospace scaled so that
+**one character is still 0.625 em (10px) wide**, with the same ascent and descent. Nothing
+re-wraps and no box moves.
 
 | Family name | `src` | `size-adjust` | `ascent-override` | `descent-override` | `line-gap-override` |
 |---|---|---|---|---|---|
-| `WF Fallback Menlo` | `local("Menlo Regular"), local("Menlo")` | 75.93% | 113.1% | 25% | 0% |
-| `WF Fallback Consolas` | `local("Consolas")` | 83.15% | 103.3% | 22.9% | 0% |
-| `WF Fallback DejaVu` | `local("DejaVu Sans Mono")` | 75.93% | 113.1% | 25% | 0% |
-| `WF Fallback Liberation` | `local("Liberation Mono"), local("Courier New"), local("Droid Sans Mono")` | 76.18% | 112.7% | 25% | 0% |
+| `WF Fallback Menlo` | `local("Menlo Regular"), local("Menlo")` | 103.81% | 102.35% | 30.1% | 0% |
+| `WF Fallback Consolas` | `local("Consolas")` | 113.68% | 93.46% | 27.49% | 0% |
+| `WF Fallback DejaVu` | `local("DejaVu Sans Mono")` | 103.81% | 102.35% | 30.1% | 0% |
+| `WF Fallback Liberation` | `local("Liberation Mono"), local("Courier New"), local("Droid Sans Mono")` | 104.15% | 102.02% | 30% | 0% |
 
 - Each family also has a `font-weight: 700` face from the font's bold (`local("Menlo Bold")`,
   `local("Consolas Bold")`, `local("DejaVu Sans Mono Bold")`, `local("Liberation Mono Bold"),
   local("Courier New Bold")`) with the same four descriptors. The exact rules are at the top of
   `prototypes/proto.css`.
-- `size-adjust` = 0.457143 / the fallback's own advance (Menlo and DejaVu 0.60205 em, Consolas
-  0.54980 em, Liberation, Courier New and Droid 0.60010 em).
-- **Measured** in Chromium and Firefox with DejaVu Sans Mono and Liberation Mono: cell 8.000px,
-  page height identical, first baseline identical (18px from the top of the row) before and after the swap.
+- `size-adjust` = 0.625 / the fallback's own advance (Menlo and DejaVu 0.60205 em, Consolas
+  0.54980 em, Liberation, Courier New and Droid 0.60010 em). The overrides are the web font's
+  ascent (106.25 %) and descent (31.25 %) divided by `size-adjust`.
+- **Measured** in Chromium and Firefox with DejaVu Sans Mono and Liberation Mono: cell 10.000px,
+  page height identical, first baseline identical (17px from the top of the row) before and
+  after the swap.
 - **Not measured:** Menlo and Consolas are not installed on the test machine. Their values come
   from the fonts' published advance widths. Check both in Phase 2.
 - Safari applies `size-adjust` (17+) but not the three override descriptors (preview only). The
   line-height is fixed, so no box moves; text may sit about 1px higher or lower until the swap.
 - The last entry, plain `monospace`, is unadjusted. It is reached only where none of the named
   fonts exist.
-- If the Astro Fonts API cannot emit these descriptors, write these `@font-face` rules by hand
-  and use the API for the web font only.
+- If the Astro Fonts API cannot emit these descriptors or would rewrite the font file, write
+  the `@font-face` rules by hand.
 
-### 2.5 Emphasis without an italic
+### 2.5 Emphasis
 
-Inconsolata has no italic. `em` and `i` are `font-style: italic` and the browser slants the
-regular face. The slanted glyphs keep their advance, so the grid holds. `font-synthesis-weight:
-none` stays on; do not set `font-synthesis: none`.
-
-### 2.6 If the owner picks a runner-up
-
-Only these values change. Component drawings, states and layouts are in characters and stay as
-they are; pages have fewer columns below 82 x 10px = 820px.
-
-| | JetBrains Mono | Intel One Mono |
-|---|---|---|
-| `--font` first family | `"JetBrains Mono WF"` | `"One Mono WF"` |
-| `--fs` | `1.0416667rem` (16.667px) | `1.0179153rem` (16.287px) |
-| `--lh` | `1.375rem` (22px) | `1.375rem` (22px) |
-| Breakpoints | 38.75rem, 46.875rem (62 and 75 columns x 10px) | same |
-| Fallback `size-adjust`: Menlo, DejaVu / Consolas / Liberation group | 99.66% / 109.13% / 99.98% | 101.98% / 111.68% / 102.32% |
-| Fallback ascent / descent, before dividing by `size-adjust` | 102% / 30% | 109% / 29% |
-| Italic | add the italic file as `font-style: italic` | same |
+`em` and `i` use the real italic file. `strong` and `b` are weight 700. `font-synthesis: none`
+is on, so a missing face is never faked.
 
 ## 3. Colour
 
-### 3.1 Neutrals
+### 3.1 Palette
 
-| Token | Role | Light | Dark |
-|---|---|---|---|
-| `--bg` | page | `#f4f3ee` | `#0e0e0d` |
-| `--fg` | text, button frames | `#151513` | `#e9e7e0` |
-| `--dim` | secondary text, borders (`--rule`), list markers | `#5b5a54` | `#a09e96` |
-| `--faint` | disabled text and frames only | `#8a8880` | `#6e6c66` |
+One theme. Every value is final.
 
-There is one background. No surface, card or code-block tint exists.
+| Token | Role | Value | Contrast on `--bg` | AA needs |
+|---|---|---|---|---|
+| `--bg` | page | `#0e0e0d` | | |
+| `--fg` | text, button frames, the wordmark | `#e9e7e0` | 15.61:1 | 4.5 |
+| `--dim` | secondary text, borders (`--rule`), list markers | `#a09e96` | 7.20:1 | 4.5 |
+| `--faint` | disabled text and frames only | `#6e6c66` | 3.68:1 | 3 (disabled controls are exempt; it passes anyway) |
+| `--accent` | coral; uses in 3.3 | `#ff7f6e` | 7.83:1 | 4.5 as text, 3 as a ring or fill |
 
-### 3.2 Accent candidates
+- Computed by `prototypes/tools/contrast.py` (WCAG 2.x relative luminance).
+- `--accent` covers three uses with the one ratio: link text on `--bg`; a focus fill or ring
+  against `--bg`; and `--bg` text on an accent fill (the same pair, 7.83:1).
+- There is one background. No surface, card or code-block tint exists.
 
-| | Light | Dark | One-line case |
-|---|---|---|---|
-| **Amber** (default in the spec) | `#8f5200` | `#f2a93b` | Warm phosphor on near-black: the most at home with terminal type, and the calmest. |
-| Cobalt | `#1d4fd0` | `#7ea6ff` | The colour people already read as "link": the clearest affordance, the least distinctive. |
-| Coral | `#b8321f` | `#ff7f6e` | The liveliest and the closest to the playful name; it shouts a little in light theme. |
+### 3.2 Links and colour
 
-### 3.3 Contrast
+Coral against the surrounding `--fg` text is 1.99:1, below the 3:1 a colour-only cue needs, so
+**links are always underlined**; colour is never the only cue.
 
-Computed by `prototypes/tools/contrast.py` (WCAG 2.x relative luminance). AA needs 4.5:1 for text
-and 3:1 for non-text. Every pair passes.
-
-| Pair | Light, on `#f4f3ee` | Dark, on `#0e0e0d` | Needs |
-|---|---|---|---|
-| `--fg` text | 16.46:1 | 15.61:1 | 4.5 |
-| `--dim` text and borders | 6.23:1 | 7.20:1 | 4.5 |
-| `--faint` disabled frame | 3.20:1 | 3.68:1 | 3 (disabled controls are exempt; it passes anyway) |
-| Amber: link text; focus fill and ring; text in `--bg` on an amber fill | 5.60:1 | 9.67:1 | 4.5 text, 3 ring |
-| Cobalt: the same three uses | 6.13:1 | 8.08:1 | 4.5 text, 3 ring |
-| Coral: the same three uses | 5.38:1 | 7.83:1 | 4.5 text, 3 ring |
-
-Link text against body text is below 3:1 for every accent (1.6 to 3.1), so **links are always
-underlined**; colour is never the only cue.
-
-### 3.4 Where the accent may appear
+### 3.3 Where the accent may appear
 
 Only here:
 1. Link text and its underline, in running text (4.4).
-2. The focus-visible indicator of any control: its fill, its ring, or its frame (4.3 to 4.5).
-3. The brackets around the current page in the nav (4.3).
-4. The cursor block `█` after the typewriter line (5.2, 5.3).
-5. The link hover fill (4.4).
+2. The link hover fill (4.4).
+3. The focus-visible indicator of any control: its fill, its ring, or its frame (4.3 to 4.5).
+4. The brackets around the current page in the nav (4.3).
+5. The cursor block `█` on the typewriter line (5.2, 5.3).
 
 Nowhere else: not headings, borders, the hero, code, buttons at rest, or the favicon.
 
-### 3.5 Themes
+### 3.4 One theme
 
-The tokens in 1.4 use `light-dark()`, so the theme is one property:
+The site is dark only. There is no light theme, no toggle, no `data-theme` attribute, no stored
+preference and no `prefers-color-scheme` query.
 
-```css
-:root { color-scheme: light dark; }                 /* follow the system */
-:root[data-theme="light"] { color-scheme: light; }  /* manual choice     */
-:root[data-theme="dark"]  { color-scheme: dark; }
-```
-
-Fallback for browsers without `light-dark()`:
-
-```css
-@supports not (color: light-dark(#000, #fff)) {
-  :root { --bg: #f4f3ee; --fg: #151513; --dim: #5b5a54; --faint: #8a8880; --accent: #8f5200; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #0e0e0d; --fg: #e9e7e0; --dim: #a09e96; --faint: #6e6c66; --accent: #f2a93b; }
-  }
-  :root[data-theme="dark"] { --bg: #0e0e0d; --fg: #e9e7e0; --dim: #a09e96; --faint: #6e6c66; --accent: #f2a93b; }
-}
-```
-
+- `:root { color-scheme: dark; }` and `<meta name="color-scheme" content="dark">` in the head, so
+  form controls, scrollbars and the first paint are dark.
 - `html { background: var(--bg); color: var(--fg); }`.
-- `<meta name="color-scheme" content="light dark">` in the head, so the first paint is already
-  the right colour.
 - Selection: `::selection { background: var(--fg); color: var(--bg); }`.
 - Forced colours: nothing to do. Every border is text, so it takes the system text colour.
+- Print is out of scope for the first pass.
 
 ## 4. Component inventory
 
@@ -528,7 +481,7 @@ Regular weight, uppercase, dim.
 | `h4` to `h6` | 400 | uppercase | `--dim` | none | 1 / 0 |
 | `p` | 400 | | `--fg` | | 1 / 0 |
 | `strong`, `b` | 700 | | inherit | | |
-| `em`, `i` | 400, slanted (2.5) | | inherit | | |
+| `em`, `i` | 400, italic | | inherit | | |
 | `small`, meta lines, captions | 400 | | `--dim` | | |
 
 - One `h1` per page. On the home page it is visually hidden (the wordmark stands in for it).
@@ -536,7 +489,7 @@ Regular weight, uppercase, dim.
   `display: block; width: 0; min-width: 100%; height: var(--lh); overflow: hidden;
   white-space: nowrap; color: var(--rule); font-weight: 400` with a run as content. A heading
   that wraps gets a rule as wide as its longest row.
-- **Long-form prose** is the same elements inside `.flow`, at `--measure` (72 characters; 43 at
+- **Long-form prose** is the same elements inside `.flow`, at `--measure` (72 characters; 34 at
   360px). Left-aligned, ragged right, no hyphenation.
 - **Blockquote:** `--dim` text, `padding-left: 2ch`, and a `│` in column 0 on every row (one
   piece: `content: var(--run-v)`, `top: 0; left: 0`, on a `position: relative; overflow: hidden`
@@ -549,7 +502,7 @@ Regular weight, uppercase, dim.
 │ — Someone, somewhere
 ```
 
-**At 360px:** the same, wrapping at 43 columns. Nothing changes but the row count.
+**At 360px:** the same, wrapping at 34 columns. Nothing changes but the row count.
 
 ### 4.2 Boxes and borders
 
@@ -570,47 +523,75 @@ Regular weight, uppercase, dim.
 - States: a box is not interactive and has one state. A box that is one link is not part of the
   system; put a link inside it.
 
-**At 360px (43 columns):**
+**At 360px (34 columns):**
 
 ```text
-┌─ Box ───────────────────────────────────┐
-│ A box of any height. Its border is      │
-│ text: four pieces cut from long runs of │
-│ box-drawing characters.                 │
-│                                         │
-│ It grows a row at a time.               │
-└─────────────────────────────────────────┘
+┌─ Box ──────────────────────────┐
+│ A box of any height. Its       │
+│ border is text: four pieces    │
+│ cut from long runs of          │
+│ box-drawing characters.        │
+│                                │
+│ It grows a row at a time.      │
+└────────────────────────────────┘
 ```
 
 ### 4.3 Nav bar
 
-**60 columns and up** (shown at 80): 3 rows.
+Four links and the home link. With the theme toggle gone, the bar holds nothing else: the home
+link sits at the left and the links at the right.
+
+**50 columns and up** (shown at 80): 3 rows.
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ WobbbleFoot                      [about] projects  blog  contact    [x] dark │
+│ WobbbleFoot                                  [about] projects  blog  contact │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Below 60 columns** (shown at 43): 5 rows, with `├` and `┤` joining the divider to the frame.
+**34 to 49 columns** (shown at 34, a 360px viewport): 5 rows, with `├` and `┤` joining the
+divider to the frame. The link row is exactly 32 cells and fills the 34-column frame.
 
 ```text
-┌─────────────────────────────────────────┐
-│ WobbbleFoot                    [x] dark │
-├─────────────────────────────────────────┤
-│[about] projects  blog  contact          │
-└─────────────────────────────────────────┘
+┌────────────────────────────────┐
+│ WobbbleFoot                    │
+├────────────────────────────────┤
+│[about] projects  blog  contact │
+└────────────────────────────────┘
 ```
 
-- Markup: `nav[aria-label="Site"]` holding the home link, a `ul` of four links and the theme toggle.
-- Layout: CSS grid, `column-gap: 2ch`, `padding: var(--lh) 1ch`.
-  Wide: `grid-template: "home links toggle" var(--lh) / 1fr auto auto`.
-  Narrow: `grid-template: "home toggle" var(--lh) "rule rule" var(--lh) "links links" var(--lh) / 1fr auto`.
-- Frame: 1.5, known height. Narrow pieces: `"┌" run "\A│\A├" run "\A│\A└" run` and `"┐\A│\A┤\A│\A┘"`.
+**Under 34 columns** (shown at 30, a 320px viewport): 7 rows. The links wrap; `contact` drops to
+a second row, with **one blank row between the two rows of links** (`row-gap: var(--lh)` on the
+list). The blank row is there for touch targets (4.11).
+
+```text
+┌────────────────────────────┐
+│ WobbbleFoot                │
+├────────────────────────────┤
+│[about] projects  blog      │
+│                            │
+│ contact                    │
+└────────────────────────────┘
+```
+
+- Markup: `nav[aria-label="Site"]` holding the home link and a `ul` of four links.
+- Layout: CSS grid, `padding: var(--lh) 1ch`. The link list is
+  `display: flex; flex-wrap: wrap; row-gap: var(--lh)`.
+  Base and 34+: `grid-template: "home" var(--lh) "rule" var(--lh) "links" auto / 1fr`.
+  50+: `grid-template: "home links" var(--lh) / 1fr auto; column-gap: 2ch`.
+- Frame: 1.5, known height, one pair of strings per form, where `run` is `var(--run-h)`. The
+  breakpoints are `22.5rem` and `32.5rem` (1.2).
+
+| Form | First piece | Second piece |
+|---|---|---|
+| under 34 columns | `"┌" run "\A│\A├" run "\A│\A│\A│\A└" run` | `"┐\A│\A┤\A│\A│\A│\A┘"` |
+| 34 to 49 | `"┌" run "\A│\A├" run "\A│\A└" run` | `"┐\A│\A┤\A│\A┘"` |
+| 50 and up | `"┌" run "\A│\A└" run` | `"┐\A│\A┘"` |
+
 - Every item is its label with **one cell of padding each side** (`padding: 0 1ch`), so the four
   links are 32 cells: 7 + 10 + 6 + 9. Items touch; the padding is the gap.
 - The home link is bold. Labels are lowercase. Text is `--fg`, no underline.
-- The narrow form needs 34 columns (32 for the links plus the frame) and fits a 320px phone.
+- On the home page no link is current.
 
 States of one item:
 
@@ -625,7 +606,7 @@ States of one item:
 | hover | fill `--fg`, text `--bg`, across the label and both padding cells |
 | focus-visible | fill `--accent`, text `--bg`, no outline |
 | active | fill `--dim`, text `--bg` |
-| current page | `aria-current="page"`; label bold; the two padding cells become `[` and `]` in `--accent`, weight 400. Width does not change. |
+| current page | `aria-current="page"`; label bold; the two padding cells become `[` and `]` in `--accent`, weight 400. Width does not change. On hover or focus the brackets take the text colour. |
 | disabled | not used |
 
 The nav bar has `view-transition-name: site-nav` (5.1).
@@ -671,14 +652,15 @@ Left: default, and the frame of hover, focus-visible and active. Right: disabled
   Works on `a` and `button`. Pieces need `text-align: left` (a `button` centres text by default).
 - The fill is a background on the middle row only:
   `linear-gradient(var(--fill), var(--fill)) 1ch var(--lh) / calc(100% - 2ch) var(--lh) no-repeat`.
-- A label is at most 30 characters. Buttons do not wrap or stretch.
-- Two buttons side by side are 2ch apart; stacked, 0 rows apart is wrong, use 1.
+- A label is at most 26 characters (30 columns less the frame and padding). Buttons do not wrap
+  or stretch.
+- Two buttons side by side are 2ch apart; stacked, they are 1 row apart.
 
-**One-row button**, for dense places (grid overlay toggle, small actions): the label between
+**One-row button**, for dense places (the grid overlay toggle, small actions): the label between
 brackets, `[ copy ]`. Brackets are `--dim` generated content, `"[ "` and `" ]"`. Hover: fill
 `--fg`, text and brackets `--bg`. Focus-visible: fill `--accent`. Disabled: all `--faint`.
 
-**At 360px:** the same. A label longer than 30 characters is a copy bug, not a layout case.
+**At 360px:** the same.
 
 ### 4.6 Lists
 
@@ -727,10 +709,15 @@ Box        two elements, four pieces   any
   `padding-bottom` of one row. Each rule is a piece inside the cell (`position: relative;
   overflow: hidden` on `th`, `td`): `top: 0` or `bottom: 0`, `left: 0`. Pieces of neighbouring
   cells meet edge to edge and read as one rule.
-- Numeric columns: `text-align: right` (class `num`).
 - A table has one state.
+- **Alignment (Dev Lead's question): inline `style="text-align: ..."` on cells is acceptable.**
+  Keep Astro 7's Markdown processor. A column is a whole number of cells wide, so left- and
+  right-aligned text both land on the grid. **Centre does not** (an odd number of spare cells
+  puts text half a cell off), so the stylesheet turns it back to left:
+  `th[style*="center"], td[style*="center"] { text-align: left !important; }`.
+  Numeric columns should be right-aligned in the Markdown (`---:`).
 - **At 360px:** the table sits in a wrapper that scrolls sideways when the table is wider than
-  43 columns: `overflow-x: auto; scrollbar-width: none` (and `::-webkit-scrollbar { display:
+  34 columns: `overflow-x: auto; scrollbar-width: none` (and `::-webkit-scrollbar { display:
   none }`), `tabindex="0"`, `role="region"`, an `aria-label`, and the link focus outline. The
   scrollbar is hidden because a classic scrollbar is not a whole row tall. Markdown tables need
   this wrapper added at build time.
@@ -771,17 +758,17 @@ with `display: block`).
   `code` scrolls sideways with the hidden-scrollbar rules of 4.7 and `tabindex="0"`.
 - No line numbers, no copy button in the first pass.
 
-**At 360px (43 columns):** the long line wraps inside the frame.
+**At 360px (34 columns):** the long line wraps inside the frame.
 
 ```text
-┌─ grid.css ──────────────────────────────┐
-│ /* one cell is 1ch wide and one line ta │
-│ ll */                                   │
-│ body {                                  │
-│   width: min(80ch, round(down, 100% - 2 │
-│ ch, 1ch));                              │
-│ }                                       │
-└─────────────────────────────────────────┘
+┌─ grid.css ─────────────────────┐
+│ /* one cell is 1ch wide and on │
+│ e line tall */                 │
+│ body {                         │
+│   width: min(80ch, round(down, │
+│  100% - 2ch, 1ch));            │
+│ }                              │
+└────────────────────────────────┘
 ```
 
 ### 4.9 Dividers
@@ -799,34 +786,11 @@ with `display: block`).
   `::before { content: "── " }`, `::after { content: " " var(--run-h) }`. It is a `p` or a
   heading, by context.
 - Dividers follow normal flow spacing: one row above and below.
-- **At 360px:** the same, 43 columns.
+- **At 360px:** the same, 34 columns.
 
-### 4.10 Theme toggle
+### 4.10 Favicon
 
-**Dev Lead's question: two states is right.** Keep the accessible name "Dark theme".
-
-```text
-[ ] dark    [x] dark
-light       dark
-```
-
-- Markup: `<button role="switch" aria-checked="true|false" aria-label="Dark theme">`. Visible
-  text is `dark`, preceded by generated content `"[x] "` when checked and `"[ ] "` when not.
-- It is a nav item (4.3): one cell of padding each side, 10 cells in all, same hover, focus and
-  active states.
-- Checked means the page is dark right now, whether the system or the reader chose it.
-- Behaviour: with no stored choice the site follows the system. A click sets `data-theme` to
-  the opposite of what is showing and stores it. **If the new choice equals the system
-  setting, remove the stored value and the attribute**, so the site follows the system again.
-  That is the way back to "system", with no third state.
-- Without JavaScript the button is hidden (`hidden` in the markup, removed by the script) and
-  the system setting applies.
-- **At 360px:** it sits at the right of the first nav row.
-
-### 4.11 Favicon
-
-**Dev Lead's question.** The bold `W` of the wordmark, off-white on a near-black tile. Same in
-both themes (browser tabs do not follow the page theme).
+**Dev Lead's question.** The bold `W` of the wordmark, off-white on a near-black tile.
 
 - Source: `prototypes/art/favicon.svg`, generated by `tools/gen-wordmark.py`. `viewBox="0 0 32 32"`,
   a full `#0e0e0d` square, and one 3 x 3 `#e9e7e0` square per set pixel of this 8 x 10 map,
@@ -845,11 +809,76 @@ both themes (browser tabs do not follow the page theme).
 .##..##.
 ```
 
+- The cell change does not move it. In the wordmark a pixel is now 10 x 11 px, close to the
+  favicon's square pixel, so the `W` in the tab is the `W` on the page.
 - Ship `favicon.svg` as is, plus `favicon-32.png` and `apple-touch-icon.png` (180 x 180) rendered
-  from it. No rounded corners.
+  from it. No rounded corners. No accent.
 - Head: `<link rel="icon" href="…/favicon.svg" type="image/svg+xml">`,
   `<link rel="icon" href="…/favicon-32.png" sizes="32x32">`,
   `<link rel="apple-touch-icon" href="…/apple-touch-icon.png">`, each through the base-path helper.
+
+### 4.11 Touch targets
+
+**Dev Lead's question, from Lighthouse's `target-size` audit.** A row is 22px, under the 24px the
+audit asks of a target's height. No target is made taller. Every target passes on the audit's
+other condition, spacing: a 24px circle centred on the target must not touch another target.
+In grid terms that gives three rules.
+
+1. **Targets never sit in rows that touch.** Between two rows that each hold a target there is
+   at least one row that holds none. A 22px-tall target's circle reaches 1px above and below
+   it, so a neighbour in the next row fails and a neighbour two rows away passes.
+2. **A target is at least 3 cells wide** (30px). Then its circle stays inside its own width, and
+   targets may touch side by side, as nav links do.
+3. Links inside a sentence are exempt (the audit and WCAG 2.5.8 both exempt inline links), and
+   a target 24px or more in both directions passes by size: three-row buttons (66px tall), and a
+   link that wraps onto two rows (44px).
+
+How each case meets them:
+
+| Target | Size | Passes by |
+|---|---|---|
+| nav links, one row (34 columns and up) | 60 to 100 x 22px | rule 2; the rows above and below are border rows with no target |
+| nav links when they wrap (under 34 columns) | same | rule 1: the blank row between the two link rows (4.3) |
+| home link | 130 x 22px | rule 1: the divider row lies between it and the links |
+| three-row button | at least 50 x 66px | size |
+| one-row button, such as `[ copy ]` or `[x] grid overlay` | at least 50 x 22px (the brackets are part of it) | rules 1 and 2: it never sits directly above or below another target |
+| a short link by itself, such as `← All posts` | at least 30 x 22px | rules 1 and 2: its label is at least 3 characters and it has a blank row above and below (normal flow spacing) |
+| post list titles (7.1) | 22px tall, or 44px when wrapped | rule 1: posts are one blank row apart |
+| links in running text | 22px tall | exempt (inline) |
+| skip link (4.12) | 170 x 22px | rule 1: it is in row 0; row 1 is the nav's border |
+
+Rules for content: a list whose items are each a link needs a blank row between items (as the
+post list has). A bracketed control is never narrower than `[x]` (3 cells) and should carry its
+label inside the target, as `[x] grid overlay` does.
+
+**Measured** with axe-core 4.14.1, the engine behind Lighthouse's audit, on the prototype at
+320, 360, 768 and 1440px: 26 targets, 0 `target-size` failures, and 0 violations of any other
+axe rule (`docs/design/screenshots/axe.results.txt`, tool `tools/axe-targets.mjs`). As a control,
+with the blank row removed at 320px the same run fails on `about` and `contact` with a spacing
+of 22 against the required 24. Lighthouse itself was not run on the prototype; Dev Lead's
+`npm run lighthouse` is the check on the site.
+
+### 4.12 Skip link
+
+**Dev Lead's question.** The skip link is the first element in `body`. It is not moved with
+`transform`. It lives in **row 0**, the blank row of `body` padding above the nav, and is
+clipped to nothing until it has focus:
+
+```css
+.skip-link { position: absolute; top: 0; left: 0; z-index: 20; padding: 0 1ch;
+             background: var(--accent); color: var(--bg); text-decoration: none; white-space: nowrap; }
+.skip-link:focus { outline: none; }
+.skip-link:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+```
+
+- `body` is `position: relative` (1.7), so `top: 0; left: 0` is column 0 of row 0.
+- Focused, it reads `Skip to content` with one cell of padding each side: 17 cells x 1 row, in
+  the system's focus style (accent fill, `--bg` text). It appears and disappears instantly.
+- It takes no space in the flow, so nothing moves when it shows.
+- Target: `#main` on the `main` element.
+- **Grid audit:** exempt while it does not have focus, exactly like `.vh`, because it is
+  clipped to a 1px box. With focus it is audited and must be on the grid. Measured: on the grid
+  at 360 and 1440px (`proto.{360,1440}.skip-link.png`).
 
 ## 5. Motion
 
@@ -878,13 +907,14 @@ nothing below runs and every element is in its end state from the first paint (T
   ::view-transition-old(root) { animation: vt-out 120ms cubic-bezier(0.4, 0, 1, 1) both; }
   ::view-transition-new(root) { animation: vt-in 240ms cubic-bezier(0, 0, 0.2, 1) 60ms both; }
 }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in  { from { opacity: 0; transform: translateY(8px); } }
 ```
 
-The nav bar has its own transition name, so it holds still while the page under it changes. With
-reduced motion, add `@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }`.
-Astro prefetch stays on; there is no client router.
+The nav bar has its own transition name, so it holds still while the page under it changes.
+Astro prefetch stays on; there is no client router. Cross-document transitions do not run
+between `file://` pages, so the prototype cannot show this one.
 
 ### 5.2 Typewriter (the T3 answer)
 
@@ -908,10 +938,10 @@ t=14     Personal site,█
 t=29     Personal site, set on a grid.█
 ```
 
-- `--n` is the number of characters, set inline by the component: `style="--n: 29"`.
+- `--n` is the number of characters, set inline on the paragraph: `<p style="--n: 29">`.
 - The cover's own content is a `█` at its left edge, so the cursor rides the reveal.
-- One line only, at most 34 characters, on a plain `--bg` background. The home page tagline is
-  the only use in the first pass.
+- One line only, on a plain `--bg` background. With its cursor it must fit 30 columns, so the
+  text is at most 29 characters. The home page tagline is the only use in the first pass.
 - The text is real text from the start: readable by screen readers, selectable, and complete
   with CSS off. There is no layout change at any point.
 
@@ -930,7 +960,7 @@ A `<span class="cursor" aria-hidden="true">█</span>` straight after the typewr
 ```
 
 Four blinks, then solid: blinking stops inside 5 seconds, which WCAG 2.2.2 requires of anything
-that starts by itself. `--n` must be set on a common parent or on both spans.
+that starts by itself.
 
 ### 5.4 Scramble on hover
 
@@ -956,7 +986,7 @@ its own letters. On hover the copies show for 80ms each, then the label returns.
 
 - `data-a` is the label reversed. `data-b` is the label with its halves swapped:
   `label.slice(Math.floor(len / 2)) + label.slice(0, Math.floor(len / 2))`. The component
-  computes both at build time. (The prototype's strings are hand-shuffled; use this rule.)
+  computes both at build time.
 - Add the empty alt text to both `content` values, as in 1.5.
 - Used on: the four nav links, the home link, and button labels. Not on links in prose.
 - The accessible name is the real label; the copies are generated content.
@@ -977,18 +1007,17 @@ its own letters. On hover the copies show for 80ms each, then the label returns.
 - Used on: each home page `section` after the hero, and each styleguide section. Not on blog
   prose, the nav or the footer.
 - An element rests exactly on the grid: it travels one row and stops.
-- Add `@media print { .reveal { animation: none; } }`.
 
 ## 6. Hero
 
 ### 6.1 The wordmark
 
 Half-block pixel art: each cell holds two stacked pixels (`█` both, `▀` upper, `▄` lower, space
-neither). The source pixel maps and generator are `prototypes/tools/gen-wordmark.py`; the text
-files are in `prototypes/art/`.
+neither). One pixel is 10 x 11 px. The source pixel maps and generator are
+`prototypes/tools/gen-wordmark.py`; the text files are in `prototypes/art/`.
 
-**Wide: 73 columns x 6 rows**, used from 73 columns (`min-width: 37.5rem`). Row 0 is empty
-headroom. File: `art/wordmark-wide.txt`.
+**Wide: 73 columns x 6 rows** (730 x 132px), used from 73 columns (`min-width: 46.875rem`).
+Row 0 is empty headroom. File: `art/wordmark-wide.txt`.
 
 ```text
 
@@ -999,8 +1028,8 @@ headroom. File: `art/wordmark-wide.txt`.
 ▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██     ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄
 ```
 
-**Narrow: 32 columns x 9 rows**, used below 73 columns. A lighter face, "Wobbble" over "Foot".
-Row 0 is headroom and row 4 is blank. File: `art/wordmark-narrow.txt`.
+**Narrow: 32 columns x 9 rows** (320 x 198px), used below 73 columns. A lighter face, "Wobbble"
+over "Foot". Row 0 is headroom and row 4 is blank. File: `art/wordmark-narrow.txt`.
 
 ```text
 ▄   ▄      ▄    ▄    ▄    ▄
@@ -1014,31 +1043,86 @@ Row 0 is headroom and row 4 is blank. File: `art/wordmark-narrow.txt`.
 █    ▀▄▄▀ ▀▄▄▀  █▄
 ```
 
-- Markup: both forms are in the page, each a `<pre class="art" aria-hidden="true">`; CSS shows
-  one (`display: none` on the other). After them, `<h1 class="vh">WobbbleFoot</h1>` (visually
-  hidden) and the tagline.
-- `.art { white-space: pre; overflow: hidden; user-select: none; color: var(--fg); }`. The
-  wordmark is `--fg` only. It starts in column 0.
+| Viewport | Columns | Form | Fit |
+|---|---|---|---|
+| 320 to 359px | 30 to 33 | narrow | 32 columns in a narrower column: the `pre` has `margin-inline: -1ch` and uses both gutters. At 320px it spans the viewport exactly. |
+| 360 to 749px | 34 to 72 | narrow | inside the column, from column 0 |
+| 750px and up | 73 to 80 | wide | inside the column, from column 0 |
+
+- Markup: both forms are in the page, each a `<pre class="art" data-hero aria-hidden="true">`;
+  CSS shows one (`display: none` on the other). After them, `<h1 class="vh">WobbbleFoot</h1>`
+  (visually hidden) and the tagline.
 - The hero is: wordmark, one blank row, the tagline with typewriter and cursor (5.2, 5.3).
+- The wordmark is `--fg` only.
+
+```css
+.art {
+  white-space: pre; overflow: hidden; user-select: none; color: var(--fg);
+  text-shadow: 1px 0 0 currentColor, -1px 0 0 currentColor, 0 1px 0 currentColor, 0 -1px 0 currentColor,
+               1px 1px 0 currentColor, 1px -1px 0 currentColor, -1px 1px 0 currentColor, -1px -1px 0 currentColor;
+}
+.art-wide { display: none; }
+.art-narrow { margin-inline: -1ch; }
+@media (min-width: 22.5rem) { .art-narrow { margin-inline: 0; } }
+@media (min-width: 46.875rem) { .art-wide { display: block; } .art-narrow { display: none; } }
+```
+
+**The seam guard.** The eight `text-shadow` layers are the technique that keeps block art
+solid. Each glyph is painted again 1px away in every direction, so neighbouring blocks overlap
+by 2px and no hairline can show between them or on the outline. It applies to every `.art`
+(wordmark and 404 digits). It costs nothing in layout; the art is 1px fatter on every side.
+
+Why it is needed: at 1x and 2x the rebuilt font puts every block edge on a whole device pixel
+and there are no seams even without it. At 1.5x the baseline lands on a half pixel and
+untreated blocks show a hairline between rows.
+
+Test: `prototypes/font-test.html` renders a solid 24 x 4 block, both wordmarks and the 404
+digits, untreated and treated, in black on white. `tools/analyze-joins.py` builds the shape each
+piece of art should have, shrinks it by 2 device pixels, and reports the lightest pixel inside:
+0 is solid, 255 a full gap.
+
+| Run | Untreated, worst of the four | **Treated, worst of the four** |
+|---|---|---|
+| Chromium 160, 1x | 0 | **0** |
+| Chromium 160, 1.5x | 255 | **0** |
+| Chromium 160, 2x | 0 | **0** |
+| Firefox 162, 1x | 0 | **0** |
+| Firefox 162, 1.5x | 183 | **0** |
+| Firefox 162, 2x | 0 | **0** |
+| WebKitGTK 2.54.5, 1x | 0 | **0** |
+| WebKitGTK 2.54.5, zoom 1.5 | 183 | **0** |
+| WebKitGTK 2.54.5, zoom 2 | 102 | **0** |
+
+- Proof to look at: `docs/design/screenshots/seam-proof.png` puts the untreated and treated
+  wordmark side by side for all nine runs, enlarged. Numbers: `font-test.results.txt`.
+- The WebKit rows at 1.5 and 2 are CSS zoom, not a real device pixel ratio (see 2.3). Safari on
+  Apple hardware is not tested.
+- Beyond the brief: an earlier four-shadow version was also measured at 1.25x and 1.75x in
+  Chromium and Firefox. It left faint traces there (at most 25 of 255, plus one pixel at 67 in
+  Chromium at 1.25x). The eight-shadow version was not measured at those two ratios.
+- If Phase 2 finds a seam on a real Safari, the fallback inside T2 is to draw the wordmark on a
+  `canvas` once the script runs; the `pre` stays as the first frame.
 
 ### 6.2 Server-rendered first frame
 
 The resting wordmark above **is** the first frame: literal text in the HTML. Its box is 6 or 9
 rows from the first paint, so nothing shifts. Without JavaScript the page is complete and still.
 
-To stop the finished wordmark flashing before it assembles, the inline head script (the one that
-sets the theme) adds class `js` to `<html>`, and:
+To stop the finished wordmark flashing before it assembles, it is hidden only when scripting is
+on and motion is allowed, with no inline script:
 
 ```css
-@media (prefers-reduced-motion: no-preference) {
-  .js .art[data-hero] { opacity: 0; animation: art-failsafe 1ms linear 1500ms forwards; }
-  .js .art[data-hero][data-live] { opacity: 1; animation: none; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .art[data-hero] { opacity: 0; animation: art-failsafe 1ms linear 1500ms forwards; }
+  .art[data-hero][data-live] { opacity: 1; animation: none; }
 }
 @keyframes art-failsafe { to { opacity: 1; } }
 ```
 
 The hero script sets `data-live` on its first frame. If the script never runs, the wordmark
-appears by itself after 1.5 seconds.
+appears by itself after 1.5 seconds. Browsers without the `scripting` query (1.8) skip the
+block and show the wordmark from the start. This block is specified, not prototyped: the
+prototype has no hero script.
 
 ### 6.3 Script rules (T2)
 
@@ -1052,7 +1136,7 @@ appears by itself after 1.5 seconds.
   (`IntersectionObserver`, threshold 0) or the tab is hidden (`visibilitychange`).
 - If `(prefers-reduced-motion: reduce)` matches, at load or later, it does nothing and restores
   the resting text.
-- If the viewport crosses 37.5rem it re-reads which `pre` is visible and starts from rest.
+- If the viewport crosses 46.875rem it re-reads which `pre` is visible and starts from rest.
 
 ### 6.4 Assemble on load
 
@@ -1070,8 +1154,8 @@ Starts when `document.fonts.ready` resolves or after 300ms, whichever is first. 
 
 For mouse and pen (`pointermove` on the hero section, `pointerType` not `touch`).
 
-- **Radius:** 72px (9 columns, 3 rows), measured from the pointer to each cell's centre.
-- **Effect:** a cell inside the radius gets energy `max(current, 1 - distance / 72)`. A cell that
+- **Radius:** 70px (7 columns, about 3 rows), measured from the pointer to each cell's centre.
+- **Effect:** a cell inside the radius gets energy `max(current, 1 - distance / 70)`. A cell that
   is filled at rest is drawn by its energy: 0.66 and up `░`; 0.33 and up `▒`; 0.10 and up `▓`;
   below 0.10 its resting character. The wordmark thins out under the pointer. Empty cells do not
   change.
@@ -1082,14 +1166,14 @@ For mouse and pen (`pointermove` on the hero section, `pointerType` not `touch`)
 ### 6.6 Touch
 
 `pointerdown` with `pointerType` of `touch` starts a **ripple** from the touch point: a ring of
-radius `240 * easeOut(t / 600)` px over 600ms, 28px wide either side. A cell gets energy
-`max(current, 1 - |distance - radius| / 28)` while the ring covers it, then decays as in 6.5.
+radius `240 * easeOut(t / 600)` px over 600ms, 30px wide either side. A cell gets energy
+`max(current, 1 - |distance - radius| / 30)` while the ring covers it, then decays as in 6.5.
 The script never calls `preventDefault`, so scrolling is unaffected.
 
 ### 6.7 Idle
 
 When the assemble has finished, every cell's energy is below 0.02, and the hero is on screen:
-every 6000ms the three b's hop one pixel (half a row), one after another.
+every 6000ms the three b's hop one pixel (half a row, 11px), one after another.
 
 - Hop frame: the same art with the three b's raised one pixel. Files `art/wordmark-wide-hop.txt`
   and `art/wordmark-narrow-hop.txt`; the script holds them as strings.
@@ -1128,22 +1212,25 @@ Both show the resting frame of 6.1 and nothing else. No assemble, no reaction, n
 ## 7. Page layouts
 
 Each wireframe is the page column, character for character. At 1440px the column is 80 wide with
-50 empty columns each side; at 360px it is 43 wide with 1 each side. The first and last rows,
-blank, are the `body` padding. Trailing spaces are trimmed; every row is as wide as the column. Copy is placeholder (real content is out of scope).
+32 empty columns each side; at 360px it is 34 wide with 1 each side. The first and last rows,
+blank, are the `body` padding. Trailing spaces are trimmed; every row is as wide as the column.
+Copy is placeholder (real content is out of scope).
 
 Common to every page: the nav bar (4.3), then `main`, then a footer of an `hr` and one `--dim` line.
 
 ### 7.1 Home
 
-Sections after the hero each start with a titled rule and carry `.reveal`. Projects are boxes;
-writing is a list of `date  title` rows where the title is a link.
+Sections after the hero each start with a titled rule and carry `.reveal`. Projects are boxes.
+Writing is a list of posts: `ul.posts`, no markers, each item a two-column grid
+(`grid-template-columns: 10ch 1fr; column-gap: 2ch`) of the date in `--dim` and the title as a
+link, so a long title wraps under itself. Posts are one blank row apart (4.11).
 
 **1440px**
 
 ```text
 
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ WobbbleFoot                       about  projects  blog  contact    [x] dark │
+│ WobbbleFoot                                   about  projects  blog  contact │
 └──────────────────────────────────────────────────────────────────────────────┘
 
 
@@ -1195,11 +1282,11 @@ One line on how to get in touch.
 
 ```text
 
-┌─────────────────────────────────────────┐
-│ WobbbleFoot                    [x] dark │
-├─────────────────────────────────────────┤
-│ about  projects  blog  contact          │
-└─────────────────────────────────────────┘
+┌────────────────────────────────┐
+│ WobbbleFoot                    │
+├────────────────────────────────┤
+│ about  projects  blog  contact │
+└────────────────────────────────┘
 
 ▄   ▄      ▄    ▄    ▄    ▄
 █   █  ▄▄  █▄▄  █▄▄  █▄▄  █  ▄▄
@@ -1214,40 +1301,42 @@ One line on how to get in touch.
 Personal site, set on a grid.█
 
 
-── About ──────────────────────────────────
+── About ─────────────────────────
 
-Two or three sentences of introduction.
-Placeholder copy until real content exists;
-it is out of scope for the first pass.
+Two or three sentences of
+introduction. Placeholder copy
+until real content exists; it is
+out of scope for the first pass.
 
 ┌───────────────┐
 │ More about me │
 └───────────────┘
 
 
-── Projects ───────────────────────────────
+── Projects ──────────────────────
 
-┌─ Project one ───────────────────────────┐
-│ One line on what it is and why it       │
-│ exists.                                 │
-└─────────────────────────────────────────┘
+┌─ Project one ──────────────────┐
+│ One line on what it is and why │
+│ it exists.                     │
+└────────────────────────────────┘
 
-┌─ Project two ───────────────────────────┐
-│ One line on what it is and why it       │
-│ exists.                                 │
-└─────────────────────────────────────────┘
-
-
-── Writing ────────────────────────────────
-
-2026-12-16  Notes on a character grid
+┌─ Project two ──────────────────┐
+│ One line on what it is and why │
+│ it exists.                     │
+└────────────────────────────────┘
 
 
-── Contact ────────────────────────────────
+── Writing ───────────────────────
+
+2026-12-16  Notes on a character
+            grid
+
+
+── Contact ───────────────────────
 
 One line on how to get in touch.
 
-───────────────────────────────────────────
+──────────────────────────────────
 © 2026 WobbbleFoot
 
 ```
@@ -1263,7 +1352,7 @@ under the heading.
 ```text
 
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ WobbbleFoot                       about  projects  blog  contact    [x] dark │
+│ WobbbleFoot                                   about  projects  blog  contact │
 └──────────────────────────────────────────────────────────────────────────────┘
 
 STYLEGUIDE
@@ -1317,11 +1406,6 @@ STYLEGUIDE
 (every state of the component, as drawn in section 4)
 
 
-── Theme toggle ────────────────────────────────────────────────────────────────
-
-(every state of the component, as drawn in section 4)
-
-
 ── Motion ──────────────────────────────────────────────────────────────────────
 
 (every state of the component, as drawn in section 4)
@@ -1341,11 +1425,11 @@ STYLEGUIDE
 
 ```text
 
-┌─────────────────────────────────────────┐
-│ WobbbleFoot                    [x] dark │
-├─────────────────────────────────────────┤
-│ about  projects  blog  contact          │
-└─────────────────────────────────────────┘
+┌────────────────────────────────┐
+│ WobbbleFoot                    │
+├────────────────────────────────┤
+│ about  projects  blog  contact │
+└────────────────────────────────┘
 
 STYLEGUIDE
 ══════════
@@ -1353,79 +1437,73 @@ STYLEGUIDE
 [ ] grid overlay
 
 
-── Typography ─────────────────────────────
+── Typography ────────────────────
 
-(every state of the component, as drawn in
-section 4)
-
-
-── Boxes and borders ──────────────────────
-
-(every state of the component, as drawn in
-section 4)
+(every state of the component, as
+drawn in section 4)
 
 
-── Nav bar ────────────────────────────────
+── Boxes and borders ─────────────
 
-(every state of the component, as drawn in
-section 4)
-
-
-── Links ──────────────────────────────────
-
-(every state of the component, as drawn in
-section 4)
+(every state of the component, as
+drawn in section 4)
 
 
-── Buttons ────────────────────────────────
+── Nav bar ───────────────────────
 
-(every state of the component, as drawn in
-section 4)
-
-
-── Lists ──────────────────────────────────
-
-(every state of the component, as drawn in
-section 4)
+(every state of the component, as
+drawn in section 4)
 
 
-── Tables ─────────────────────────────────
+── Links ─────────────────────────
 
-(every state of the component, as drawn in
-section 4)
-
-
-── Code ───────────────────────────────────
-
-(every state of the component, as drawn in
-section 4)
+(every state of the component, as
+drawn in section 4)
 
 
-── Dividers ───────────────────────────────
+── Buttons ───────────────────────
 
-(every state of the component, as drawn in
-section 4)
-
-
-── Theme toggle ───────────────────────────
-
-(every state of the component, as drawn in
-section 4)
+(every state of the component, as
+drawn in section 4)
 
 
-── Motion ─────────────────────────────────
+── Lists ─────────────────────────
 
-(every state of the component, as drawn in
-section 4)
-
-
-── Hero ───────────────────────────────────
-
-(every state of the component, as drawn in
-section 4)
+(every state of the component, as
+drawn in section 4)
 
 
-───────────────────────────────────────────
+── Tables ────────────────────────
+
+(every state of the component, as
+drawn in section 4)
+
+
+── Code ──────────────────────────
+
+(every state of the component, as
+drawn in section 4)
+
+
+── Dividers ──────────────────────
+
+(every state of the component, as
+drawn in section 4)
+
+
+── Motion ────────────────────────
+
+(every state of the component, as
+drawn in section 4)
+
+
+── Hero ──────────────────────────
+
+(every state of the component, as
+drawn in section 4)
+
+
+──────────────────────────────────
 © 2026 WobbbleFoot
 
 ```
@@ -1437,7 +1515,7 @@ section 4)
 ```text
 
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ WobbbleFoot                      [about] projects  blog  contact    [x] dark │
+│ WobbbleFoot                                  [about] projects  blog  contact │
 └──────────────────────────────────────────────────────────────────────────────┘
 
 ABOUT
@@ -1459,29 +1537,30 @@ This page is a stub. Real content is out of scope for the first pass.
 
 ```text
 
-┌─────────────────────────────────────────┐
-│ WobbbleFoot                    [x] dark │
-├─────────────────────────────────────────┤
-│[about] projects  blog  contact          │
-└─────────────────────────────────────────┘
+┌────────────────────────────────┐
+│ WobbbleFoot                    │
+├────────────────────────────────┤
+│[about] projects  blog  contact │
+└────────────────────────────────┘
 
 ABOUT
 ═════
 
-This page is a stub. Real content is out of
-scope for the first pass.
+This page is a stub. Real content
+is out of scope for the first
+pass.
 
 ┌──────────────┐
 │ Back to home │
 └──────────────┘
 
 
-───────────────────────────────────────────
+──────────────────────────────────
 © 2026 WobbbleFoot
 
 ```
 
-The blog index is this layout with the `date  title` list of 7.1 in place of the paragraph.
+The blog index is this layout with the post list of 7.1 in place of the paragraph.
 
 ### 7.4 Blog post
 
@@ -1493,7 +1572,7 @@ The `▒` rows stand for an image (1.6). A link back to the index closes the pos
 ```text
 
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ WobbbleFoot                       about  projects [blog] contact    [x] dark │
+│ WobbbleFoot                                   about  projects [blog] contact │
 └──────────────────────────────────────────────────────────────────────────────┘
 
 NOTES ON A CHARACTER GRID
@@ -1513,17 +1592,17 @@ A paragraph with a link, strong text, emphasis and inline `code`.
 • Another list item
 
 ┌─ js ─────────────────────────────────────────────────────────────────────────┐
-│ const cell = { w: '1ch', h: '1.5rem' };                                      │
+│ const cell = { w: '1ch', h: '1.375rem' };                                    │
 └──────────────────────────────────────────────────────────────────────────────┘
 
 │ A quotation, with its rule down the left edge.
 
-━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━
 Cell    Value
-──────────────
+────────────────
 Width   1ch
-Height  1.5rem
-━━━━━━━━━━━━━━
+Height  1.375rem
+━━━━━━━━━━━━━━━━
 
 ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
 ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
@@ -1532,7 +1611,7 @@ Image: its box is rounded up to whole rows.
 
 ────────────────────────────────────────────────────────────────────────────────
 
-< All posts
+← All posts
 
 ────────────────────────────────────────────────────────────────────────────────
 © 2026 WobbbleFoot
@@ -1543,71 +1622,75 @@ Image: its box is rounded up to whole rows.
 
 ```text
 
-┌─────────────────────────────────────────┐
-│ WobbbleFoot                    [x] dark │
-├─────────────────────────────────────────┤
-│ about  projects [blog] contact          │
-└─────────────────────────────────────────┘
+┌────────────────────────────────┐
+│ WobbbleFoot                    │
+├────────────────────────────────┤
+│ about  projects [blog] contact │
+└────────────────────────────────┘
 
 NOTES ON A CHARACTER GRID
 ═════════════════════════
 2026-12-16 · 4 min read
 
-Opening paragraph of the post, set to a
-measure of 72 characters at most. Prose
-wraps at whole characters and every row is
-one line tall.
+Opening paragraph of the post, set
+to a measure of 72 characters at
+most. Prose wraps at whole
+characters and every row is one
+line tall.
 
 
 A section heading
 ─────────────────
 
-A paragraph with a link, strong text,
-emphasis and inline `code`.
+A paragraph with a link, strong
+text, emphasis and inline `code`.
 
 • A list item
 • Another list item
 
-┌─ js ────────────────────────────────────┐
-│ const cell = { w: '1ch', h: '1.5rem' }; │
-└─────────────────────────────────────────┘
+┌─ js ───────────────────────────┐
+│ const cell = { w: '1ch', h: '1 │
+│ .375rem' };                    │
+└────────────────────────────────┘
 
-│ A quotation, with its rule down the left
-│ edge.
+│ A quotation, with its rule down
+│ the left edge.
 
-━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━
 Cell    Value
-──────────────
+────────────────
 Width   1ch
-Height  1.5rem
-━━━━━━━━━━━━━━
+Height  1.375rem
+━━━━━━━━━━━━━━━━
 
-▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
-▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
-▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
-Image: its box is rounded up to whole rows.
+▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+Image: its box is rounded up to
+whole rows.
 
-───────────────────────────────────────────
+──────────────────────────────────
 
-< All posts
+← All posts
 
-───────────────────────────────────────────
+──────────────────────────────────
 © 2026 WobbbleFoot
 
 ```
 
 ### 7.5 404 (S6)
 
-The digits are the wordmark's bold face, 20 columns x 5 rows, file `art/404.txt`, in a
-`<pre class="art" aria-hidden="true">`. The `h1` is real and visible. The button goes home. The
-page has `<meta name="robots" content="noindex">`. No hero script runs here.
+The digits are the wordmark's bold face, 20 columns x 5 rows (200 x 110px), file `art/404.txt`,
+in a `<pre class="art" aria-hidden="true">`, with the seam guard of 6.1. The `h1` is real and
+visible. The button goes home. The page has `<meta name="robots" content="noindex">`. No hero
+script runs here.
 
 **1440px**
 
 ```text
 
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ WobbbleFoot                       about  projects  blog  contact    [x] dark │
+│ WobbbleFoot                                   about  projects  blog  contact │
 └──────────────────────────────────────────────────────────────────────────────┘
 
 ██  ██ ▄█▀▀█▄ ██  ██
@@ -1635,11 +1718,11 @@ Nothing lives at this address.
 
 ```text
 
-┌─────────────────────────────────────────┐
-│ WobbbleFoot                    [x] dark │
-├─────────────────────────────────────────┤
-│ about  projects  blog  contact          │
-└─────────────────────────────────────────┘
+┌────────────────────────────────┐
+│ WobbbleFoot                    │
+├────────────────────────────────┤
+│ about  projects  blog  contact │
+└────────────────────────────────┘
 
 ██  ██ ▄█▀▀█▄ ██  ██
 ██  ██ ██  ██ ██  ██
@@ -1657,22 +1740,25 @@ Nothing lives at this address.
 └──────────────┘
 
 
-───────────────────────────────────────────
+──────────────────────────────────
 © 2026 WobbbleFoot
 
 ```
 
 ## 8. Evidence
 
-All in `docs/design/screenshots/`, made by `prototypes/tools/shots.mjs` and the font-test tools.
+All in `docs/design/screenshots/`, made by the tools in `prototypes/tools/`.
 
-| File | Shows |
-|---|---|
-| `proto.{360,768,1440}.{dark,light}.grid.png` | the prototype at each width and theme with the grid overlay (Chromium) |
-| `proto.1440.dark.grid.firefox.png`, `proto.360.light.grid.firefox.png` | the same in Firefox |
-| `font.{inconsolata,jetbrains-mono,one-mono}.1440.dark.png`, `….360.light.png` | each font candidate |
-| `accent.{amber,cobalt,coral}.{dark,light}.png` | each accent candidate |
-| `font-test.*.png`, `font-test.results.txt` | the join test of 2.3 |
+| File | Shows | Tool |
+|---|---|---|
+| `proto.{320,360,768,1440}.grid.png` | the prototype at each width with the grid overlay (Chromium) | `shots.mjs` |
+| `proto.{360,1440}.png` | the same without the overlay | `shots.mjs` |
+| `proto.{360,1440}.grid.firefox.png` | with the overlay in Firefox | `shots.mjs` |
+| `font-test.{chromium,firefox}.{1,1.5,2}x.png` | join and seam test, real device pixel ratios | `font-test.mjs` |
+| `font-test.webkit.{1x,1.5x-zoom,2x-zoom}.*.png` | the same in WebKitGTK, one shot per test block | `font-test-webkit.py` |
+| `font-test.results.txt` | every number in 2.3 and 6.1 | `analyze-joins.py` |
+| `seam-proof.png` | untreated and treated wordmark side by side, nine runs | `seam-sheet.py` |
+| `proto.{360,1440}.skip-link.png` | the skip link focused, with the grid overlay | `shots.mjs` |
+| `axe.results.txt` | axe-core `target-size` and all other rules at four widths | `axe-targets.mjs` |
 
-To see it live: open `prototypes/index.html` from disk. Its controls box switches accent, font and
-grid overlay; the nav toggle flips the theme.
+To see it live: open `prototypes/index.html` from disk. Its controls box switches the grid overlay.

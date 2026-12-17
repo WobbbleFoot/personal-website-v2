@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WCAG 2.x contrast ratios for the palette in docs/design/spec.md section 3.
+"""WCAG 2.x contrast ratios for the palette in docs/design/spec.md section 3 (one dark theme).
 usage: contrast.py            prints every pair the spec quotes
 """
 
@@ -18,22 +18,17 @@ def ratio(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 
-THEMES = {
-    "dark": {"bg": "#0e0e0d", "fg": "#e9e7e0", "dim": "#a09e96", "faint": "#6e6c66"},
-    "light": {"bg": "#f4f3ee", "fg": "#151513", "dim": "#5b5a54", "faint": "#8a8880"},
-}
-ACCENTS = {
-    "amber": {"dark": "#f2a93b", "light": "#8f5200"},
-    "cobalt": {"dark": "#7ea6ff", "light": "#1d4fd0"},
-    "coral": {"dark": "#ff7f6e", "light": "#b8321f"},
+BG = "#0e0e0d"
+PALETTE = {
+    "--fg": "#e9e7e0",
+    "--dim": "#a09e96",
+    "--faint": "#6e6c66",
+    "--accent (coral)": "#ff7f6e",
 }
 
 if __name__ == "__main__":
-    for name, t in THEMES.items():
-        print(f"{name}: bg {t['bg']}")
-        for k in ("fg", "dim", "faint"):
-            print(f"  {k:6s} {t[k]}  on bg {ratio(t[k], t['bg']):5.2f}:1")
-        for an, a in ACCENTS.items():
-            c = a[name]
-            print(f"  {an:6s} {c}  on bg {ratio(c, t['bg']):5.2f}:1   bg text on accent block {ratio(t['bg'], c):5.2f}:1   "
-                  f"against fg {ratio(c, t['fg']):5.2f}:1")
+    print(f"on --bg {BG}")
+    for name, colour in PALETTE.items():
+        print(f"  {name:18s} {colour}  {ratio(colour, BG):5.2f}:1")
+    print(f"  --accent against --fg text  {ratio(PALETTE['--accent (coral)'], PALETTE['--fg']):5.2f}:1")
+    print(f"  --accent against --dim      {ratio(PALETTE['--accent (coral)'], PALETTE['--dim']):5.2f}:1")

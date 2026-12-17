@@ -3,81 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Font test: box-drawing joins</title>
+<title>Font test: box-drawing joins and block-art seams</title>
 <link rel="stylesheet" href="runs.css">
 <link rel="stylesheet" href="proto.css">
 <style>
-/* Measurement page: pure black on pure white, so a gap shows as a light pixel on a dark line. */
+/* Measurement page: pure black on pure white, so a gap or seam shows as a light pixel. */
 :root { color-scheme: light; --bg: #fff; --fg: #000; --dim: #000; --rule: #000; }
-body { width: auto; margin: 0; padding: 24px 16px; font: 13px/20px system-ui, sans-serif; }
-.ft { display: block; margin: 0 0 24px; }
-.ft pre { display: block; width: fit-content; margin: 0 0 var(--lh); font: inherit; }
-.ft .label { font: 13px/20px system-ui, sans-serif; margin: 0 0 8px; max-width: none; }
-#probe { position: absolute; visibility: hidden; }
+body { width: auto; margin: 0; padding: 22px 20px; }
+section { margin: 0 0 var(--lh); }
+section pre { display: block; width: fit-content; margin: 0 0 var(--lh); }
+.label { max-width: none; margin: 0 0 var(--lh); }
+/* .art in proto.css carries the treatment; .v-plain switches it off for comparison */
+.v-plain { text-shadow: none; }
 </style>
 </head>
 <body>
-<p style="max-width:none;margin:0 0 16px">Font test for docs/design/spec.md section 2. Each lattice puts a line through every cell edge; each block is solid. A gap would show as a light break. <a href="index.html">Back to the prototype</a>.</p>
+<p class="label">Test page for docs/design/spec.md 2.3 and 6.1. JetBrains Mono, 16px, cell 10 x 22 px. <a href="index.html">Back to the prototype</a>.</p>
 
-<section class="ft font-inc" data-font="font-inc">
-<p class="label">Inconsolata: 17.5px, cell 8 x 24 px, width axis pinned at 89.29</p>
+<section class="ft">
+<p class="label">Box-drawing joins: a line through every cell edge</p>
 <pre data-test="lattice" data-cols="24" data-rows="6">┌┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┐
 ├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
 ├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
 ├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
 ├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
 └┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┘</pre>
-<pre data-test="block" data-cols="24" data-rows="4">████████████████████████
-████████████████████████
-████████████████████████
-████████████████████████</pre>
-<pre data-test="shapes">╭──────╮ ╔══╦══╗ ┏━━┳━━┓ ┌┄┄┄┄┐ ▀▄▀▄ ░▒▓█
-│ box  │ ║  ║  ║ ┃  ┃  ┃ ┆    ┆ ▌▐▌▐ ░▒▓█
-│      │ ╠══╬══╣ ┣━━╋━━┫ ┆    ┆ ▖▗▘▝ ▁▂▃▄▅▆▇█
-╰──────╯ ╚══╩══╝ ┗━━┻━━┛ └┄┄┄┄┘ ▙▟▛▜ ▏▎▍▌▋▊▉█</pre>
+<pre data-test="shapes">╔══╦══╗ ┏━━┳━━┓ ┌┄┄┄┄┐ ▀▄▀▄ ░▒▓█
+║  ║  ║ ┃  ┃  ┃ ┆    ┆ ▌▐▌▐ ░▒▓█
+╠══╬══╣ ┣━━╋━━┫ ┆    ┆ ▖▗▘▝ ▁▂▃▄▅▆▇█
+╚══╩══╝ ┗━━┻━━┛ └┄┄┄┄┘ ▙▟▛▜ ▏▎▍▌▋▊▉█</pre>
 <pre data-test="text">The quick brown fox jumps over the lazy dog.
 WobbbleFoot 0O1lI| {}[]() =&gt; != -- “quotes” — dash
-<b>Bold weight</b> <i>emphasis</i> ABCDEFGHIJKLM nopqrstuvwxyz</pre>
+<b>Bold weight</b> <i>italic</i> ABCDEFGHIJKLM nopqrstuvwxyz</pre>
 </section>
-<section class="ft font-jbm" data-font="font-jbm">
-<p class="label">JetBrains Mono: 16.667px, cell 10 x 22 px</p>
-<pre data-test="lattice" data-cols="24" data-rows="6">┌┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┐
-├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
-├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
-├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
-├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
-└┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┘</pre>
-<pre data-test="block" data-cols="24" data-rows="4">████████████████████████
+
+<section class="st" data-variant="plain">
+<p class="label">Block art, no treatment (for comparison)</p>
+<pre class="art v-plain" data-test="art" data-name="block">████████████████████████
 ████████████████████████
 ████████████████████████
 ████████████████████████</pre>
-<pre data-test="shapes">╭──────╮ ╔══╦══╗ ┏━━┳━━┓ ┌┄┄┄┄┐ ▀▄▀▄ ░▒▓█
-│ box  │ ║  ║  ║ ┃  ┃  ┃ ┆    ┆ ▌▐▌▐ ░▒▓█
-│      │ ╠══╬══╣ ┣━━╋━━┫ ┆    ┆ ▖▗▘▝ ▁▂▃▄▅▆▇█
-╰──────╯ ╚══╩══╝ ┗━━┻━━┛ └┄┄┄┄┘ ▙▟▛▜ ▏▎▍▌▋▊▉█</pre>
-<pre data-test="text">The quick brown fox jumps over the lazy dog.
-WobbbleFoot 0O1lI| {}[]() =&gt; != -- “quotes” — dash
-<b>Bold weight</b> <i>emphasis</i> ABCDEFGHIJKLM nopqrstuvwxyz</pre>
+<pre class="art v-plain" data-test="art" data-name="wordmark-wide">                                                                         
+██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀                    
+██ ██ ██        ██     ██     ██     ██        ██                    ██  
+██ ██ ██ ▄█▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██ ▄█▀▀█▄ ██▀▀▀  ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
+██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██     ██  ██ ██  ██  ██  
+▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██     ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄</pre>
+<pre class="art v-plain" data-test="art" data-name="wordmark-narrow">▄   ▄      ▄    ▄    ▄    ▄     
+█   █  ▄▄  █▄▄  █▄▄  █▄▄  █  ▄▄ 
+█ █ █ █  █ █  █ █  █ █  █ █ █▄▄█
+▀▄▀▄▀ ▀▄▄▀ █▄▄▀ █▄▄▀ █▄▄▀ █ ▀▄▄▄
+                                
+▄▄▄▄                            
+█     ▄▄   ▄▄  ▄█▄              
+█▀▀  █  █ █  █  █               
+█    ▀▄▄▀ ▀▄▄▀  █▄              </pre>
+<pre class="art v-plain" data-test="art" data-name="404">██  ██ ▄█▀▀█▄ ██  ██
+██  ██ ██  ██ ██  ██
+██▄▄██ ██  ██ ██▄▄██
+    ██ ██  ██     ██
+    ██ ▀█▄▄█▀     ██</pre>
 </section>
-<section class="ft font-one" data-font="font-one">
-<p class="label">One Mono (Intel One Mono, renamed subset): 16.287px, cell 10 x 22 px</p>
-<pre data-test="lattice" data-cols="24" data-rows="6">┌┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┐
-├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
-├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
-├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
-├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
-└┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┘</pre>
-<pre data-test="block" data-cols="24" data-rows="4">████████████████████████
+<section class="st" data-variant="treated">
+<p class="label">Block art, with the spec 6.1 treatment: eight 1px text-shadows</p>
+<pre class="art v-treated" data-test="art" data-name="block">████████████████████████
 ████████████████████████
 ████████████████████████
 ████████████████████████</pre>
-<pre data-test="shapes">╭──────╮ ╔══╦══╗ ┏━━┳━━┓ ┌┄┄┄┄┐ ▀▄▀▄ ░▒▓█
-│ box  │ ║  ║  ║ ┃  ┃  ┃ ┆    ┆ ▌▐▌▐ ░▒▓█
-│      │ ╠══╬══╣ ┣━━╋━━┫ ┆    ┆ ▖▗▘▝ ▁▂▃▄▅▆▇█
-╰──────╯ ╚══╩══╝ ┗━━┻━━┛ └┄┄┄┄┘ ▙▟▛▜ ▏▎▍▌▋▊▉█</pre>
-<pre data-test="text">The quick brown fox jumps over the lazy dog.
-WobbbleFoot 0O1lI| {}[]() =&gt; != -- “quotes” — dash
-<b>Bold weight</b> <i>emphasis</i> ABCDEFGHIJKLM nopqrstuvwxyz</pre>
+<pre class="art v-treated" data-test="art" data-name="wordmark-wide">                                                                         
+██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀                    
+██ ██ ██        ██     ██     ██     ██        ██                    ██  
+██ ██ ██ ▄█▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██ ▄█▀▀█▄ ██▀▀▀  ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
+██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██     ██  ██ ██  ██  ██  
+▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██     ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄</pre>
+<pre class="art v-treated" data-test="art" data-name="wordmark-narrow">▄   ▄      ▄    ▄    ▄    ▄     
+█   █  ▄▄  █▄▄  █▄▄  █▄▄  █  ▄▄ 
+█ █ █ █  █ █  █ █  █ █  █ █ █▄▄█
+▀▄▀▄▀ ▀▄▄▀ █▄▄▀ █▄▄▀ █▄▄▀ █ ▀▄▄▄
+                                
+▄▄▄▄                            
+█     ▄▄   ▄▄  ▄█▄              
+█▀▀  █  █ █  █  █               
+█    ▀▄▄▀ ▀▄▄▀  █▄              </pre>
+<pre class="art v-treated" data-test="art" data-name="404">██  ██ ▄█▀▀█▄ ██  ██
+██  ██ ██  ██ ██  ██
+██▄▄██ ██  ██ ██▄▄██
+    ██ ██  ██     ██
+    ██ ▀█▄▄█▀     ██</pre>
 </section>
 </body>
 </html>

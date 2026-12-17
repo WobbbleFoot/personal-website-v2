@@ -1,6 +1,26 @@
-gap in vertical lines / gap in horizontal lines / lightest pixel inside the solid block (0 = none)
-             chromium 1x   |  chromium 1.5x  |   chromium 2x   |    firefox 1x   |   firefox 1.5x  |    firefox 2x   |    webkit 1x   
-font-inc      0 /  0 /  0  |    0 /  0 /  0  |    0 /  0 /  0  |    7 /  0 /  0  |    0 /  0 /  0  |    0 /  0 /  0  |    7 /  0 /  0 
-font-jbm      0 /  0 /  0  |    0 /  0 / 12  |    0 /  0 / 12  |   19 / 14 /  0  |    0 /  0 / 51  |    0 /  0 /  0  |   35 / 13 / 49 
-font-one      0 /  0 /  0  |    0 /  0 /  0  |    0 /  0 /  0  |    4 /  3 /  5  |    0 /  0 /  2  |    0 /  0 /  0  |    4 /  3 /  5 
-measured cell (CSS px): font-inc chromium 8x24, font-inc firefox 8x24, font-inc webkit 8x24, font-jbm chromium 10x22, font-jbm firefox 10x22, font-jbm webkit 9.99375x22, font-one chromium 10x22, font-one firefox 10x22, font-one webkit 9.99687x22
+BOX-DRAWING JOINS  gap in vertical lines / gap in horizontal lines (0 = none), and the measured cell in CSS px
+  chromium  1.5x         0 /   0    cell 10 x 22
+  chromium  1x           0 /   0    cell 10 x 22
+  chromium  2x           0 /   0    cell 10 x 22
+  firefox   1.5x         0 /   0    cell 10 x 22
+  firefox   1x          19 /  13    cell 10 x 22
+  firefox   2x           0 /   0    cell 10 x 22
+  webkit    1.5x-zoom    0 /   0    cell 10 x 22
+  webkit    1x          19 /  13    cell 10 x 22
+  webkit    2x-zoom      0 /   0    cell 10 x 22
+
+BLOCK-ART SEAMS  lightest pixel inside the art (0 = solid, 255 = a full gap); in brackets, pixels lighter than 12
+  treatment: plain
+                                    ch 1.5x         ch 1x         ch 2x       fi 1.5x         fi 1x         fi 2x  we 1.5x-zoom         we 1x    we 2x-zoom
+    block                         255 [358]         0 [0]         0 [0]    183 [1432]         0 [0]         0 [0]    183 [1432]         0 [0]         0 [0]
+    wordmark-wide                 131 [143]         0 [0]         0 [0]     91 [1464]         0 [0]         0 [0]     91 [2642]         0 [0]      102 [19]
+    wordmark-narrow                131 [81]         0 [0]         0 [0]      91 [386]         0 [0]         0 [0]      91 [386]         0 [0]         0 [0]
+    404                           255 [188]         0 [0]         0 [0]     183 [686]         0 [0]         0 [0]     183 [686]         0 [0]         0 [0]
+    worst over all art and runs: 255
+  treatment: treated
+                                    ch 1.5x         ch 1x         ch 2x       fi 1.5x         fi 1x         fi 2x  we 1.5x-zoom         we 1x    we 2x-zoom
+    block                             0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]
+    wordmark-wide                     0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]
+    wordmark-narrow                   0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]
+    404                               0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]         0 [0]
+    worst over all art and runs: 0

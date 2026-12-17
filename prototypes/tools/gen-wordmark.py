@@ -5,7 +5,7 @@ usage: gen-wordmark.py <out-dir>
 
 One character cell holds two pixels, stacked: upper half and lower half.
   both set -> █   upper only -> ▀   lower only -> ▄   neither -> space
-So a pixel is 1ch wide and half a line tall (8 x 12 px at the spec's 8 x 24 px cell).
+So a pixel is 1ch wide and half a line tall: 10 x 11 px at the spec's 10 x 22 px cell.
 
 Writes:
   wordmark-wide.txt     73 columns x 6 rows   bold face, one line

@@ -121,3 +121,92 @@ review when Status opens it, starting with Safari and the two unmeasured fallbac
    (spec 1.7).
 4. **`CLAUDE.md` grid rules:** consider adding "the font is set on `body`; the root stays at
    16px". It cost me a wrong row height before I found it.
+
+## 2026-12-17 00:05 · Phase 1 · THE SPEC IS FINAL: JetBrains Mono, coral, dark only
+**Done:** the "Open now: make the spec final" task, items 1 to 6.
+- `docs/design/spec.md` rewritten for one font, one accent, one theme. No runner-up, light value
+  or toggle is left in it.
+- `prototypes/`: rebuilt for the same. Removed the Inconsolata and Intel One Mono files and
+  licences, the accent and font switches and the theme flip. Added the skip link, the post
+  list and the seam guard.
+- `prototypes/tools/`: `build-fonts.py` (JetBrains Mono only), `font-test.mjs`,
+  `font-test-webkit.py`, `analyze-joins.py` (now also measures block art), `shots.mjs` (dark
+  only, plus the skip link), `contrast.py`; new `seam-sheet.py` and `axe-targets.mjs`.
+- `docs/design/screenshots/`: every old file removed, 52 new ones.
+- Commit: made right after this entry; see `git log -- docs/design prototypes`.
+
+**State:** final. Master can run `/autoplan` and open Phase 2. To see it, open
+`prototypes/index.html`; `prototypes/font-test.html` is the join and seam test.
+
+**Item 1, the cell.** 10 x 22 px, measured exactly in Chromium, Firefox and WebKit.
+- The font file's em is redefined from 1000 to 960 units, so the font size is a plain 16px
+  (`--fs: 1rem`, `--lh: 1.375rem`) and not 16.667px. With the upstream em WebKit measured a
+  9.994px cell. **The two woff2 files in `prototypes/fonts/` must ship unchanged** (spec 2.2).
+- Columns: 30 at 320px, 34 at 360px, 74 at 768px, 80 at 1440px. Breakpoints 22.5rem, 32.5rem,
+  46.875rem (spec 1.2).
+- Wordmark: wide form (73 columns) from 750px; narrow form (32 columns) below; under 360px the
+  narrow form borrows the two gutter columns and spans a 320px screen exactly (spec 6.1).
+- Favicon: unchanged, and now closer to the page, since a wordmark pixel is 10 x 11 px.
+
+**Item 2, dark only.** One palette, `color-scheme: dark`, no toggle, no stored preference. The
+nav bar is the home link on the left and the four links on the right: 3 rows from 50 columns,
+5 rows from 34, 7 rows under 34 (spec 4.3).
+
+**Item 3, seams: solved, with proof.** Technique: eight 1px `text-shadow` copies on `.art`
+(spec 6.1). Lightest pixel inside the art, 0 = solid, 255 = a gap, worst of block, both
+wordmarks and the 404 digits:
+- untreated: 255 (Chromium 1.5x), 183 (Firefox 1.5x), 183 and 102 (WebKit zoom 1.5 and 2);
+  0 at 1x and 2x in Chromium and Firefox.
+- treated: **0 in all nine runs** (Chromium, Firefox, WebKit at 1, 1.5, 2).
+- Proof: `docs/design/screenshots/seam-proof.png`, numbers in
+  `docs/design/screenshots/font-test.results.txt`.
+- I first chose four shadows; the picture showed a one-pixel notch on the outline where rows
+  meet at 1.5x, which the interior measurement does not cover. Eight shadows removed it.
+
+**Item 4.** Grid audit: 144 boxes, 0 off grid at 320, 360, 768, 1440px (Chromium) and 360,
+1440px (Firefox). Contrast on `#0e0e0d`: text 15.61:1, dim 7.20:1, faint 3.68:1, coral
+`#ff7f6e` 7.83:1. Box-drawing joins: no line cut in any of nine runs.
+
+**Item 5, touch targets** (spec 4.11). No target is made taller than its 22px row. They pass on
+spacing: targets never sit in rows that touch, and a target is at least 3 cells wide. That is
+why the wrapped nav has a blank row between its two link rows and posts are a row apart.
+axe-core 4.14.1 on the prototype at four widths: 26 targets, 0 `target-size` failures, 0 other
+violations (`docs/design/screenshots/axe.results.txt`). Control: without the blank row it
+fails on `about` and `contact`, spacing 22 against 24.
+
+**Item 6, skip link** (spec 4.12). Not moved with `transform`. Absolutely placed in row 0 (the
+blank `body` padding row), clipped to 1px until focused. The audit exempts it only while it is
+not focused, like `.vh`; focused it is audited and is on the grid (measured).
+
+**Dev Lead's table question** (spec 4.7): inline `text-align` is fine; keep Astro 7's processor.
+Centre is turned back to left by one CSS rule, because centred text lands half a cell off.
+
+**Not verified:**
+- **WebKit at 1.5x and 2x is emulated.** The WebKit on this machine (WebKitGTK 2.54.5) only
+  runs at a device pixel ratio of 1. Its 1.5 and 2 runs use CSS zoom, which gives the same
+  glyph sizes and pixel geometry but is not a real ratio. Chromium and Firefox runs are real.
+  Playwright's WebKit, which can do real ratios, does not start here: it needs Ubuntu's
+  libicu74 and libxml2, and running it with downloaded copies was refused by this session's
+  permission check, so I did not.
+- Safari on macOS and iOS, on any ratio.
+- Menlo and Consolas fallback numbers (not installed). DejaVu and Liberation measured: same
+  cell, page height and baseline.
+- The eight-shadow guard at 1.25x and 1.75x. The four-shadow version left faint traces there
+  (at most 25 of 255, one pixel at 67).
+- Lighthouse itself on the prototype; I ran axe-core, its engine for this audit.
+- The hero script and the `scripting` media query (spec 6.2) are specified, not prototyped.
+
+**Next:** Phase 2 review when Status opens it. Start with the items under "Not verified" that
+the running site can settle: Safari, Menlo and Consolas, and Lighthouse's own `target-size`.
+
+**Requests for Master:**
+1. **Dev Lead, changes since my last entry.** Withdrawn: the `js` class on `<html>` and the
+   theme toggle behaviour. New: ship the two woff2 files byte for byte, never an npm or
+   provider copy (2.2); font size on `body` only; three nav forms with the 7-row one under 34
+   columns (4.3); `ul.posts` with a blank row between posts (7.1); the skip link CSS (4.12);
+   the audit exemptions listed in 1.7; the table centre rule (4.7). Still needed: the Markdown
+   image wrapper with `--ar` and the table scroll wrapper.
+2. **`CLAUDE.md` grid rules:** the cell is 10 x 22 px; the font size is set on `body` and the
+   root stays at 16px.
+3. **Owner or Master, optional:** a look at the wordmark on a real iPhone or Mac in Safari, and
+   on a Windows laptop at 125 %, would close the two gaps I cannot test here.

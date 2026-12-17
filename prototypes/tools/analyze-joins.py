@@ -1,30 +1,34 @@
 #!/usr/bin/env python3
-"""Measure box-drawing joins in the font-test screenshots.
+"""Measure box-drawing joins and block-art seams in the font-test screenshots.
 
 usage: analyze-joins.py <screenshots dir>      (needs Pillow)
 
-Reads font-test.geometry*.json written by font-test.mjs and font-test-webkit.py.
-For each lattice it walks every vertical and horizontal line from the centre of the first cell
-to the centre of the last and records the darkest pixel across the line at each step. A line
-with no gap has the same darkness all the way along, so the score is
-    worst step minus typical step, on a 0 to 255 scale.   0 = no gap, 255 = the line is cut.
-For each solid block it reports the lightest pixel inside it. 0 = solid, 255 = a full gap.
+Reads font-test.geometry*.json written by font-test.mjs and font-test-webkit.py. The test page
+is black on white, so 0 is solid ink and 255 is bare page.
+
+Lattice: walks every vertical and horizontal line from the centre of the first cell to the
+centre of the last and records the darkest pixel across the line at each step. A line with no
+gap is equally dark all the way, so the score is worst step minus typical step. 0 = no gap.
+
+Block art: builds the shape the art should have from its characters (a full cell for a full
+block, the upper or lower half for a half block), shrinks it by 2 device pixels so the outer
+edge does not count, and reports the lightest pixel inside. 0 = solid, no seam.
 """
 import glob, json, os, sys
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 d = sys.argv[1]
 rows = []
 for f in sorted(glob.glob(os.path.join(d, "font-test.geometry*.json"))):
     rows += json.load(open(f))
-images = {}
-table = {}
+images, lat, art = {}, {}, {}
 for r in rows:
-    im = images.setdefault(r["png"], Image.open(os.path.join(d, r["png"])).convert("L"))
-    px = im.load(); s = r["dpr"]; cw, lh, x0, y0, nc, nr = r["cw"], r["lh"], r["x"], r["y"], r["cols"], r["rows"]
-    key = (r["font"], r["engine"], s)
+    if r["png"] not in images:
+        images[r["png"]] = Image.open(os.path.join(d, r["png"])).convert("L")
+    im = images[r["png"]]; px = im.load(); s = r["scale"]; cw, lh, x0, y0 = r["cw"], r["lh"], r["x"], r["y"]
+    run = (r["engine"], r.get("label") or f"{r['dpr']:g}x")
     if r["test"] == "lattice":
-        v, h = [], []
+        nc, nr, v, h = r["cols"], r["rows"], [], []
         for c in range(nc):
             xc = (x0 + (c + 0.5) * cw) * s
             for y in range(int((y0 + 0.5 * lh) * s) + 1, int((y0 + (nr - 0.5) * lh) * s) - 1):
@@ -33,20 +37,37 @@ for r in rows:
             yc = (y0 + (rr + 0.5) * lh) * s
             for x in range(int((x0 + 0.5 * cw) * s) + 1, int((x0 + (nc - 0.5) * cw) * s) - 1):
                 h.append(min(px[x, y] for y in range(int(yc - lh * s * 0.3), int(yc + lh * s * 0.3) + 1)))
-        table.setdefault(key, {})["v"] = max(v) - sorted(v)[len(v) // 2]
-        table[key]["h"] = max(h) - sorted(h)[len(h) // 2]
-    elif r["test"] == "block":
-        X0, X1 = int(x0 * s) + 3, int((x0 + nc * cw) * s) - 3
-        Y0, Y1 = int(y0 * s) + 4, int((y0 + nr * lh) * s) - 4
-        table.setdefault(key, {})["b"] = max(px[x, y] for y in range(Y0, Y1) for x in range(X0, X1))
-    table[key]["cell"] = f"{cw:g}x{lh:g}"
-cols = sorted({(e, s) for _, e, s in table})
-print("gap in vertical lines / gap in horizontal lines / lightest pixel inside the solid block (0 = none)")
-print(f"{'':10s}", " | ".join(f"{e} {s:g}x".center(15) for e, s in cols))
-for font in dict.fromkeys(k[0] for k in table):
-    cells = []
-    for e, s in cols:
-        t = table.get((font, e, s))
-        cells.append(f"{t['v']:3d} /{t['h']:3d} /{t['b']:3d}".center(15) if t else " " * 15)
-    print(f"{font:10s}", " | ".join(cells))
-print("measured cell (CSS px):", ", ".join(sorted({f"{k[0]} {k[1]} {v['cell']}" for k, v in table.items()})))
+        lat[run] = (max(v) - sorted(v)[len(v) // 2], max(h) - sorted(h)[len(h) // 2], f"{cw * s / (r['dpr'] if not r.get('label') else float(r['label'].split('x')[0])):g} x {lh * s / (r['dpr'] if not r.get('label') else float(r['label'].split('x')[0])):g}")
+    else:
+        lines = r["text"].split("\n"); w = max(len(l) for l in lines)
+        W, H = int(round(w * cw * s)) + 2, int(round(len(lines) * lh * s)) + 2
+        mask = Image.new("L", (W, H), 0); dr = ImageDraw.Draw(mask)
+        for j, line in enumerate(lines):
+            for i, ch in enumerate(line):
+                if ch not in "█▀▄": continue
+                top = j * lh * s + (lh * s / 2 if ch == "▄" else 0); bot = (j + 1) * lh * s - (lh * s / 2 if ch == "▀" else 0)
+                dr.rectangle([round(i * cw * s), round(top), round((i + 1) * cw * s) - 1, round(bot) - 1], fill=255)
+        mask = mask.filter(ImageFilter.MinFilter(5))  # shrink by 2 px
+        ox, oy = int(round(x0 * s)), int(round(y0 * s))
+        # keep only the part of the art that is inside this screenshot
+        bx0, by0, bx1, by1 = max(ox, 0), max(oy, 0), min(ox + W, im.width), min(oy + H, im.height)
+        if bx1 <= bx0 or by1 <= by0: continue
+        crop = im.crop((bx0, by0, bx1, by1)); part = mask.crop((bx0 - ox, by0 - oy, bx1 - ox, by1 - oy))
+        inside = ImageChops.darker(crop, part)  # page pixels where the mask is set, 0 elsewhere
+        hist = part.histogram()
+        cell = art.setdefault(r["variant"], {}).setdefault(r["name"], {}).setdefault(run, [0, 0, 0])
+        cell[0] = max(cell[0], inside.getextrema()[1]); cell[1] += sum(inside.histogram()[13:]); cell[2] += hist[255]
+
+runs = sorted(lat)
+print("BOX-DRAWING JOINS  gap in vertical lines / gap in horizontal lines (0 = none), and the measured cell in CSS px")
+for run in runs:
+    print(f"  {run[0]:9s} {run[1]:10s} {lat[run][0]:3d} / {lat[run][1]:3d}    cell {lat[run][2]}")
+print()
+print("BLOCK-ART SEAMS  lightest pixel inside the art (0 = solid, 255 = a full gap); in brackets, pixels lighter than 12")
+head = "  " + " " * 28 + " ".join(f"{e[:2]} {l}".rjust(13) for e, l in runs)
+for variant, names in art.items():
+    print(f"  treatment: {variant}"); print(head)
+    for name, cells in names.items():
+        print(f"    {name:24s}  " + " ".join((f"{cells[run][0]:3d} [{cells[run][1]}]" if run in cells else "-").rjust(13) for run in runs))
+    worst = max(c[0] for cells in names.values() for c in cells.values())
+    print(f"    worst over all art and runs: {worst}")

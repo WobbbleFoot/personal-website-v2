@@ -1,0 +1,8 @@
+width 320px, axe-core 4.14.1: target-size passes 26, fails 0, needs review 0
+   other axe violations: none
+width 360px, axe-core 4.14.1: target-size passes 26, fails 0, needs review 0
+   other axe violations: none
+width 768px, axe-core 4.14.1: target-size passes 26, fails 0, needs review 0
+   other axe violations: none
+width 1440px, axe-core 4.14.1: target-size passes 26, fails 0, needs review 0
+   other axe violations: none
