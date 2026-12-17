@@ -5,17 +5,14 @@ is waiting on the owner. Status and Open questions are rewritten in place. The L
 is append-only.
 
 ## Status
-- **Phase:** 2, open since 2026-12-17, when the owner approved the reviewed plan (Q8 to Q15).
-- **Master:** watches both logs; verifies and pushes; runs the owner hero checkpoint when Dev
-  Lead logs "hero ready for the owner"; then Phase 3.
-- **UI Lead:** first amends the spec (UL-1 to UL-12) and runs the seam spike (UL-13 to UL-15),
-  then reviews the build. Brief: `docs/briefs/ui-lead.md`.
-- **Dev Lead:** spikes and tooling now, then the site; builds the hero once UI Lead logs "spec
-  amended for Phase 2". Brief: `docs/briefs/dev-lead.md`.
-- **Gate, visual work in `src/`:** OPEN.
-- **Gate, hero:** CLOSED until UI Lead logs "spec amended for Phase 2".
-- **Gate, remaining pages after the hero:** open; the owner hero checkpoint runs alongside and
-  does not stop other work.
+- **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
+- **Master:** owner hero checkpoint in progress; then routes UI Lead's review; then Phase 3.
+- **UI Lead:** open: the pointer-effect remedy (UL-23), the stub line (UL-24), tool fixes
+  (UL-25), then the review of the build (UL-17 to UL-21). Brief: `docs/briefs/ui-lead.md`.
+- **Dev Lead:** its side of "Phase 2 is done when" is met. Waits for UL-23, UL-24, UI Lead's
+  discrepancies and the owner's hero answers. Brief: `docs/briefs/dev-lead.md`.
+- **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
+- **Known wrong on the live site:** the pointer and tap effect on the wordmark (UL-23).
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
@@ -27,6 +24,16 @@ is append-only.
 None.
 
 ## Answers from the owner
+- **Q16, 2026-12-17.** Which Apple devices for the Safari checks? Answer: iPhone and Mac.
+- **Q17, 2026-12-17.** May Master start the cross-platform check on GitHub itself? Answer: yes,
+  run it when ready. P10 is extended.
+- **Q18, 2026-12-17.** Which placeholder line for pages with no real content? Options: "Nothing
+  here yet.", "Coming soon.", "Under construction.", own line. Answer: "Under construction."
+- **Q19, 2026-12-17.** Delete the three local `archive/` branches of the scrapped attempt?
+  Answer: delete. Master deleted `archive/old-main`, `archive/old-lead-dev` and
+  `archive/old-lead-ui`.
+- **Q20, 2026-12-17.** Scroll reveals: a 350-byte script that works everywhere, CSS only
+  (Chrome 146 and later), or none? Answer: the tiny script. T5 stands as a preference.
 - **Q8, 2026-12-17 (plan gate).** How should the site load its fonts, given that Astro 7.5.2's
   Fonts API cannot produce the measured fallback fonts? Options: hand-written rules
   (recommended), hybrid, Fonts API only. Answer: hand-written rules. T6 is amended.
@@ -177,8 +184,9 @@ and Master takes it to the owner.
   Master runs them in Phase 3 and records the numbers here.
 - **P10. Pushing (owner, 2026-12-16).** Master may push `main` freely, without asking each
   time. Master is the only session that pushes, pushes `main` only, and checks each batch for
-  credit trailers and non-noreply emails first. Force-pushes and other changes on GitHub still
-  need the owner's go.
+  credit trailers and non-noreply emails first. Master may also start the manual
+  "Cross-platform grid and seams" workflow (Q17). Force-pushes and other changes on GitHub
+  still need the owner's go.
 - **P11. Commit email (owner, 2026-12-16).** The repo is public, so commits carry the owner's
   GitHub noreply address, set in this repo's local git config. Every session inherits it;
   leave it as it is.
@@ -384,3 +392,35 @@ and Master takes it to the owner.
   return 200; `/no/such-page` returns 404 with the site's own page; the live woff2 has the
   same sha256 as `prototypes/fonts/`. The live site is now the styled grid design, with a
   static wordmark and tagline until the hero lands.
+
+### 2026-12-17 · Phase 2 · hero and tooling verified, new deploy workflow
+- UI Lead logged "spec amended for Phase 2" at 15:10 (commit `7bf0f46`): UL-1 to UL-15 and
+  UL-22 done; the seam spike passes at every ratio (treated value 0 in 22 runs), so the canvas
+  fallback is not needed. It replaced the brief's "800 ms after navigation start" late rule
+  with "the failsafe has fired", read from the failsafe animation's own clock, and made
+  scroll reveals start from a 350-byte script (owner confirmed, Q20). Budget in spec 5.7:
+  wordmark visible 100 ms, at rest 800 ms, tagline 1,000 ms after first paint.
+- Dev Lead logged "hero ready for the owner" at 15:30, a spec conflict at 15:33 (the seam
+  guard turns the pointer effect's shade glyphs solid; routed as UL-23) and "tooling lane
+  done" at 15:52 (commits `449ff39` to `e2dfd1f`).
+- Master exported `e2dfd1f` to a scratch folder with a clean `npm ci` and ran both jobs of the
+  new deploy workflow there: `npm run gate` exit 0 (`astro check` 0 errors, 0 warnings,
+  0 hints; 198 of 198 tests; 8 pages; size PASS; guard PASS, 5 checks) and the grid job's
+  command exit 0 (Chromium 160, every box and the focused skip link on the grid at 320, 360,
+  768 and 1440 px).
+- Numbers measured by Master on that build:
+  - JavaScript on the home page: 3,542 B gzipped of 10,000 (35.4%); 2,460 B of 2,500 without
+    the prefetch script.
+  - Motion mode, Chromium: PASS. Wordmark at rest 665 ms (360 px) and 675 ms (1440 px) after
+    first contentful paint unthrottled, 629 ms throttled at 360 px, budget 800. With scripts
+    blocked the failsafe ends at 601 ms and the wordmark is at opacity 1.
+- Dev Lead's numbers at `b5cb1f9`, not re-measured by Master: grid audit 0 off the grid at six
+  widths in Chromium (2,856 boxes) and Firefox (2,832); font-blocked audit passes on DejaVu
+  Sans Mono; motion mode passes in Firefox; Lighthouse mobile home 100 performance, 100
+  accessibility, layout shift 0, and the same for the styleguide; `npm run check:browser`
+  passes (hero loop stops off screen and when hidden, one `site-nav`, view transition
+  finishes, 16 of 16 pages identical with JavaScript off).
+- Routed: `CLAUDE.md` Commands rewritten for the new scripts and `npm run gate`; UL-23 to
+  UL-25 in the UI Lead brief; "Open now" in the Dev Lead brief. UI Lead's two extra points
+  for the owner's Safari check (the intro does not replay on returning to home; sections
+  below the fold rise in on scrolling) are added to the checklist.

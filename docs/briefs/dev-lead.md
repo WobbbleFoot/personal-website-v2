@@ -24,6 +24,16 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
+### Open now (updated 2026-12-17 16:10)
+Your side of "Phase 2 is done when" is met and Master verified and deployed it at `e2dfd1f`.
+What remains, in the order it will arrive:
+1. **Pointer effect.** UI Lead is choosing the remedy for the seam guard turning the shade
+   glyphs solid (your entry of 15:33; UL-23 in its brief). Build it when the spec says which.
+2. **Stub line.** The owner chose "Under construction." for pages with no real content (Q18).
+   Build it when the spec carries it (UL-24).
+3. **UI Lead's numbered discrepancies**, as they are logged.
+4. **Hero tuning** from the owner's checkpoint. Master writes the owner's answers here.
+
 ### Order of work
 - **DL-1.** Start with the spikes (DL-3, DL-4) and the tooling lane (DL-8 to DL-19). They need
   nothing from UI Lead. `scripts/` and `.github/` are disjoint from `src/`, so the tooling lane
@@ -189,6 +199,9 @@ and DL-24's result; and every discrepancy UI Lead marked as blocking is closed.
 ## Later, when Master says so
 - **At Phase 3 sign-off:** remove the source guard, and in the same change repoint the build
   guard to compare `dist/` with `src/` and drop its exact counts. From then `src/` is the
-  authority and `prototypes/` is archived evidence.
+  authority and `prototypes/` is archived evidence. The places to repoint, from your own note:
+  `FONTS_FROM` and `ART_FROM` in `scripts/guard.mjs`, the counts in
+  `scripts/lib/build-guard.mjs`, and the fixtures of `scripts/guard.test.mjs` and
+  `scripts/check-live.test.mjs`.
 - **Content pass, not Phase 2:** a guard that fails on any character outside the font's
   401-character subset, naming the file and the character.

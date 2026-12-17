@@ -52,21 +52,34 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
 ## Commands
 - `npm run dev`: local dev server
 - `npm run check`: `astro check`
-- `npm test`: unit tests (`node --test`)
-- `npm run build`: static build into `dist/`
+- `npm test`: unit tests (`node --test`), including the source guard that compares the site's
+  fonts, art and border runs with `prototypes/`
+- `npm run build`: static build into `dist/` (`astro build --force`)
 - `npm run preview`: serve the built site at `http://localhost:4321/personal-website-v2/`
+- `npm run gate`: check, tests, build, size and guard; CI runs it before every deploy
 
 Started from a session, `npm run dev` and `npm run preview` detach and keep running. Stop yours
 with `npx astro dev stop` or `npx astro preview stop` when you finish. The dev server holds a
 lock, so one session runs it at a time; use `npm run preview` on a build if it is taken.
 
-Measurements, each run after `npm run build` (they serve `dist/` themselves on a free port):
-- `npm run size`: gzipped JavaScript on the home page; fails above 10,000 B
-- `npm run shots`: every route at 360, 768 and 1440 px with the grid overlay, plus the grid
-  audit; fails if any box is off the grid; output in `reports/screenshots/`
+Measurements run against a build and serve it themselves on a free port. Dev Lead builds into
+`dist/`. UI Lead and Master build into their own directory with
+`npx astro build --force --outDir <dir>` and pass `--dist <dir>` to any script. Exit codes:
+1 a check failed, 2 wrong usage or no build, 3 could not measure.
+- `npm run size`: gzipped JavaScript on the home page; fails above 10,000 B in all, or above
+  2,500 B without Astro's prefetch script
+- `npm run guard`: the build holds the prototype's fonts and art unchanged and no off-origin URL
+- `npm run shots`: every route at 320, 360, 390, 412, 768 and 1440 px with the grid overlay,
+  plus the grid audit; fails if any box is off the grid; output in `reports/screenshots/`.
+  Flags: `--browser firefox` (once: `npx playwright install firefox`), `--block-fonts`,
+  `--motion`, `--no-screenshots`, `--width`, `--route`
+- `npm run check:browser`: the hero loop, page transitions, and each page identical with
+  JavaScript off
 - `npm run lighthouse`: mobile performance and accessibility for home and styleguide; fails
   below 95 or on any layout shift
+- `npm run check:live -- <url>`: the deployed site serves the built commit, every route, and
+  its own 404 page
 
 The full gate, which CI also runs before every deploy:
 
-gstack:verify: npm run check && npm test && npm run build && npm run size
+gstack:verify: npm run gate

@@ -20,6 +20,33 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
+### Open now (updated 2026-12-17 16:10), in this order
+Your amendments (UL-1 to UL-15, UL-22) are in and Dev Lead has built them, hero included. The
+site is deployed at commit `e2dfd1f`.
+
+- **UL-23. The pointer effect shows the opposite of the spec's intent.** Dev Lead's log entry
+  of 15:33 has the evidence. The seam guard of 6.1 repaints each glyph 1 px away in eight
+  directions, which turns the shade glyphs `░ ▒ ▓` of 6.5 and 6.6 into solid blocks: under the
+  pointer and in the tap ripple the wordmark gets fatter where it should thin. Dev Lead offers
+  two remedies: thin a cell with solid quarter and half blocks that survive the guard, or drop
+  the guard while the wordmark moves and restore it at rest. Choose one, or a better one,
+  amend 6.5, 6.6 or 6.1, and say which in your log. The three inline scripts use 2,460 of
+  their 2,500 B; if the remedy needs more, raise that cap in 6.3 (all scripts together are
+  3,542 B of the owner's 10,000). The owner's hero checkpoint is waiting on this one item.
+- **UL-24. Stub line (owner decision Q18).** Pages with no real content say "Under
+  construction." in place of "Nothing here yet.": spec 7.3, the wireframes and the prototype.
+  Decide whether an empty list keeps its own line, and keep the two consistent.
+- **UL-25. From Dev Lead's tooling entry (15:52), for you to settle:** spec 2.3 says the
+  cross-platform workflow measures seams in WebKit on macOS, but `font-test.mjs` takes no
+  engine and drives Chromium and Firefox only; give it an engine argument or correct 2.3.
+  `seam-sheet.py` line 39 raises `KeyError` when a run lacks `plain` or `treated`.
+  `axe-targets.mjs` resolves `axe-core`, which is installed only through Lighthouse.
+  `requirements.txt` installs fonttools and brotli, which the seam job does not need. Confirm
+  in spec 1.7 that a box inside a pressed button may sit 1 px low with it. Note in the spec
+  that the build's CSS minifier needs `!important` on the table arrow's `animation-timeline`.
+- **Scroll reveals keep the 350-byte script** (owner decision Q20). Nothing to change.
+- **Then the review**, UL-17 to UL-21 below, at `e2dfd1f` or later.
+
 ### First: amend the spec
 Dev Lead is building tokens, components and tooling now and waits for these amendments before
 building the hero. Where a default is given, take it or replace it with a better answer and say
