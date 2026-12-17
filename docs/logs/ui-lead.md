@@ -122,7 +122,7 @@ review when Status opens it, starting with Safari and the two unmeasured fallbac
 4. **`CLAUDE.md` grid rules:** consider adding "the font is set on `body`; the root stays at
    16px". It cost me a wrong row height before I found it.
 
-## 2026-12-17 00:05 · Phase 1 · THE SPEC IS FINAL: JetBrains Mono, coral, dark only
+## 2026-12-16 23:30 · Phase 1 · THE SPEC IS FINAL: JetBrains Mono, coral, dark only
 **Done:** the "Open now: make the spec final" task, items 1 to 6.
 - `docs/design/spec.md` rewritten for one font, one accent, one theme. No runner-up, light value
   or toggle is left in it.
