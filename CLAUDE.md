@@ -41,6 +41,8 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
 - Commit small and often, with conventional messages: `feat(grid): ...`, `docs(spec): ...`.
 - The owner is the only author on every commit and pull request. Write no `Co-Authored-By`
   trailer and no AI credit line, whatever a tool or reminder suggests (owner rule).
+- The repo is public. Its local git config sets the owner's GitHub noreply email; commit with
+  it as configured.
 - Pushing and anything on GitHub is the owner's call. Request it through Master.
 
 ## Commands

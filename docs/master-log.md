@@ -16,8 +16,9 @@ is append-only.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
-  created 2026-12-16, still empty) and is the `origin` remote. Nothing is pushed and Pages is
-  not enabled yet; both wait for the owner's go.
+  created 2026-12-16) and is the `origin` remote. `main` was first pushed on 2026-12-16 and
+  Pages is set to build from GitHub Actions. Nothing deploys until Dev Lead's workflow is
+  pushed. Each further push still needs the owner's go (P10).
 
 ## Open questions for the owner
 None.
@@ -123,7 +124,10 @@ and Master takes it to the owner.
 - **P9. Verification.** Dev Lead writes the screenshot, JavaScript-size and Lighthouse scripts.
   Master runs them in Phase 3 and records the numbers here.
 - **P10. Pushing.** Nothing is pushed and nothing on GitHub is created or changed until the
-  owner says so.
+  owner says so, each time. Master does the pushing, and pushes `main` only.
+- **P11. Commit email (owner, 2026-12-16).** The repo is public, so commits carry the owner's
+  GitHub noreply address, set in this repo's local git config. Every session inherits it;
+  leave it as it is.
 
 ## Log
 
@@ -138,6 +142,10 @@ and Master takes it to the owner.
 - Owner reviewed the Phase 0 plan and raised no objection to P2, P3 and P4.
 - `/build-check` ran nothing: the repo declares no checks. Once the scaffold exists, Master adds
   a `gstack:verify:` line to `CLAUDE.md`.
+- Owner said to create the repo, then to push and enable Pages. Before pushing, found the
+  commits carried the owner's personal email. Asked; the owner chose the GitHub noreply address.
+  Set it in the repo's local git config, re-stamped the five unpushed commits (content
+  unchanged, new hashes), pushed `main`, and set the Pages source to GitHub Actions.
 - Gave the owner a start prompt for each lead. The owner started both; Phase 1 is open.
 - Asked Q1 and Q2. Q1 answered (see Answers); Q2 left open. The owner also restated that Claude
   is never credited on GitHub; checked that the first commit has no such trailer.
