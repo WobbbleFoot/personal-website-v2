@@ -74,10 +74,10 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 16:20)
+## Where things stand (2026-12-17 16:25)
 **Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `e2dfd1f`: the
-styled grid design with the animated wordmark. `main` is at `96dbec8` plus this handoff, docs
-only. Phase 2 is open.
+styled grid design with the animated wordmark. Everything on `main` after it is docs only.
+Phase 2 is open.
 
 **Open, in the order it should resolve:**
 1. **Wide screens (the owner's top request, UL-26).** UI Lead prototypes three directions
@@ -104,10 +104,9 @@ only. Phase 2 is open.
 7. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
    against "Done when", every number measured by you.
 
-**Lead sessions.** UI Lead's session was cleared at about 16:10 and the owner was given its
-start prompt; no new UI Lead entry since 15:10. Dev Lead was given a line to paste for item
-0a; no entry since 15:52. If either log is still silent, ask the owner whether the prompts
-went in.
+**Lead sessions.** Both prompts went in: at 16:22 both sessions were running, UI Lead on UL-26
+and Dev Lead on item 0a. Neither has logged yet (last entries 15:10 and 15:52). Master's
+session was cleared at 16:20 and resumed from this file at 16:21.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
@@ -119,8 +118,8 @@ went in.
   and gstack's folder for this project in the home directory, which also holds the test plan.
 - On this machine Playwright's WebKit does not start; Chromium and Firefox do. WebKit runs
   only in the cross-platform workflow.
-- A background log watcher from the previous Master session may still be running. Start your
-  own.
+- A log watcher started before the session was cleared keeps running and ends at the next lead
+  entry. It is harmless. Start your own all the same.
 
 ## Start prompts for the leads
 Give these to the owner when a lead session is new or was cleared. Replace the last paragraph

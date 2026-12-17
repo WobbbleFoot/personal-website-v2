@@ -6,12 +6,15 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** its session is being cleared on 2026-12-17 at about 16:20; it resumes from
-  `docs/briefs/master.md`, which lists the open work in order. Next: the wide-screen checkpoint.
-- **UI Lead:** open: the pointer-effect remedy (UL-23), the stub line (UL-24), tool fixes
-  (UL-25), then the review of the build (UL-17 to UL-21). Brief: `docs/briefs/ui-lead.md`.
-- **Dev Lead:** its side of "Phase 2 is done when" is met. Waits for UL-23, UL-24, UI Lead's
-  discrepancies and the owner's hero answers. Brief: `docs/briefs/dev-lead.md`.
+- **Master:** resumed on 2026-12-17 at 16:21 from `docs/briefs/master.md`, which lists the open
+  work in order. Next: the wide-screen checkpoint, when UI Lead's directions land.
+- **UI Lead:** working on the wide-screen directions (UL-26). Then the pointer-effect remedy
+  (UL-23), the stub line (UL-24), tool fixes (UL-25), fallback font metrics (UL-27), and the
+  review of the build (UL-17 to UL-21) once the wide-screen layout is built. Brief:
+  `docs/briefs/ui-lead.md`.
+- **Dev Lead:** its side of "Phase 2 is done when" is met. Working on item 0a, the WebKit
+  findings of the cross-platform run. Then it builds the wide-screen pick, UL-23 and UL-24 as
+  the spec carries them, and UI Lead's discrepancies. Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Known wrong on the live site:** the pointer and tap effect on the wordmark (UL-23).
 - **Owner wants changed:** the wide-screen layout (UL-26). UI Lead's first task now; the
@@ -488,3 +491,10 @@ and Master takes it to the owner.
 - State at handoff: live site at `e2dfd1f`; no unpushed commits and a clean working tree; no
   lead entry since 15:52; no question open in a dialog. Two entries above give times of
   "16:45" that were about 16:10 to 16:15; corrected where they named a time.
+
+### 2026-12-17 · Master resumed
+- A fresh Master session resumed at 16:21 from `docs/briefs/master.md`. Found as the handoff
+  said: clean working tree, `main` level with GitHub at `919046f`, the live site's
+  `version.json` at `e2dfd1f`, no run on GitHub since the cross-platform one.
+- Both lead sessions were running at 16:22, UI Lead on UL-26 and Dev Lead on item 0a, so the
+  owner was not asked whether the prompts went in. No new lead entry yet. Watcher started.
