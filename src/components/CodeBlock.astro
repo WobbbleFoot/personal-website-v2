@@ -1,0 +1,21 @@
+---
+// A code block written in a page, through the same theme and transformer as Markdown code
+// (spec 4.8), so both come out as pre.code with the three token groups.
+import { Code } from 'astro:components';
+import type { ComponentProps } from 'astro/types';
+import { codeTheme, codeTransformer } from '../lib/markdown';
+
+interface Props {
+  code: string;
+  lang?: ComponentProps<typeof Code>['lang'];
+  /** A file name for the frame. Without it the language is shown. */
+  title?: string;
+  /** Keep long lines unwrapped and let the block scroll sideways (diagrams). */
+  nowrap?: boolean;
+}
+
+const { code, lang = 'plaintext', title, nowrap = false } = Astro.props;
+const meta = [title ? `title="${title}"` : '', nowrap ? 'nowrap' : ''].filter(Boolean).join(' ');
+---
+
+<Code code={code} lang={lang} meta={meta} theme={codeTheme} transformers={[codeTransformer]} wrap={null} />

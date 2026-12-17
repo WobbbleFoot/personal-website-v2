@@ -1,8 +1,219 @@
 ---
+// Every component and state of the design system (spec 7.2), with the grid overlay switch
+// that proves alignment (S3). Reachable by URL only; it is not in the nav.
+import Art from '../components/Art.astro';
+import Box from '../components/Box.astro';
+import Button from '../components/Button.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import RuleTitle from '../components/RuleTitle.astro';
 import Base from '../layouts/Base.astro';
+
+// Forced states: a real link that goes nowhere new, drawn with an is-* class.
+const here = '#';
+const cssSample = `/* one cell is 1ch wide and one line tall */
+body {
+  width: min(80ch, round(down, 100% - 2ch, 1ch));
+}`;
+const diagram = `┌────────┐    ┌────────┐    ┌────────┐    ┌────────┐    ┌────────┐    ┌────────┐
+│ source ├───→│ parse  ├───→│ shape  ├───→│ render ├───→│ guard  ├───→│ deploy │
+└────────┘    └────────┘    └────────┘    └────────┘    └────────┘    └────────┘`;
 ---
 
 <Base title="Styleguide" description="Every component of the design system, on the grid." noindex>
   <h1>Styleguide</h1>
-  <p>In progress.</p>
+  <p>
+    <input class="vh" type="checkbox" id="grid" /><label class="check" for="grid">grid overlay</label>
+  </p>
+
+  <section class="flow reveal" aria-labelledby="sg-typography">
+    <RuleTitle title="Typography" id="sg-typography" />
+    <p>
+      One typeface at one size carries the whole site. Hierarchy comes from weight, case, colour
+      and box-drawing, so every character sits in exactly one cell. This paragraph is set to a
+      measure of 72 characters and wraps at whole characters.
+    </p>
+    <h2>Second-level heading</h2>
+    <p>
+      Body text can hold <strong>strong emphasis</strong>, <em>emphasis</em>,{' '}
+      <a href={here}>a link</a>, and inline code such as <code>round(down, 100%, 1ch)</code>.
+      Secondary text is dimmer: <small>last updated 16 December 2026.</small>
+    </p>
+    <h3>Third-level heading</h3>
+    <p>It sits directly on its paragraph, with no rule and no blank row.</p>
+    <h4>Fourth-level heading</h4>
+    <p>Regular weight, uppercase, dim. The page title above is the first level.</p>
+    <blockquote>
+      <p>
+        A blockquote keeps a rule of box-drawing characters down its left edge for as many rows
+        as the quote runs, however the text wraps.
+      </p>
+      <p>— Someone, somewhere</p>
+    </blockquote>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="sg-boxes">
+    <RuleTitle title="Boxes and borders" id="sg-boxes" />
+    <Box title="Box" titleTag="h3">
+      <p>
+        A box of any height. Its border is text: four pieces cut from long runs of box-drawing
+        characters.
+      </p>
+      <p>It grows a row at a time.</p>
+    </Box>
+    <Box>
+      <p>A box without a title.</p>
+    </Box>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="sg-nav">
+    <RuleTitle title="Nav bar" id="sg-nav" />
+    <p>
+      The bar at the top of this page is the component, in the form for this width. One item,
+      in each of its states:
+    </p>
+    <div class="states">
+      <div><small>default</small><span class="nav-demo"><a href={here}>about</a></span></div>
+      <div><small>hover</small><span class="nav-demo"><a class="is-hover" href={here}>about</a></span></div>
+      <div><small>focus</small><span class="nav-demo"><a class="is-focus" href={here}>about</a></span></div>
+      <div><small>active</small><span class="nav-demo"><a class="is-active" href={here}>about</a></span></div>
+      <div><small>current</small><span class="nav-demo"><a href={here} aria-current="page">about</a></span></div>
+    </div>
+    <div class="scroll-x" tabindex="0" role="region" aria-label="Table: Form, Columns, Rows">
+      <table>
+        <thead><tr><th>Form</th><th>Columns</th><th style="text-align: right">Rows</th></tr></thead>
+        <tbody>
+          <tr><td>links wrap</td><td>under 34</td><td style="text-align: right">7</td></tr>
+          <tr><td>two rows</td><td>34 to 49</td><td style="text-align: right">5</td></tr>
+          <tr><td>one row</td><td>50 and up</td><td style="text-align: right">3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="sg-links">
+    <RuleTitle title="Links" id="sg-links" />
+    <div class="states">
+      <div><small>default</small><a href={here}>a link</a></div>
+      <div><small>hover</small><a class="is-hover" href={here}>a link</a></div>
+      <div><small>focus-visible</small><a class="is-focus" href={here}>a link</a></div>
+      <div><small>active</small><a class="is-active" href={here}>a link</a></div>
+    </div>
+    <p>
+      A link in running text is underlined as well as coloured, and{' '}
+      <a href={here}>a link long enough to wrap onto a second row fills each row's own run of cells</a>{' '}
+      and nothing else.
+    </p>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="sg-buttons">
+    <RuleTitle title="Buttons" id="sg-buttons" />
+    <div class="states">
+      <div><small>default</small><Button label="Read more" href={here} /></div>
+      <div><small>hover</small><Button label="Read more" href={here} class="is-hover" /></div>
+      <div><small>focus-visible</small><Button label="Read more" href={here} class="is-focus" /></div>
+      <div><small>active</small><Button label="Read more" href={here} class="is-active" /></div>
+      <div><small>disabled</small><Button label="Read more" disabled /></div>
+    </div>
+    <div class="states">
+      <div><small>one-row</small><button class="btn-inline" type="button">copy</button></div>
+      <div><small>hover</small><button class="btn-inline is-hover" type="button">copy</button></div>
+      <div><small>focus-visible</small><button class="btn-inline is-focus" type="button">copy</button></div>
+      <div><small>disabled</small><button class="btn-inline" type="button" disabled>copy</button></div>
+    </div>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="sg-lists">
+    <RuleTitle title="Lists" id="sg-lists" />
+    <ul>
+      <li>Unordered item</li>
+      <li>
+        A longer item that wraps onto a second row, to show the hanging indent of two cells
+        <ul>
+          <li>Nested item</li>
+          <li>Second nested item</li>
+        </ul>
+      </li>
+      <li>Last item</li>
+    </ul>
+    <ol>
+      <li>First ordered item</li>
+      <li>Second ordered item</li>
+      <li>Third ordered item</li>
+    </ol>
+    <ol style="counter-reset: item 8">
+      <li>Ninth ordered item</li>
+      <li>Tenth ordered item, whose number takes all three cells</li>
+    </ol>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="sg-tables">
+    <RuleTitle title="Tables" id="sg-tables" />
+    <div class="scroll-x" tabindex="0" role="region" aria-label="Table: Component, Border, Rows">
+      <table>
+        <thead><tr><th>Component</th><th>Border</th><th style="text-align: right">Rows</th></tr></thead>
+        <tbody>
+          <tr><td>Nav bar</td><td>one element, two pieces</td><td style="text-align: right">3</td></tr>
+          <tr><td>Button</td><td>one element, two pieces</td><td style="text-align: right">3</td></tr>
+          <tr><td>Box</td><td>two elements, four pieces</td><td style="text-align: right">any</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><small>A table wider than the column scrolls sideways inside its own region.</small></p>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="sg-code">
+    <RuleTitle title="Code" id="sg-code" />
+    <p>Inline code keeps the text's weight and colour between two dim backticks: <code>round()</code>.</p>
+    <CodeBlock code={cssSample} lang="css" title="grid.css" />
+    <p><small>Long lines wrap. A diagram opts out and scrolls sideways instead:</small></p>
+    <CodeBlock code={diagram} title="pipeline" nowrap />
+  </section>
+
+  <section class="flow reveal" aria-labelledby="sg-dividers">
+    <RuleTitle title="Dividers" id="sg-dividers" />
+    <hr />
+    <p class="rule-title">Titled rule</p>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="sg-worst">
+    <RuleTitle title="Worst case" id="sg-worst" />
+    <h3>Nothing to list</h3>
+    <p>No posts yet.</p>
+    <h3>A title that does not fit</h3>
+    <ul class="posts">
+      <li>
+        <time datetime="2026-12-16">2026-12-16</time>
+        <a href={here}>A post title of sixty characters, to see how it wraps at 30</a>
+      </li>
+      <li>
+        <time datetime="2026-12-02">2026-12-02</time>
+        <a href={here}>Averyveryverylongunbrokenwordthatcannotwrapatanyspaceatall</a>
+      </li>
+    </ul>
+    <Box title="A box title that is much longer than the box it names can ever show at thirty columns" titleTag="h3">
+      <p>The title is cut at the frame and never pushes the box wider.</p>
+    </Box>
+    <p><Button label="Twenty-six characters long" href={here} /></p>
+    <p>
+      An address with no spaces breaks wherever the row ends:
+      https://example.com/a/very/long/path/that/keeps/going/and/going/without/a/single/space/in/it
+    </p>
+    <div class="scroll-x" tabindex="0" role="region" aria-label="Table: Viewport, Columns, Column width, Left margin, Right margin">
+      <table>
+        <thead>
+          <tr><th>Viewport</th><th>Columns</th><th>Column width</th><th>Left margin</th><th>Right margin</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>320px (smallest supported)</td><td>30</td><td>300px</td><td>1ch (10px)</td><td>1ch (10px)</td></tr>
+          <tr><td>1440px</td><td>80</td><td>800px</td><td>32ch (320px)</td><td>32ch (320px)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="sg-art">
+    <RuleTitle title="Block art" id="sg-art" />
+    <Art name="404" />
+    <p><small>Block art is decorative and sits beside real text. The wordmark is on the home page.</small></p>
+  </section>
 </Base>

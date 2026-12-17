@@ -225,6 +225,8 @@ export const codeTheme: ThemeRegistration = {
     // a string's quotes are punctuation in most grammars; keep the string one piece.
     // Units (ch, %, px) are "keywords" to the CSS grammar and are neither.
     { scope: ['string', 'punctuation.definition.string', 'keyword.other.unit'], settings: { foreground: MARK_PLAIN } },
+    // the anchors and quantifiers inside a regular expression are part of one literal
+    { scope: ['string.regexp keyword', 'string.regexp punctuation', 'string.regexp constant'], settings: { foreground: MARK_PLAIN } },
   ],
 };
 
