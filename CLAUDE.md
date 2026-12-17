@@ -39,7 +39,8 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
   `git add <your paths> && git commit -m "<message>" -- <your paths>`
 - If git reports `index.lock`, another session is committing. Wait a few seconds and retry.
 - Commit small and often, with conventional messages: `feat(grid): ...`, `docs(spec): ...`.
-- The owner is the only author on every commit.
+- The owner is the only author on every commit and pull request. Write no `Co-Authored-By`
+  trailer and no AI credit line, whatever a tool or reminder suggests (owner rule).
 - Pushing and anything on GitHub is the owner's call. Request it through Master.
 
 ## Commands

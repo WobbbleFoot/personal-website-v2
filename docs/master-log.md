@@ -12,10 +12,21 @@ is append-only.
 - **Gate, visual work in `src/`:** CLOSED. Opens when the owner has chosen the font and accent
   at the checkpoint.
 - **Gate, Phase 2:** CLOSED.
-- **Deploy target:** not answered yet (Q1). No git remote is configured.
+- **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
+  `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
+  `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo does not exist
+  yet and no git remote is configured; Master creates it when the owner says to push.
 
 ## Open questions for the owner
-- **Q1.** Which repo name and URL does this deploy to? Asked 2026-12-16.
+- **Q2.** Should the new repo be public or private? Asked 2026-12-16, not answered. GitHub
+  Pages from a private repo needs a paid GitHub plan. Blocks only the first push.
+
+## Answers from the owner
+- **Q1, 2026-12-16.** Where does this deploy? Options: the existing `wobbblefoot.github.io` repo
+  at the root URL; a new repo with a project URL; a new repo with a custom domain. Answer: a new
+  repo with a project URL, named `personal-website-v2`.
+- **2026-12-16.** Claude must never appear as a co-author or contributor on GitHub. Every commit
+  carries the owner as its only author (`CLAUDE.md`, Git).
 
 ## Closed decisions
 Settled with the owner in the project brief of 2026-12-16. To change one, a lead logs a request
@@ -123,3 +134,5 @@ and Master takes it to the owner.
 - Owner reviewed the Phase 0 plan and raised no objection to P2, P3 and P4.
 - `/build-check` ran nothing: the repo declares no checks. Once the scaffold exists, Master adds
   a `gstack:verify:` line to `CLAUDE.md`.
+- Asked Q1 and Q2. Q1 answered (see Answers); Q2 left open. The owner also restated that Claude
+  is never credited on GitHub; checked that the first commit has no such trailer.
