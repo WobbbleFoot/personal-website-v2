@@ -145,3 +145,128 @@ as "metric-matched".
    is off until the spec says. (b) Theme toggle: is two-state with the label "Dark theme"
    right, and what does it look like on the grid? (c) Favicon. (d) Does the spec want a 404
    page? If so the owner has to add it to scope.
+
+## 2026-12-16 22:14 · Astro 7 upgrade · on Astro 7.5.2, all Phase 1 checks re-run green
+
+**Done:**
+- `2378a62` `package.json`, lockfile: `astro` `^6.4.8` to `^7.5.2` (the newest 7.x; installs
+  Vite 8.4.4 and sharp 0.35.6). `engines.node` `>=22.18.0` to `>=22.23.4`.
+- `62740c7` `src/pages/blog/index.astro`: explicit `{' '}` between the post title and date.
+- `489a7f6` `.github/workflows/deploy.yml`: `actions/checkout@v6` to `@v7`, and the comment
+  now points at the current deploy guide.
+- Unchanged: `astro.config.mjs`, `tsconfig.json`, `.nvmrc` (22), every other file in `src/`,
+  `@astrojs/check` 0.9.12 (still the newest) and TypeScript 6.0.3 (`@astrojs/check` still
+  accepts only 5 or 6).
+
+**State:** the scaffold is on Astro 7.5.2 and everything Phase 1 delivered works. Not pushed;
+Master pushes after verifying, which redeploys the live site. The workflow change
+(`checkout@v7`) is untested until that push; the tag exists upstream (`v7.0.1`).
+
+**Checks:** all on the final tree.
+- `npm run check && npm test && npm run build`: 0 errors, 0 warnings, 0 hints; 6 tests pass;
+  7 pages; exit 0. Node 24.18.1 / npm 12.2.0.
+- Clean Node 22 rehearsal (Node 22.24.0 / npm 10.9.9, fresh `npm install`, same command):
+  exit 0, sharp installed, and `dist/` is byte-identical to the Node 24 build. Run with
+  `SHARP_IGNORE_GLOBAL_LIBVIPS=1`, as the workflow sets it.
+- `npm run preview` crawl: 9 URLs, all 200; 6 nav links on every page. An unknown URL is 404.
+- `npm run dev` smoke test: home, about, blog, sample post and styleguide all 200.
+- Theme flash, Chrome 159.0.8154.107 (headless, system setting emulated in the browser), same
+  method as Phase 1: system light and system dark, each with no stored choice, the opposite
+  choice and the same choice; a throttled hard reload and a click to another page. Every
+  frame showed only the expected background, and `data-theme` was set before first paint
+  whenever a choice was stored. The negative control still catches a forced flash.
+- JavaScript off, both system settings: correct theme, toggle absent, nav reaches the post.
+- Toggle, skip link, Back (bfcache) and second-tab sync: all pass.
+- Home page JavaScript, gzipped: prefetch 1,082 B (was 1,023), toggle 453 B (was 447), head
+  theme script 197 B (same). Total 1,732 B (was 1,667) of the 10 KB budget.
+- Visible text of all 7 pages compared with the Astro 6 build: identical after the blog-index
+  fix. I also built the post once with a temporary `updatedDate` to check that line's
+  spacing ("2026-12-16, updated 2026-12-17"), then restored the file.
+
+**`npm audit`:** 4 advisories, all moderate, down from 6 (1 critical, 1 high). The critical
+and high ones, and everything in `astro` itself, `sharp` and `esbuild`, are gone.
+```
+css-what  2.0.0 - 8.0.0   Severity: moderate
+  GHSA-4x64-245j-54h4  accepts and re-emits raw CSS structural delimiters in selectors
+  GHSA-2xp8-p559-r942  deeply nested selectors overflow the parser call stack
+  GHSA-9j36-46c5-8qff  serializing deeply nested selector ASTs exhausts the call stack
+  css-select  2.1.0 - 6.0.0   depends on vulnerable versions of css-what
+    svgo  >=2.0.0             depends on css-select and css-what
+      astro  >=5.16.0         depends on vulnerable versions of svgo
+4 moderate severity vulnerabilities
+fix available via `npm audit fix --force`: Will install astro@5.15.9 (breaking change)
+```
+- It is one chain: `css-what` 7.0.0, used by `css-select`, used by `svgo` 4.1.0, which Astro
+  depends on. The four entries are the same three `css-what` advisories counted up the chain.
+- Does a static build of the owner's own content reach it? No. Astro imports `svgo` in one
+  place, `node_modules/astro/dist/assets/svg/svgo.js`, inside `svgoOptimizer()`, which runs
+  only if a project passes that optimizer in its config. This project does not, and it has no
+  SVG files. If we turned it on later, the input would be our own SVGs at build time.
+- The offered fix is a downgrade to Astro 5, so there is nothing to apply. It clears when
+  `svgo` moves to a patched `css-what`.
+
+**Breaking changes that touched this project** (Astro 7 upgrade guide, read 2026-12-16):
+1. **`compressHTML` default is now `'jsx'`.** Whitespace and line breaks between elements are
+   dropped unless written in the source. Effect here: on the blog index the post title and
+   date ran together ("Sample post2026-12-16"). Change: `{' '}` after the link, the fix the
+   guide gives. Nothing else lost a visible space: the nav items are spaced by CSS `gap`, and
+   every other neighbour is a block element.
+2. **Sätteri is the default Markdown processor.** No change needed. Differences in the sample
+   post's HTML: table alignment is now `style="text-align: left"` on each cell, not an
+   `align` attribute; the empty `srcset=""` on images is gone, which closes that Phase 1 known
+   issue; `>` inside inline code is written `&gt;`. Headings, ids, lists, code block,
+   blockquote, image (still optimised to webp with width and height) and divider are the
+   same. `markdown.syntaxHighlight: false` is still valid and still honoured.
+3. **Rust compiler, stricter templates.** No change needed: all `.astro` files compiled with
+   no errors. Inline CSS is serialised a little differently (property order, spacing), with
+   the same rules.
+4. **Vite 8.** No change needed: there is no Vite config or plugin. The minifier output
+   differs, hence the small size changes above.
+5. **Node floor.** The guide states no minimum; the package does: `astro@7.5.2` has
+   `engines.node >=22.23.4`. That is still Node 22, so `.nvmrc` and CI stay at 22 and I
+   raised `engines` to match. No request needed.
+6. **Deploy guide** now uses `actions/checkout@v7`. `withastro/action@v6` (default Node 24,
+   so our explicit 22 stays) and `actions/deploy-pages@v5` are unchanged.
+- Checked and not applicable: removed experimental flags (we set none), the reserved
+  `src/fetch.ts` name (no such file), `@astrojs/db`, `astro:transitions` internals,
+  `getContainerRenderer()`, and vendor prefixes in production CSS (we write none).
+
+**Decisions:**
+- Upgraded with `npm install astro@^7.5.2`, not the guide's `npx @astrojs/upgrade`. That tool
+  moves Astro and its official integrations together through prompts; this project has no
+  integrations, so the result is the same.
+- Took the new `compressHTML` default and fixed the one affected line, instead of setting
+  `compressHTML: true` to keep the old behaviour. New templates in Phase 2 must write
+  `{' '}` wherever two inline elements need a space between them.
+- Kept `SHARP_IGNORE_GLOBAL_LIBVIPS=1` in the workflow. I did not re-test whether sharp 0.35
+  still needs it; it is harmless either way.
+- No separate `/review` run for this change: it is a version bump and three one-line edits,
+  checked by comparing the built output with the Astro 6 build page by page.
+- Facts in the brief, re-checked on Astro 7 by building: content collections (`glob`,
+  `astro/zod`, `render`), prefetch config and `astro check` all work unchanged. The Fonts API
+  and view transitions are not used yet; I will confirm them against the Astro 7 docs when
+  Phase 2 uses them.
+
+**New behaviour to know about (not in the upgrade guide):**
+- `astro dev` and `astro preview`, started from a session without a terminal, now detach: the
+  command prints a pid and returns, and the server keeps running. Stop it with
+  `npx astro dev stop` or `npx astro preview stop`; `status` and `logs` exist too. I stopped
+  both servers I started.
+- The dev server writes a lock file, and `astro dev --help` describes `--ignore-lock` as
+  starting "even if another one is already running". I did not test two servers at once. With
+  three sessions in one working tree, expect a second `npm run dev` to be refused.
+
+**Next:** unchanged. Wait for Status to open Phase 2, then read `docs/design/spec.md` and
+start with tokens and fonts.
+
+**Requests for Master:**
+1. **Verify and push**, which redeploys. Worth a look at the live blog index after the deploy:
+   "Sample post 2026-12-16" should have its space.
+2. **`CLAUDE.md`:** the first line says "A static Astro 6 site"; it is Astro 7 now. If you add
+   a note on servers: `npx astro dev stop` / `npx astro preview stop` (see above).
+3. **Brief, `docs/briefs/dev-lead.md`:** "Astro 6 needs Node 22.12.0 or later" is now
+   "Astro 7.5.2 needs Node 22.23.4 or later". The "Open now" task can be marked done.
+4. **For UI Lead:** (a) Markdown tables now carry alignment as an inline `style` on each cell.
+   If the spec wants no inline styles, I can switch Markdown back to the older processor
+   (`markdown.processor: unified()` with `@astrojs/markdown-remark`); say which. (b) The
+   empty `srcset` issue is gone. (c) Their sessions will meet the detached dev server too.
