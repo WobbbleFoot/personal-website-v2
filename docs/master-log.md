@@ -8,8 +8,10 @@ is append-only.
 - **Phase:** 1 open since 2026-12-16, when the owner started both leads.
 - **Master:** watching both logs for entries and requests; prepares the font and accent
   checkpoint when UI Lead's log says it is ready.
-- **UI Lead:** Phase 1, spec and prototype. Brief: `docs/briefs/ui-lead.md`.
-- **Dev Lead:** Phase 1, scaffold. Brief: `docs/briefs/dev-lead.md`.
+- **UI Lead:** Phase 1, spec and prototype, in progress. Brief: `docs/briefs/ui-lead.md`, which
+  now carries four spec questions from Dev Lead.
+- **Dev Lead:** Phase 1 scaffold done and verified by Master on 2026-12-16. Idle until Phase 2
+  opens, unless the owner's answer to Q3 changes the Astro version.
 - **Gate, visual work in `src/`:** CLOSED. Opens when the owner has chosen the font and accent
   at the checkpoint.
 - **Gate, Phase 2:** CLOSED.
@@ -21,7 +23,18 @@ is append-only.
   pushed. Master pushes `main` freely (P10).
 
 ## Open questions for the owner
-None.
+- **Q3.** Stay on Astro 6.x or move to Astro 7? `npm audit` reports 6 advisories (1 critical,
+  1 high, 3 moderate, 1 low) in `astro`, `sharp`, `esbuild`, `svgo` and `css-what`. The only
+  fix offered is `astro@7.5.2`, and the Astro 6 docs are an unmaintained snapshot. Dev Lead's
+  reading, which Master shares: the Astro ones sit in server rendering, hydrated islands,
+  `transition:*` directives, the Node adapter and the Windows dev server, and the image ones
+  need a hostile image; a static build of the owner's own content uses none of those paths.
+  The cost of staying is a public repo that shows open advisories with no 6.x fix coming.
+  Asked 2026-12-16.
+- **Q4.** Add a 404 page to scope? Unknown URLs currently show GitHub's default page. Asked
+  2026-12-16.
+- **Q5.** Astro's anonymous telemetry is on for this machine. Dev Lead ran with it disabled per
+  command. Turn it off for good with `npx astro telemetry disable`? Asked 2026-12-16.
 
 ## Answers from the owner
 - **Q1, 2026-12-16.** Where does this deploy? Options: the existing `wobbblefoot.github.io` repo
@@ -151,3 +164,22 @@ and Master takes it to the owner.
 - Gave the owner a start prompt for each lead. The owner started both; Phase 1 is open.
 - Asked Q1 and Q2. Q1 answered (see Answers); Q2 left open. The owner also restated that Claude
   is never credited on GitHub; checked that the first commit has no such trailer.
+
+### 2026-12-16 · Phase 1 · Dev Lead scaffold verified
+- Dev Lead logged Phase 1 complete (commits `229c27e` to `49f9259`). Master re-ran the gate on
+  that tree, Node 24.18.1: `npm run check` 0 errors, 0 warnings, 0 hints (17 files);
+  `npm test` 6 of 6 pass; `npm run build` 7 pages. Read the workflow, `astro.config.mjs` and
+  `package.json`: `site` and `base` match the deploy target, Node 22 is set in CI, and `src/`
+  references no third-party URL apart from one prose link in the sample post.
+- Phase 1 boundary (P6) held: system monospace, two placeholder colours, four lines of nav
+  layout CSS, no fonts, accent, components or motion.
+- JavaScript on the home page, gzipped, as measured by Dev Lead: 1,667 B of the 10 KB budget
+  (prefetch 1,023 B, theme toggle 447 B, head theme script 197 B). Master has not re-measured;
+  the Phase 2 script will.
+- Routed Dev Lead's requests: (1) advisories to the owner as Q3; (2) `CLAUDE.md` now lists
+  `npm test` and the `gstack:verify:` line; (3) the Dev Lead brief points at
+  `v6.docs.astro.build`; (4) Pages source was already set; (5) the four spec questions are in
+  the UI Lead brief, and the 404 page is Q4.
+- Two Dev Lead choices to confirm at the checkpoint, since they shape the design: the theme
+  toggle is two-state with no "back to system", and `engines.node` is `>=22.18.0` (not 22.12)
+  because `npm test` imports a `.ts` file directly.

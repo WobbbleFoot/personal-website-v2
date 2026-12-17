@@ -59,6 +59,16 @@ Two spots need a deliberate answer in the spec:
 - **Wordmark at 360 px.** "WobbbleFoot" is eleven letters and a phone has only a few dozen
   columns. Draw a narrow form of the wordmark; Dev Lead must not have to invent one.
 
+Dev Lead finished the scaffold and needs four answers in the spec (routed by Master,
+2026-12-16):
+- **Code blocks.** Syntax colours, or one foreground colour? Highlighting is off until the spec
+  says. Any colours must fit D3: one accent.
+- **Theme toggle.** The scaffold has a two-state light/dark toggle labelled "Dark theme", with
+  no "back to system" state. Confirm or change it, and draw it on the grid.
+- **Favicon.** Specify one; the scaffold ships none.
+- **404 page.** Unknown URLs currently show GitHub's default page. Whether one is in scope is
+  with the owner as Q4 in the master log; design one only if Status says it is in.
+
 The prototype is plain HTML and CSS that opens straight from disk, with fonts loaded from local
 files. It shows the font test, a grid overlay, the core components in both themes, the three
 accents switchable, and the hero's resting frame. Motion sketches are welcome and optional.

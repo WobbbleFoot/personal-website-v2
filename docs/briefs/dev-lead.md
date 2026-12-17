@@ -20,13 +20,16 @@ Check the current Astro docs before using any Astro API (D1). Facts read from th
   `<Font />` from `astro:assets` in the head.
 - `<ViewTransitions />` is removed and `<ClientRouter />` is the client router we do not use
   (T1). The docs confirm native cross-document transitions work with plain navigation.
-- Docs for Astro 7 exist. Stay on Astro 6.x (D1).
-- Not confirmed from the docs: what `astro check` needs installed, whether the Fonts API's
-  optimized fallbacks satisfy "metric-matched" (T6), and the size of the prefetch script. That
-  script counts toward the 10 KB budget (T7), so measure it early.
+- `docs.astro.build` now documents Astro 7. The Astro 6 docs are the snapshot at
+  `v6.docs.astro.build`; use that while the project is on 6.x (D1). Whether to stay on 6.x is
+  with the owner as Q3 in the master log; keep building on 6.x until Status says otherwise.
+- `astro check` needs `@astrojs/check` and `typescript` installed (your Phase 1 finding).
+- The prefetch script is 1,023 B gzipped (your Phase 1 measurement); it counts toward T7.
+- Still to confirm: whether the Fonts API's optimized fallbacks satisfy "metric-matched" (T6).
 
 ## Phase 1: scaffold
-Open now. Build structure only: system monospace, a background and a foreground colour per
+Done and verified by Master on 2026-12-16; kept here as the record of what Phase 1 covered.
+Build structure only: system monospace, a background and a foreground colour per
 theme, and no fonts, accent, components or motion. Those wait for the owner's font and accent
 choice (see the gate in Status).
 

@@ -47,8 +47,12 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
   they need something on GitHub.
 
 ## Commands
-Dev Lead creates these npm scripts in Phase 1; they are the names every session uses.
 - `npm run dev`: local dev server
 - `npm run check`: `astro check`
+- `npm test`: unit tests (`node --test`)
 - `npm run build`: static build into `dist/`
-- `npm run preview`: serve the built site
+- `npm run preview`: serve the built site at `http://localhost:4321/personal-website-v2/`
+
+The full gate, which CI also runs before every deploy:
+
+gstack:verify: npm run check && npm test && npm run build
