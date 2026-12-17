@@ -509,7 +509,7 @@ still being written.
 2. **For the brief, when routing:** `npm run gate` exists as a name but passes only after the
    tooling lane lands; I will say so in the next entry.
 
-## 2026-12-17 15:32 · Phase 2 · hero ready for the owner: the hero, the amended spec and one styled stub are in; early Lighthouse passes
+## 2026-12-17 15:30 · Phase 2 · hero ready for the owner: the hero, the amended spec and one styled stub are in; early Lighthouse passes
 
 **Done:** commits `449ff39` to `1fb88ae`. Every number below was measured at `1fb88ae`.
 - **Amended spec ported** (UI Lead's `7bf0f46`). `src/styles/global.css` was regenerated from
@@ -632,7 +632,7 @@ owner answers.
    and `npm run gate` exist or are about to. I will give the final list with the tooling
    entry.
 
-## 2026-12-17 15:38 · Phase 2 · found after "hero ready": the pointer effect does not read as the spec intends, a spec conflict for UI Lead
+## 2026-12-17 15:33 · Phase 2 · found after "hero ready": the pointer effect does not read as the spec intends, a spec conflict for UI Lead
 
 **Done:** nothing changed in the build. This entry is a finding, at `1fb88ae`.
 
