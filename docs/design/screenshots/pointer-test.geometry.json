@@ -1,0 +1,152 @@
+{
+ "pointer-test.chromium.1x": {
+  "dpr": 1,
+  "blocks": [
+   {
+    "draw": "rest",
+    "x": 50,
+    "y": 264
+   },
+   {
+    "draw": "shades",
+    "x": 50,
+    "y": 462
+   },
+   {
+    "draw": "quarters",
+    "x": 50,
+    "y": 660
+   },
+   {
+    "draw": "shades, guard lifted",
+    "x": 50,
+    "y": 858
+   }
+  ]
+ },
+ "pointer-test.chromium.1.25x": {
+  "dpr": 1.25,
+  "blocks": [
+   {
+    "draw": "rest",
+    "x": 50,
+    "y": 264
+   },
+   {
+    "draw": "shades",
+    "x": 50,
+    "y": 462
+   },
+   {
+    "draw": "quarters",
+    "x": 50,
+    "y": 660
+   },
+   {
+    "draw": "shades, guard lifted",
+    "x": 50,
+    "y": 858
+   }
+  ]
+ },
+ "pointer-test.chromium.1.5x": {
+  "dpr": 1.5,
+  "blocks": [
+   {
+    "draw": "rest",
+    "x": 50,
+    "y": 264
+   },
+   {
+    "draw": "shades",
+    "x": 50,
+    "y": 462
+   },
+   {
+    "draw": "quarters",
+    "x": 50,
+    "y": 660
+   },
+   {
+    "draw": "shades, guard lifted",
+    "x": 50,
+    "y": 858
+   }
+  ]
+ },
+ "pointer-test.chromium.2x": {
+  "dpr": 2,
+  "blocks": [
+   {
+    "draw": "rest",
+    "x": 50,
+    "y": 264
+   },
+   {
+    "draw": "shades",
+    "x": 50,
+    "y": 462
+   },
+   {
+    "draw": "quarters",
+    "x": 50,
+    "y": 660
+   },
+   {
+    "draw": "shades, guard lifted",
+    "x": 50,
+    "y": 858
+   }
+  ]
+ },
+ "pointer-test.firefox.1x": {
+  "dpr": 1,
+  "blocks": [
+   {
+    "draw": "rest",
+    "x": 50,
+    "y": 264
+   },
+   {
+    "draw": "shades",
+    "x": 50,
+    "y": 462
+   },
+   {
+    "draw": "quarters",
+    "x": 50,
+    "y": 660
+   },
+   {
+    "draw": "shades, guard lifted",
+    "x": 50,
+    "y": 858
+   }
+  ]
+ },
+ "pointer-test.firefox.1.5x": {
+  "dpr": 1.5,
+  "blocks": [
+   {
+    "draw": "rest",
+    "x": 50,
+    "y": 264
+   },
+   {
+    "draw": "shades",
+    "x": 50,
+    "y": 462
+   },
+   {
+    "draw": "quarters",
+    "x": 50,
+    "y": 660
+   },
+   {
+    "draw": "shades, guard lifted",
+    "x": 50,
+    "y": 858
+   }
+  ]
+ }
+}

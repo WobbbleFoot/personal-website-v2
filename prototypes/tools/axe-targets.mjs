@@ -1,7 +1,9 @@
 // Run axe-core on prototypes/index.html: the target-size rule (the one behind Lighthouse's
 // target-size audit) and, for context, every other rule.
 // usage: node axe-targets.mjs <prototypes dir> <output dir>      (needs playwright and axe-core)
-// Exits 1 on any violation.
+// Exits 1 on any violation, 2 on wrong usage or when axe-core is not installed.
+// axe-core is not a dependency of this repo by name: it arrives with Lighthouse. If that ever
+// changes, this tool says so and stops; it does not report a pass it did not measure.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +13,9 @@ import { createRequire } from 'node:module';
 const [, , protoDir, outDir] = process.argv;
 if (!protoDir || !outDir) { console.error('usage: node axe-targets.mjs <prototypes dir> <output dir>'); process.exit(2); }
 let failed = 0;
-const axeSource = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+let axeSource;
+try { axeSource = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8'); }
+catch { console.error('axe-core is not installed. Run `npm ci` in the repo root; if it is still missing, add it: npm install --save-dev axe-core'); process.exit(2); }
 const url = pathToFileURL(path.resolve(protoDir, 'index.html')).href;
 const lines = [];
 const browser = await chromium.launch();

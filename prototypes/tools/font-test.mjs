@@ -1,9 +1,16 @@
-// Screenshot prototypes/font-test.html in Chromium and Firefox at a list of device pixel ratios
-// and record where each test block sits, for tools/analyze-joins.py.
-// usage: node font-test.mjs <prototypes dir> <output dir> [--forced-colors]
+// Screenshot prototypes/font-test.html at a list of device pixel ratios and record where each
+// test block sits, for tools/analyze-joins.py.
+// usage: node font-test.mjs <prototypes dir> <output dir> [--forced-colors | --engine <list>]
 //        (needs playwright: run `npm ci` in the repo root, then `npx playwright install chromium firefox`)
+// With no option: Chromium and Firefox, into font-test.geometry.json.
+// --engine <list>: only these engines, a comma-separated list of chromium, firefox and webkit
+//   (for webkit: `npx playwright install webkit`). Each engine named this way writes its own
+//   font-test.geometry.<engine>.json, so a run adds to a directory without replacing the others.
+//   Playwright's WebKit is recorded as playwright-webkit: font-test-webkit.py, which drives
+//   WebKitGTK, already records its runs as webkit.
 // --forced-colors: Chromium only, with forced colours on (spec 3.4), into font-test.geometry.forced.json.
-import { chromium, firefox } from 'playwright';
+// Exits 2 on wrong usage, 3 when an engine does not start or does not give the ratio asked for.
+import { chromium, firefox, webkit } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -13,14 +20,23 @@ import { pathToFileURL } from 'node:url';
 const RATIOS = {
   chromium: [1, 1.25, 1.5, 1.75, 2, 2.625, 2.75, 3, 3.5],
   firefox: [1, 1.25, 1.5, 1.75, 2],
+  webkit: [1, 2, 3], // Mac displays (1 and 2) and iPhone (2 and 3)
 };
+const TYPES = { chromium, firefox, webkit };
+const RECORDED_AS = { chromium: 'chromium', firefox: 'firefox', webkit: 'playwright-webkit' };
+const USAGE = 'usage: node font-test.mjs <prototypes dir> <output dir> [--forced-colors | --engine <list>]\n' +
+  '       <list>: chromium, firefox, webkit, separated by commas';
 const FORCED_RATIOS = [1, 1.25, 1.5, 1.75, 2];
 
 const args = process.argv.slice(2);
 const forced = args.includes('--forced-colors');
+let engines = null;
+const at = args.indexOf('--engine');
+if (at >= 0) engines = (args.splice(at, 2)[1] || '').split(',').filter(Boolean);
 const [protoDir, outDir] = args.filter(a => !a.startsWith('--'));
-if (!protoDir || !outDir || args.some(a => a.startsWith('--') && a !== '--forced-colors')) {
-  console.error('usage: node font-test.mjs <prototypes dir> <output dir> [--forced-colors]');
+if (!protoDir || !outDir || args.some(a => a.startsWith('--') && a !== '--forced-colors') ||
+    (engines && (forced || !engines.length || engines.some(e => !TYPES[e])))) {
+  console.error(USAGE);
   process.exit(2);
 }
 const url = pathToFileURL(path.resolve(protoDir, 'font-test.html')).href;
@@ -36,9 +52,12 @@ const collect = `(() => {
 })()`;
 
 const results = [];
-const plan = forced ? { chromium: FORCED_RATIOS } : RATIOS;
+const plan = forced ? { chromium: FORCED_RATIOS }
+  : Object.fromEntries((engines || ['chromium', 'firefox']).map(e => [e, RATIOS[e]]));
 for (const [name, ratios] of Object.entries(plan)) {
-  const browser = await { chromium, firefox }[name].launch();
+  let browser;
+  try { browser = await TYPES[name].launch(); }
+  catch { console.error(`${name} did not start. Install it with \`npx playwright install ${name}\`; on Linux it may also need system libraries (\`npx playwright install-deps ${name}\`).`); process.exit(3); }
   for (const dpr of ratios) {
     const ctx = await browser.newContext({ viewport: { width: 820, height: 900 }, deviceScaleFactor: dpr, ...(forced ? { forcedColors: 'active' } : {}) });
     const page = await ctx.newPage();
@@ -48,11 +67,14 @@ for (const [name, ratios] of Object.entries(plan)) {
     await page.screenshot({ path: png, fullPage: true });
     for (const r of await page.evaluate(collect)) {
       if (Math.abs(r.measuredDpr - dpr) > 0.001) { console.error(`${name}: asked for ratio ${dpr}, the page reports ${r.measuredDpr}`); process.exit(3); }
-      results.push({ ...r, engine: name + (forced ? '-forced' : ''), version: browser.version(), dpr, scale: dpr, png: path.basename(png) });
+      results.push({ ...r, engine: RECORDED_AS[name] + (forced ? '-forced' : ''), version: browser.version(), dpr, scale: dpr, png: path.basename(png) });
     }
     await ctx.close();
   }
   await browser.close();
 }
-fs.writeFileSync(path.join(outDir, forced ? 'font-test.geometry.forced.json' : 'font-test.geometry.json'), JSON.stringify(results, null, 1));
+const write = (file, rows) => fs.writeFileSync(path.join(outDir, file), JSON.stringify(rows, null, 1));
+if (forced) write('font-test.geometry.forced.json', results);
+else if (!engines) write('font-test.geometry.json', results);
+else for (const e of engines) write(`font-test.geometry.${RECORDED_AS[e]}.json`, results.filter(r => r.engine === RECORDED_AS[e]));
 console.log(`${results.length} test blocks recorded`);

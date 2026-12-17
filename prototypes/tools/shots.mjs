@@ -21,7 +21,7 @@ const audit = `(() => {
     const d = getComputedStyle(el).display;
     if (d === 'inline' || d === 'none' || d === 'contents' || el.closest('.vh') || el.matches('.vh, .skip-link:not(:focus), tr, thead, tbody, img')) continue;
     const r = el.getBoundingClientRect(); n++;
-    const active = el.matches('.btn.is-active'); // pressed buttons rest 1px down by design
+    const active = el.closest('.btn.is-active'); // a pressed button rests 1px down by design, with every box inside it
     if (!near(r.left - o.left, cw) || !near(r.top - o.top - (active ? 1 : 0), lh) || !near(r.height, lh))
       off.push(el.tagName.toLowerCase() + '.' + el.className + ' x=' + (r.left - o.left).toFixed(2) + ' y=' + (r.top - o.top).toFixed(2) + ' h=' + r.height.toFixed(2));
   }

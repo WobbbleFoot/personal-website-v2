@@ -25,9 +25,13 @@ are unchanged. What changed, by item of the UI Lead brief:
 | UL-8 | the grid overlay toggle is a checkbox that works without JavaScript | 1.7, 4.5 |
 | UL-9 | empty and worst-case states | 4.2, 4.8, 7.1, 7.2, 7.3 |
 | UL-10 | ten small decisions | 1.6, 3.3, 3.4, 4.2, 4.4, 4.7, 4.11, 5.1, 6.6, 7 |
-| UL-11 | stub pages say "Nothing here yet." | 7.3 |
+| UL-11 | stub pages say one plain line (the line itself is now UL-24's) | 7.3 |
 | UL-12 | seam limits for every measured ratio | 6.1 |
 | UL-22 | ten questions from Dev Lead and Master, a to j | a 6.1, 7.1; b, c 1.3, 7; d, e 1.6; f 4.3, 7.2; g 1.4; h 4.5; i 4.7; j 7.1 |
+| UL-23 | the pointer and tap effect thins with quarter blocks, not shades; the inline-script cap is 3,000 B | 6.1, 6.3, 6.4, 6.5, 6.6 |
+| UL-24 | stub pages and empty lists say "Under construction." | 7.2, 7.3 |
+| UL-25 | WebKit seams are not measured yet; a box inside a pressed button; `!important` on the table arrow | 1.7, 2.3, 4.7, 6.1, 8 |
+| UL-27 | Menlo and Consolas measured; the fallback font has a tolerance | 2.4 |
 
 Also new since the first edition: standalone links (4.4), the one-row checkbox (4.5), and the
 first statements of the hero script as literal code (6.3). Measurements for the amendments were
@@ -53,7 +57,7 @@ From `/design-consultation`, run with the closed decisions as constraints.
   2. The font file's em is redefined so that 16px text gives a cell of exactly 10 x 22 px. Cost:
      the file must be built by our script and shipped untouched (2.2).
   3. The three b's of the wordmark hop at idle. It is the one playful thing on the site. Cost:
-     about 2.5 KB of script (6).
+     about 3 KB of script (6).
 
 ## 1. Grid metrics
 
@@ -325,7 +329,8 @@ skip link focused at 360 and 1440px. The tool exits 1 if any box is off the grid
 
 The audit skips elements that are clipped to nothing: `.vh` and its descendants, and
 `.skip-link:not(:focus)` (4.12). It also skips inline boxes, `tr`, `thead`, `tbody` and `img`,
-and allows a pressed button (`.btn:active`) to sit 1px low. Dev Lead's port should have the same
+and allows a pressed button (`.btn:active`) to sit 1px low, with every box inside it (UL-25): the
+button moves as one piece, so a box inside it is 1px low too. Dev Lead's port should have the same
 exemptions and no others. With motion on, the audit is taken once every animation has finished:
 a section waiting to be revealed (5.5) sits exactly one row low, which is on the grid.
 
@@ -433,8 +438,18 @@ reports the worst step minus the typical step: 0 is a perfect join, 255 a line c
     again at the end (owner decision Q9), against four points: the wordmark is solid with no
     hairlines; box borders meet at every corner; nothing jumps when the font loads; moving
     between pages is smooth or plainly instant.
-  - **The cross-platform workflow** runs this join and seam test in WebKit on GitHub's macOS
-    machine and in Chromium at 1, 1.25 and 1.5x on its Windows machine (owner decision Q10).
+  - **The cross-platform workflow** (owner decision Q10) runs this join and seam test on
+    GitHub's macOS and Windows machines in Chromium and Firefox, at every ratio listed in
+    `font-test.mjs`. Run 50157939412 passed on both; on Windows the worst treated value was 0
+    where the untreated one was 223.
+  - **Seams in WebKit are not measured yet (UL-25).** The first edition said the workflow
+    measured them; it could not, because `font-test.mjs` drove Chromium and Firefox only.
+    The tool now takes `--engine webkit` and runs Playwright's WebKit at 1, 2 and 3x, written
+    to its own geometry file. That path has not run anywhere: WebKit does not start on the
+    test machine, and the workflow does not pass the argument yet. Until it does, WebKit is
+    covered by the workflow's screenshots of the built site at 1x and 2x, which a person looks
+    at (Master did for run 50157939412: the wordmark is solid), and by the owner's Safari
+    check.
 - Raw numbers: `docs/design/screenshots/font-test.results.txt`. Screenshots:
   `font-test.chromium.{1,1.25,1.5,1.75,2,2.625,2.75,3,3.5}x.png`,
   `font-test.firefox.{1,1.25,1.5,1.75,2}x.png` and `font-test.webkit.*.png` (one per test block,
@@ -475,12 +490,31 @@ re-wraps and no box moves.
 - **Measured** in Chromium and Firefox with DejaVu Sans Mono and Liberation Mono: cell 10.000px,
   page height identical, first baseline identical (17px from the top of the row) before and
   after the swap.
-- **Not measured here, and who measures it.** Menlo and Consolas are not installed on the test
-  machine; their values come from the fonts' published advance widths. The cross-platform
-  workflow (owner decision Q10) does a run with the web font blocked on GitHub's macOS machine,
-  which has Menlo, and on its Windows machine, which has Consolas, and measures the same three
-  things: cell, page height, first baseline. If either differs from 10 x 22 px, only the numbers
-  in the table above change.
+- **Menlo and Consolas, measured (UL-27)** by the cross-platform workflow with the web font
+  blocked (run 50157939412, on `532aca6`). Neither font is installed on the test machine.
+
+| System | Fallback | Cell | Furthest a box sits from its column | Where |
+|---|---|---|---|---|
+| macOS, WebKit | Menlo | 10 x 22px | 0.13px | nav items after the bold home link |
+| Windows, Chromium | Consolas | 9.996 x 22px | 0.17px | nav items |
+
+- **The `size-adjust` values stay as they are, and the fallback has a tolerance.**
+  - The values are right for the fonts. Consolas advances 0.54980 em, so 113.68% gives
+    10.0003px by arithmetic. Menlo's regular measures 10px exactly, and what is off there is
+    single items after a bold word, by a tenth of a pixel, not the cell. The Consolas cell is
+    0.004px short, ten times the rounding in our numbers, so it comes from how that engine
+    sizes and places glyphs at 18.19px, not from the value. A number tuned to one
+    machine's rasteriser would be wrong on the next, by as much, the other way.
+  - **Tolerance, for text set in a fallback font only:** the cell is within 0.01px of 10px
+    wide, and a box is within 0.25px of its column. Rows are exact: a row is `--lh`, which
+    does not depend on the font. With the web font the limit stays 0.05px (1.7).
+  - Why that is acceptable. A quarter of a pixel cannot be seen, and both measurements are
+    inside it. Borders are runs of text in the same font, so they still meet. Every width is
+    in `ch`, so the column and what is in it scale together and nothing re-wraps; when the
+    web font arrives the furthest any box moves is 80 x 0.004 = 0.32px. And the fallback
+    shows only until a preloaded, self-hosted file arrives, or where it is blocked.
+  - Dev Lead's font-blocked audit should use these two limits for columns and widths, and keep
+    0.05px for rows. Not measured: a layout-shift score on Windows or macOS with the fallback.
 - Safari applies `size-adjust` (17+) but not the three override descriptors (preview only). The
   line-height is fixed, so no box moves; text may sit about 1px higher or lower until the swap.
 - The last entry, plain `monospace`, is unadjusted. It is reached only where none of the named
@@ -927,6 +961,11 @@ Box        two elements, four piec
     width of its content.
   - A scroll timeline is inactive while nothing overflows. That is what keeps the arrow hidden
     on a table that fits: the animation has no effect and the `opacity: 0` stands.
+  - **In the site's stylesheet `animation-timeline` carries `!important` (UL-25).** The build's
+    CSS minifier (Lightning CSS 1.33) folds a plain `animation-timeline` into the `animation`
+    shorthand, where browsers reject it, and the arrow never shows. `!important` keeps it a
+    declaration of its own. The reference stylesheet is not minified and does not need it.
+    Drop it when the minifier leaves the declaration alone.
   - It is a state, not motion, so it is outside the reduced-motion query. Add the empty alt text
     to the `content`, as in 1.5.
   - Without scroll timelines (1.8) there is no arrow. Measured in Chromium and Firefox at 320,
@@ -1474,6 +1513,10 @@ solid. Each glyph is painted again 1px away in every direction, so neighbouring 
 by 2px and no hairline can show between them or on the outline. It applies to every `.art`
 (wordmark and 404 digits). It costs nothing in layout; the art is 1px fatter on every side.
 
+**What the guard does to other glyphs (UL-23).** It closes any gap of 2px or less inside a
+glyph. The shades `░ ▒ ▓` are drawn as solid blocks inside `.art`. Art, and every effect on
+it, uses full, half and quarter blocks only (6.5).
+
 Why it is needed: at 1x, 2x and 3x the rebuilt font puts every block edge on a whole device
 pixel and there are no seams even without it. At every other ratio a block edge lands on part
 of a pixel and untreated blocks show a hairline between cells.
@@ -1527,9 +1570,9 @@ screenshot pixel to one picture pixel.
 - The WebKit rows are the screenshots of 2026-12-16, measured again with the corrected tool.
   Their 1.5 and 2 are CSS zoom, not a real device pixel ratio (see 2.3).
 - Forced colours: see 3.4. The rule there is what keeps the last two rows at 0.
-- **Not tested here:** Safari on Apple hardware. The owner checks it on an iPhone or Mac, and
-  the cross-platform workflow runs this test in WebKit on macOS and in Chromium on Windows
-  (2.3).
+- **Not tested here:** Safari on Apple hardware. The owner checks it on an iPhone or Mac. The
+  cross-platform workflow runs this test in Chromium and Firefox on macOS and Windows; WebKit
+  there is photographed and not yet measured (2.3).
 - **If either finds a seam**, it is a problem with this spec, not with the build. The remedy on
   the table is to draw the wordmark on a `canvas` once the script runs, with the `pre` kept as
   the first frame; that stays inside T2. UI Lead takes it to Master. It was not needed for any
@@ -1576,9 +1619,11 @@ One rule covers the case that should not happen, a paint that comes before the s
   parsing, after the stylesheets before it have loaded and before the first paint. A module is
   deferred even when it is inline, and can run after the first paint.
 - **Size.** The hero script, the head script (5.6) and the reveal script (5.5) together are at
-  most **2.5 KB gzipped**; `npm run size` checks the home page's script total less the prefetch
-  script. As written in this spec the other two are 176 and 350 bytes, which leaves about
-  1.9 KB for the hero. No dependencies.
+  most **3,000 B gzipped** (was 2,500; raised for UL-23); `npm run size` checks the home
+  page's script total less the prefetch script. Built at `e2dfd1f` the three are 2,460 B, so
+  the quarter-block table of 6.5 did not fit under the old cap with any room. With Astro's
+  prefetch script the home page then carries at most about 4,100 B of the 10,000 B that T7
+  allows. No dependencies.
 - **Its first statements are these, in this order**, before any other work. Names and
   minification are free; the calls and their order are not:
 
@@ -1657,6 +1702,9 @@ for the font).
   re-rolled every second frame (66ms). A cell that is empty at rest shows `░` with probability
   0.12, else a space, re-rolled the same way. So frame 0 is the wordmark's shape in noise: it
   is never blank.
+- **Under the seam guard the three shades in that set draw as solid blocks** (6.5), so the
+  noise a reader sees is full and half blocks. That is the assemble the owner saw and kept
+  (Q21). The set is unchanged.
 - From its time on, a cell shows its resting character.
 - At 700ms every cell is at rest, the loop stops, and the script marks `hero:rest`. The budget
   for that mark is 800ms after first contentful paint (5.7).
@@ -1666,10 +1714,52 @@ for the font).
 For mouse and pen (`pointermove` on the hero section, `pointerType` not `touch`).
 
 - **Radius:** 70px (7 columns, about 3 rows), measured from the pointer to each cell's centre.
-- **Effect:** a cell inside the radius gets energy `max(current, 1 - distance / 70)`. A cell that
-  is filled at rest is drawn by its energy: 0.66 and up `░`; 0.33 and up `▒`; 0.10 and up `▓`;
-  below 0.10 its resting character. The wordmark thins out under the pointer. Empty cells do not
-  change.
+- **Effect:** a cell inside the radius gets energy `max(current, 1 - distance / 70)`. **Energy
+  takes quarters of a cell away (UL-23).** A cell is four quarters: `█` has all four, `▀` the
+  upper two, `▄` the lower two. Energy never adds a quarter, so the wordmark thins out under
+  the pointer and cannot grow. Empty cells do not change.
+
+| Energy | Quarters that stay | `█` becomes | `▀` becomes | `▄` becomes |
+|---|---|---|---|---|
+| below 0.10 | all: the resting character | `█` | `▀` | `▄` |
+| 0.10 and up | all but the upper right | `▙` | `▘` | `▄` |
+| 0.33 and up | upper left and lower right | `▚` | `▘` | `▗` |
+| 0.66 and up | upper left only | `▘` | `▘` | a space |
+
+  As code, with the quarters as bits (upper left 8, upper right 4, lower left 2, lower right 1)
+  and `level` 0 to 3 from the table:
+
+```js
+var Q = " ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█", KEEP = [15, 11, 9, 8];
+out = Q[Q.indexOf(rest) & KEEP[level]];
+```
+
+  - **Why not the shades `▓ ▒ ░`**, which the first edition gave here. The seam guard (6.1)
+    paints every glyph again 1px away in eight directions. The dots of a shade are about 1px
+    apart, so each shade is drawn as a solid block: `█` cells did not change and half-block
+    cells became full ones. The wordmark got fatter where it should thin. Dev Lead found it on
+    the built site (its log, 2026-12-17 15:33). Quarter blocks are solid shapes 5 x 11px; the
+    guard makes them 1px fatter and they stay quarters.
+  - **Measured** on `prototypes/pointer-test.html`: the share of text-coloured pixels inside
+    the 70px radius, with the pointer at the centre of the wide wordmark and no decay.
+
+| Run | At rest | Shades with the guard (first edition) | **Quarter blocks with the guard** | Shades, guard lifted |
+|---|---|---|---|---|
+| Chromium, 1x | 48.8% | 54.6% | **36.8%** | 32.1% |
+| Chromium, 1.25x | 49.7% | 54.9% | **38.8%** | 29.3% |
+| Chromium, 1.5x | 49.0% | 54.9% | **38.1%** | 40.2% |
+| Chromium, 2x | 48.9% | 54.6% | **36.8%** | 32.2% |
+| Firefox, 1x | 48.8% | 54.6% | **36.8%** | 32.1% |
+| Firefox, 1.5x | 50.3% | 55.5% | **38.4%** | 40.0% |
+
+  - **Not adopted: lifting the guard while the wordmark moves** (Dev Lead's second remedy).
+    The guard makes the whole wordmark 1px fatter on every side. Without it for the length of
+    a pointer move, every letter would lose that pixel when the pointer arrives and gain it
+    back at rest, and at fractional pixel ratios the hairlines of 6.1 would show for as long
+    as the pointer moves. The last column of the table also shows the shades drawing unevenly
+    from ratio to ratio.
+  - All 32 block elements, U+2580 to U+259F, are in both font files (checked with fontTools on
+    2026-12-17), so no quarter block falls back to another font.
 - **Decay:** every frame, `energy *= 0.5 ^ (dt / 220)`: a half-life of 220ms. A moving pointer
   leaves a trail that heals behind it in about 700ms.
 - The loop stops when every cell's energy is below 0.02.
@@ -1685,7 +1775,7 @@ hero fills the top of the screen, so most scrolls begin on it.
   the ripple starts from the point of the `pointerdown`.
 - The ripple: a ring of radius `240 * easeOut(t / 600)` px over 600ms, 30px wide either side. A
   cell gets energy `max(current, 1 - |distance - radius| / 30)` while the ring covers it, then
-  decays as in 6.5.
+  decays as in 6.5. A cell is drawn by its energy with the quarter blocks of 6.5 (UL-23).
 - The script never calls `preventDefault` and its listeners are passive, so scrolling is
   unaffected.
 
@@ -1974,7 +2064,7 @@ STYLEGUIDE
 
 ── Worst case ──────────────────────────────────────────────────────────────────
 
-Nothing here yet.
+Under construction.
 
 2026-12-16  A sixty-character
             title, to show how
@@ -2077,7 +2167,7 @@ drawn in section 4)
 
 ── Worst case ────────────────────
 
-Nothing here yet.
+Under construction.
 
 2026-12-16  A sixty-character
             title, to show how
@@ -2123,7 +2213,7 @@ drawn in section 4)
 ABOUT
 ═════
 
-Nothing here yet.
+Under construction.
 
 ┌──────────────┐
 │ Back to home │
@@ -2147,7 +2237,7 @@ Nothing here yet.
 ABOUT
 ═════
 
-Nothing here yet.
+Under construction.
 
 ┌──────────────┐
 │ Back to home │
@@ -2158,14 +2248,19 @@ Nothing here yet.
 
 ```
 
-**A stub page says one plain line, in the owner's voice: "Nothing here yet."** It is an ordinary
-paragraph in `--fg`. The same line is the empty state of any list.
+**A stub page says one plain line: "Under construction."** The owner chose it (Q18, UL-24); the
+first edition said "Nothing here yet." It is an ordinary paragraph in `--fg`.
+
+**An empty list says the same line and has none of its own.** On this site a list is empty
+only because its content is not written yet, which is what the line says: the home page leaves
+an empty section out (7.1), so the one place a reader can meet an empty list is the blog
+index. Two lines would point at a difference that is not there.
 
 | Page | Zero items | With items |
 |---|---|---|
-| Blog index | the line "Nothing here yet." | this layout with the post list of 7.1 in place of the line: every post, newest first, in one list. No paging and no grouping in the first pass. |
-| Projects | the line "Nothing here yet." | a stub in the first pass, whatever the home page shows |
-| About, contact | the line "Nothing here yet." | |
+| Blog index | the line "Under construction." | this layout with the post list of 7.1 in place of the line: every post, newest first, in one list. No paging and no grouping in the first pass. |
+| Projects | the line "Under construction." | a stub in the first pass, whatever the home page shows |
+| About, contact | the line "Under construction." | |
 
 ### 7.4 Blog post
 
@@ -2367,10 +2462,14 @@ All in `docs/design/screenshots/`, made by the tools in `prototypes/tools/`.
 | `rest-test.results.txt` | scroll reveals at rest, the table arrow, the nav hit area (5.5, 4.7, 4.11) | `rest-test.mjs` |
 | `table-arrow.{chromium,firefox}.png` | the arrow on a table that scrolls, at 360px | `rest-test.mjs` |
 | `axe.results.txt` | axe-core `target-size` and all other rules at four widths | `axe-targets.mjs` |
+| `pointer-test.{chromium.{1,1.25,1.5,2},firefox.{1,1.5}}x.png`, `pointer-test.geometry.json` | the pointer effect drawn four ways (6.5); the ink counts are printed by `pointer-ink.py` | `pointer-test.mjs`, `pointer-ink.py` |
+| `wide/wide.{a,b,c}.{home,post}.{1920,2560}.png` and their `.grid` and `.full` forms | three wide-screen directions awaiting the owner's choice (UL-26); not part of this spec until one is picked | `wide-shots.mjs` |
 
 The tools that check something exit 1 when it fails: `analyze-joins.py`, `shots.mjs`,
-`axe-targets.mjs`, `intro-test.mjs`, `rest-test.mjs`. The Python tools need
-`prototypes/tools/requirements.txt`; the Node tools need the repo's `npm ci` and
+`axe-targets.mjs`, `intro-test.mjs`, `rest-test.mjs`, `pointer-ink.py`, `wide-shots.mjs`; and
+`seam-sheet.py` when it had to leave a run out. The Python tools that measure screenshots need
+`prototypes/tools/requirements.txt` (Pillow); `build-fonts.py` needs
+`requirements-fonts.txt`. The Node tools need the repo's `npm ci` and
 `npx playwright install chromium firefox`.
 
 To see it live: open `prototypes/index.html` from disk. Its controls box has the grid overlay

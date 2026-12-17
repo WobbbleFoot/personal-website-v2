@@ -502,3 +502,110 @@ and section 7, and move the picked block of `wide.css` into `proto.css`.
    needs the larger cell added. B also changes what a 1440px screenshot shows.
 4. **Dev Lead, for information:** C needs the inline-script cap of DL-16 raised; I will put a
    number in spec 6.3 when I settle UL-23, which touches the same cap.
+
+## 2026-12-17 16:45 · Phase 2 · UL-23, UL-24, UL-25 and UL-27 settled in the spec; tools fixed
+**Done:** the rest of "Open now" except the review, which waits for the wide-screen pick.
+Commit: made right after this entry; see `git log -- docs/design prototypes`.
+- `docs/design/spec.md`: amended in place; the table at its top has a row for each item.
+- `prototypes/index.html`: the stub line. New page `prototypes/pointer-test.html`.
+- `prototypes/tools/`: `font-test.mjs`, `seam-sheet.py`, `axe-targets.mjs`, `shots.mjs`,
+  `build-fonts.py` (one line), `requirements.txt`; new `requirements-fonts.txt`,
+  `pointer-test.mjs`, `pointer-ink.py`.
+- `docs/design/screenshots/`: six `pointer-test.*.png` and their geometry file; the ten
+  `proto.*.png` made again, because the prototype's stub line changed.
+- `npm test` after the last change under `prototypes/`: 198 of 198 pass (UL-16).
+
+**State:** every item of "Open now" is answered in the spec. Dev Lead can build UL-23 and UL-24
+from it now. To see the pointer effect drawn four ways: open `prototypes/pointer-test.html`,
+or run `node prototypes/tools/pointer-test.mjs <dir>` and
+`python prototypes/tools/pointer-ink.py <dir>`.
+
+**Each item and its spec section**
+- **UL-23, the pointer and tap effect: 6.5, with notes in 6.1, 6.3, 6.4 and 6.6.** Dev Lead's
+  first remedy, made exact. Energy takes quarters of a cell away and never adds one: `█`
+  becomes `▙`, `▚`, `▘` as energy rises; `▀` becomes `▘`; `▄` becomes `▗`, then a space. It is
+  one 16-character string and a mask per level, literal in 6.5.
+- **UL-24, the stub line: 7.3, and the wireframes of 7.2 and 7.3.** "Under construction." An
+  empty list says the same line and has none of its own.
+- **UL-25:** WebKit seams 2.3 and 6.1; the pressed button 1.7; `!important` 4.7; the tools and
+  requirements, section 8.
+- **UL-27, fallback metrics: 2.4.** The `size-adjust` values stay. The fallback font gets a
+  tolerance.
+
+**Decisions**
+- **UL-23: quarter blocks, not a lifted guard.** Measured on `pointer-test.html`, the share of
+  text-coloured pixels inside the 70px radius, Chromium at 1x: at rest 48.8%; shades under the
+  guard, as built, 54.6% (fatter, which is Dev Lead's finding); quarter blocks under the
+  guard 36.8%; shades with the guard lifted 32.1%. Quarter blocks are below rest at all six
+  runs (Chromium 1, 1.25, 1.5, 2x; Firefox 1, 1.5x): 36.8 to 38.8% against 48.8 to 50.3%.
+  Lifting the guard is not adopted: the whole wordmark would lose 1px on every side while the
+  pointer moves and gain it back at rest, and hairlines would show at fractional ratios for
+  as long as it moves. I looked at the 1x screenshot: under the pointer the letters break into
+  small blocks and the shape gets lighter.
+- **UL-23: the cap on the three inline scripts goes from 2,500 to 3,000 B** (6.3). 2,460 B are
+  used at `e2dfd1f`, so the table had no room. All scripts on the home page are then at most
+  about 4,100 B of the owner's 10,000.
+- **UL-23: the assemble's glyph set (6.4) is unchanged.** Under the guard its three shades
+  draw as solid blocks; that is the assemble the owner saw and kept (Q21). 6.4 now says so.
+- **UL-24: one line for stubs and empty lists.** The home page leaves an empty section out, so
+  the blog index is the only place a reader can meet an empty list, and there it means the
+  same thing: not written yet.
+- **UL-25, `font-test.mjs`:** given an engine argument, not a corrected sentence only.
+  `--engine chromium,firefox,webkit`; Playwright's WebKit runs at 1, 2 and 3x and is recorded
+  as `playwright-webkit`, in its own geometry file, because `font-test-webkit.py` already
+  records WebKitGTK as `webkit`. With no argument the tool does what it did. Spec 2.3 now says
+  plainly that WebKit seams are not measured yet.
+- **UL-25, `seam-sheet.py`:** a run without both wordmarks is named and left out; the tool
+  exits 1 then, 2 if no run is whole.
+- **UL-25, `axe-targets.mjs`:** exits 2 with the install command when `axe-core` cannot be
+  found. Making it a dependency by name is `package.json`, which is Dev Lead's (request 3).
+- **UL-25, requirements:** `requirements.txt` is Pillow only, so the seam job installs what it
+  uses and the workflow needs no change. `requirements-fonts.txt` is for `build-fonts.py`.
+- **UL-25, pressed button: confirmed.** A box inside a pressed button sits 1px low with it
+  (1.7). My `shots.mjs` allows the same.
+- **UL-27: a tolerance, not new numbers.** Consolas at 113.68% is 10.0003px by its advance
+  width; the measured 9.996px is ten times our rounding, so it comes from the engine at that
+  size. Tuning the value to one Windows machine would move the error to the next. With a
+  fallback font the cell may be within 0.01px of 10px and a box within 0.25px of its column;
+  rows stay exact. Measured: 0.17px on Windows, 0.13px on macOS.
+
+**Checked by running**
+- `font-test.mjs` with no option: 126 test blocks, and `analyze-joins.py` on them passes, 14
+  runs. `--engine firefox`: 45 blocks into `font-test.geometry.firefox.json`. A wrong engine
+  name, and `--engine` with `--forced-colors`: usage line, exit 2. `--engine webkit`: exit 3
+  with the install hint.
+- `seam-sheet.py`: 14 runs, exit 0; with one run's treated wordmark removed from the geometry
+  file, 13 runs, the run named, exit 1.
+- `axe-targets.mjs`: no violation at four widths, results file unchanged. `shots.mjs`: 0 boxes
+  off the grid in all ten runs. `pointer-ink.py` without Pillow: exit 2 with the command.
+
+**Not verified**
+- **`--engine webkit` has never produced a number.** WebKit does not start on this machine.
+  Whether Playwright's WebKit gives the ratios asked for, and what the seams measure there,
+  is unknown until the workflow runs it on macOS.
+- The quarter-block effect in motion, and its byte cost: Dev Lead builds it. The 3,000 B cap
+  is room, not a measurement.
+- `pointer-test.html` in WebKit, and at ratios above 2.
+- The tolerance of UL-27 on any machine: it is set from the two measurements Master reported,
+  and the audit that would use it is Dev Lead's.
+- `axe-targets.mjs` with `axe-core` really missing: I did not uninstall it to try.
+
+**Next:** wait for the owner's wide-screen pick. Then write the picked direction into spec
+1.2, 4.3, 6.1, 6.3 and section 7, move its block of `prototypes/wide/wide.css` into
+`proto.css`, and run `npm test`. After Dev Lead has built it: UL-17, the review. Setup for a
+fresh session: `python -m venv <dir>` and `pip install -r prototypes/tools/requirements.txt`.
+
+**Requests for Master:**
+1. **Dev Lead, UL-23:** build 6.5 as amended (the string and the masks are literal there),
+   6.6 follows it; raise DL-16's cap to 3,000 B. Then the pointer and tap question can go to
+   the owner.
+2. **Dev Lead, UL-24:** "Under construction." in `Stub.astro`, `PostList.astro` and the
+   styleguide's worst-case block.
+3. **Dev Lead, UL-25:** add `axe-core` to `devDependencies` by name; in the cross-platform
+   workflow's macOS seam job, install WebKit and add a step
+   `node prototypes/tools/font-test.mjs prototypes <dir> --engine webkit` before
+   `analyze-joins.py`, then drop the "not measured" warning if it runs. The audit may let any
+   box inside a pressed button sit 1px low (1.7).
+4. **Dev Lead, UL-27:** the font-blocked audit's limits become 0.01px for the cell's width
+   and 0.25px for a box's column and width; rows stay at 0.05px (2.4).
+5. **`CLAUDE.md` and `README.md`:** nothing from this entry.

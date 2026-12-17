@@ -3,7 +3,7 @@
 
 usage: build-fonts.py <source-dir> <out-dir>
 
-Needs fonttools and brotli (pip install fonttools brotli).
+Needs fonttools and brotli (python -m pip install -r prototypes/tools/requirements-fonts.txt).
 
 Source: JetBrains Mono v2.304, SIL OFL 1.1, no reserved font name.
   https://github.com/JetBrains/JetBrainsMono/releases/tag/v2.304   (fonts/variable in the zip)

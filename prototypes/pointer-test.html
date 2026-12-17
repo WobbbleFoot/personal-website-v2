@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Pointer effect test · WobbbleFoot prototype</title>
+<link rel="stylesheet" href="runs.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  /* test only: the wide form at every width, so each block is the same art */
+  .art { display: block; }
+  .plain { text-shadow: none; }
+</style>
+</head>
+<body class="flow">
+<main class="flow">
+<h1>Pointer effect test</h1>
+<p>The wide wordmark with the energy of spec 6.5 frozen at its start: a pointer at the centre of each block, radius 70px, no decay. Every block but the last has the seam guard of spec 6.1. <code>tools/pointer-test.mjs</code> screenshots this page and <code>tools/pointer-ink.py</code> counts the ink inside the radius.</p>
+<p class="rule-title">At rest</p>
+<pre class="art" data-draw="rest" aria-hidden="true"></pre>
+<p class="rule-title">Shades, as first specified: ▓ ▒ ░</p>
+<pre class="art" data-draw="shades" aria-hidden="true"></pre>
+<p class="rule-title">Quarter blocks, the amended 6.5</p>
+<pre class="art" data-draw="quarters" aria-hidden="true"></pre>
+<p class="rule-title">Shades with the seam guard lifted</p>
+<pre class="art plain" data-draw="shades" aria-hidden="true"></pre>
+</main>
+<script>
+(function () {
+  var REST = [
+    "                                                                         ",
+    "██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀                    ",
+    "██ ██ ██        ██     ██     ██     ██        ██                    ██  ",
+    "██ ██ ██ ▄█▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██ ▄█▀▀█▄ ██▀▀▀  ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀",
+    "██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██     ██  ██ ██  ██  ██  ",
+    "▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██     ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄"
+  ];
+  // Spec 6.5 as amended: a cell is four quarters, upper left 8, upper right 4, lower left 2,
+  // lower right 1. Energy takes quarters away; it never adds one.
+  var Q = " ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█", KEEP = [15, 11, 9, 8];
+  var CW = 10, LH = 22, R = 70, px = 36.5 * CW, py = 3.5 * LH; // pointer: centre of column 36, row 3
+  function level(e) { return e < 0.1 ? 0 : e < 0.33 ? 1 : e < 0.66 ? 2 : 3; }
+  document.querySelectorAll("pre[data-draw]").forEach(function (pre) {
+    var how = pre.getAttribute("data-draw"), out = "";
+    REST.forEach(function (row, r) {
+      for (var c = 0; c < row.length; c++) {
+        var ch = row[c], d = Math.hypot((c + 0.5) * CW - px, (r + 0.5) * LH - py), l = level(Math.max(0, 1 - d / R));
+        if (ch === " " || how === "rest" || !l) out += ch;
+        else if (how === "shades") out += "▓▒░"[l - 1];
+        else out += Q[Q.indexOf(ch) & KEEP[l]];
+      }
+      if (r < REST.length - 1) out += "\n";
+    });
+    pre.textContent = out;
+  });
+})();
+</script>
+</body>
+</html>
