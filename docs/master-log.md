@@ -5,16 +5,18 @@ is waiting on the owner. Status and Open questions are rewritten in place. The L
 is append-only.
 
 ## Status
-- **Phase:** 1 open since 2026-12-16, when the owner started both leads.
-- **Master:** watching both logs for entries and requests; prepares the font and accent
-  checkpoint when UI Lead's log says it is ready.
-- **UI Lead:** Phase 1, spec and prototype, in progress. Brief: `docs/briefs/ui-lead.md`, which
-  now carries four spec questions from Dev Lead.
-- **Dev Lead:** Phase 1 scaffold and the Astro 7 upgrade (7.5.2) are done, verified by Master
-  and deployed on 2026-12-16. Idle until Phase 2 opens.
-- **Gate, visual work in `src/`:** CLOSED. Opens when the owner has chosen the font and accent
-  at the checkpoint.
-- **Gate, Phase 2:** CLOSED.
+- **Phase:** 1, past the checkpoint. The owner chose JetBrains Mono, coral, and dark only on
+  2026-12-16.
+- **Master:** waiting for UI Lead's final spec, then runs `/autoplan` over briefs and spec (P2)
+  and opens Phase 2.
+- **UI Lead:** open task: make the spec and prototype final with the owner's picks. See
+  "Open now" in `docs/briefs/ui-lead.md`.
+- **Dev Lead:** open task: remove the light theme and toggle from the scaffold and build the
+  measurement scripts. See "Open now" in `docs/briefs/dev-lead.md`.
+- **Gate, visual work in `src/`:** CLOSED until Phase 2 opens. The owner has answered; what
+  remains is the final spec.
+- **Gate, Phase 2:** CLOSED. Opens when UI Lead logs the final spec and Master has run
+  `/autoplan`.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
@@ -26,6 +28,14 @@ is append-only.
 None.
 
 ## Answers from the owner
+- **Q6, 2026-12-16 (checkpoint).** Which font? Options: Inconsolata (UI Lead's and Master's
+  recommendation), JetBrains Mono, Intel One Mono. Answer: JetBrains Mono. Known cost from UI
+  Lead's tests: faint seams in solid block art in 4 of 7 runs, which the wordmark must solve.
+- **Q7, 2026-12-16 (checkpoint).** Which accent? Options: amber (recommended), cobalt, coral.
+  Answer: coral, and drop the light theme: "if people dont like dark, then my website isnt for
+  them". D3 is amended to dark only.
+  A first round of these two questions was withdrawn by the owner as a mistake and is not
+  recorded.
 - **Q3, 2026-12-16.** Stay on Astro 6.x or move to Astro 7? Context: `npm audit` reported 6
   advisories (1 critical, 1 high, 3 moderate, 1 low) in `astro`, `sharp`, `esbuild`, `svgo`
   and `css-what`; the only fix offered was `astro@7.5.2`; the Astro 6 docs are an unmaintained
@@ -55,9 +65,11 @@ and Master takes it to the owner.
   heights in whole line-heights, so every character sits in exactly one cell and box-drawing
   borders connect cleanly. The layout shrinks in whole-character steps. Images and other media
   are padded to land back on the grid.
-- **D3. Colour.** Near-black and off-white plus exactly one accent, used sparingly. Dark and
-  light themes that follow the system setting, a manual toggle, and no flash of the wrong theme
-  on load.
+- **D3. Colour.** Near-black and off-white plus exactly one accent, coral, used sparingly. One
+  theme: dark. No light theme, no theme toggle, and nothing follows the system setting. (The
+  brief asked for dark and light themes with a toggle; the owner dropped the light theme on
+  2026-12-16, see Q7.)
+- **D7. Font.** JetBrains Mono (owner, 2026-12-16, see Q6).
 - **D4. Navigation.** A plain box-drawn nav bar. No keyboard shortcuts, command palette or fake
   terminal prompt.
 - **D5. Motion.** Page transitions, small text effects (typewriter reveal, blinking cursor,
@@ -87,7 +99,8 @@ and Master takes it to the owner.
 ### Scope of the first pass (S)
 - **S1.** Repo setup: Astro project, CI deploy workflow, `CLAUDE.md`, the `docs/` structure.
 - **S2.** The grid design system as CSS tokens and components: typography, boxes and borders,
-  nav bar, links, buttons, lists, tables, code blocks, dividers, theme toggle.
+  nav bar, links, buttons, lists, tables, code blocks, dividers. (The theme toggle left scope
+  with the light theme, D3.)
 - **S3.** A `/styleguide` page showing every component, with a toggleable grid overlay to prove
   alignment.
 - **S4.** A finished home page with the wordmark hero and all four motion types working.
@@ -98,8 +111,8 @@ and Master takes it to the owner.
 
 ### Done when
 - `astro check` and `astro build` pass, and the deploy workflow succeeds.
-- Screenshots at 360, 768 and 1440 px wide, in both themes, show every character and border on
-  the grid overlay.
+- Screenshots at 360, 768 and 1440 px wide, in the dark theme (the only one, D3), show every
+  character and border on the grid overlay.
 - The Lighthouse and JavaScript budgets in T7 are met, with the numbers recorded in this log.
 - The site is fully readable with JavaScript disabled and with reduced motion on.
 - All three logs are current enough to resume from cold.
@@ -214,3 +227,23 @@ and Master takes it to the owner.
 - Pushed `main` at `2025475`. Deploy run 49965959234 succeeded with `actions/checkout@v7`. The
   live site reports "Astro v7.5.2", all seven routes return 200, and the blog index shows
   "Sample post 2026-12-16" with its space.
+
+### 2026-12-16 · Checkpoint · font, accent, dark only
+- UI Lead logged the spec and prototype (commits `467acf3`, `a0feb87`): a 1,678-line spec in
+  seven sections plus evidence, a static prototype, 32 evidence files. Master looked at the
+  font and accent screenshots, checked the commits for credit lines, private strings and
+  external requests (none), and pushed. A docs-only push starts no deploy, as designed.
+- Asked the checkpoint as two multiple-choice questions (Q6, Q7). Owner: JetBrains Mono, coral,
+  and drop the light theme. D3 amended, D7 added, the theme toggle removed from S2, Done when
+  now says dark theme only.
+- Consequences Master drew from "dark only", for the owner to overrule if wrong: no theme
+  toggle, no head theme script, nothing stored, nothing follows the system setting.
+- Open risk: JetBrains Mono showed faint seams in solid block art in UI Lead's tests, and the
+  wordmark is block art. The UI Lead brief requires a proven fix or a logged failure.
+- Routed UI Lead's requests: scaffold-versus-spec differences are in the Dev Lead brief under
+  Phase 2; the grid audit goes into the screenshot script; `CLAUDE.md` grid rules now say the
+  font size sits on `body`.
+- New open tasks: UI Lead makes the spec final; Dev Lead removes the light theme and builds
+  the measurement scripts. Phase 2 opens after the final spec and `/autoplan` (P2).
+- UI Lead skipped the outside-voice and paid mockup steps of `/design-consultation` because
+  they send the brief to outside services. Master agrees with that call.

@@ -63,8 +63,7 @@ Dev Lead finished the scaffold and needs four answers in the spec (routed by Mas
 2026-12-16):
 - **Code blocks.** Syntax colours, or one foreground colour? Highlighting is off until the spec
   says. Any colours must fit D3: one accent.
-- **Theme toggle.** The scaffold has a two-state light/dark toggle labelled "Dark theme", with
-  no "back to system" state. Confirm or change it, and draw it on the grid.
+- **Theme toggle.** Withdrawn: the site is dark only since 2026-12-16 (see "Open now" below).
 - **Favicon.** Specify one; the scaffold ships none.
 - **404 page.** The owner added one to scope (S6). Give it a wireframe in section 7, on the
   grid, with a way back to home.
@@ -80,11 +79,35 @@ accents switchable, and the hero's resting frame. Motion sketches are welcome an
 two runners-up and the three accents, each with a one-line case and a screenshot path. Master
 takes these to the owner. The owner's picks then go into the spec as final values.
 
+## Open now: make the spec final
+The owner answered the checkpoint on 2026-12-16 (Q6 and Q7 in the master log):
+- **Font: JetBrains Mono.** Apply spec 2.6 and remove the other two fonts from `prototypes/`.
+- **Accent: coral.**
+- **Dark only.** The owner dropped the light theme: "if people dont like dark, then my website
+  isnt for them". D3 is amended: one theme, no toggle, nothing follows the system setting.
+
+Make `docs/design/spec.md` and the prototype match:
+1. Every metric, token and wireframe uses the JetBrains Mono cell (10 x 22 px in your
+   measurements) and the coral dark value. Re-derive what the cell change moves: column widths,
+   the wordmark at each width, the favicon.
+2. Remove the light theme, the theme toggle (4.10) and every light-theme value and screenshot.
+   Say what the nav bar looks like without the toggle.
+3. **Seams in block art.** Your tests showed faint seams in solid block art with JetBrains Mono
+   in 4 of 7 runs, and the wordmark is block art. The spec must give a technique that renders
+   the wordmark with no visible seams in Chromium, Firefox and WebKit at device pixel ratios 1,
+   1.5 and 2, with screenshots as proof. If no technique achieves that, say so in your log with
+   the evidence, so Master can take it back to the owner.
+4. Re-run the grid audit and contrast numbers for the final font and accent, dark theme only.
+
+Done when the spec names one font, one accent and one theme throughout, the prototype shows
+exactly that, item 3 has proof or a logged failure, and your log entry says the spec is final.
+Master then opens Phase 2.
+
 ## Phase 2: review
 Opens when Status in the master log says so. Dev Lead implements the spec in `src/`.
 
-Review the running site against your spec at 360, 768 and 1440 px, in both themes, with the
-styleguide's grid overlay on, with reduced motion on, and with JavaScript off. Run
+Review the running site against your spec at 360, 768 and 1440 px, with the styleguide's grid
+overlay on, with reduced motion on, and with JavaScript off. Run
 `/design-review` as part of this. Log each discrepancy as a numbered item: spec section, page
 and element, what differs, severity (blocks sign-off, or polish). Dev Lead fixes; you re-check.
 

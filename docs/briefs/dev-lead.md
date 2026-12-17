@@ -74,6 +74,25 @@ Done when:
 
 Master pushes after verifying, which redeploys the live site.
 
+## Open now: dark only, and the measurement scripts
+The owner answered the checkpoint on 2026-12-16: JetBrains Mono, coral, and dark only (Q6 and
+Q7 in the master log; D3 is amended). UI Lead is making the spec final, so Phase 2 stays
+closed. Two jobs need no spec values and are open now:
+
+1. **Dark only.** Remove the light theme, the theme toggle, the head theme script and the
+   `localStorage` use. The page declares the dark colour scheme and paints dark on the first
+   frame with no script. Keep the placeholder near-black and off-white; the final values come
+   with the spec.
+2. **Measurement scripts** in `scripts/`, as described under Phase 2 below, working against
+   the current scaffold: screenshots of every route at 360, 768 and 1440 px with a grid
+   overlay, gzipped home-page JavaScript failing above 10 KB (wired into CI), and Lighthouse
+   mobile for home and styleguide. Build the grid audit from UI Lead's
+   `prototypes/tools/shots.mjs` (spec 1.7) into the screenshot script. Dev dependencies are
+   fine; the site itself still loads nothing from a third party.
+
+Done when the gate passes, the home page paints dark with JavaScript off and on, each script
+runs from an npm script and prints its numbers, and your log records the numbers.
+
 ## Phase 2: design system, styleguide, home
 Opens when Status in the master log says so, after the owner picks the font and accent.
 
@@ -86,13 +105,19 @@ Implement `docs/design/spec.md` exactly: tokens, then components, then pages.
    (S5). An on-grid 404 page, served by GitHub Pages for unknown URLs (S6).
 5. Fonts through the Fonts API with the local provider (T6).
 
+UI Lead listed where the scaffold differs from the spec (its log, 2026-12-16): the font is set
+on `body` and the root stays at 16 px (spec 1.1); Markdown images get a `figure.media` wrapper
+and Markdown tables a scroll wrapper at build time (1.6, 4.7); a head script adds class `js`
+to `<html>` (6.2); the woff2 is copied unchanged and the OFL text ships beside it (2.2).
+
 When the spec is silent or ambiguous, log a spec question under Requests for Master, take the
 reading closest to the prototype, and name that choice in your log so UI Lead can confirm or
 correct it.
 
 Add three measurement scripts in `scripts/`, run by Master in Phase 3 and by you before you
 call anything done:
-- Screenshots of every route at 360, 768 and 1440 px, in both themes, with the grid overlay on.
+- Screenshots of every route at 360, 768 and 1440 px with the grid overlay on, plus the grid
+  audit.
 - Gzipped JavaScript shipped to the home page, failing above 10 KB. Run this one in CI.
 - Lighthouse mobile performance and accessibility for the home page and the styleguide.
 
