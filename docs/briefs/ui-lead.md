@@ -81,6 +81,22 @@ why in your log. Every amendment is a number, a token or literal text, as in the
 - **UL-15.** If the spike fails, prove spec 6.1's `canvas` fallback in the prototype before the
   hero is built, and log it for Master.
 
+- **UL-22. Spec questions from Dev Lead** (routed 2026-12-17; its log entry of 14:46 has the
+  detail and says which reading it built). Answer each in the spec and name it in your log:
+  a. Blank rows above the narrow wordmark: wireframe 7.1 shows one, the reference CSS gives two.
+  b. Blank rows above the footer rule: wireframes 7.2, 7.3 and 7.5 show two, 7.1 and 7.4 one.
+  c. Footer: the © line directly under the rule (wireframes) or a blank row between (prototype).
+  d. A linked image, `[![alt](img)](url)`: the link inside the figure, or other markup.
+  e. Small and portrait images: 1.6 makes every image the full column wide, so a 300 x 400
+     image is drawn 800 x 1067 px. Intended?
+  f. The nav bar in the styleguide: still specimens of the three forms, or the live bar plus a
+     table. A second `.nav` would put `site-nav` on two elements and stop page transitions.
+  g. `--ease-out` and `--ease-in` are tokens in 1.4 but the reference writes the curves out.
+  h. The one-row button's disabled state has no rule in the reference CSS.
+  i. The table scroll region's `aria-label` wording.
+  j. From Master: the home page's About paragraph says "it is out of scope for the first
+     pass". Give it placeholder copy in the owner's voice, as UL-11 does for the stubs.
+
 **This first part is done** when your log entry is titled "spec amended for Phase 2", lists
 each UL item with its spec section, and gives the spike's numbers.
 

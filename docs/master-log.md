@@ -354,3 +354,28 @@ and Master takes it to the owner.
 - Wrote `README.md`. `CLAUDE.md` ownership now names `README.md` and `.gitattributes`.
 - The machine had restarted overnight, so the owner started fresh UI Lead and Dev Lead
   sessions from new start prompts on 2026-12-17, about 14:15.
+
+### 2026-12-17 · Phase 2 · site foundation verified
+- Dev Lead logged at 14:46 (commits `f07d546` to `14d182e`): both spikes pass (Markdown
+  figures, table wrapper and three-group code at build time; art survives the build); fonts
+  hand-written per Q8; tokens, components, styleguide, stubs, post and 404 pages are in. The
+  hero script, typewriter and cursor wait for UI Lead's spec amendments. The tooling lane is
+  still in progress and uncommitted.
+- Master exported commit `14d182e` to a scratch folder and ran CI's command there on a clean
+  `npm ci`: `npm run check` 0 errors, 0 warnings, 0 hints; `npm test` 36 of 36; `npm run
+  build` 8 pages; `npm run size` 1,082 B gzipped, 10.8% of the budget. `dist/version.json`
+  carries the commit.
+- Grid audit by Master on that build, Chromium, 360, 768 and 1440 px, 8 routes: 1,347 boxes,
+  and the only box flagged on every page is the clipped skip link, which spec 1.7 exempts; the
+  committed script predates that exemption (DL-12 is in the uncommitted tooling work). No
+  other box is off the grid. Master looked at the home page at 1440 and 360 px: wordmark, nav,
+  boxes and rules sit on the overlay.
+- Dev Lead's own numbers at `ba94d8a`, not re-measured by Master: Lighthouse mobile home 100
+  performance, 100 accessibility, layout shift 0; styleguide 100, 100, 0. `target-size` now
+  passes. Its throwaway audit found 0 boxes off the grid at six widths in Chromium and
+  Firefox.
+- Dev Lead chose to inline the stylesheet in every page (4,212 B gzipped; first contentful
+  paint in Lighthouse 754 ms to 602 ms) and to keep fonts in `public/fonts/` so the build
+  copies them byte for byte.
+- Routed: Dev Lead's nine spec questions are UL-22 a to i in the UI Lead brief, plus one from
+  Master (j, the home page's About placeholder copy).
