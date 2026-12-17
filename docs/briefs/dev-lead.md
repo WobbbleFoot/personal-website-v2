@@ -32,7 +32,9 @@ What remains, in the order it will arrive:
 2. **Stub line.** The owner chose "Under construction." for pages with no real content (Q18).
    Build it when the spec carries it (UL-24).
 3. **UI Lead's numbered discrepancies**, as they are logged.
-4. **Hero tuning** from the owner's checkpoint. Master writes the owner's answers here.
+4. **Hero tuning: none.** At the checkpoint on 2026-12-17 the owner kept the assemble, the
+   typing speed and the hop as built (Q21 to Q23). The owner judges the pointer and tap
+   effect once item 1 is built and deployed.
 
 ### Order of work
 - **DL-1.** Start with the spikes (DL-3, DL-4) and the tooling lane (DL-8 to DL-19). They need

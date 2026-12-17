@@ -24,6 +24,12 @@ is append-only.
 None.
 
 ## Answers from the owner
+- **Q21 to Q23, 2026-12-17 (hero checkpoint, on the live site at `e2dfd1f`).** Assemble speed
+  (0.7 s, left to right): keep. Typing speed (just under 1 s, cursor blinks four times): keep.
+  Idle hop (every 6 s, three times): keep. The pointer and tap effect was excluded from the
+  checkpoint as known wrong (UL-23); Master asks about it once it is fixed.
+- **Q24, 2026-12-17.** Safari check on iPhone and Mac: not checked yet. Master asks again;
+  nothing is blocked on it.
 - **Q16, 2026-12-17.** Which Apple devices for the Safari checks? Answer: iPhone and Mac.
 - **Q17, 2026-12-17.** May Master start the cross-platform check on GitHub itself? Answer: yes,
   run it when ready. P10 is extended.
@@ -424,3 +430,10 @@ and Master takes it to the owner.
   UL-25 in the UI Lead brief; "Open now" in the Dev Lead brief. UI Lead's two extra points
   for the owner's Safari check (the intro does not replay on returning to home; sections
   below the fold rise in on scrolling) are added to the checklist.
+- Pushed `main` at `e2dfd1f`. Deploy run 50157688056 succeeded on the new workflow's first
+  run: build (`npm run gate`), grid (Chromium audit on the runner) and deploy. `npm run
+  check:live` by Master: that commit is live, 8 of 8 routes answer 200, an unknown URL gets
+  the site's 404 page and its stylesheet, font and home link work from there.
+- Started the manual "Cross-platform grid and seams" workflow (run 50157939412) under Q17.
+- Owner hero checkpoint held as multiple-choice questions: assemble, typing and hop all kept
+  as built (Q21 to Q23). No hero tuning is needed. Safari not checked yet (Q24).
