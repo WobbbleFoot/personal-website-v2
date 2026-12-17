@@ -1,5 +1,6 @@
-// Find every piece of JavaScript a built page ships. Pure: the caller supplies the HTML and
-// a function that reads a file of the built site by its URL path.
+// Find every piece of JavaScript a built page ships, and size it against the budgets. Pure:
+// the caller supplies the HTML, a function that reads a file of the built site by its URL
+// path, and a function that gzips.
 
 const JS_TYPES = new Set(['', 'module', 'text/javascript', 'application/javascript']);
 const SCRIPT_TAG = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
@@ -90,4 +91,48 @@ export function collectPageJs(html, pageUrl, read) {
   }
 
   return { inline, files, thirdParty, missing };
+}
+
+/**
+ * Astro's prefetch script, told by what it does and not by its hashed file name: it is the
+ * script that reads each link's `data-astro-prefetch` attribute, which minified code spells
+ * `dataset.astroPrefetch`.
+ */
+export function isPrefetchScript(code) {
+  return /\bastroPrefetch\b|data-astro-prefetch/.test(code);
+}
+
+/**
+ * The sizes of a page's JavaScript against its two budgets (T7 and DL-16).
+ * @param {ReturnType<typeof collectPageJs>} found
+ * @param {(code: string) => number} gzipSize   bytes of `code` once gzipped
+ * @param {{ total: number, own: number }} budget   in gzipped bytes: every script, and every
+ *   script but Astro's prefetch script
+ * @returns {{
+ *   rows: { name: string, raw: number, gzip: number, prefetch: boolean }[],
+ *   total: number, prefetch: number, own: number, prefetchFound: boolean, problems: string[],
+ * }}
+ *   `own` is `total` minus the prefetch script. When no script is the prefetch script,
+ *   `prefetchFound` is false and nothing is subtracted.
+ */
+export function sizeReport(found, gzipSize, budget) {
+  const row = (name, code) => ({ name, raw: Buffer.byteLength(code), gzip: gzipSize(code), prefetch: isPrefetchScript(code) });
+  const rows = [
+    ...found.inline.map((script, i) => row(`inline script ${i + 1}`, script.code)),
+    ...found.files.map((file) => row(file.url, file.code)),
+  ];
+  const sum = (some) => some.reduce((bytes, r) => bytes + r.gzip, 0);
+  const total = sum(rows);
+  const prefetch = sum(rows.filter((r) => r.prefetch));
+  const own = total - prefetch;
+  const bytes = (n) => `${n.toLocaleString('en-US')} B`;
+
+  const problems = [];
+  if (total > budget.total) problems.push(`all scripts are ${bytes(total)} gzipped, ${bytes(total - budget.total)} over the budget of ${bytes(budget.total)}`);
+  if (own > budget.own) {
+    problems.push(`the scripts without Astro's prefetch script are ${bytes(own)} gzipped, ${bytes(own - budget.own)} over the budget of ${bytes(budget.own)}`);
+  }
+  for (const url of found.thirdParty) problems.push(`third-party script: ${url}`);
+  for (const url of found.missing) problems.push(`script not in the build: ${url}`);
+  return { rows, total, prefetch, own, prefetchFound: rows.some((r) => r.prefetch), problems };
 }

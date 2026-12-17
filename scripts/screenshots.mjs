@@ -1,144 +1,231 @@
-// Screenshot every route of the built site at the three reference widths with the grid
-// overlay on, and audit the grid (spec 1.7).
+// The grid audit (spec 1.7) on the built site, with screenshots as evidence.
 //
-//   npm run build && npm run shots [-- --out <dir>]
+//   npm run build && npm run shots [-- flags]
 //
-// The audit is UI Lead's, from prototypes/tools/shots.mjs: every block-level box must start
-// on a whole column and row and be a whole number of rows tall, measured from the top left
-// of <body>. Exits 1 if any box is off the grid.
+// Without a mode flag every route is loaded at every width with reduced motion on, so the page
+// is at rest. Per page: the overlay goes on through `body.show-grid`, every block-level box
+// must be on the grid, the skip link is focused with Tab and must be on the grid too (spec
+// 4.12), and a full-page screenshot is saved.
+//
+//   --block-fonts     the same, with every woff2 request aborted: the audit must pass on the
+//                     fallback font (DL-13)
+//   --motion          reduced motion off: the intro budget, a filmstrip and the at-rest check
+//                     (DL-14, DL-15; see lib/motion.mjs and lib/motion-budget.mjs). The budget
+//                     and the filmstrip are taken at 360 and 1440 px and the at-rest check at
+//                     every width; with --width, all three at the widths given
+//
+//   --browser <name>  chromium (default), firefox or webkit
+//   --width <list>    viewport widths in px; default 320,360,390,412,768,1440
+//   --route <list>    site paths without the base, such as /,/about/,/404.html; default all
+//   --dpr <n>         device pixel ratio; default 1
+//   --dist <dir>      the build to measure; default dist/
+//   --out <dir>       where the screenshots go; default reports/screenshots/
+//   --no-screenshots  audit only
+//
+// Exit 1 when a check failed, 2 for a wrong flag or a missing build, 3 when the script could
+// not measure (the browser would not start, a page would not load).
 import { mkdirSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { chromium } from 'playwright';
-import { listRoutes, requireBuild, ROOT, routeName, serveDist } from './lib/site.mjs';
+import { listFlag, readFlags, unmeasured, usageError } from './lib/args.mjs';
+import { engineName, launch, newPage, Unmeasured, visit } from './lib/browser.mjs';
+import { installGridTools } from './lib/grid-audit.mjs';
+import { INTRO_WIDTHS, runMotion } from './lib/motion.mjs';
+import { list, parseBrowser, parseDpr, parseWidths, pickRoutes, variant } from './lib/shots-flags.mjs';
+import { BASE, listRoutes, requireBuild, ROOT, routeName, serveDist, setDist } from './lib/site.mjs';
 
-const WIDTHS = [360, 768, 1440];
-/** Off-grid boxes listed per screenshot before the rest are only counted. */
+const USAGE = `usage: npm run shots -- [--browser chromium|firefox|webkit] [--width 320,360] [--route /,/about/]
+                        [--dpr <n>] [--dist <dir>] [--out <dir>] [--no-screenshots]
+                        [--block-fonts] [--motion]`;
+/** Off-grid boxes listed per page before the rest are only counted. */
 const LIST_LIMIT = 8;
 
-const outFlag = process.argv.indexOf('--out');
-if (outFlag !== -1 && !process.argv[outFlag + 1]) {
-  console.error('--out takes a directory');
-  process.exit(2);
-}
-const outDir = resolve(outFlag === -1 ? join(ROOT, 'reports/screenshots') : process.argv[outFlag + 1]);
+const { values } = readFlags(
+  {
+    browser: { type: 'string' },
+    width: { type: 'string', multiple: true },
+    route: { type: 'string', multiple: true },
+    dpr: { type: 'string' },
+    dist: { type: 'string' },
+    out: { type: 'string' },
+    'no-screenshots': { type: 'boolean' },
+    'block-fonts': { type: 'boolean' },
+    motion: { type: 'boolean' },
+  },
+  { usage: USAGE },
+);
 
-// Turn the site's own overlay on (spec 1.7: `body.show-grid::after`). Until the site has
-// one, draw the same overlay from the measured cell so the screenshots still show the grid.
-function showGrid() {
-  const body = document.body;
-  body.classList.add('show-grid');
-  if (getComputedStyle(body, '::after').backgroundImage !== 'none') return 'site';
-  const probe = document.createElement('div');
-  probe.textContent = '0'.repeat(20);
-  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;margin:0;padding:0;border:0';
-  body.append(probe);
-  const box = probe.getBoundingClientRect();
-  probe.remove();
-  const style = document.createElement('style');
-  style.textContent = `
-    body { position: relative; }
-    body.show-grid::after {
-      content: ""; position: absolute; inset: 0; z-index: 10; pointer-events: none;
-      background-image: linear-gradient(to right, rgb(255 255 255 / 0.18) 1px, transparent 1px),
-                        linear-gradient(to bottom, rgb(255 255 255 / 0.18) 1px, transparent 1px);
-      background-size: ${box.width / 20}px ${box.height}px;
-    }`;
-  document.head.append(style);
-  return 'script';
-}
-
-// Runs in the page. Kept close to prototypes/tools/shots.mjs so the two can be compared.
-// One difference: the row height comes from a measured line, because the computed
-// `line-height` is the word "normal" until the spec's tokens set it.
-function auditGrid() {
-  const body = document.body;
-  const o = body.getBoundingClientRect();
-  const probe = document.createElement('div');
-  probe.textContent = '0'.repeat(20);
-  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;margin:0;padding:0;border:0';
-  body.append(probe);
-  const box = probe.getBoundingClientRect();
-  probe.remove();
-  const cw = box.width / 20;
-  const lh = parseFloat(getComputedStyle(body).lineHeight) || box.height;
-  const near = (v, u) => Math.abs(v / u - Math.round(v / u)) * u < 0.05;
-  const off = [];
-  let n = 0;
-  for (const el of body.querySelectorAll('*')) {
-    const d = getComputedStyle(el).display;
-    if (d === 'inline' || d === 'none' || d === 'contents' || el.closest('.vh') || el.matches('.vh, tr, thead, tbody, img')) continue;
-    const r = el.getBoundingClientRect();
-    n++;
-    const active = el.matches('.btn.is-active'); // pressed buttons rest 1px down by design
-    if (!near(r.left - o.left, cw) || !near(r.top - o.top - (active ? 1 : 0), lh) || !near(r.height, lh)) {
-      const cls = typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : '';
-      off.push(`${el.tagName.toLowerCase()}${cls} x=${(r.left - o.left).toFixed(2)} y=${(r.top - o.top).toFixed(2)} h=${r.height.toFixed(2)}`);
-    }
+function checked(read) {
+  try {
+    return read();
+  } catch (error) {
+    return usageError(error.message, USAGE);
   }
-  const round = (v) => Math.round(v * 1000) / 1000;
-  return { cellWidth: round(cw), cellHeight: round(lh), columns: round(o.width / cw), rows: round(o.height / lh), boxes: n, offGrid: off };
 }
 
+const browserName = checked(() => parseBrowser(values.browser));
+const widthsGiven = listFlag(values.width);
+const widths = checked(() => parseWidths(widthsGiven));
+const dpr = checked(() => parseDpr(values.dpr));
+const blockFonts = values['block-fonts'] === true;
+setDist(values.dist);
 requireBuild();
-mkdirSync(outDir, { recursive: true });
+const routes = checked(() => pickRoutes(listFlag(values.route), listRoutes(), BASE));
+const outDir = values['no-screenshots'] ? null : resolve(values.out ?? join(ROOT, 'reports/screenshots'));
+const suffix = variant({ browser: browserName, dpr, blockFonts });
+const label = (route) => route.slice(BASE.length);
+const shownDir = (dir) => (relative(ROOT, dir).startsWith('..') ? dir : relative(ROOT, dir) || dir);
 
-const routes = listRoutes();
-const server = await serveDist();
-const browser = await chromium.launch();
-console.log(`${browser.browserType().name()} ${browser.version()}, ${routes.length} routes x ${WIDTHS.length} widths`);
-console.log(`screenshots: ${relative(ROOT, outDir) || outDir}\n`);
-
-let shots = 0;
-let boxes = 0;
-let offGrid = 0;
-const wholeCell = new Set();
-const overlays = new Set();
-
-try {
-  for (const route of routes) {
-    for (const width of WIDTHS) {
-      const context = await browser.newContext({
-        viewport: { width, height: 900 },
-        deviceScaleFactor: 1,
-        colorScheme: 'dark',
-        reducedMotion: 'reduce', // animations may leave the grid; at rest they are on it
-      });
-      const page = await context.newPage();
-      const response = await page.goto(server.origin + route, { waitUntil: 'load' });
-      const is404 = route.endsWith('/404.html');
-      if (!response || (response.status() !== 200 && !is404)) {
-        throw new Error(`${route} answered ${response?.status()}`);
-      }
-      await page.evaluate(() => document.fonts.ready);
-      overlays.add(await page.evaluate(showGrid));
-      await page.waitForTimeout(150);
-      const audit = await page.evaluate(auditGrid);
-      const name = `${routeName(route)}.${width}.grid`;
-      await page.screenshot({ path: join(outDir, `${name}.png`), fullPage: true });
-      await context.close();
-
-      shots++;
-      boxes += audit.boxes;
-      offGrid += audit.offGrid.length;
-      wholeCell.add(Number.isInteger(audit.cellWidth) && Number.isInteger(audit.cellHeight));
-      console.log(
-        `${name}: cell ${audit.cellWidth} x ${audit.cellHeight}, ${audit.columns} columns, ` +
-          `${audit.rows} rows, ${audit.boxes} boxes, ${audit.offGrid.length} off grid`,
-      );
-      for (const line of audit.offGrid.slice(0, LIST_LIMIT)) console.log(`   ${line}`);
-      if (audit.offGrid.length > LIST_LIMIT) console.log(`   ... and ${audit.offGrid.length - LIST_LIMIT} more`);
-    }
-  }
-} finally {
-  await browser.close();
-  await server.close();
+/**
+ * Tab from the top of the page must land on the skip link. WebKit may keep Tab for form
+ * controls (Safari's default), so there the link is focused by script when Tab misses it.
+ */
+async function focusSkipLink(page) {
+  await page.keyboard.press('Tab');
+  const skip = await page.evaluate(() => window.__grid.skipLink());
+  if (!skip.problem || browserName !== 'webkit') return skip;
+  const byScript = await page.evaluate(() => {
+    document.querySelector('.skip-link')?.focus();
+    return window.__grid.skipLink();
+  });
+  return byScript.problem ? byScript : { ...byScript, focusedByScript: true };
 }
 
-console.log(`\n${shots} screenshots, ${boxes} boxes audited, ${offGrid} off grid`);
-console.log(`grid overlay drawn by: ${[...overlays].join(', ')}${overlays.has('script') ? ' (the site has no `body.show-grid` overlay yet)' : ''}`);
-if (wholeCell.has(false)) console.log('note: the cell is not a whole number of pixels, so the grid tokens are not in place');
-if (offGrid > 0) {
-  console.error(`\nFAIL: ${offGrid} boxes are off the grid`);
+/** The audit, with reduced motion on. Returns its failed checks and summary lines. */
+async function runAudit(browser, origin) {
+  const failed = new Map(); // "route: what failed" -> the widths it failed at
+  const fail = (route, width, what) => {
+    const key = `${label(route)}: ${what}`;
+    failed.set(key, [...(failed.get(key) ?? []), width]);
+  };
+  const faces = new Set();
+  const overlays = new Set();
+  const aborted = new Set();
+  let pages = 0;
+  let boxes = 0;
+  let offGrid = 0;
+  let partCell = false;
+
+  for (const route of routes) {
+    for (const width of widths) {
+      const { context, page, blocked } = await newPage(browser, { width, dpr, blockFonts });
+      try {
+        await visit(page, origin + route);
+        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(installGridTools);
+        const overlay = await page.evaluate(() => window.__grid.showGrid());
+        await page.waitForTimeout(150);
+        const audit = await page.evaluate(() => window.__grid.audit());
+        const fonts = await page.evaluate(() => window.__grid.fonts());
+        const name = `${routeName(route)}.${width}`;
+        if (outDir) await page.screenshot({ path: join(outDir, `${name}.grid${suffix}.png`), fullPage: true });
+        const skip = await focusSkipLink(page);
+
+        pages++;
+        boxes += audit.boxes;
+        offGrid += audit.offGrid.length;
+        faces.add(fonts.rendered);
+        overlays.add(overlay);
+        for (const url of blocked) aborted.add(url);
+        if (!Number.isInteger(audit.cellWidth) || !Number.isInteger(audit.cellHeight)) partCell = true;
+
+        const skipText = skip.problem
+          ? `skip link: ${skip.problem}`
+          : `skip link ${skip.columns} x ${skip.rows} cells, ${skip.onGrid ? 'on the grid' : 'OFF the grid'}${skip.focusedByScript ? ' (focused by script: Tab did not reach it)' : ''}`;
+        console.log(
+          `${name}: cell ${audit.cellWidth} x ${audit.cellHeight}, ${audit.columns} columns, ${audit.rows} rows, ` +
+            `${audit.boxes} boxes, ${audit.offGrid.length} off grid; ${skipText}`,
+        );
+        for (const line of audit.offGrid.slice(0, LIST_LIMIT)) console.log(`   ${line}`);
+        if (audit.offGrid.length > LIST_LIMIT) console.log(`   ... and ${audit.offGrid.length - LIST_LIMIT} more`);
+        if (!skip.problem && !skip.onGrid) console.log(`   ${skip.text} (focused)`);
+
+        if (audit.offGrid.length > 0) fail(route, width, `${audit.offGrid.length} box${audit.offGrid.length === 1 ? '' : 'es'} off the grid`);
+        if (overlay === 'script') fail(route, width, 'no overlay for body.show-grid (spec 1.7), so the script drew its own');
+        if (skip.problem) fail(route, width, `skip link: ${skip.problem}`);
+        else if (!skip.onGrid) fail(route, width, `the focused skip link is off the grid: ${skip.text}`);
+        if (blockFonts && fonts.webLoaded.length > 0) fail(route, width, `a web font loaded with woff2 blocked: ${fonts.webLoaded.join(', ')}`);
+      } finally {
+        await context.close();
+      }
+    }
+  }
+
+  const summary = [
+    `${pages} page${pages === 1 ? '' : 's'} audited (${routes.length} route${routes.length === 1 ? '' : 's'} x ${widths.length} width${widths.length === 1 ? '' : 's'}), ` +
+      `${boxes} boxes, ${offGrid} off grid${outDir ? `, screenshots in ${shownDir(outDir)}` : ', no screenshots'}`,
+    `grid overlay drawn by: ${[...overlays].map((who) => (who === 'site' ? 'the site' : 'this script')).join(' and ')}`,
+    `font: ${[...faces].join('; ')}`,
+  ];
+  if (blockFonts) {
+    summary.push(
+      aborted.size > 0
+        ? `woff2 blocked: ${aborted.size} file${aborted.size === 1 ? '' : 's'} asked for and aborted (${[...aborted].map((url) => url.split('/').pop()).join(', ')})`
+        : 'woff2 blocked: no page asked for a woff2 file, so there was no web font to block',
+    );
+  }
+  if (partCell) summary.push('note: the cell is not a whole number of px on at least one page');
+  return {
+    failures: [...failed].map(([what, at]) => `${what} (at ${list(at)} px)`),
+    summary,
+    passed: `every box and the focused skip link on the grid at ${list(widths)} px${blockFonts ? ', on the fallback font' : ''}`,
+  };
+}
+
+async function runMotionMode(browser, origin) {
+  const result = await runMotion({
+    browser,
+    origin,
+    routes,
+    widths,
+    introWidths: widthsGiven.length > 0 ? widths : INTRO_WIDTHS,
+    dpr,
+    blockFonts,
+    outDir: outDir && join(outDir, 'motion'),
+    suffix,
+  });
+  if (outDir) result.summary.push(`filmstrip and captures in ${shownDir(join(outDir, 'motion'))}`);
+  return { ...result, passed: 'motion on: the intro is inside its budget, and every page rests on the grid at full opacity' };
+}
+
+if (outDir) {
+  try {
+    mkdirSync(outDir, { recursive: true });
+  } catch (error) {
+    usageError(`--out: ${error.message}`, USAGE);
+  }
+}
+let server;
+let browser;
+let engine = browserName;
+let result;
+let stopped;
+try {
+  server = await serveDist();
+  browser = await launch(browserName);
+  engine = engineName(browser);
+  console.log(
+    `${engine}, ${routes.length} route${routes.length === 1 ? '' : 's'}, device pixel ratio ${dpr}` +
+      `${blockFonts ? ', woff2 blocked' : ''}${values.motion ? ', motion on' : ', reduced motion'}\n`,
+  );
+  result = values.motion ? await runMotionMode(browser, server.origin) : await runAudit(browser, server.origin);
+} catch (error) {
+  stopped = error;
+} finally {
+  await browser?.close().catch(() => {});
+  await server?.close();
+}
+
+if (stopped instanceof Unmeasured) unmeasured(stopped.message, stopped.cause);
+if (stopped) {
+  console.error(stopped);
+  unmeasured('the run stopped on an error', stopped);
+}
+
+console.log('');
+for (const line of result.summary) console.log(line);
+if (result.failures.length > 0) {
+  console.error(`\nFAIL: ${engine}: ${result.failures.length} failed check${result.failures.length === 1 ? '' : 's'}`);
+  for (const line of result.failures) console.error(`  ${line}`);
   process.exit(1);
 }
-console.log('\nPASS: every box is on the grid');
+console.log(`\nPASS: ${engine}: ${result.passed}`);

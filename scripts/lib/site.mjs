@@ -43,7 +43,8 @@ const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.xml', '
 /** Stop with a clear message when there is no build to measure. */
 export function requireBuild() {
   if (!existsSync(join(DIST, 'index.html'))) {
-    const shown = relative(ROOT, DIST) || DIST;
+    const inRepo = relative(ROOT, DIST);
+    const shown = inRepo === '' || inRepo.startsWith('..') ? DIST : inRepo;
     console.error(`No build found in ${shown}/. Run \`npm run build\` first, or pass --dist <dir>.`);
     process.exit(2);
   }
@@ -120,7 +121,14 @@ export function serveDist() {
     }
     const ext = extname(target).toLowerCase();
     const headers = { 'content-type': TYPES[ext] ?? 'application/octet-stream' };
-    let body = readFileSync(target);
+    let body;
+    try {
+      body = readFileSync(target);
+    } catch (error) {
+      // A file that cannot be read is the server's fault, and must not end the script.
+      res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }).end(`Cannot read ${req.url}: ${error.code ?? error.message}`);
+      return;
+    }
     if (COMPRESSIBLE.has(ext) && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''))) {
       body = gzipSync(body);
       headers['content-encoding'] = 'gzip';

@@ -1,7 +1,7 @@
 // Run with `npm test`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collectPageJs } from './page-js.mjs';
+import { collectPageJs, isPrefetchScript, sizeReport } from './page-js.mjs';
 
 const PAGE = '/base/';
 
@@ -94,4 +94,74 @@ test('text that only looks like an import of an absent file is not an error', ()
 test('a page with no JavaScript is empty, not an error', () => {
   const found = collectPageJs('<p>hello</p>', PAGE, site({}));
   assert.deepEqual(found, { inline: [], files: [], thirdParty: [], missing: [] });
+});
+
+// A piece of Astro 7.5.2's prefetch script as it is built, and stand-ins for the site's own.
+const PREFETCH = 'function l(e,t){if(e?.tagName!==`A`)return!1;let n=e.dataset.astroPrefetch;return n===`false`?!1:n===t}';
+const HERO = 'const art=document.querySelector("[data-hero]");performance.mark("hero:live");';
+const BUDGET = { total: 10_000, own: 2_500 };
+/** Stands in for gzip: every character is one byte, so a test can set a size exactly. */
+const length = (code) => code.length;
+const found = (over) => ({ inline: [], files: [], thirdParty: [], missing: [], ...over });
+
+test('the prefetch script is known by the attribute it reads, whatever its file is called', () => {
+  assert.equal(isPrefetchScript(PREFETCH), true);
+  assert.equal(isPrefetchScript('document.querySelectorAll("a[data-astro-prefetch]")'), true);
+  assert.equal(isPrefetchScript(HERO), false);
+  assert.equal(isPrefetchScript('link.rel = "prefetch"; // not Astro, only the word'), false);
+});
+
+test('the prefetch script is subtracted from the second budget, as a file or inline', () => {
+  const asFile = sizeReport(found({ inline: [{ code: HERO }], files: [{ url: '/base/_astro/page.X1.js', code: PREFETCH }] }), length, BUDGET);
+  assert.equal(asFile.total, HERO.length + PREFETCH.length);
+  assert.equal(asFile.prefetch, PREFETCH.length);
+  assert.equal(asFile.own, HERO.length);
+  assert.equal(asFile.prefetchFound, true);
+  assert.deepEqual(
+    asFile.rows.map((row) => [row.name, row.prefetch]),
+    [
+      ['inline script 1', false],
+      ['/base/_astro/page.X1.js', true],
+    ],
+  );
+  assert.deepEqual(asFile.problems, []);
+
+  const inline = sizeReport(found({ inline: [{ code: PREFETCH }, { code: HERO }] }), length, BUDGET);
+  assert.equal(inline.own, HERO.length);
+});
+
+test('with no prefetch script nothing is subtracted, and the report says so', () => {
+  const report = sizeReport(found({ files: [{ url: '/base/_astro/hero.js', code: HERO }] }), length, BUDGET);
+  assert.equal(report.prefetchFound, false);
+  assert.equal(report.prefetch, 0);
+  assert.equal(report.own, report.total);
+});
+
+test('the scripts without the prefetch script may be 2,500 B and no more', () => {
+  const files = (bytes) => [
+    { url: '/base/_astro/page.js', code: PREFETCH },
+    { url: '/base/_astro/hero.js', code: 'x'.repeat(bytes) },
+  ];
+  assert.deepEqual(sizeReport(found({ files: files(2_500) }), length, BUDGET).problems, []);
+  assert.deepEqual(sizeReport(found({ files: files(2_501) }), length, BUDGET).problems, [
+    "the scripts without Astro's prefetch script are 2,501 B gzipped, 1 B over the budget of 2,500 B",
+  ]);
+});
+
+test('a prefetch script does not hide a total over 10,000 B', () => {
+  const big = `${PREFETCH}${'x'.repeat(10_001 - PREFETCH.length)}`;
+  const report = sizeReport(found({ files: [{ url: '/base/_astro/page.js', code: big }] }), length, BUDGET);
+  assert.equal(report.own, 0);
+  assert.deepEqual(report.problems, ['all scripts are 10,001 B gzipped, 1 B over the budget of 10,000 B']);
+});
+
+test('third-party and missing scripts are problems of the report', () => {
+  const report = sizeReport(found({ thirdParty: ['https://cdn.example.com/lib.js'], missing: ['/base/gone.js'] }), length, BUDGET);
+  assert.deepEqual(report.problems, ['third-party script: https://cdn.example.com/lib.js', 'script not in the build: /base/gone.js']);
+  assert.deepEqual(report.rows, []);
+});
+
+test('raw bytes are counted as UTF-8', () => {
+  const report = sizeReport(found({ inline: [{ code: '"█"' }] }), length, BUDGET);
+  assert.equal(report.rows[0].raw, 5);
 });

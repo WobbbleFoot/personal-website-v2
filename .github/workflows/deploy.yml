@@ -8,16 +8,18 @@ on:
     branches: [main]
     # Docs-only pushes change nothing on the site. `*.md` matches the repo root only,
     # so blog posts under src/ still deploy.
+    #
+    # `prototypes/**` is not ignored: the source guard in `npm test` compares the site's
+    # fonts, art and border runs with prototypes/ (DL-9), so a change there has to run the
+    # gate. It returns to this list when the source guard is retired at Phase 3 sign-off.
     paths-ignore:
       - 'docs/**'
-      - 'prototypes/**'
       - '*.md'
   workflow_dispatch:
 
+# What every job gets. The deploy job alone is given the two permissions that publish.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deploy at a time; a newer push waits for the running deploy to finish.
 concurrency:
@@ -35,18 +37,50 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Install, check, test, build, measure and upload
+      - name: Install, run the gate and upload
         uses: withastro/action@v6
         with:
           # The action defaults to Node 24. This project pins Node 22 (.nvmrc, engines).
           node-version: 22
-          # `npm run size` fails the deploy if the home page ships more than 10 KB of
-          # gzipped JavaScript (T7).
-          build-cmd: npm run check && npm test && npm run build && npm run size
+          # The gate (DL-8) is `astro check`, the unit tests with the source guard, the
+          # build, `npm run size` and `npm run guard`. `npm run size` fails the deploy if
+          # the home page ships more than 10 KB of gzipped JavaScript (T7); `npm run guard`
+          # fails it if the build lost a font, changed the art or fetches from another host.
+          build-cmd: npm run gate
+
+  # Owner decision Q14: no deploy with a box off the grid. The audit runs in Chromium at
+  # four widths and writes no screenshots. It makes its own build, because the build job's
+  # output is already packed as the Pages artifact.
+  grid:
+    runs-on: ubuntu-latest
+    env:
+      # As in the build job: sharp must install here too, or the build has no images.
+      SHARP_IGNORE_GLOBAL_LIBVIPS: 1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Grid audit at 320, 360, 768 and 1440 px
+        run: npm run shots -- --no-screenshots --width 320,360,768,1440
 
   deploy:
-    needs: build
+    needs: [build, grid]
     runs-on: ubuntu-latest
+    # Naming permissions here replaces the workflow's list for this job, which is right:
+    # it checks nothing out, so it does not need `contents`.
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

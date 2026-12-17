@@ -1,0 +1,156 @@
+name: Cross-platform grid and seams
+
+# Owner decision Q10 (DL-19): measure what a Linux machine cannot. macOS draws text with
+# Apple's rasteriser and falls back to Menlo; Windows scales its display by 125 % and 150 %
+# and falls back to Consolas.
+#
+# Run it by hand: Actions tab > "Cross-platform grid and seams" > Run workflow. Nothing else
+# starts it and no other workflow refers to it, so it never blocks a deploy. A red job here
+# is a finding to read, not a broken deploy.
+#
+# Run it before prototypes/ is archived: the seam jobs use UI Lead's tools in
+# prototypes/tools/ as they are.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # One shell on both systems. In PowerShell, `npm run shots -- --flag` loses the `--`
+    # and npm keeps the flags for itself.
+    shell: bash
+
+jobs:
+  # The grid audit of the built site (spec 1.7), with screenshots, then the same audit with
+  # the web font blocked, which measures the fallback font of that system.
+  grid:
+    name: grid (${{ matrix.os }}, ${{ matrix.browser }}, ${{ matrix.dpr }}x)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, browser: webkit, dpr: 1, fallback: Menlo }
+          # Not asked for by DL-19: every Mac laptop screen is 2x, so this is the run that
+          # looks like the owner's Safari. Delete the line if it is not wanted.
+          - { os: macos-latest, browser: webkit, dpr: 2, fallback: Menlo }
+          - { os: windows-latest, browser: chromium, dpr: 1, fallback: Consolas }
+          - { os: windows-latest, browser: chromium, dpr: 1.25, fallback: Consolas }
+          - { os: windows-latest, browser: chromium, dpr: 1.5, fallback: Consolas }
+    env:
+      # As in the deploy workflow: sharp must use its own prebuilt libvips.
+      SHARP_IGNORE_GLOBAL_LIBVIPS: 1
+    steps:
+      # Git for Windows would turn LF into CRLF in every text file it checks out. The site
+      # is measured from the same bytes on every system.
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Install the browser
+        id: browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Grid audit with screenshots
+        run: >-
+          npm run shots -- --browser ${{ matrix.browser }} --dpr ${{ matrix.dpr }}
+          --out reports/cross-platform/grid
+      # Runs even when the audit above found boxes off the grid: the two results are
+      # separate findings.
+      - name: Grid audit on the fallback font (${{ matrix.fallback }})
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: >-
+          npm run shots -- --browser ${{ matrix.browser }} --dpr ${{ matrix.dpr }} --block-fonts
+          --out reports/cross-platform/fallback
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: grid-${{ matrix.os }}-${{ matrix.browser }}-${{ matrix.dpr }}x
+          path: reports/cross-platform/
+
+  # The seam analysis (spec 2.3 and 6.1): UI Lead's tools screenshot prototypes/font-test.html
+  # and measure box-drawing joins and block-art seams in the pixels. It needs no build.
+  #
+  # What it measures: Chromium and Firefox as that system draws text, at the device pixel
+  # ratios listed in font-test.mjs (RATIOS), which include the Windows ratios of DL-19: 1,
+  # 1.25 and 1.5.
+  #
+  # What it does not measure: WebKit. font-test.mjs drives Chromium and Firefox only, and
+  # font-test-webkit.py drives WebKitGTK on Linux (broadway display, MiniBrowser by its Arch
+  # path). Until font-test.mjs takes an engine, seams in Safari's engine are covered by the
+  # owner's Safari checklist (Q9) and by the 2x WebKit screenshots of the grid job above.
+  seams:
+    name: seams (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    env:
+      SHARP_IGNORE_GLOBAL_LIBVIPS: 1
+      # The tools read JSON that holds box-drawing and block characters. On Windows, Python
+      # before 3.15 takes cp1252 for any file or pipe that does not name its encoding. UTF-8
+      # mode removes that difference without touching the tools.
+      PYTHONUTF8: 1
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      # font-test.mjs always runs both engines, so both are installed.
+      - name: Install Chromium and Firefox
+        run: npx playwright install --with-deps chromium firefox
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install Pillow and the other packages of the tools
+        run: python -m pip install -r prototypes/tools/requirements.txt
+      - name: Say that WebKit is not measured
+        if: runner.os == 'macOS'
+        run: >-
+          echo "::warning title=Seams in WebKit are not measured::prototypes/tools/font-test.mjs
+          drives Chromium and Firefox only, and font-test-webkit.py needs WebKitGTK on Linux.
+          This job measures Chromium and Firefox as macOS draws them."
+      - name: Screenshot the font test page
+        id: capture
+        run: |
+          mkdir -p reports/cross-platform/seams
+          node prototypes/tools/font-test.mjs prototypes reports/cross-platform/seams
+      # Exit 1 means a seam or a join is over the limits of spec 6.1 and 2.3 on this system.
+      # The numbers are kept in the artifact.
+      - name: Measure joins and seams
+        run: >-
+          python prototypes/tools/analyze-joins.py reports/cross-platform/seams
+          | tee reports/cross-platform/seams/font-test.results.txt
+      # Runs even when a limit above is broken: that is when the picture is wanted. It is a
+      # picture for people, not a measurement, so it may fail without failing the job.
+      - name: Build the seam proof sheet
+        if: ${{ !cancelled() && steps.capture.outcome == 'success' }}
+        continue-on-error: true
+        run: python prototypes/tools/seam-sheet.py reports/cross-platform/seams
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: seams-${{ matrix.os }}
+          path: reports/cross-platform/
