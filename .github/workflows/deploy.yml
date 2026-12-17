@@ -35,12 +35,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Install, check, test, build and upload
+      - name: Install, check, test, build, measure and upload
         uses: withastro/action@v6
         with:
           # The action defaults to Node 24. This project pins Node 22 (.nvmrc, engines).
           node-version: 22
-          build-cmd: npm run check && npm test && npm run build
+          # `npm run size` fails the deploy if the home page ships more than 10 KB of
+          # gzipped JavaScript (T7).
+          build-cmd: npm run check && npm test && npm run build && npm run size
 
   deploy:
     needs: build
