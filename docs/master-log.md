@@ -534,5 +534,9 @@ and Master takes it to the owner.
   (pointer effect), DL-32 (stub line), DL-33 (tool changes), DL-34 (build C once the spec
   carries it). "Done when" gains 1920 and 2560 px. `CLAUDE.md` changes when the build does:
   the cell sentence and the widths `npm run shots` covers.
+- Pushed `main` at `1a2dec7` at 18:00. The push carries prototype files, so the deploy
+  workflow ran: run 50178553295 succeeded (build 36 s, grid 59 s, deploy 9 s). `npm run
+  check:live` by Master: `1a2dec7` is live, 8 of 8 routes answer 200, an unknown URL gets the
+  site's 404 page. The served site is the same as at `e2dfd1f`.
 - Not verified by anyone yet for C: Firefox and WebKit; the assemble, hop and pointer
   reaction of the double-size wordmark; seams at the 15 x 33 px cell.

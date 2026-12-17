@@ -24,7 +24,7 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-17 18:05), in this order
+### Open now (updated 2026-12-17 18:00), in this order
 Your side of "Phase 2 is done when" was met and deployed at `e2dfd1f`. Since then the owner
 has picked a wide-screen layout and UI Lead has settled four spec items. DL-30 to DL-33 need
 nothing more from anyone: do them now, in one or several log entries. DL-34 waits for the spec.

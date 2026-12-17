@@ -20,9 +20,9 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 18:05), in this order
+### Open now (updated 2026-12-17 18:00), in this order
 UL-23, UL-24, UL-25 and UL-27 are settled in the spec (your entry of 16:45) and routed to Dev
-Lead as DL-31 to DL-33. The site is still deployed at commit `e2dfd1f`.
+Lead as DL-31 to DL-33. The live site has not changed since commit `e2dfd1f`.
 
 - **UL-28. Wide screens: the owner picked C, Wide (Q25).** On a post, code, tables and images
   stand in the right column, as you prototyped (Q26). The owner judged from your prototype and

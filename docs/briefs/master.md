@@ -74,10 +74,11 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 18:10)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves the design of commit
-`e2dfd1f`: the styled grid with the animated wordmark, capped at 80 columns. Everything on
-`main` after it is docs and prototypes. Phase 2 is open.
+## Where things stand (2026-12-17 18:02)
+**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `1a2dec7`. The
+site itself has not changed since `e2dfd1f`: the styled grid with the animated wordmark,
+capped at 80 columns. Everything on `main` after `e2dfd1f` is docs and prototypes. Phase 2 is
+open.
 
 **Open, in the order it should resolve:**
 1. **Dev Lead: DL-30 to DL-33**, which need nothing from anyone: the WebKit findings of the
