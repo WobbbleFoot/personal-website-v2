@@ -19,13 +19,14 @@ is append-only.
   yet and no git remote is configured; Master creates it when the owner says to push.
 
 ## Open questions for the owner
-- **Q2.** Should the new repo be public or private? Asked 2026-12-16, not answered. GitHub
-  Pages from a private repo needs a paid GitHub plan. Blocks only the first push.
+None.
 
 ## Answers from the owner
 - **Q1, 2026-12-16.** Where does this deploy? Options: the existing `wobbblefoot.github.io` repo
   at the root URL; a new repo with a project URL; a new repo with a custom domain. Answer: a new
   repo with a project URL, named `personal-website-v2`.
+- **Q2, 2026-12-16.** Should the new repo be public or private? Answer: public. Master creates
+  it with `gh repo create personal-website-v2 --public` when the owner says to push.
 - **2026-12-16.** Claude must never appear as a co-author or contributor on GitHub. Every commit
   carries the owner as its only author (`CLAUDE.md`, Git).
 
