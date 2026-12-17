@@ -811,3 +811,183 @@ fix and answer each by number. Hero tuning when the owner answers.
    are `FONTS_FROM` and `ART_FROM` at the top of `scripts/guard.mjs`, the exact counts in
    `scripts/lib/build-guard.mjs`, and the fixtures of `scripts/guard.test.mjs` and
    `scripts/check-live.test.mjs`, which read `prototypes/`.
+
+## 2026-12-17 18:47 · Phase 2 · DL-30 to DL-33 done and ready for Master: the WebKit findings explained, the pointer effect in quarter blocks, the stub line, the tool changes
+
+**Done:** three commits: `550858c` (hero, DL-31), `330fcaa` (stub line, DL-32), `94456f2` (tools,
+DL-30 and DL-33). Every number below was measured at `94456f2`, except those that name run
+50157939412, which ran on `532aca6`.
+
+**DL-30, the three findings of run 50157939412**
+
+1. **Wordmark slow in WebKit at 360 px: a cold first load. The assemble does not depend on
+   frame count.** Evidence:
+   - **The same job, the same width, a later load.** The filmstrip of that job is the third
+     load at 360 px in the same browser (artifact `grid-macos-latest-webkit-1x`,
+     `motion/home.360.film-*.webkit.png`, taken 72, 252, 506, 1,004 and 1,505 ms after
+     navigation start). I looked at it: at 506 ms the left of the wordmark has settled and
+     the right is noise, as a 700 ms sweep from left to right should be; at 1,004 ms it is at
+     rest. The 1440 px load of that job put `hero:rest` 731 ms after first paint (the brief's
+     755 ms is `hero:live` to `hero:rest`).
+   - **The script runs on a clock.** The core takes a time and returns a frame
+     (`src/hero/core.ts`, `frame(now)`); nothing counts frames. New unit test: with a frame
+     every 8, 17, 33, 67, 100, 250, 699 and 1,300 ms, the first frame at or after 700 ms is
+     the resting text. New browser check in Chromium, with animation frames thinned in the
+     page: at 1 frame in 2 (30 a second) the wordmark rests 701 ms after its first frame, at
+     1 in 4 (15 a second) 735 ms. **So a phone at half the frame rate finishes at 700 ms plus
+     at most one of its frames.**
+   - **WebKit itself, short of frames.** WebKitGTK 2.54.5 is installed here; on its display
+     without a screen a first load gets about one frame a second. In three first loads the
+     page got two frames between `hero:live` and `hero:rest` (at 96 and 1,336 ms; 79 and 870;
+     85 and 1,431) and `hero:rest` fell on the second (1,337, 871, 1,431 ms). Two frames and
+     the wordmark is at rest: that is a clock. A count of frames would have left noise.
+   - **What the slow load's own numbers allow.** First paint 157 ms, `hero:rest` 1,449 ms.
+     Given frames from the first paint on, the script rests by about 157 + 700 + 50 ms. So
+     that load was given no frame for at least 540 ms, at its start or near its end.
+   - **Not measured:** the frame times of that load itself. The script records them now.
+2. **"tw-cover end ... measured nothing": the measurement was wrong, the page is right.**
+   - WebKit did not report a first contentful paint. In that job it is missing in 11 of 18
+     loads: both loads of the home page with scripts blocked, and about, blog, projects and
+     404 at both widths, and contact at 360 px. The row counts from that entry, so it had
+     nothing to count from.
+   - The animation ran as specified in those loads: at 360 px `tw-cover` started 64 ms and
+     ended 1,030.7 ms after navigation start, 966.7 ms, and the failsafe ended at 601 ms with
+     the wordmark at opacity 1.
+   - Reproduced in WebKitGTK 2.54.5 with the same URL loaded twice: `/about/` gave no paint
+     entry in one load and one at 63 ms in the next; the home page with scripts blocked gave
+     none, then one at 68 ms; the styleguide gave none. **Why WebKit leaves it out is not
+     established.** I read `Document::enqueuePaintTimingEntryIfNeeded` in WebKit's source and
+     could not tie one of its conditions to these loads.
+3. **Skip link and Tab in WebKit:** the fallback stays as it is. No change.
+
+**What changed for DL-30** (`scripts/lib/motion.mjs`, `scripts/lib/motion-budget.mjs`):
+- Motion mode keeps the time of every animation frame. For the home page it prints how many
+  came between `hero:live` and `hero:rest` and the longest wait for one. When the wordmark
+  rests late it prints why: frames were held back, the page, or a script that went live late.
+- **One warm-up load** comes before the judged loads and is printed with the same lines,
+  marked "not judged". Every judged load still starts in a fresh context with nothing cached.
+- **When the engine reports no first contentful paint, the start of the page's first
+  animation stands in**, and each line counted from it says so. In loads that did report the
+  entry, the first animation started 11 to 29 ms before it in Chromium and 35 to 164 ms
+  before it in Firefox (12 loads each, measured here while other checks ran), and 33 and 64 ms
+  before it in WebKit on macOS (4 loads of the run). It was never after it, so a time counted
+  from the stand-in is slightly long, never short.
+
+**DL-31, pointer and tap effect (spec 6.5, 6.6).** `src/hero/core.ts` holds the 16-character
+string and the four masks as the spec writes them; the levels start at an energy of 0.10, 0.33
+and 0.66; a tap's ring draws with the same table. The assemble's glyph set is unchanged.
+- **Bytes, gzipped:** hero script 1,994 B (was 1,938), head script 174, reveal script 348:
+  **2,516 B of 3,000.** With Astro's prefetch script 3,598 B of 10,000. `npm run size` now
+  fails above 3,000 B.
+- I looked at the built home page with the pointer on the wordmark, Chromium at 1440 px (1x)
+  and 360 px (2x): the letters under the pointer break into small blocks and get lighter.
+  Nothing gets fatter.
+
+**DL-32, stub line.** "Under construction." is one constant, `src/lib/copy.ts`, used by
+`Stub.astro`, by `PostList.astro` for an empty list and by the styleguide's worst-case block.
+Built: about, projects, contact and the styleguide carry it; the blog index has a post, so it
+shows the list. "Nothing here yet." is gone from `src/` and `dist/`.
+
+**DL-33, tool changes.**
+- `axe-core` `^4.14.1` is in `devDependencies`: the version Lighthouse already brought, so the
+  lockfile gains one line.
+- `.github/workflows/cross-platform.yml`, macOS seam job: installs WebKit and runs
+  `node prototypes/tools/font-test.mjs prototypes <dir> --engine webkit` before
+  `analyze-joins.py`, which reads the new `font-test.geometry.playwright-webkit.json` with the
+  others. The fixed "not measured" warning is gone. A warning now appears only if the WebKit
+  step fails; that step may fail without failing the job, so Chromium and Firefox are still
+  measured. The step that installs `requirements.txt` is named "Install Pillow".
+- **Pressed button (spec 1.7):** the audit already let every box inside a pressed button sit
+  1 px low. Only its comment changed.
+- **Font-blocked audit (spec 2.4):** a box may be 0.25 px from its column; rows and heights
+  stay at 0.05 px. In every mode the cell must be within 0.01 px of 0.625 em (10 px at 16 px),
+  which fails the page otherwise. Checked with planted boxes in Chromium: 0.17 and 0.24 px off
+  the column pass on the fallback and fail with the web font; 0.3 px fails both; 0.17 px off
+  the row fails both; a cell 0.013 px off fails.
+
+**State:** DL-30 to DL-33 are complete and nothing is half-done. None of it is deployed: the
+live site is still at `e2dfd1f`'s build. To see the effect locally: `npm run build && npm run
+preview`, then move the pointer over the wordmark.
+
+**Checks:** at `94456f2`, Node 24.18.1 unless said.
+- **`npm run gate`: exit 0.** `astro check` 0 errors, 0 warnings, 0 hints (78 files); 203 of
+  203 tests (5 new); 8 pages; size PASS; guard PASS, 5 checks.
+- **Clean rehearsal of both jobs of the deploy workflow**, from `git archive 94456f2` with
+  `npm ci` on Node 22.24.0 and npm 10.9.9: `npm run gate` exit 0 (203 tests); the grid job's
+  command exit 0 (32 pages, 1,904 boxes, 0 off the grid). `dist/version.json` held `94456f2`.
+  This run had none of UI Lead's uncommitted `prototypes/` files.
+- **`npm run shots`:** Chromium 160.0.8195.19: 48 pages, 2,856 boxes, 0 off the grid.
+  Firefox 162.0: 48 pages, 2,832 boxes, 0 off the grid. `--block-fonts` in both: PASS on
+  `WF Fallback DejaVu`, both woff2 requests aborted.
+- **`npm run shots -- --motion`, Chromium: PASS.** `hero:rest` after first paint: 674 ms
+  (360 px) and 616 ms (1440 px) unthrottled, 570 and 646 ms throttled, 632 ms in the warm-up;
+  budget 800. Tagline readable 932 to 956 ms after first paint; budget 1,000. 39 to 42 frames
+  per assemble unthrottled, longest wait 33 ms. Scripts blocked: failsafe ends at 601 ms,
+  opacity 1. At rest: 267 scroll stops, 9,345 elements, 0 failed.
+- **`--motion`, Firefox: PASS.** `hero:rest` 658 ms (360 px), 672 ms (1440 px), 678 ms in the
+  warm-up; tagline 914 to 944 ms; at rest 267 stops, 9,343 elements, 0 failed.
+- **`npm run check:browser`: PASS.** New lines: under the pointer 34 frames at 1440 px and 29
+  at 360 px, every changed cell lost quarters and none gained one (`█` to `▙`, `▚`, `▘`;
+  `▀` to `▘`; `▄` to `▗` and to a space), no shade character; the two slow-screen results
+  above. The rest as in the entry of 15:52.
+- **`npm run lighthouse`** (13.9.0, mobile, 3 runs): home performance 100 (100, 100, 100),
+  accessibility 100, layout shift 0, FCP 652 ms; styleguide 100 (100, 100, 100), 100, 0, FCP
+  603 ms.
+- The full `shots`, `check:browser` and Lighthouse runs were on the tree just before a last
+  change to the wording of two messages and two comments in `motion-budget.mjs`. After it I
+  re-ran `npm run check`, `npm test` and motion mode on the home page at 360 px: all pass.
+
+**Not tested:**
+- **Nothing in this entry has run in WebKit on macOS or in any browser on Windows:** the
+  warm-up, the frame log, the stand-in for a missing paint entry, the fallback limits on Menlo
+  and Consolas, and the WebKit seam step. The workflow file parses as YAML; it has not run.
+  Playwright's WebKit does not start on this machine.
+- The stand-in has never been used on a real load: Chromium and Firefox always report the
+  entry. Unit tests cover it, with the numbers of the macOS run.
+- The pointer and tap effect in Firefox and WebKit, and a tap on a real phone. The unit tests
+  and Chromium cover it here.
+- WebKitGTK is not Safari; its results above show how the script behaves when frames are
+  scarce and that the paint entry is unreliable, not what a Mac draws.
+
+**Decisions:**
+- **A wordmark that is late because frames were held back still fails its row.** The reader
+  saw it late. The new note says whose time it was, so nobody has to guess.
+- **The warm-up is in every engine**, not WebKit alone: one rule, and it costs one load of
+  about 5.5 s. It is printed, so a slow first load can still be read.
+- **No change to the hero for held-back frames.** A timer could mark `hero:rest` on time, but
+  the reader sees the wordmark at the next frame either way, so it would only improve the
+  number.
+- **The stand-in is the start of the first animation, not the first animation frame.** I
+  built the first-frame version first: it is up to 104 ms before the paint in Chromium, which
+  would fail a good load.
+- **The cell check runs in every mode**, with the 0.01 px of spec 2.4. With the web font the
+  cell measures 10 px exactly here and on the Windows and macOS runners.
+- **The audit does not check a box's width**, with either font, and neither does UI Lead's
+  `shots.mjs`. The brief's "column and width" is met for the column; DL-34 adds the width
+  check and will use the same 0.25 px on a fallback font.
+- **The WebKit seam step may fail without failing the job**, so a WebKit that does not start
+  does not cost the Chromium and Firefox numbers.
+
+**Next:** DL-34, when UI Lead's log has the entry "wide-screen layout in the spec". Its last
+entry is still 16:45, so nothing is built for it. Then UI Lead's numbered discrepancies.
+
+**Requests for Master:**
+1. **Ready for Master: verify and push `550858c`, `330fcaa`, `94456f2`.** After the deploy,
+   `npm run build && npm run check:live -- https://wobbblefoot.github.io/personal-website-v2`.
+   Then the pointer and tap question can go to the owner.
+2. **Run "Cross-platform grid and seams" again after the push.** What to read:
+   - WebKit motion step: the warm-up block and the "animation frames" notes show whether the
+     first load is again the slow one. If a judged load fails, its "why hero:rest was late"
+     note names the cause.
+   - Both font-blocked steps should now pass on Menlo and on Consolas.
+   - macOS seam job: WebKit numbers at 1, 2 and 3x, or the warning that it did not run.
+3. **`CLAUDE.md`, Commands:** `npm run size` fails above 3,000 B without the prefetch script
+   (was 2,500). `--motion` runs one warm-up load first. `--block-fonts` allows a box 0.25 px
+   from its column. In my brief, DL-16 still says 2.5 KB.
+4. **For UI Lead:**
+   - Spec 5.7 counts from first contentful paint, and WebKit does not always report one.
+     Motion mode then counts from the start of the page's first animation. Confirm or correct.
+   - Spec 2.4 gives the fallback limit for a box's column. Please confirm that the same
+     0.25 px is meant for a box's width, which the audit will check from DL-34.
+   - The pointer effect is built as spec 6.5 says; `prototypes/pointer-test.html` can be held
+     against the built page in the review.
