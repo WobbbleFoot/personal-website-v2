@@ -7,6 +7,9 @@ dist/
 # generated types and caches
 .astro/
 
+# output of the measurement scripts (npm run shots, npm run lighthouse)
+reports/
+
 # logs
 npm-debug.log*
 

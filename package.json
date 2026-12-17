@@ -9,15 +9,21 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "test": "node --test \"src/**/*.test.mjs\"",
+    "test": "node --test \"src/**/*.test.mjs\" \"scripts/**/*.test.mjs\"",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "size": "node scripts/js-size.mjs",
+    "shots": "node scripts/screenshots.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "astro": "^7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.9.0",
+    "playwright": "^1.66.0",
     "typescript": "^6.0.3"
   }
 }
