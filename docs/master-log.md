@@ -217,9 +217,9 @@ and Master takes it to the owner.
   `prototypes/` is archived evidence.
 - **P14. Separate builds.** Dev Lead builds into `dist/`. UI Lead and Master build into their
   own directory, and every logged number cites the commit it was measured at.
-- **P15. Accepted, untested risks.** Consolas and Windows display scaling until the
-  cross-platform workflow has run; an Android phone the owner does not own; anything in Safari
-  beyond the owner's four-point checklist.
+- **P15. Accepted, untested risks.** An Android phone the owner does not own; anything in
+  Safari beyond the owner's checklist; seams in WebKit as numbers (looked at, not measured).
+  Windows scaling and the Consolas and Menlo fallbacks are measured since run 50157939412.
 
 ## Log
 
@@ -460,3 +460,21 @@ and Master takes it to the owner.
   2x) has failed. To be read when the run finishes.
 - The owner cleared UI Lead's session at about 16:45 to free its context. Nothing of UI Lead's
   was uncommitted. It resumes from its brief and its log entry of 15:10, starting with UL-26.
+
+### 2026-12-17 · Cross-platform run 50157939412 (on `532aca6`)
+- Started by Master under Q17. Seven jobs; overall result failure, which here is a list of
+  findings, not a broken deploy.
+- **Passes.** Grid audit with the web font: WebKit on macOS at 1x and 2x, Chromium on Windows
+  at device pixel ratios 1, 1.25 and 1.5. Seam jobs on macOS and on Windows (Chromium and
+  Firefox as those systems draw them); on Windows the worst treated value is 0 where the
+  untreated one is 223. Master looked at the macOS WebKit 2x screenshot of the home page: the
+  wordmark is solid and the nav border meets at its corners.
+- **Findings.**
+  1. Fallback font, web font blocked: Consolas gives a 9.996 px cell and nav items up to
+     0.17 px off; Menlo's bold face puts nav items 0.06 to 0.13 px off. Routed as UL-27.
+  2. WebKit motion mode at 360 px: wordmark at rest 1,292 ms after first paint against a
+     budget of 800 (755 ms at 1440 px in the same job). Routed to Dev Lead (item 0a).
+  3. WebKit, scripts blocked: the typewriter's end time could not be read. Routed to Dev Lead.
+  4. WebKit seams are not measured, only photographed: UI Lead's tool drives Chromium and
+     Firefox (already UL-25).
+  5. Safari's default Tab does not stop on links, so the skip link was focused by script.

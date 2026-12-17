@@ -27,6 +27,21 @@ for your log and for Master's map.
 ### Open now (updated 2026-12-17 16:45)
 Your side of "Phase 2 is done when" is met and Master verified and deployed it at `e2dfd1f`.
 What remains, in the order it will arrive:
+0a. **Cross-platform run 50157939412 (Master ran it on `532aca6`).** The grid audit with the web
+   font passes everywhere it ran (WebKit on macOS at 1x and 2x; Chromium on Windows at 1,
+   1.25 and 1.5) and both seam jobs pass. Three things for you, to do now:
+   - **Wordmark slow in WebKit at 360 px.** Motion mode, WebKit on macOS, 1x: at 360 px the
+     intro "played (1348 ms)" and `hero:rest` came 1,292 ms after first paint (budget 800); at
+     1440 px in the same job it took 755 ms and passed. The 360 px load ran first in the
+     browser. Find out whether this is a cold first load on the runner or the assemble
+     depending on frame count instead of time, and say which with evidence. A phone that
+     halves the frame rate must still finish in 700 ms.
+   - **"tw-cover end ... measured nothing" with scripts blocked, WebKit only.** The same
+     check passes unthrottled. Decide whether the page or the measurement is wrong.
+   - **WebKit does not reach the skip link with Tab** (Safari's default skips links); the
+     script focused it instead and it was on the grid. Keep that fallback; no change needed
+     unless you see a better check.
+   The fallback-font failures on both systems are UI Lead's (UL-27).
 0. **Wide screens.** The owner looked at the live site on a 1920 px screen and wants the empty
    space left and right of the 80-character column used, coherently and without clutter. UI
    Lead is designing three directions (UL-26); the owner picks one; spec 1.2 and section 7

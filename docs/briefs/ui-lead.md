@@ -68,6 +68,17 @@ site is deployed at commit `e2dfd1f`.
   `requirements.txt` installs fonttools and brotli, which the seam job does not need. Confirm
   in spec 1.7 that a box inside a pressed button may sit 1 px low with it. Note in the spec
   that the build's CSS minifier needs `!important` on the table arrow's `animation-timeline`.
+- **UL-27. Fallback metrics, measured at last** (cross-platform run 50157939412, on
+  `532aca6`). With the web font blocked the grid audit fails on both systems by fractions of
+  a pixel, in the nav only:
+  - Windows, Chromium, Consolas: the cell measures 9.996 x 22 px, not 10. Nav items sit up to
+    0.17 px off (for example `li` at x=179.88 where 180 is expected).
+  - macOS, WebKit, Menlo: the cell measures 10 x 22 px, but nav items after the bold home link
+    sit 0.06 to 0.13 px off (x=179.92, 239.89, 410.13), which points at the bold fallback face.
+  Correct the `size-adjust` values in spec 2.4 and the reference CSS from these measurements
+  (Consolas regular and bold; Menlo Bold), or state a tolerance for the fallback font and why
+  it is acceptable. Dev Lead's workflow can be re-run to confirm. With the web font loaded
+  the audit passes on both systems, and WebKit on macOS at 2x draws the wordmark solid.
 - **Scroll reveals keep the 350-byte script** (owner decision Q20). Nothing to change.
 - **Then the review**, UL-17 to UL-21 below, once the owner has chosen a wide-screen direction
   and Dev Lead has built it. A review before that would be redone.
