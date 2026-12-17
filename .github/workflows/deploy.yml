@@ -1,6 +1,6 @@
 name: Deploy to GitHub Pages
 
-# Follows the Astro 6 GitHub Pages guide (https://v6.docs.astro.build/en/guides/deploy/github/).
+# Follows the Astro GitHub Pages guide (https://docs.astro.build/en/guides/deploy/github/).
 # In the repository settings, Pages > Source must be "GitHub Actions".
 
 on:
@@ -34,7 +34,7 @@ jobs:
       SHARP_IGNORE_GLOBAL_LIBVIPS: 1
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Install, check, test, build and upload
         uses: withastro/action@v6
         with:
