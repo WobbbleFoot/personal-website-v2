@@ -7,6 +7,7 @@ import Button from '../components/Button.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import RuleTitle from '../components/RuleTitle.astro';
 import Base from '../layouts/Base.astro';
+import { STUB_LINE } from '../lib/copy';
 
 // Forced states: a real link that goes nowhere new, drawn with an is-* class.
 const here = '#';
@@ -205,7 +206,7 @@ const diagram = `┌────────┐    ┌────────�
     <RuleTitle title="Worst case" id="sg-worst" />
     {/* The 320px column, shown at every width (spec 7.2). */}
     <div class="worst flow">
-      <p>Nothing here yet.</p>
+      <p>{STUB_LINE}</p>
       <ul class="posts">
         <li>
           <time datetime="2026-12-16">2026-12-16</time>

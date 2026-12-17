@@ -2,6 +2,7 @@
 // A stub page (spec 7.3): heading, one plain line in the owner's voice or the slot, and the
 // way home.
 import Button from '../components/Button.astro';
+import { STUB_LINE } from '../lib/copy';
 import { href } from '../lib/paths';
 import Base from './Base.astro';
 
@@ -15,6 +16,6 @@ const { title, description } = Astro.props;
 
 <Base title={title} description={description} noindex>
   <h1>{title}</h1>
-  <slot><p>Nothing here yet.</p></slot>
+  <slot><p>{STUB_LINE}</p></slot>
   <p><Button label="Back to home" href={href('/')} /></p>
 </Base>
