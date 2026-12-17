@@ -631,3 +631,49 @@ owner answers.
 5. **`CLAUDE.md`, later:** `npm run check:browser`, `npm run guard`, `npm run check:live`
    and `npm run gate` exist or are about to. I will give the final list with the tooling
    entry.
+
+## 2026-12-17 15:38 · Phase 2 · found after "hero ready": the pointer effect does not read as the spec intends, a spec conflict for UI Lead
+
+**Done:** nothing changed in the build. This entry is a finding, at `1fb88ae`.
+
+**State:** the hero does what spec 6.4 to 6.7 say, cell for cell (unit tests and browser check
+pass). But two rules of the spec work against each other on screen:
+- Spec 6.1 puts the seam guard on every `.art`: each glyph is painted again 1 px away in all
+  eight directions.
+- Spec 6.5 and 6.6 draw a cell with energy as `░`, `▒` or `▓`, so that "the wordmark thins out
+  under the pointer". Those three glyphs are patterns of dots about 1 px apart. Painted again
+  1 px away in every direction, each becomes a solid block.
+- **Result on the built site:** under the pointer and in the ripple, `█` cells do not change
+  at all, and half-block cells (`▀`, `▄`) turn into full solid cells. The wordmark gets
+  fatter where the spec means it to get thinner. The assemble (6.4) is less affected: its
+  noise reads as solid and half blocks, which still looks like noise.
+- The prototype could not show this: it has no hero script.
+
+**Checks:** pictures, in `reports/evidence/` of this working tree (git-ignored, so local only):
+- `hero-shades-with-and-without-seam-guard.png`: `█ ░ ▒ ▓` in a `pre.art` (first row: four
+  identical solid blocks) and in a plain `pre` (second row: three dot patterns), Chromium
+  160 at 1x enlarged 3 times, then the same at 2x.
+- `hero-pointer-ripple-hop.png`: the home page's wordmark with the pointer on it, 260 ms
+  after a tap, and in mid hop. The hop is as specified.
+- `hero-assemble-filmstrip.png`: the assemble at 60, 250, 450, 700 and 1,100 ms.
+To see it live: move the pointer over the wordmark on the home page.
+
+**Decisions:** I built the spec as written and changed nothing, because the remedy is a
+design choice.
+
+**Next:** unchanged from the entry above.
+
+**Requests for Master:**
+1. **For UI Lead, before or with the owner's hero checkpoint**, since "the pointer effect" is
+   one of the owner's four questions and today it shows the opposite of the intent. Two
+   remedies that I can build in minutes, either of which needs spec 6.5 or 6.1 amended:
+   a. **Glyphs that survive the guard.** Thin a cell with solid quarter and half blocks
+      instead of dot patterns, for example `▙` then `▚` then `▘` as energy rises. All
+      32 block elements are in the font. Costs a few bytes of the script budget (2,460 of
+      2,500 B used).
+   b. **Lift the guard while the wordmark moves.** The shell marks the `pre` while its loop
+      runs and one CSS rule drops `text-shadow` for that time. The dot patterns then show as
+      drawn. At fractional pixel ratios a hairline could show between rows during motion
+      only; at rest the guard is back.
+2. Until UI Lead answers, the owner should be told that the pointer and tap effect is known
+   to be wrong, so the checkpoint can still settle assemble speed, typing speed and the hop.
