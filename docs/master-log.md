@@ -5,8 +5,9 @@ is waiting on the owner. Status and Open questions are rewritten in place. The L
 is append-only.
 
 ## Status
-- **Phase:** 0 complete on 2026-12-16. Phase 1 opens when the owner starts the two leads.
-- **Master:** briefs written; waiting for the leads' Phase 1 log entries.
+- **Phase:** 1 open since 2026-12-16, when the owner started both leads.
+- **Master:** watching both logs for entries and requests; prepares the font and accent
+  checkpoint when UI Lead's log says it is ready.
 - **UI Lead:** Phase 1, spec and prototype. Brief: `docs/briefs/ui-lead.md`.
 - **Dev Lead:** Phase 1, scaffold. Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** CLOSED. Opens when the owner has chosen the font and accent
@@ -134,5 +135,6 @@ and Master takes it to the owner.
 - Owner reviewed the Phase 0 plan and raised no objection to P2, P3 and P4.
 - `/build-check` ran nothing: the repo declares no checks. Once the scaffold exists, Master adds
   a `gstack:verify:` line to `CLAUDE.md`.
+- Gave the owner a start prompt for each lead. The owner started both; Phase 1 is open.
 - Asked Q1 and Q2. Q1 answered (see Answers); Q2 left open. The owner also restated that Claude
   is never credited on GitHub; checked that the first commit has no such trailer.
