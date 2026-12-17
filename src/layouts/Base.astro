@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { navItems } from '../lib/nav';
+import { href } from '../lib/paths';
+
+interface Props {
+  /** Page title. The site name is appended, except on the home page. */
+  title: string;
+  description: string;
+}
+
+const SITE_NAME = 'WobbbleFoot';
+
+const { title, description } = Astro.props;
+const pageTitle = title === SITE_NAME ? SITE_NAME : `${title} · ${SITE_NAME}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const here = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    {
+      /* Theme, first frame (D3). The script below runs before anything paints: a stored
+         choice goes on <html data-theme>, which the CSS reads. No stored choice, or no
+         JavaScript, leaves the system setting in charge. */
+    }
+    <script is:inline>
+      (function () {
+        try {
+          var theme = localStorage.getItem('theme');
+          if (theme === 'light' || theme === 'dark') {
+            document.documentElement.dataset.theme = theme;
+            document.querySelector('meta[name="color-scheme"]').content = theme;
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="generator" content={Astro.generator} />
+    {/* No favicon until Phase 2; this stops the browser asking the host root for one. */}
+    <link rel="icon" href="data:," />
+    <noscript>
+      <style>
+        .theme-toggle {
+          display: none;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          {
+            navItems.map((item) => {
+              const url = href(item.path);
+              return (
+                <li>
+                  <a href={url} aria-current={url === here ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+      <ThemeToggle />
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <p>{SITE_NAME}</p>
+    </footer>
+  </body>
+</html>

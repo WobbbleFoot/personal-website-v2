@@ -1,0 +1,86 @@
+/*
+ * Phase 1: structure only. System monospace, one background and one foreground
+ * colour per theme. Tokens, components and motion arrive in Phase 2 from
+ * docs/design/spec.md; the two colours below are placeholders until then.
+ */
+
+/* Theme. The system setting decides unless the visitor has chosen: the inline
+   script in the layout head copies a stored choice to <html data-theme>. */
+:root {
+  color-scheme: light dark;
+  --color-bg: #f5f4ef;
+  --color-fg: #141414;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #141414;
+    --color-fg: #f5f4ef;
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f5f4ef;
+  --color-fg: #141414;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #141414;
+  --color-fg: #f5f4ef;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono',
+    monospace;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+code,
+kbd,
+pre,
+samp {
+  font: inherit;
+}
+
+/* Media never overflows the page, and keeps its aspect ratio. */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+pre {
+  overflow-x: auto;
+}
+
+/* Skip link: off screen until it takes focus. */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.5em 1ch;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  transform: translateY(-100%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Nav: a wrapping row of links. */
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -1,0 +1,74 @@
+---
+// Manual theme toggle (D3). The stored choice is applied before first paint by the
+// inline script in the layout head; this component changes it, saves it, and keeps
+// pages that are already open in step with it.
+// Without JavaScript the button is hidden (see the <noscript> rule in the layout)
+// and the system setting applies.
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle>Dark theme</button>
+
+<script>
+  type Theme = 'light' | 'dark';
+
+  const STORAGE_KEY = 'theme';
+  const root = document.documentElement;
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const colorSchemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+
+  function storedTheme(): Theme | null {
+    try {
+      const value = localStorage.getItem(STORAGE_KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function currentTheme(): Theme {
+    const chosen = root.dataset.theme;
+    if (chosen === 'light' || chosen === 'dark') return chosen;
+    return systemDark.matches ? 'dark' : 'light';
+  }
+
+  function reflect(): void {
+    const pressed = String(currentTheme() === 'dark');
+    for (const button of buttons) button.setAttribute('aria-pressed', pressed);
+  }
+
+  /** Show `theme`, or go back to the system setting when it is null. */
+  function show(theme: Theme | null): void {
+    if (theme) root.dataset.theme = theme;
+    else delete root.dataset.theme;
+    if (colorSchemeMeta) colorSchemeMeta.content = theme ?? 'light dark';
+    reflect();
+  }
+
+  function choose(theme: Theme): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // Storage is blocked: the choice lasts for this page only.
+    }
+    show(theme);
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => choose(currentTheme() === 'dark' ? 'light' : 'dark'));
+  }
+
+  // Until the visitor chooses, the button follows the system setting.
+  systemDark.addEventListener('change', reflect);
+
+  // A page brought back by Back or Forward skips the head script, and a page open in
+  // another tab never reruns it. Both re-read the stored choice here.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) show(storedTheme());
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY || event.key === null) show(storedTheme());
+  });
+
+  reflect();
+</script>
