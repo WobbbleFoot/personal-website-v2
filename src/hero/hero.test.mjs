@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ASSEMBLE_MS, create, GLYPHS, HOP_CAP, HOP_MS } from './core.ts';
+import { ASSEMBLE_MS, create, GLYPHS, HOP_CAP, HOP_MS, POINTER_RADIUS_PX, QUARTERS } from './core.ts';
 import { artText, hopPatch, LETTERS } from './patch.ts';
 
 const art = (name) => readFileSync(new URL(`../art/${name}.txt`, import.meta.url), 'utf8');
@@ -100,11 +100,16 @@ for (const { form, rest, hopArt, patch, letters } of FORMS) {
     assert.equal(hero.busy, true);
     const hit = hero.frame(START + 33);
     assert.deepEqual(shape(hit), shape(rest));
-    const changed = [...hit].filter((char, i) => char !== rest[i]);
+    const changed = [...hit].flatMap((char, i) => (char === rest[i] ? [] : [[rest[i], char]]));
     assert.ok(changed.length > 0, 'cells near the pointer change');
-    assert.ok(changed.every((char) => '░▒▓'.includes(char)), 'to a lighter block');
+    for (const [was, now] of changed) {
+      assert.ok(QUARTERS.includes(now), `"${was}" became "${now}", which is not a block of quarters`);
+      const lost = QUARTERS.indexOf(was) & ~QUARTERS.indexOf(now);
+      const gained = QUARTERS.indexOf(now) & ~QUARTERS.indexOf(was);
+      assert.ok(lost > 0 && gained === 0, `"${was}" became "${now}": quarters are taken away, never added`);
+    }
     [...rest].forEach((char, i) => char === ' ' && assert.equal(hit[i], ' ', 'empty cells do not change'));
-    assert.equal(hit.split('\n')[1][letters.x], '░', 'the cell under the pointer is the lightest');
+    assert.equal(hit.split('\n')[1][letters.x], '▘', 'under the pointer only the upper left quarter stays');
     let text = hit;
     let t = 33;
     while (hero.busy && t < 5000) text = hero.frame(START + (t += 33));
@@ -183,6 +188,67 @@ for (const { form, rest, hopArt, patch, letters } of FORMS) {
     assert.equal(hero.busy, false);
   });
 }
+
+test('energy takes quarters away as the table of spec 6.5 says, for the pointer and for the ring', () => {
+  // One row of the three resting characters and a space, each 20 cells from the next, so one
+  // pointer position gives every cell of a kind the same energy.
+  const SPEC = [
+    // energy, what █ ▀ ▄ and a space become
+    [0, '█▀▄ '],
+    [0.099, '█▀▄ '],
+    [0.101, '▙▘▄ '],
+    [0.329, '▙▘▄ '],
+    [0.331, '▚▘▗ '],
+    [0.659, '▚▘▗ '],
+    [0.661, '▘▘  '],
+    [1, '▘▘  '],
+  ];
+  assert.equal(QUARTERS.length, 16);
+  [...QUARTERS].forEach((char, bits) => {
+    // The string is in the order of the bits: the name of each block says which quarters it has.
+    const quarters = { '▘': 8, '▝': 4, '▖': 2, '▗': 1, '▀': 12, '▄': 3, '▌': 10, '▐': 5, '▚': 9, '▞': 6, '▛': 14, '▜': 13, '▙': 11, '▟': 7, '█': 15, ' ': 0 };
+    assert.equal(quarters[char], bits, `"${char}" is at ${bits}`);
+  });
+  for (const { rest } of FORMS) {
+    for (const char of rest) assert.ok(char === '\n' || QUARTERS.includes(char), `the art's "${char}" is in the table`);
+  }
+  const patch = { x: 0, pitch: 0, rows: [] };
+  for (const [energy, expected] of SPEC) {
+    [...'█▀▄ '].forEach((char, k) => {
+      const hero = create(char, patch, 'session', 1);
+      hero.frame(START);
+      // The cell's centre is at 5, 11. A pointer this far to its right gives it `energy`.
+      hero.move(5 + (1 - energy) * POINTER_RADIUS_PX, 11);
+      assert.equal(hero.frame(START + 1), expected[k], `"${char}" at energy ${energy}`);
+    });
+  }
+  // The ring of a tap draws with the same table (spec 6.6): at its start the ring is a point.
+  const tapped = create('█', patch, 'session', 1);
+  tapped.tap(5, 11, START);
+  assert.equal(tapped.frame(START), '▘');
+});
+
+test('the assemble ends on the clock, however few frames the screen gives it', () => {
+  // A phone at half the frame rate, a quarter, and an engine that holds frames back for most
+  // of a second: the first frame at or after 700 ms is the resting text every time.
+  const { rest, patch } = FORMS[0];
+  for (const everyMs of [1000 / 120, 1000 / 60, 1000 / 30, 1000 / 15, 100, 250, 699, 1300]) {
+    const hero = create(rest, patch, 'intro', 11);
+    const lastCell = Math.max(...hero.resolve);
+    hero.frame(-1);
+    hero.frame(START);
+    let t = 0;
+    let frames = 1;
+    while (t + everyMs < ASSEMBLE_MS) {
+      hero.frame(START + (t += everyMs));
+      frames++;
+      assert.equal(hero.busy, t < lastCell, `assembling until ${Math.round(lastCell)} ms and no longer, a frame every ${Math.round(everyMs)} ms`);
+    }
+    const last = Math.max(t + everyMs, ASSEMBLE_MS);
+    assert.equal(hero.frame(START + last), rest, `at rest at ${Math.round(last)} ms after ${frames} frames`);
+    assert.equal(hero.busy, false);
+  }
+});
 
 test('the late-script branch: a script that ran after the failsafe starts at rest, hops and answers input', () => {
   const { rest, patch } = FORMS[0];

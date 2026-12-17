@@ -29,6 +29,14 @@ const REROLL_MS = 66;
 const EMPTY_NOISE = 0.12;
 /** Below this a cell is at rest; when every cell is, the loop stops. */
 const ENERGY_FLOOR = 0.02;
+/**
+ * Energy takes quarters of a cell away and never adds one (spec 6.5). A block's place in
+ * QUARTERS is its quarters as bits: upper left 8, upper right 4, lower left 2, lower right 1.
+ * KEEP is the quarters that stay at each level: all, all but the upper right, upper left and
+ * lower right, upper left only. The levels start at an energy of 0.10, 0.33 and 0.66.
+ */
+export const QUARTERS = ' ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█';
+const KEEP = [15, 11, 9, 8];
 /** The touch ripple: a ring that grows to RIPPLE_PX over RIPPLE_MS, RIPPLE_WIDTH_PX either side. */
 const RIPPLE_PX = 240;
 const RIPPLE_MS = 600;
@@ -182,13 +190,14 @@ export function create(rest: string, patch: Patch, path: string, seed: number): 
         energy[i] = e;
         if (e >= ENERGY_FLOOR) busy = true;
 
-        const filled = cells[i] != ' ';
         if (t < resolve[i]) {
           busy = true;
           const roll = noise(i + tick * 977, seed);
-          out[i] = filled ? GLYPHS[(roll * GLYPHS.length) | 0] : roll < EMPTY_NOISE ? '░' : ' ';
+          out[i] = cells[i] != ' ' ? GLYPHS[(roll * GLYPHS.length) | 0] : roll < EMPTY_NOISE ? '░' : ' ';
         } else {
-          out[i] = !filled || e < 0.1 ? cells[i] : e < 0.33 ? '▓' : e < 0.66 ? '▒' : '░';
+          // An empty cell has no quarters, so it stays empty at every level.
+          const level = +(e >= 0.1) + +(e >= 0.33) + +(e >= 0.66);
+          out[i] = QUARTERS[QUARTERS.indexOf(cells[i]) & KEEP[level]];
         }
       }
       point = null;

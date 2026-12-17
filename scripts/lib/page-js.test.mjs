@@ -99,7 +99,7 @@ test('a page with no JavaScript is empty, not an error', () => {
 // A piece of Astro 7.5.2's prefetch script as it is built, and stand-ins for the site's own.
 const PREFETCH = 'function l(e,t){if(e?.tagName!==`A`)return!1;let n=e.dataset.astroPrefetch;return n===`false`?!1:n===t}';
 const HERO = 'const art=document.querySelector("[data-hero]");performance.mark("hero:live");';
-const BUDGET = { total: 10_000, own: 2_500 };
+const BUDGET = { total: 10_000, own: 3_000 };
 /** Stands in for gzip: every character is one byte, so a test can set a size exactly. */
 const length = (code) => code.length;
 const found = (over) => ({ inline: [], files: [], thirdParty: [], missing: [], ...over });
@@ -137,14 +137,14 @@ test('with no prefetch script nothing is subtracted, and the report says so', ()
   assert.equal(report.own, report.total);
 });
 
-test('the scripts without the prefetch script may be 2,500 B and no more', () => {
+test('the scripts without the prefetch script may be 3,000 B and no more', () => {
   const files = (bytes) => [
     { url: '/base/_astro/page.js', code: PREFETCH },
     { url: '/base/_astro/hero.js', code: 'x'.repeat(bytes) },
   ];
-  assert.deepEqual(sizeReport(found({ files: files(2_500) }), length, BUDGET).problems, []);
-  assert.deepEqual(sizeReport(found({ files: files(2_501) }), length, BUDGET).problems, [
-    "the scripts without Astro's prefetch script are 2,501 B gzipped, 1 B over the budget of 2,500 B",
+  assert.deepEqual(sizeReport(found({ files: files(3_000) }), length, BUDGET).problems, []);
+  assert.deepEqual(sizeReport(found({ files: files(3_001) }), length, BUDGET).problems, [
+    "the scripts without Astro's prefetch script are 3,001 B gzipped, 1 B over the budget of 3,000 B",
   ]);
 });
 

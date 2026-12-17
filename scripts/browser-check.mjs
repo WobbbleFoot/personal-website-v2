@@ -19,7 +19,11 @@
 //
 // Hero (spec 6.3, DL-24), by counting the writes to the wordmark's `textContent`:
 //   - the intro plays once, ends at the resting text, and then nothing is written;
+//   - the assemble ends on the clock: with the screen at half and at a quarter of its frame
+//     rate it is at rest within 700 ms and one slow frame of its first frame (spec 6.4, DL-30);
 //   - under the pointer there is at most one write a frame, and the loop stops by itself;
+//   - every frame written under the pointer takes quarters of a cell away and adds none, and
+//     holds no shade character (spec 6.5, DL-31);
 //   - the loop stops and the resting text is back when the hero is off screen and when the tab
 //     is hidden;
 //   - at most three idle hops in a page view (the 6 s wait is shortened for the check);
@@ -189,22 +193,56 @@ const HOP_INTERVAL_IN_CHECK_MS = 150;
 const HOP_MS = 360;
 const HOP_CAP = 3;
 const FRAME_MS = 33;
+/** Spec 6.4. */
+const ASSEMBLE_MS = 700;
+/** Spec 6.5: a block's place in this string is its quarters as bits. */
+const QUARTERS = ' ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█';
+/** The first edition's pointer effect, which the seam guard drew as solid blocks. */
+const SHADES = '░▒▓';
 
 /**
  * Runs in the page before its own scripts. Counts every write to the wordmark, lets the check
  * hide the tab, and shortens the idle wait so three hops do not take 18 seconds.
  */
-function instrumentHero({ interval, shortInterval }) {
+function instrumentHero({ interval, shortInterval, frameEvery = 1 }) {
   window.__writes = [];
+  window.__texts = [];
   const text = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
   Object.defineProperty(Node.prototype, 'textContent', {
     configurable: true,
     get: text.get,
     set(value) {
-      if (this instanceof HTMLElement && this.matches('pre[data-hero]')) window.__writes.push(performance.now());
+      if (this instanceof HTMLElement && this.matches('pre[data-hero]')) {
+        window.__writes.push(performance.now());
+        window.__texts.push(value);
+      }
       text.set.call(this, value);
     },
   });
+  // A slower screen: an animation frame callback runs on every `frameEvery`-th frame only.
+  window.__slowFrames = [];
+  if (frameEvery > 1) {
+    const request = window.requestAnimationFrame.bind(window);
+    const cancel = window.cancelAnimationFrame.bind(window);
+    const waiting = new Map(); // the id the page holds -> the real request behind it now
+    let ids = 0;
+    window.requestAnimationFrame = (callback) => {
+      const id = ++ids;
+      let left = frameEvery;
+      const tick = (now) => {
+        if (--left > 0) return waiting.set(id, request(tick));
+        waiting.delete(id);
+        window.__slowFrames.push(now);
+        callback(now);
+      };
+      waiting.set(id, request(tick));
+      return id;
+    };
+    window.cancelAnimationFrame = (id) => {
+      cancel(waiting.get(id));
+      waiting.delete(id);
+    };
+  }
   let hidden = false;
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') });
@@ -238,9 +276,9 @@ async function untilQuiet(page, quiet = 400, limit = 6000) {
 /** A viewport short enough that scrolling to the end of the home page takes the whole hero off screen. */
 const HERO_VIEWPORT_HEIGHT = 500;
 
-async function heroPage(browser, origin, { width = 1440, motion = true, shortHops = false, url = `${BASE}/` } = {}) {
+async function heroPage(browser, origin, { width = 1440, motion = true, shortHops = false, frameEvery = 1, url = `${BASE}/` } = {}) {
   const { context, page } = await newPage(browser, { width, height: HERO_VIEWPORT_HEIGHT, motion });
-  await context.addInitScript(instrumentHero, { interval: HOP_INTERVAL_MS, shortInterval: shortHops ? HOP_INTERVAL_IN_CHECK_MS : HOP_INTERVAL_MS });
+  await context.addInitScript(instrumentHero, { interval: HOP_INTERVAL_MS, shortInterval: shortHops ? HOP_INTERVAL_IN_CHECK_MS : HOP_INTERVAL_MS, frameEvery });
   await visit(page, origin + url);
   return { context, page };
 }
@@ -292,6 +330,26 @@ async function checkHero(browser, origin) {
     if (state.text !== rest) fail(`${at} pointer: the trail did not heal back to the resting text`);
     console.log(`  ${at} pointer: ${moving.writes - before} writes while moving, shortest gap ${Math.round(Math.min(...gaps))} ms, then rest and no more writes`);
 
+    // What those frames held (spec 6.5): quarters taken away from the resting art, none added.
+    const drawn = await page.evaluate((from) => window.__texts.slice(from), before);
+    const thinned = new Map(); // "█ to ▚" -> how often
+    let wrong = null;
+    for (const frame of drawn) {
+      if (frame.length !== rest.length) wrong ??= `a frame of ${frame.length} characters, the resting text has ${rest.length}`;
+      [...frame].forEach((char, i) => {
+        if (char === rest[i] || wrong) return;
+        const had = QUARTERS.indexOf(rest[i]);
+        const has = QUARTERS.indexOf(char);
+        if (SHADES.includes(char)) wrong = `the shade "${char}", which the seam guard draws as a solid block`;
+        else if (has < 0 || had < 0) wrong = `"${rest[i]}" drawn as "${char}", which is not a block of quarters`;
+        else if ((has & ~had) !== 0) wrong = `"${rest[i]}" drawn as "${char}", which adds a quarter`;
+        else thinned.set(`${rest[i]} to ${char === ' ' ? 'a space' : char}`, (thinned.get(`${rest[i]} to ${char === ' ' ? 'a space' : char}`) ?? 0) + 1);
+      });
+    }
+    if (wrong) fail(`${at} pointer: a frame under the pointer held ${wrong} (spec 6.5: energy takes quarters away and never adds one)`);
+    else if (thinned.size === 0) fail(`${at} pointer: no cell changed under the pointer in ${drawn.length} frames`);
+    else console.log(`  ${at} pointer: ${drawn.length} frames, every changed cell lost quarters and none gained one: ${[...thinned.keys()].sort().join(', ')}`);
+
     // Off screen: stop at once, resting text back.
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.move(box.x + box.width / 3, box.y + box.height / 2);
@@ -340,6 +398,32 @@ async function checkHero(browser, origin) {
       fail(`${at} reduced motion: expected path "reduced", no writes and one hero:rest mark; got "${state.live}", ${state.writes} writes, ${state.rest} marks`);
     } else console.log(`  ${at} reduced motion: path reduced, no writes, also under the pointer`);
     await context.close();
+  }
+
+  // A slower screen (DL-30): the assemble is on a clock, so it ends when its 700 ms are over,
+  // on the first frame it is given, however few frames came before.
+  for (const frameEvery of [2, 4]) {
+    const slow = await heroPage(browser, origin, { width: 360, frameEvery });
+    // Polled on a timer: Playwright's default polls on animation frames, which would put its
+    // own callbacks among the slowed ones.
+    await slow.page.waitForFunction(() => performance.getEntriesByName('hero:rest').length > 0, null, { polling: 50, timeout: 6000 }).catch(() => {});
+    await slow.page.waitForTimeout(400);
+    const state = await slow.page.evaluate(heroState);
+    const timing = await slow.page.evaluate(() => ({
+      first: window.__slowFrames[0],
+      rest: performance.getEntriesByName('hero:rest')[0]?.startTime,
+      frames: window.__slowFrames.length,
+      gaps: window.__slowFrames.slice(1, 12).map((time, i) => time - window.__slowFrames[i]),
+    }));
+    const every = timing.gaps.reduce((sum, gap) => sum + gap, 0) / timing.gaps.length;
+    const took = timing.rest - timing.first;
+    const what = `1 frame in ${frameEvery} (one every ${Math.round(every)} ms)`;
+    // One slow frame past the 700 ms, and half of one more for a machine that is busy.
+    if (!(took <= ASSEMBLE_MS + 1.5 * every)) fail(`slow screen, ${what}: at rest ${Math.round(took)} ms after the first frame, expected within ${ASSEMBLE_MS} ms and a frame`);
+    else if (took < ASSEMBLE_MS - 200) fail(`slow screen, ${what}: at rest after ${Math.round(took)} ms, so the assemble did not play`);
+    else if (state.text === null || state.rest !== 1) fail(`slow screen, ${what}: ${state.rest} hero:rest marks`);
+    else console.log(`  slow screen, ${what}: at rest ${Math.round(took)} ms after the first frame, in ${state.writes} writes`);
+    await slow.context.close();
   }
 
   // Idle hops, with the wait shortened: three, then none (spec 6.7).

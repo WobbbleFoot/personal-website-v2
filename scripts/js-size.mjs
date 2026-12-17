@@ -1,7 +1,7 @@
 // Gzipped JavaScript shipped to the home page, against two budgets:
 //   - every script: under 10 KB (T7);
-//   - every script but Astro's prefetch script: at most 2.5 KB (spec 6.3, DL-16). In practice
-//     that is the hero script.
+//   - every script but Astro's prefetch script: at most 3,000 B (spec 6.3 as amended for
+//     UL-23; DL-16, DL-31). Those are the hero script, the head script and the reveal script.
 //
 //   npm run build && npm run size [-- --dist <dir>]
 //
@@ -20,8 +20,8 @@ import { BASE, DIST, readUrl, requireBuild, setDist } from './lib/site.mjs';
 
 /** T7: "under 10 KB". Taken as 10,000 bytes, the stricter of the two readings of KB. */
 const BUDGET_BYTES = 10_000;
-/** Spec 6.3: "at most 2.5 KB gzipped", read the same way. */
-const OWN_BUDGET_BYTES = 2_500;
+/** Spec 6.3: "at most 3,000 B gzipped" (2,500 until the quarter-block table of spec 6.5). */
+const OWN_BUDGET_BYTES = 3_000;
 
 const { values } = readFlags({ dist: { type: 'string' } }, { usage: 'usage: npm run size -- [--dist <dir>]' });
 setDist(values.dist);
