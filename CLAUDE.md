@@ -1,0 +1,50 @@
+# WobbbleFoot personal site
+
+A static Astro 6 site on a strict character grid, deployed to GitHub Pages. Three sessions build
+it side by side: Master, UI Lead and Dev Lead. They coordinate through files, not chat.
+
+## Start of every session
+1. Read your brief: `docs/briefs/ui-lead.md` or `docs/briefs/dev-lead.md`. Master reads
+   `docs/master-log.md` instead.
+2. Read the last entry of your log in `docs/logs/`. Resume from its **Next** line.
+3. Read **Status** and **Closed decisions** in `docs/master-log.md`. Status says which phase is
+   open. Closed decisions (D, T, S, P items) bind every session.
+
+End every work block with a log entry, using the template at the top of your log.
+
+## File ownership
+- **Master:** `CLAUDE.md`, `DESIGN.md`, `docs/master-log.md`, `docs/briefs/`
+- **UI Lead:** `docs/design/`, `prototypes/`, `docs/logs/ui-lead.md`
+- **Dev Lead:** `src/`, `public/`, `scripts/`, `.github/`, root config (`package.json`,
+  `astro.config.*`, `tsconfig.json`, `.gitignore`, `.nvmrc`, lockfile), `docs/logs/dev-lead.md`
+
+Edit your own paths only. For a change anywhere else, write it under **Requests for Master** in
+your log; Master routes it to the owner of that file. Subagents you spawn inherit your ownership.
+
+## Grid rules
+- One monospace family and one font size for all text. Hierarchy comes from weight, case, colour
+  and box-drawing, so every character sits in exactly one cell.
+- A cell is `1ch` wide and one line-height tall. Widths are whole `ch`. Heights, margins and
+  padding are whole line-heights.
+- Box-drawing borders occupy cells and connect at every corner and junction.
+- The layout narrows in whole-character steps.
+- Images and other media are padded so the content after them lands back on the grid.
+- Animate `transform` and `opacity` only. An element may leave the grid mid-animation and rests
+  on it when the animation ends.
+- Exact metrics and tokens live in `docs/design/spec.md`.
+
+## Git
+- All three sessions share this working tree on `main`. Commit your own paths by name, so another
+  session's staged work stays out of your commit:
+  `git add <your paths> && git commit -m "<message>" -- <your paths>`
+- If git reports `index.lock`, another session is committing. Wait a few seconds and retry.
+- Commit small and often, with conventional messages: `feat(grid): ...`, `docs(spec): ...`.
+- The owner is the only author on every commit.
+- Pushing and anything on GitHub is the owner's call. Request it through Master.
+
+## Commands
+Dev Lead creates these npm scripts in Phase 1; they are the names every session uses.
+- `npm run dev`: local dev server
+- `npm run check`: `astro check`
+- `npm run build`: static build into `dist/`
+- `npm run preview`: serve the built site
