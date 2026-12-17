@@ -73,6 +73,12 @@ jobs:
         run: >-
           npm run shots -- --browser ${{ matrix.browser }} --dpr ${{ matrix.dpr }} --block-fonts
           --out reports/cross-platform/fallback
+      # WebKit is the one engine the motion checks cannot be run in on the Linux machine the
+      # site is built on: the intro budget, the session rule's first paint and the at-rest
+      # check (spec 5.5, 5.7). Once per system is enough, so only the 1x row runs it.
+      - name: Motion mode in WebKit (intro budget and at-rest check)
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && matrix.browser == 'webkit' && matrix.dpr == 1 }}
+        run: npm run shots -- --browser webkit --motion --out reports/cross-platform/motion
       - name: Upload the screenshots
         if: always()
         uses: actions/upload-artifact@v7
