@@ -352,3 +352,5 @@ and Master takes it to the owner.
 - Not taken, as parts nobody asked for with no present harm: Lighthouse in CI, stable error
   tags, a meta CSP, SHA-pinned actions, AI-generated mockups.
 - Wrote `README.md`. `CLAUDE.md` ownership now names `README.md` and `.gitattributes`.
+- The machine had restarted overnight, so the owner started fresh UI Lead and Dev Lead
+  sessions from new start prompts on 2026-12-17, about 14:15.
