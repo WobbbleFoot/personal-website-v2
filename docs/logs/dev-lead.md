@@ -508,3 +508,126 @@ still being written.
    i. **Table label.** The scroll region's `aria-label` is "Table: " and the column headings.
 2. **For the brief, when routing:** `npm run gate` exists as a name but passes only after the
    tooling lane lands; I will say so in the next entry.
+
+## 2026-12-17 15:32 · Phase 2 · hero ready for the owner: the hero, the amended spec and one styled stub are in; early Lighthouse passes
+
+**Done:** commits `449ff39` to `1fb88ae`. Every number below was measured at `1fb88ae`.
+- **Amended spec ported** (UI Lead's `7bf0f46`). `src/styles/global.css` was regenerated from
+  the new `prototypes/proto.css`. It now differs from the reference in six marked places only:
+  the font URLs; `h5`, `h6`, `dl`, `dd`; the post list's `minmax(0, 1fr)`; a titled rule that is
+  a heading; `contain: layout paint` on `.art` (DL-22); `!important` on the table arrow's
+  timeline (see Decisions).
+- **Markup for the amendments:** `--w` on every figure; code titles cut to 23 characters and
+  `…`; home copy in the owner's voice; the home page shows at most 3 posts and 4 projects, then
+  `All posts →` / `All projects →`, and leaves an empty section out; stubs and empty lists say
+  "Nothing here yet."; standalone links (`.solo`, `ul.posts a`); the overlay switch is the real
+  checkbox of spec 1.7; the styleguide has Worst case (the 30-column block), Motion and Hero
+  sections, link, checkbox and box-link specimens, and a table that scrolls.
+- **Three inline scripts.** `src/scripts/intro-session.js` (head, home only, left out in
+  `astro dev`) and `src/scripts/reveal.js` (end of body, home and styleguide) are the spec's
+  text, character for character; `src/scripts/scripts.test.mjs` fails if either drifts from
+  `docs/design/spec.md`. The hero script is the third.
+- **DL-20, hero in two parts.** `src/hero/core.ts` is pure: no DOM, no clock, no
+  `Math.random`; times and positions are handed in. `src/hero/shell.ts` owns the element, the
+  clock and the events. `src/hero/plugin.mjs` bundles both with Rolldown (already in the tree
+  under Vite 8) into one minified classic script, offered as `virtual:hero-script`, and
+  `src/pages/index.astro` inlines it as the last child of the hero section. Its first
+  statements are spec 6.3's calls in spec 6.3's order; `data-live` holds the path.
+- **DL-21:** the six tunable numbers are named constants at the top of `core.ts`
+  (`ASSEMBLE_MS`, `GLYPHS`, `POINTER_RADIUS_PX`, `HALF_LIFE_MS`, `HOP_INTERVAL_MS`, `HOP_CAP`).
+  Marks `hero:live` and `hero:rest`.
+- **DL-22:** the cell loop runs in the frame callback from the last pointer position; the
+  art's place and cell size are measured once, when input first needs them, and again after a
+  resize; `.art` has `contain: layout paint`.
+- **DL-23:** `src/hero/hero.test.mjs`, 19 tests on the core, both forms.
+- **DL-24, DL-25:** `scripts/browser-check.mjs` (`npm run check:browser`), Chromium. In the
+  working tree, not committed: it uses a helper the tooling lane has not handed back yet.
+- **Tooling, first half** (`449ff39`, `1fb88ae`): source guard (DL-9) in `npm test`; build
+  guard `npm run guard` (DL-10), which now also requires `--w` to equal the image's width;
+  `npm run check:live` (DL-17). The two workflows (DL-18, DL-19) are written and held back
+  until the measurement scripts they call are committed.
+
+**State:** the home page has the hero and all four motion types; about, projects, blog and
+contact are styled stubs; the post, the 404 page and the styleguide are styled. `main` at
+`1fb88ae` is deployable with the workflow as it stands: I rehearsed its command there (below).
+Not done: `npm run shots` in its new modes, the two workflows, `npm run gate` as CI's command.
+The second tooling agent is still at work on DL-11 to DL-16.
+
+**Checks:**
+- `npm run check`: 0 errors, 0 warnings, 0 hints (73 files). `npm run build`: 8 pages.
+  `npm test`: 198 of 198 in the working tree (160 at `1fb88ae`).
+- **Clean Node 22.24.0 rehearsal of the workflow's command at `1fb88ae`**
+  (`npm run check && npm test && npm run build && npm run size`): exit 0; `dist/version.json`
+  carries the commit; `npm run guard` on that build: PASS, 5 checks.
+- **DL-27, `npm run lighthouse`** (13.9.0, mobile, 3 runs), with the hero in:
+  - home: performance 100 (100, 100, 100), accessibility 100, layout shift 0, FCP 647 ms;
+  - styleguide: performance 100 (100, 100, 100), accessibility 100, layout shift 0, FCP 704 ms.
+- **`npm run size`:** every script 3,542 B gzipped of 10,000. Without the prefetch script
+  2,460 B of 2,500: **hero 1,938 B**, head script 174 B, reveal script 348 B.
+- **DL-24, `npm run check:browser`, PASS**, Chromium 160, at 1440 and 360 px:
+  - first visit: path `intro`, 21 and 20 writes to `textContent`, then the resting text and
+    no further write;
+  - under the pointer: 13 writes while moving, shortest gap 33 ms, then rest and silence;
+  - hero scrolled off screen, and tab hidden: the loop stops and the resting text is back,
+    0 writes in the next 500 ms;
+  - second visit in the tab: path `session`, 0 writes; reduced motion: path `reduced`,
+    0 writes, also under the pointer; JavaScript off: the wordmark is there;
+  - idle, with the 6 s wait shortened to 150 ms for the check: 3 hops and then none in the
+    time for 6; crossing 46.875rem: the narrow form shows at rest, no assemble.
+  - Control, in a scratch copy: with `seen` and `doc.hidden` taken out of the shell's rule the
+    check fails in 7 places; with the cap taken out of the core two unit tests fail.
+- **DL-25, same run, PASS:** one rendered `site-nav` on each of 8 routes at each nav form
+  (320, 400, 1440 px); home to about and back runs a view transition that finishes, in 303
+  to 324 ms; with reduced motion the same navigation runs none.
+- **First second (spec 5.7), one run each, read from the page's own marks:** Chromium:
+  `hero:live` 25 and 28 ms before FCP, `hero:rest` 665 and 662 ms after FCP (budget 800).
+  Firefox 162: `hero:live` 76 and 79 ms before FCP, `hero:rest` 657 and 596 ms after FCP.
+  The tagline's time is the reference's CSS, unchanged. The scripted measurement with the
+  budget table is DL-14, still to come.
+- **Grid audit** with the tooling lane's new `shots` (working tree): 32 pages (8 routes at
+  320, 360, 768, 1440 px), 1,904 boxes, 0 off the grid, focused skip link on the grid,
+  overlay drawn by the site, Chromium 160. My own copy of the audit also gives 0 at 390 and
+  412 px and in Firefox 162 at 320, 360, 768 and 1440 px.
+
+**Decisions:**
+- **The table arrow needed `!important`, because of the build.** Lightning CSS 1.33, which
+  Vite 8 minifies with, folds `animation-timeline` into the `animation` shorthand. Chromium
+  and Firefox reject that shorthand, so the arrow of spec 4.7 never showed on the built site
+  although the source was right. `!important` on the timeline stops the fold and changes
+  nothing else. `npm run check:browser` now checks the arrow on the built styleguide: it
+  failed before the fix and passes after.
+- **`npm run build` is `astro build --force`.** Astro keeps rendered Markdown in a cache that
+  a change to a Markdown plugin does not clear; the build guard caught a stale figure without
+  `--w`. CI always starts clean, so this only makes a local build equal to CI's.
+- **The hop frames are held as the columns of one raised b**, cut from the hop art at build
+  time (156 bytes instead of both whole frames). `hero.test.mjs` proves against the four art
+  files that the hop art differs from the resting art only in the b columns of spec 6.7.
+- **The assemble's noise is a seeded hash, not `Math.random`**, so a frame depends only on
+  the state and the time, and the tests can assert on exact frames.
+- **A tab that is hidden when the page loads gets no assemble**: the wordmark is at rest when
+  the tab is first shown (spec 6.3: an assemble cut short is over).
+- **"Off screen" is the hero section**, which is what `pointermove` is bound to as well.
+- The styleguide's Hero section shows the wordmark and the 404 digits without `data-hero`,
+  so no script touches them and the build guard's count of `pre.art` on the home page holds.
+
+**Next:** take the second tooling agent's work (DL-11 to DL-16), put spec 5.7's budget into
+DL-14's table, run `npm run shots` in Chromium and Firefox at six widths, font-blocked and in
+motion mode, commit the workflows, then the Phase 2 "done when" list. Hero tuning when the
+owner answers.
+
+**Requests for Master:**
+1. **hero ready for the owner.** Home with the hero, the styled stubs and DL-27 are in at
+   `1fb88ae`. To replay the intro on the live site: add `?intro=1` to the home URL, or open a
+   new tab.
+2. **For the owner's four questions, what each number is** (all in `src/hero/core.ts` and the
+   CSS): assemble 700 ms; typing one character every 1/30 s (967 ms for the line); pointer
+   radius 70 px with a 220 ms half-life; hop every 6 s, three times. The spec's budget is
+   wordmark at rest within 800 ms and tagline within 1,000 ms of first paint, so a slower
+   intro needs spec 5.7 changed first.
+3. **Script budget (spec 6.3) is 98.4 % used:** 2,460 of 2,500 B. Tuning numbers costs
+   nothing; a new behaviour in the hero would need the budget raised, as UI Lead foresaw.
+4. **For UI Lead:** the build's CSS minifier breaks any `animation` plus `animation-timeline`
+   pair (Decisions). The reference is unaffected; the site needs the `!important` kept.
+5. **`CLAUDE.md`, later:** `npm run check:browser`, `npm run guard`, `npm run check:live`
+   and `npm run gate` exist or are about to. I will give the final list with the tooling
+   entry.
