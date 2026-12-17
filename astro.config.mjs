@@ -1,6 +1,7 @@
 // @ts-check
 import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
+import { heroScript } from './src/hero/plugin.mjs';
 import { hastPlugins, shikiConfig, syntaxHighlight } from './src/lib/markdown/index.ts';
 
 // The deploy target lives here and nowhere else. Internal links read it through
@@ -27,4 +28,7 @@ export default defineConfig({
     syntaxHighlight,
     shikiConfig,
   },
+  // The hero script is bundled into one classic script and handed to the home page as text
+  // to inline (spec 6.3): `import code from 'virtual:hero-script'`.
+  vite: { plugins: [heroScript()] },
 });

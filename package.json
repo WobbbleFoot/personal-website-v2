@@ -17,6 +17,7 @@
     "lighthouse": "node scripts/lighthouse.mjs",
     "guard": "node scripts/guard.mjs",
     "check:live": "node scripts/check-live.mjs",
+    "check:browser": "node scripts/browser-check.mjs",
     "gate": "npm run check && npm test && npm run build && npm run size && npm run guard"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "lighthouse": "^13.9.0",
     "parse5": "^8.1.1",
     "playwright": "^1.66.0",
+    "rolldown": "^1.5.1",
     "typescript": "^6.0.3"
   }
 }

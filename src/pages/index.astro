@@ -1,4 +1,5 @@
 ---
+import heroScript from 'virtual:hero-script';
 import Art from '../components/Art.astro';
 import Box from '../components/Box.astro';
 import Button from '../components/Button.astro';
@@ -7,56 +8,96 @@ import RuleTitle from '../components/RuleTitle.astro';
 import Base from '../layouts/Base.astro';
 import { href } from '../lib/paths';
 import { getPosts } from '../lib/posts';
+import sessionScript from '../scripts/intro-session.js?raw';
 
-const posts = await getPosts();
-// Placeholder copy (owner decision Q12). With its cursor the line must fit 30 columns, so it
-// is at most 29 characters (spec 5.2).
+/** The home page shows the newest posts and the first projects, then a link to the rest (spec 7.1). */
+const POSTS_SHOWN = 3;
+const PROJECTS_SHOWN = 4;
+
+// Placeholder copy, in the owner's voice (spec 7.1, owner decision Q12).
 const tagline = 'Personal site, set on a grid.';
-const projects = [
+// With its cursor the line must fit 30 columns (spec 5.2).
+if ([...tagline].length > 29) throw new Error(`The tagline is ${[...tagline].length} characters; with its cursor it must fit 30 columns.`);
+
+interface Project {
+  title: string;
+  text: string;
+  /** A project with a page to go to ends with one standalone link (spec 4.2). */
+  link?: { label: string; href: string };
+}
+const projects: Project[] = [
   { title: 'Project one', text: 'One line on what it is and why it exists.' },
   { title: 'Project two', text: 'One line on what it is and why it exists.' },
 ];
+const posts = await getPosts();
 ---
 
-<Base title="WobbbleFoot" description="WobbbleFoot's personal site.">
+<Base title="WobbbleFoot" description="WobbbleFoot's personal site." reveal>
+  {/* Once per session (spec 5.6). Left out in `astro dev`, so the intro replays while it is tuned. */}
+  {!import.meta.env.DEV && <script is:inline slot="head" set:html={sessionScript} />}
+
   <section class="hero flow" id="hero">
     <Art name="wordmark-wide" class="art-wide" hero />
     <Art name="wordmark-narrow" class="art-narrow" hero />
     <h1 class="vh">WobbbleFoot</h1>
-    <p>{tagline}</p>
+    <p style={`--n: ${[...tagline].length}`}>
+      <span class="typewriter">{tagline}</span><span class="cursor" aria-hidden="true">█</span>
+    </p>
+    {/* Classic and inline, the last child of the section: it runs before the first paint (spec 6.3). */}
+    <script is:inline set:html={heroScript} />
   </section>
 
   <section class="flow reveal" aria-labelledby="about">
     <RuleTitle title="About" id="about" />
-    <p>
-      Two or three sentences of introduction. Placeholder copy until real content exists; it is
-      out of scope for the first pass.
-    </p>
+    <p>Hello. This is where my projects and notes will live. More soon.</p>
     <p><Button label="More about me" href={href('/about')} /></p>
   </section>
 
-  <section class="flow reveal" aria-labelledby="projects">
-    <RuleTitle title="Projects" id="projects" />
-    {
-      projects.length === 0 ? (
-        <p>No projects yet.</p>
-      ) : (
-        projects.map((project) => (
+  {
+    projects.length > 0 && (
+      <section class="flow reveal" aria-labelledby="projects">
+        <RuleTitle title="Projects" id="projects" />
+        {projects.slice(0, PROJECTS_SHOWN).map((project) => (
           <Box title={project.title}>
             <p>{project.text}</p>
+            {project.link && (
+              <p>
+                <a class="solo" href={project.link.href}>
+                  {project.link.label} →
+                </a>
+              </p>
+            )}
           </Box>
-        ))
-      )
-    }
-  </section>
+        ))}
+        {projects.length > PROJECTS_SHOWN && (
+          <p>
+            <a class="solo" href={href('/projects')}>
+              All projects →
+            </a>
+          </p>
+        )}
+      </section>
+    )
+  }
 
-  <section class="flow reveal" aria-labelledby="writing">
-    <RuleTitle title="Writing" id="writing" />
-    <PostList posts={posts} />
-  </section>
+  {
+    posts.length > 0 && (
+      <section class="flow reveal" aria-labelledby="writing">
+        <RuleTitle title="Writing" id="writing" />
+        <PostList posts={posts.slice(0, POSTS_SHOWN)} />
+        {posts.length > POSTS_SHOWN && (
+          <p>
+            <a class="solo" href={href('/blog')}>
+              All posts →
+            </a>
+          </p>
+        )}
+      </section>
+    )
+  }
 
   <section class="flow reveal" aria-labelledby="contact">
     <RuleTitle title="Contact" id="contact" />
-    <p>One line on how to get in touch.</p>
+    <p>Ways to reach me are coming soon.</p>
   </section>
 </Base>

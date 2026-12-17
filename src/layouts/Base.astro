@@ -3,6 +3,7 @@ import '../styles/runs.css';
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import { href } from '../lib/paths';
+import revealScript from '../scripts/reveal.js?raw';
 
 interface Props {
   /** Page title. The site name is appended, except on the home page. */
@@ -10,11 +11,13 @@ interface Props {
   description: string;
   /** Keep the page out of search engines (DL-7a). Off by default. */
   noindex?: boolean;
+  /** The page has `.reveal` sections: add the script that starts their reveal (spec 5.5). */
+  reveal?: boolean;
 }
 
 const SITE_NAME = 'WobbbleFoot';
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, reveal = false } = Astro.props;
 const pageTitle = title === SITE_NAME ? SITE_NAME : `${title} · ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // The same URL the @font-face rule in global.css resolves to (spec 2.4, DL-5).
@@ -43,6 +46,7 @@ const year = new Date().getFullYear();
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="generator" content={Astro.generator} />
+    {/* The build writes the stylesheet after this point, so a script given here runs before it. */}
     <slot name="head" />
   </head>
   <body class="flow">
@@ -57,5 +61,7 @@ const year = new Date().getFullYear();
       <hr />
       <p><small>© {year} {SITE_NAME}</small></p>
     </footer>
+    {/* Literal text from spec 5.5: inline, classic, at the end of body. */}
+    {reveal && <script is:inline set:html={revealScript} />}
   </body>
 </html>

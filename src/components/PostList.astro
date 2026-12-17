@@ -1,5 +1,6 @@
 ---
-// The post list (spec 7.1): date and title, one blank row between posts.
+// The post list (spec 7.1): date and title, one blank row between posts. The titles are
+// standalone links (spec 4.4). An empty list is the one plain line of spec 7.3.
 import { href } from '../lib/paths';
 import { isoDate, type Post } from '../lib/posts';
 
@@ -12,7 +13,7 @@ const { posts } = Astro.props;
 
 {
   posts.length === 0 ? (
-    <p>No posts yet.</p>
+    <p>Nothing here yet.</p>
   ) : (
     <ul class="posts">
       {posts.map((post) => (

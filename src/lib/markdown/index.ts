@@ -1,10 +1,11 @@
 // Build-time shaping of Markdown for the grid (DL-3), as plugins for Astro 7's Markdown
 // processor, Sätteri. Used by astro.config.mjs; unit-tested in markdown.test.mjs.
 //
-//   images       -> <figure class="media" style="--ar: calc(W / H)"> (spec 1.6), never inside a <p>
+//   images       -> <figure class="media" style="--ar: calc(W / H); --w: W"> (spec 1.6), never
+//                   inside a <p>
 //   tables       -> wrapped in the sideways-scrolling region (spec 4.7)
-//   code blocks  -> <pre class="code" data-title="..."> with three token groups as classes and
-//                   no inline colours (spec 4.8)
+//   code blocks  -> <pre class="code" data-title="..."> with three token groups as classes, no
+//                   inline colours, and a title of at most 24 characters (spec 4.8)
 import { readFile } from 'node:fs/promises';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -84,7 +85,11 @@ async function readSize(src: string, ctx: HastVisitorContext) {
   }
 }
 
-/** `<figure class="media" style="--ar: calc(W / H)">`, holding the image or its link. */
+/**
+ * `<figure class="media" style="--ar: calc(W / H); --w: W">`, holding the image or its link.
+ * `--ar` is width over height and `--w` the width in px: the image is never drawn wider than
+ * its own pixels (spec 1.6).
+ */
 async function figure(unit: ElementContent, img: Element, ctx: HastVisitorContext): Promise<Element> {
   const src = decodeURI(String(img.properties.src ?? ''));
   const alt = img.properties.alt;
@@ -103,7 +108,7 @@ async function figure(unit: ElementContent, img: Element, ctx: HastVisitorContex
   return {
     type: 'element',
     tagName: 'figure',
-    properties: { className: ['media'], style: `--ar: calc(${width} / ${height})` },
+    properties: { className: ['media'], style: `--ar: calc(${width} / ${height}); --w: ${width}` },
     children,
   };
 }
@@ -240,10 +245,19 @@ function titleOf(meta: string): string | undefined {
 
 const UNTITLED = new Set(['', 'plaintext', 'plain', 'text', 'txt']);
 
+/** The frame draws the title as generated content, which cannot end in an ellipsis by itself. */
+const TITLE_MAX = 24;
+
+/** A title of at most 24 characters: a longer one is cut to 23 and `…` (spec 4.8). */
+export function fitTitle(title: string): string {
+  const chars = [...title];
+  return chars.length > TITLE_MAX ? `${chars.slice(0, TITLE_MAX - 1).join('')}…` : title;
+}
+
 /**
  * Rewrites Shiki's output into the spec's markup: `pre.code` with `data-title` (the file
- * name given as `title=`, else the language), token groups as `tok-c` and `tok-k` classes,
- * and no inline styles. The word `nowrap` after the language keeps long lines unwrapped and
+ * name given as `title=`, else the language, cut to 24 characters), token groups as `tok-c`
+ * and `tok-k` classes, and no inline styles. The word `nowrap` after the language keeps long lines unwrapped and
  * lets the block scroll sideways (for diagrams).
  */
 export const codeTransformer: ShikiTransformer = {
@@ -254,7 +268,7 @@ export const codeTransformer: ShikiTransformer = {
     const title = titleOf(meta) ?? (UNTITLED.has(lang) ? undefined : lang);
     const nowrap = /(?:^|\s)nowrap(?:\s|$)/.test(meta);
     node.properties = { class: nowrap ? 'code nowrap' : 'code' };
-    if (title) node.properties['data-title'] = title;
+    if (title) node.properties['data-title'] = fitTitle(title);
   },
   code(node) {
     const meta = String(this.options.meta?.__raw ?? '');

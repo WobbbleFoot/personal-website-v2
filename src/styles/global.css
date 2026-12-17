@@ -40,8 +40,6 @@
   --w-regular: 400;
   --w-bold: 700;
   --measure: 72ch;
-
-  /* site: the two easing tokens of spec 1.4, which the reference leaves out */
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
@@ -78,10 +76,9 @@ body {
   }
 }
 
-/* grid overlay (spec 1.7). site: the class is the hook the measurement scripts use; the
-   checkbox is the styleguide's own switch, which works without JavaScript. */
-body.show-grid::after,
-body:has(#grid:checked)::after {
+/* grid overlay (spec 1.7): one rule, two ways in. Scripts set the class; the styleguide's checkbox
+   works without script. :is() takes a forgiving list, so where :has() is unknown the class still works. */
+body:is(.show-grid, :has(#grid:checked))::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -163,6 +160,12 @@ a { color: var(--accent); text-decoration: underline; text-decoration-thickness:
 a:hover, a.is-hover { background: var(--accent); color: var(--bg); text-decoration: none; }
 a:focus-visible, a.is-focus { background: var(--accent); color: var(--bg); text-decoration: none; outline: 2px solid var(--accent); outline-offset: 2px; }
 a:active, a.is-active { background: var(--fg); color: var(--bg); text-decoration: none; }
+/* Standalone link: a link that is a whole line or list row, not part of a sentence. Same
+   underline, text colour at rest, so the accent stays with links inside sentences. */
+a.solo, .posts a { color: var(--fg); }
+a.solo:hover, .posts a:hover, a.solo.is-hover { background: var(--fg); color: var(--bg); }
+a.solo:focus-visible, .posts a:focus-visible, a.solo.is-focus { background: var(--accent); color: var(--bg); }
+a.solo:active, .posts a:active, a.solo.is-active { background: var(--dim); color: var(--bg); }
 
 /* ---------- 4.2 Boxes and borders ---------- */
 /* Unknown height: two elements, four pieces. Each piece is text clipped by overflow.
@@ -185,7 +188,7 @@ a:active, a.is-active { background: var(--fg); color: var(--bg); text-decoration
 }
 .box-in::before { content: "┐"; content: "┐" / ""; top: 0; right: 0; }
 .box-in::after { content: "└"; content: "└" / ""; bottom: 0; left: 0; }
-.box-title { position: absolute; top: 0; left: 2ch; max-width: calc(100% - 4ch); padding: 0 1ch; overflow: hidden; white-space: nowrap; background: var(--bg); font-weight: var(--w-bold); }
+.box-title { position: absolute; top: 0; left: 2ch; max-width: calc(100% - 4ch); padding: 0 1ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--bg); font-weight: var(--w-bold); }
 .box-in > * + * { margin-top: var(--lh); }
 
 /* ---------- 4.5 Buttons ---------- */
@@ -224,8 +227,19 @@ a:active, a.is-active { background: var(--fg); color: var(--bg); text-decoration
 .btn-inline::after { content: " ]"; color: var(--dim); }
 .btn-inline:hover, .btn-inline.is-hover { background: var(--fg); color: var(--bg); }
 .btn-inline:focus-visible, .btn-inline.is-focus { background: var(--accent); color: var(--bg); outline: none; }
+.btn-inline:disabled, .btn-inline.is-disabled, .btn-inline:disabled::before, .btn-inline:disabled::after,
+.btn-inline.is-disabled::before, .btn-inline.is-disabled::after { background: none; color: var(--faint); cursor: not-allowed; }
 .btn-inline:hover::before, .btn-inline:hover::after, .btn-inline.is-hover::before, .btn-inline.is-hover::after,
 .btn-inline:focus-visible::before, .btn-inline:focus-visible::after, .btn-inline.is-focus::before, .btn-inline.is-focus::after { color: inherit; }
+
+/* one-row checkbox: [ ] label / [x] label. The input is real and visually hidden; the label is the target. */
+.check { display: inline-block; cursor: pointer; white-space: nowrap; }
+.check > span::before { content: "[ ] "; white-space: pre; color: var(--dim); }
+.check > input:checked + span::before { content: "[x] "; }
+.check:hover > span { background: var(--fg); color: var(--bg); }
+.check > input:focus-visible + span { background: var(--accent); color: var(--bg); }
+.check:hover > span::before, .check > input:focus-visible + span::before { color: inherit; }
+@supports not selector(:has(*)) { .check.needs-has { display: none; } } /* the overlay toggle cannot work there */
 
 /* ---------- 4.3 Nav bar ---------- */
 /* Three forms by width. Smallest first: links wrap to two rows with a blank row between them
@@ -257,6 +271,12 @@ a:active, a.is-active { background: var(--fg); color: var(--bg); text-decoration
 }
 .nav a { display: block; padding: 0 1ch; color: var(--fg); text-decoration: none; white-space: nowrap; }
 .nav-home { font-weight: var(--w-bold); }
+/* Touch: an invisible hit area half a row taller on each side, 44px in all. It reaches into the
+   border rows and the blank row, where there is no other target. Nothing visible changes. */
+@media (pointer: coarse) {
+  .nav a { position: relative; }
+  .nav a:not([aria-current="page"])::after { content: ""; position: absolute; inset: calc(var(--lh) / -2) 0; }
+}
 .nav a:hover, .nav a.is-hover { background: var(--fg); color: var(--bg); }
 .nav a:focus-visible, .nav a.is-focus { background: var(--accent); color: var(--bg); outline: none; }
 .nav a:active, .nav a.is-active { background: var(--dim); color: var(--bg); }
@@ -270,6 +290,20 @@ a:active, a.is-active { background: var(--fg); color: var(--bg); text-decoration
 .scroll-x { overflow-x: auto; scrollbar-width: none; }
 .scroll-x::-webkit-scrollbar { display: none; }
 .scroll-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* A table wider than its wrapper shows a dim arrow in the last cell of its head row until it is
+   scrolled to the end. The scroll timeline is inactive when nothing overflows, so the arrow
+   stays hidden then. Table and arrow share one grid cell so the arrow can stick to the right edge. */
+.scroll-x { display: grid; }
+.scroll-x > table { grid-area: 1 / 1; justify-self: start; } /* never stretched */
+.scroll-x::after {
+  content: "→"; content: "→" / "";
+  grid-area: 1 / 1; justify-self: end; align-self: start; position: sticky; right: 0;
+  width: 1ch; height: var(--lh); margin-top: var(--lh);
+  background: var(--bg); color: var(--dim); pointer-events: none; opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-x::after { animation: more-right linear both; animation-timeline: scroll(nearest inline); } /* nearest scroller: the wrapper */
+}
 table { border-collapse: separate; border-spacing: 0; }
 th, td { position: relative; overflow: hidden; padding: 0 2ch 0 0; text-align: left; vertical-align: top; font-weight: var(--w-regular); white-space: nowrap; }
 th:last-child, td:last-child { padding-right: 0; }
@@ -320,13 +354,20 @@ hr::before { content: var(--run-h); content: var(--run-h) / ""; }
 .rule-title::after { content: " " var(--run-h); content: " " var(--run-h) / ""; color: var(--rule); font-weight: var(--w-regular); }
 
 /* ---------- 1.6 Media ---------- */
+/* An image is as wide as the column, but never wider than its own pixels (--w) and never taller
+   than 30 rows; its width is whole cells and its height is rounded up to whole rows. */
 .media { container-type: inline-size; }
-/* site: an image that is a link (Markdown) has the link between the figure and the image */
-.media > a { display: block; }
-.media > img, .media > a > img { display: block; width: 100%; height: auto; }
+.media > img, .media > a > img { display: block; max-width: 100%; height: auto; color: var(--dim); } /* fallback; dim alt text if it fails */
 @supports (height: round(up, 1px, 1px)) {
-  .media > img, .media > a > img { height: round(up, calc(100cqi / var(--ar)), var(--lh)); object-fit: contain; object-position: left top; }
+  .media > img, .media > a > img {
+    --iw: min(100cqi, round(down, calc(var(--w, 100000) * 1px), 1ch), round(down, calc(30 * var(--lh) * var(--ar)), 1ch));
+    width: var(--iw); max-width: none; height: round(up, calc(var(--iw) / var(--ar)), var(--lh));
+    object-fit: contain; object-position: left top;
+  }
 }
+/* a linked image: the link is a block inside the figure and shows no fill */
+.media > a { display: block; width: fit-content; }
+.media > a:hover, .media > a:focus-visible, .media > a:active { background: none; }
 figcaption { color: var(--dim); }
 
 /* ---------- 6. Hero ---------- */
@@ -338,31 +379,46 @@ figcaption { color: var(--dim); }
   text-shadow: 1px 0 0 currentColor, -1px 0 0 currentColor, 0 1px 0 currentColor, 0 -1px 0 currentColor,
                1px 1px 0 currentColor, 1px -1px 0 currentColor, -1px 1px 0 currentColor, -1px -1px 0 currentColor;
 }
+/* Forced colours drop text-shadow, and with it the seam guard. Opt the art out and give it the
+   system text colour, so the shadows stay and follow the user's palette. */
+@media (forced-colors: active) { .art { forced-color-adjust: none; color: CanvasText; } }
 .art-wide { display: none; }
 .art-narrow { margin-inline: -1ch; } /* under 34 columns the 32-column wordmark borrows the gutters */
 @media (min-width: 22.5rem) { .art-narrow { margin-inline: 0; } }
 @media (min-width: 46.875rem) { .art-wide { display: block; } .art-narrow { display: none; } }
 .cursor { color: var(--accent); }
+/* First frame (spec 6.2). The wordmark is in the HTML. Where scripts run and motion is allowed it
+   is hidden until the hero script takes it over (data-live), so it never shows finished and then
+   scrambles. If the script does not run, the failsafe shows it 600ms after it was first styled. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not(.no-intro) .art[data-hero]:not([data-live]) { opacity: 0; animation: art-failsafe 1ms linear 600ms forwards; }
+}
+@keyframes art-failsafe { to { opacity: 1; } }
 
 /* ---------- 5. Motion ---------- */
 @view-transition { navigation: auto; }
-/* site: the reduced-motion rule of spec 5.1, which the reference leaves out. Without it a
-   reader who asks for reduced motion still gets the browser's default cross-fade (T4). */
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } } /* T4: no cross-fade either */
 .nav { view-transition-name: site-nav; }
+/* the nav does not animate: the new bar replaces the old one at once */
+::view-transition-group(site-nav), ::view-transition-old(site-nav), ::view-transition-new(site-nav) { animation: none; }
+::view-transition-old(site-nav) { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root) { animation: vt-out 120ms cubic-bezier(0.4, 0, 1, 1) both; }
-  ::view-transition-new(root) { animation: vt-in 240ms cubic-bezier(0, 0, 0.2, 1) 60ms both; }
+  ::view-transition-old(root) { animation: vt-out 120ms var(--ease-in) both; }
+  ::view-transition-new(root) { animation: vt-in 240ms var(--ease-out) 60ms both; }
 
   /* typewriter: a cover in the page colour steps off to the right, one cell per step */
   .typewriter { position: relative; display: inline-block; vertical-align: top; overflow: hidden; white-space: nowrap; }
   .typewriter::after {
     content: "█"; content: "█" / "";
     position: absolute; inset: 0; background: var(--bg); color: var(--accent);
-    animation: tw-cover calc(var(--n) * 40ms) steps(var(--n), end) 400ms both;
+    /* one character every 1/30 s (two frames at 60 Hz), from the first paint: 29 characters in 967ms */
+    animation: tw-cover calc(var(--n) * 1s / 30) steps(var(--n), end) both;
   }
-  .typewriter + .cursor { animation: tw-show 1ms linear calc(400ms + var(--n) * 40ms) both, blink 1000ms steps(1, end) calc(400ms + var(--n) * 40ms) 4; }
+  .typewriter + .cursor { animation: tw-show 1ms linear calc(var(--n) * 1s / 30) both, blink 1000ms steps(1, end) calc(var(--n) * 1s / 30) 4; }
+  /* intro already seen in this session (spec 5.6): everything is at rest from the first paint */
+  .no-intro .typewriter::after { animation: none; transform: translateX(100%); }
+  .no-intro .typewriter + .cursor { animation: none; }
 
   /* scramble on hover: two stand-in strings flash before the real label returns */
   .scramble { position: relative; display: inline-block; }
@@ -375,10 +431,12 @@ figcaption { color: var(--dim); }
     :is(a, button):hover .scramble::after { animation: sc-b 240ms steps(1, end); }
   }
 
-  /* scroll reveal: tied to scroll position, no script */
-  @supports (animation-timeline: view()) {
-    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
-  }
+}
+/* scroll reveal (spec 5.5): the script marks a section that starts wholly below the viewport as
+   waiting, and as in when it first enters. Nothing in the viewport is ever hidden. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .reveal.is-waiting { opacity: 0; transform: translateY(var(--lh)); }
+  .reveal.is-in { animation: reveal 240ms var(--ease-out); } /* no fill: when it ends the section has no transform left */
 }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
@@ -388,37 +446,29 @@ figcaption { color: var(--dim); }
 @keyframes sc-real { 0% { opacity: 0; } 66.7% { opacity: 1; } }
 @keyframes sc-a { 0% { opacity: 1; } 33.3% { opacity: 0; } }
 @keyframes sc-b { 0% { opacity: 0; } 33.3% { opacity: 1; } 66.7% { opacity: 0; } }
-@keyframes reveal { from { opacity: 0; transform: translateY(var(--lh)); } to { opacity: 1; transform: none; } }
+@keyframes reveal { from { opacity: 0; transform: translateY(var(--lh)); } }
+@keyframes more-right { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------- site: styleguide specimens (spec 7.2) ---------- */
 /* Each state is drawn at rest with an is-* class, beside the real pseudo-class above. */
+.worst { width: 30ch; max-width: 100%; } /* the 320px column, shown at every width */
 .states { display: flex; flex-wrap: wrap; gap: var(--lh) 2ch; align-items: start; }
 .states > div > small { display: block; }
+.swatch { display: inline-block; width: 4ch; height: var(--lh); vertical-align: top; }
 .nav-demo { display: inline-block; }
 .nav-demo a { display: block; padding: 0 1ch; color: var(--fg); text-decoration: none; }
 .nav-demo a:hover, .nav-demo a.is-hover { background: var(--fg); color: var(--bg); }
 .nav-demo a.is-focus, .nav-demo a:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
-.nav-demo a:active, .nav-demo a.is-active { background: var(--dim); color: var(--bg); }
+.nav-demo a.is-active { background: var(--dim); color: var(--bg); }
 .nav-demo a[aria-current="page"] { padding: 0; font-weight: var(--w-bold); }
-.nav-demo a[aria-current="page"]::before { content: "["; content: "[" / ""; color: var(--accent); font-weight: var(--w-regular); }
-.nav-demo a[aria-current="page"]::after { content: "]"; content: "]" / ""; color: var(--accent); font-weight: var(--w-regular); }
+.nav-demo a[aria-current="page"]::before { content: "["; color: var(--accent); font-weight: var(--w-regular); }
+.nav-demo a[aria-current="page"]::after { content: "]"; color: var(--accent); font-weight: var(--w-regular); }
 
 /* ---------- site: layout pieces the reference page does not have ---------- */
 /* A titled rule that is a heading (home page and styleguide sections) keeps the look of the
    reference's paragraph: the heading's own underline rule gives way to the run beside it. */
 :is(h1, h2, h3).rule-title { width: auto; text-transform: none; }
 :is(h1, h2).rule-title::after { width: auto; min-width: 0; height: auto; overflow: visible; white-space: pre; }
-
-/* The one-row button's disabled state (spec 4.5: "all --faint"), which the reference omits. */
-.btn-inline:disabled, .btn-inline.is-disabled { color: var(--faint); background: none; cursor: not-allowed; }
-.btn-inline:disabled::before, .btn-inline:disabled::after,
-.btn-inline.is-disabled::before, .btn-inline.is-disabled::after { color: var(--faint); }
-
-/* The grid overlay switch (spec 1.7): a real checkbox, so it works without JavaScript, drawn
-   as a one-row control like the reference's own controls. */
-.check { cursor: pointer; white-space: nowrap; }
-.check::before { content: "[ ] "; color: var(--dim); }
-input:checked + .check::before { content: "[x] "; color: var(--fg); }
-.check:hover { background: var(--fg); color: var(--bg); }
-input:focus-visible + .check { background: var(--accent); color: var(--bg); }
-.check:hover::before, input:focus-visible + .check::before { color: inherit; }
+/* The hero rewrites the wordmark's text up to thirty times a second. Containment keeps that
+   work inside the art's own box (DL-22). */
+.art { contain: layout paint; }

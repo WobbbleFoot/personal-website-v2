@@ -35,10 +35,10 @@ const attr = (el, name) => el.attrs.find((a) => a.name === name)?.value;
 const all = (tree, tag) => elements(tree).filter(({ el }) => el.tagName === tag);
 const text = (node) => (node.value ?? '') + (node.childNodes ?? []).map(text).join('');
 
-/** One figure.media around every image, the given ratio, and no figure inside a paragraph. */
+/** One figure.media around every image, with its ratio and width, and no figure inside a paragraph. */
 function assertFigures(tree, ratios) {
   const figures = all(tree, 'figure');
-  assert.deepEqual(figures.map(({ el }) => attr(el, 'style')), ratios.map((r) => `--ar: calc(${r})`));
+  assert.deepEqual(figures.map(({ el }) => attr(el, 'style')), ratios.map((r) => `--ar: calc(${r}); --w: ${r.split(' ')[0]}`));
   for (const { el, ancestors } of figures) {
     assert.equal(attr(el, 'class'), 'media');
     assert.ok(!ancestors.includes('p'), 'a figure is inside a paragraph');
@@ -178,4 +178,9 @@ test('nowrap keeps long lines and lets the code scroll with the keyboard', async
   assert.equal(attr(pre, 'class'), 'code nowrap');
   assert.equal(attr(pre, 'data-title'), 'diagram');
   assert.equal(attr(pre.childNodes[0], 'tabindex'), '0');
+});
+
+test('a title longer than 24 characters is cut to 23 and an ellipsis', async () => {
+  const { tree } = await render('```css title="a-file-name-longer-than-the-frame.css"\nbody {}\n```\n\n```css title="exactly-24-characters.cs"\nbody {}\n```\n');
+  assert.deepEqual(all(tree, 'pre').map(({ el }) => attr(el, 'data-title')), ['a-file-name-longer-than…', 'exactly-24-characters.cs']);
 });
