@@ -906,8 +906,8 @@ shows the list. "Nothing here yet." is gone from `src/` and `dist/`.
   the row fails both; a cell 0.013 px off fails.
 
 **State:** DL-30 to DL-33 are complete and nothing is half-done. None of it is deployed: the
-live site is still at `e2dfd1f`'s build. To see the effect locally: `npm run build && npm run
-preview`, then move the pointer over the wordmark.
+live site is at `1a2dec7`, which serves the same pages as `e2dfd1f`. To see the effect
+locally: `npm run build && npm run preview`, then move the pointer over the wordmark.
 
 **Checks:** at `94456f2`, Node 24.18.1 unless said.
 - **`npm run gate`: exit 0.** `astro check` 0 errors, 0 warnings, 0 hints (78 files); 203 of
@@ -921,9 +921,9 @@ preview`, then move the pointer over the wordmark.
   `WF Fallback DejaVu`, both woff2 requests aborted.
 - **`npm run shots -- --motion`, Chromium: PASS.** `hero:rest` after first paint: 674 ms
   (360 px) and 616 ms (1440 px) unthrottled, 570 and 646 ms throttled, 632 ms in the warm-up;
-  budget 800. Tagline readable 932 to 956 ms after first paint; budget 1,000. 39 to 42 frames
-  per assemble unthrottled, longest wait 33 ms. Scripts blocked: failsafe ends at 601 ms,
-  opacity 1. At rest: 267 scroll stops, 9,345 elements, 0 failed.
+  budget 800. Tagline readable 932 to 956 ms after first paint; budget 1,000. 42 and 41
+  frames per assemble unthrottled, longest wait 33 ms. Scripts blocked: failsafe ends at
+  601 ms, opacity 1. At rest: 267 scroll stops, 9,345 elements, 0 failed.
 - **`--motion`, Firefox: PASS.** `hero:rest` 658 ms (360 px), 672 ms (1440 px), 678 ms in the
   warm-up; tagline 914 to 944 ms; at rest 267 stops, 9,343 elements, 0 failed.
 - **`npm run check:browser`: PASS.** New lines: under the pointer 34 frames at 1440 px and 29
@@ -961,7 +961,8 @@ preview`, then move the pointer over the wordmark.
   built the first-frame version first: it is up to 104 ms before the paint in Chromium, which
   would fail a good load.
 - **The cell check runs in every mode**, with the 0.01 px of spec 2.4. With the web font the
-  cell measures 10 px exactly here and on the Windows and macOS runners.
+  cell printed as 10 px (to 0.001 px) here and in run 50157939412: WebKit on macOS, Chromium
+  on Windows at 1, 1.25 and 1.5.
 - **The audit does not check a box's width**, with either font, and neither does UI Lead's
   `shots.mjs`. The brief's "column and width" is met for the column; DL-34 adds the width
   check and will use the same 0.25 px on a fallback font.
