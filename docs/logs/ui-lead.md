@@ -45,7 +45,7 @@ run from a directory where `playwright` resolves.
 **CHECKPOINT FOR MASTER: font.** All three are SIL OFL 1.1 and have all 128 box-drawing and all
 32 block characters. Join test in Chromium 160, Firefox 162 and WebKitGTK 2.54.5: no line is cut
 in any of them (`docs/design/screenshots/font-test.results.txt`, spec 2.3).
-1. **Recommended: Inconsolata**, 17.5px, cell 8 x 24px. Cleanest joins of 21 fonts measured,
+1. **Recommended: Inconsolata**, 17.5px, cell 8 x 24px. Cleanest joins of the 14 fonts rendered (29 inspected),
    43 columns on a 360px phone, one 21 KB file, and not the face every developer site uses.
    Cost: no true italic (the browser slants it).
    Screenshots: `docs/design/screenshots/font.inconsolata.1440.dark.png`,
