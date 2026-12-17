@@ -375,3 +375,136 @@ should reach 0 off grid.
    like `.vh`, tell me which.
 5. **Brief:** the "Open now: dark only, and the measurement scripts" task can be marked done,
    and the fixed-inputs line about the prefetch script updated: it is 1,082 B on Astro 7.
+
+## 2026-12-17 14:46 · Phase 2 · both spikes pass; tokens, fonts, components, styleguide and pages are in; hero waits for the spec
+
+**Done:** commits `f07d546` to `ba94d8a`. Every number below was measured at `ba94d8a`.
+- **DL-1, tooling lane:** running in two subagents under my ownership (guards, live check and
+  workflows; measurement scripts). Not finished and not committed. Next entry covers it.
+  Shared base for it is in: `scripts/lib/args.mjs` (exit codes 1 failed check, 2 usage or no
+  build, 3 could not measure), `--dist` support in `scripts/lib/site.mjs`, `parse5` 8.1.1 as a
+  dev dependency, npm script names `gate`, `guard`, `check:live`.
+- **DL-9 inputs:** copies of the prototype's files, unchanged: `public/fonts/` (both woff2 and
+  `OFL-JetBrainsMono.txt`), `public/favicon.svg`, `src/art/*.txt` (five), `src/styles/runs.css`.
+  `.gitattributes`: `*.txt eol=lf`, `*.woff2 binary`.
+- **DL-3 spike, PASS.** `src/lib/markdown/index.ts`, plugins for Astro 7's own Markdown
+  processor (`@astrojs/markdown-satteri`, wired in `astro.config.mjs`):
+  - images become `<figure class="media" style="--ar: calc(W / H)">`; a paragraph is split
+    around an image, so no figure is inside a `p`. The plugin reads the size from the file with
+    Astro's own reader (`imageMetadata` from `astro/assets/utils`), which already turns an
+    EXIF-rotated JPEG the right way up;
+  - tables get `div.scroll-x` with `tabindex="0"`, `role="region"` and an `aria-label`;
+  - code: a Shiki theme with no real colours sorts tokens into the three groups and a
+    transformer writes `pre.code`, `data-title`, and classes `tok-c` and `tok-k`. No inline
+    colour reaches the page.
+  - The build stops, naming the Markdown file, the image and the edit to make, for: unreadable
+    size, missing file, remote image, absolute path, missing alt text, and an image where it
+    cannot land on the grid (inside emphasis, a heading, a table cell).
+  - 22 fixture tests in `src/lib/markdown/markdown.test.mjs`, part of `npm test`.
+- **DL-4 spike, PASS.** `src/components/Art.astro` writes a newline before the art, so the
+  parser's "drop one newline after `<pre>`" rule can never eat a row.
+- **DL-5 fonts:** hand-written `@font-face` rules at the top of `src/styles/global.css`, the
+  web font and the four `WF Fallback` families, as in `prototypes/proto.css`. Preload of the
+  upright file only, in `src/layouts/Base.astro`.
+- **DL-6, DL-7 site:** `src/styles/global.css` is `prototypes/proto.css` ported in the same
+  order, each departure marked `site:`. Components: `Nav`, `Scramble`, `Button`, `Box`,
+  `RuleTitle`, `PostList`, `CodeBlock`, `Art`. Layouts: `Base`, `Stub`. Pages: home (static
+  wordmark and tagline, About, Projects, Writing, Contact), about, projects, contact, blog
+  index, post, 404, styleguide (nine component sections, a worst-case block, the overlay
+  switch). All of DL-7's list is done: font size on `body`; `runs.css` as it is; three nav
+  forms; styleguide out of `src/lib/nav.ts`; `ul.posts` with a blank row between posts; skip
+  link in row 0; centred cells turned left; seam guard on `.art`; stubs carry one plain line.
+- **DL-7a:** `noindex` prop on `Base`, off by default; set on the four stubs, the 404 page, the
+  styleguide, and the sample post (frontmatter `noindex: true`). Home stays indexable.
+- **DL-17, site half:** `src/pages/version.json.ts` writes `dist/version.json` with the commit
+  (`GITHUB_SHA` in CI, `git rev-parse HEAD` locally).
+- Favicons: `public/favicon-32.png` and `public/apple-touch-icon.png` (180 px) rendered from
+  the SVG with ImageMagick, point-sampled, two colours each.
+
+**State:** the site is styled and on the grid on all eight routes. Not built yet, on purpose:
+the hero script, the typewriter and cursor on the tagline, and the styleguide's Motion and Hero
+sections. They wait for UI Lead's "spec amended for Phase 2". The motion CSS of the reference
+(page transitions, scramble, scroll reveal) is ported as it stood in the final spec and will be
+re-read against the amended one. `npm run gate` does not pass yet: `scripts/guard.mjs` is
+still being written.
+
+**Checks:**
+- `npm run check`: 0 errors, 0 warnings, 0 hints (56 files). `npm run build`: 8 pages.
+- `npm test`, site tests only: 28 of 28 (22 Markdown fixtures, 6 link helper).
+- **DL-3 on a real build:** in `dist/blog/sample-post/index.html` all five figures carry the
+  `--ar` that equals the `width` and `height` Astro wrote: 640 / 320 (plain PNG, twice),
+  300 / 400 (JPEG stored 400 x 300 with EXIF orientation 6), 640 / 370 (SVG, once alone in a
+  link and once split out of a sentence). No figure is inside a `p`; the table has its wrapper;
+  no `style` attribute holds a colour. In a scratch copy, three bad images each end
+  `astro build` with exit 1 and the message.
+- **DL-4 on a real build:** parsed with parse5, the `textContent` of both `pre.art` in
+  `dist/index.html` and the one in `dist/404.html` equals `prototypes/art/*.txt` exactly
+  (443, 296 and 104 characters; trailing spaces and the blank first row kept).
+- **Grid audit**, with a throwaway copy of UI Lead's audit, not yet `npm run shots`: 0 boxes
+  off the grid on six routes (home, about, blog, post, 404, styleguide) at 320, 360, 390, 412,
+  768 and 1440 px in Chromium 160 and Firefox 162. Cell 10 x 22 px. Columns 30, 34, 74, 80 at
+  320, 360, 768, 1440 px, as the spec's table. Styleguide: 206 boxes. No page scrolls
+  sideways at 320 to 412 px.
+- **Font URL:** the preload `href` and the `@font-face` `url()` in the built page are both
+  `/personal-website-v2/fonts/jetbrains-mono-wf.woff2`.
+- **`npm run lighthouse`** (13.9.0, mobile, 3 runs), before the hero: home performance 100
+  (100, 100, 100), accessibility 100, layout shift 0, FCP 602 ms; styleguide performance 100
+  (98, 100, 100), accessibility 100, layout shift 0, FCP 605 ms. `target-size` now passes.
+- **`npm run size`:** 1,082 B gzipped, the prefetch script alone.
+
+**Decisions:**
+- **Fonts live in `public/fonts/`**, so the build copies them byte for byte and never hashes,
+  subsets or re-encodes them; the OFL text sits beside them in source and in `dist/fonts/`.
+  The CSS says `url("/fonts/…")` and the build puts the base path in front.
+- **The stylesheet is inlined in every page** (`build.inlineStylesheets: 'always'`). It is
+  4,212 B gzipped. Home FCP in Lighthouse went from 754 ms (linked) to 602 ms (inlined). The
+  home page HTML is 5,523 B gzipped.
+- **`@astrojs/markdown-satteri` and `satteri` are direct dependencies now**, at the versions
+  Astro 7.5.2 already installs (0.5.0, 0.11.7). The Astro docs say to install the first to add
+  plugins.
+- **Code groups, my reading of spec 4.8:** dim is comments, punctuation and operators; bold is
+  keywords, storage words, operators spelled as words (`new`, `typeof`) and tag names (HTML
+  tags, CSS type selectors such as `body`, which the prototype's own sample draws bold); a
+  string, its quotes, a regular expression and units (`ch`, `%`) are plain.
+- **A Markdown image's title is its caption**: `![alt](file "caption")` gives a `figcaption`.
+- **Section labels on the home page and styleguide are `h2.rule-title`**, so each page has a
+  heading outline; box titles are `h3`.
+- **A post under `/blog/` marks `blog` as current** with `aria-current="page"`, as wireframe
+  7.4 draws it.
+- **Reading time** on a post is words in the Markdown at 200 a minute, rounded up.
+- The sample post is now titled "Notes on a character grid" (the wireframes' title) and holds
+  the six image fixtures, so every build proves them.
+- The post list's title column is `minmax(0, 1fr)`, not `1fr`: a title that is one 58-letter
+  word widened the page to 710 px at 320 px with the reference rule.
+
+**Next:** take the tooling lane's work, read it, run it against this build and commit it
+(DL-8 to DL-19). Then, when UI Lead logs "spec amended for Phase 2": diff the new
+`prototypes/proto.css` against `src/styles/global.css`, then the hero (DL-20 to DL-25).
+
+**Requests for Master:**
+1. **Spec questions for UI Lead.** In each case I built the reading closest to the reference
+   CSS and say which.
+   a. **Rows above the narrow wordmark.** Wireframe 7.1 at 360 px shows one blank row between
+      the nav and the wordmark. The reference CSS gives two: both `pre` are in the page and
+      `.flow > * + *` gives the second one a margin even when the first is `display: none`.
+      Built: two, as the prototype renders.
+   b. **Rows above the footer rule.** Wireframes 7.2, 7.3 and 7.5 show two blank rows, 7.1 and
+      7.4 show one. The flow rule gives one. Built: one everywhere.
+   c. **Footer.** The wireframes put the © line directly under the rule; the prototype's
+      footer is a `.flow`, which puts a blank row between. Built: the wireframes, no blank row.
+   d. **A linked image.** For `[![alt](img)](url)` I put the link inside the figure and added
+      `.media > a > img` beside `.media > img`. Confirm or give the markup you want.
+   e. **Small and portrait images.** The rule in 1.6 makes every image the full column wide,
+      so the 300 x 400 fixture is drawn 800 x 1067 px. Is that intended?
+   f. **Nav bar in the styleguide.** 7.2 asks for every state as drawn. I show the five item
+      states and a table of the three forms; the bar at the top of the page is the live form.
+      A second `.nav` on the page would put `site-nav` on two elements and stop the page
+      transition (DL-25). Say if you want still specimens of the three forms.
+   g. **Tokens.** Spec 1.4 lists `--ease-out` and `--ease-in`; the reference leaves them out
+      and writes the curves out in the view-transition rules. Built: the tokens are defined,
+      the rules are as the reference.
+   h. **One-row button, disabled.** Spec 4.5 says "all `--faint`"; the reference has no rule.
+      Built: text and brackets `--faint`, `cursor: not-allowed`.
+   i. **Table label.** The scroll region's `aria-label` is "Table: " and the column headings.
+2. **For the brief, when routing:** `npm run gate` exists as a name but passes only after the
+   tooling lane lands; I will say so in the next entry.
