@@ -15,8 +15,9 @@ is append-only.
 - **Gate, Phase 2:** CLOSED.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
-  `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo does not exist
-  yet and no git remote is configured; Master creates it when the owner says to push.
+  `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
+  created 2026-12-16, still empty) and is the `origin` remote. Nothing is pushed and Pages is
+  not enabled yet; both wait for the owner's go.
 
 ## Open questions for the owner
 None.
@@ -25,8 +26,9 @@ None.
 - **Q1, 2026-12-16.** Where does this deploy? Options: the existing `wobbblefoot.github.io` repo
   at the root URL; a new repo with a project URL; a new repo with a custom domain. Answer: a new
   repo with a project URL, named `personal-website-v2`.
-- **Q2, 2026-12-16.** Should the new repo be public or private? Answer: public. Master creates
-  it with `gh repo create personal-website-v2 --public` when the owner says to push.
+- **Q2, 2026-12-16.** Should the new repo be public or private? Answer: public. The owner
+  then said to create it; Master ran `gh repo create personal-website-v2 --public` and added it
+  as `origin` without pushing.
 - **2026-12-16.** Claude must never appear as a co-author or contributor on GitHub. Every commit
   carries the owner as its only author (`CLAUDE.md`, Git).
 
