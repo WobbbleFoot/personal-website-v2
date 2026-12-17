@@ -183,3 +183,7 @@ and Master takes it to the owner.
 - Two Dev Lead choices to confirm at the checkpoint, since they shape the design: the theme
   toggle is two-state with no "back to system", and `engines.node` is `>=22.18.0` (not 22.12)
   because `npm test` imports a `.ts` file directly.
+- Pushed `main` at `01a4db1`. The deploy workflow ran for the first time and succeeded (run
+  49964313860: build 28 s on Node 22, deploy 10 s). All seven routes return 200 at
+  `https://wobbblefoot.github.io/personal-website-v2/`. The live site is the unstyled Phase 1
+  placeholder. First "Done when" item (check, build and deploy pass) holds as of this commit.
