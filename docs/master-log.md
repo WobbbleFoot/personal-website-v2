@@ -6,7 +6,8 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** owner hero checkpoint in progress; then routes UI Lead's review; then Phase 3.
+- **Master:** its session is being cleared on 2026-12-17 at about 16:20; it resumes from
+  `docs/briefs/master.md`, which lists the open work in order. Next: the wide-screen checkpoint.
 - **UI Lead:** open: the pointer-effect remedy (UL-23), the stub line (UL-24), tool fixes
   (UL-25), then the review of the build (UL-17 to UL-21). Brief: `docs/briefs/ui-lead.md`.
 - **Dev Lead:** its side of "Phase 2 is done when" is met. Waits for UL-23, UL-24, UI Lead's
@@ -458,7 +459,7 @@ and Master takes it to the owner.
   80 columns is what will change. UI Lead's review of the build moves after that checkpoint.
 - The cross-platform run 50157939412 is still in progress; one job (grid, WebKit on macOS at
   2x) has failed. To be read when the run finishes.
-- The owner cleared UI Lead's session at about 16:45 to free its context. Nothing of UI Lead's
+- The owner cleared UI Lead's session at about 16:10 to free its context. Nothing of UI Lead's
   was uncommitted. It resumes from its brief and its log entry of 15:10, starting with UL-26.
 
 ### 2026-12-17 · Cross-platform run 50157939412 (on `532aca6`)
@@ -478,3 +479,12 @@ and Master takes it to the owner.
   4. WebKit seams are not measured, only photographed: UI Lead's tool drives Chromium and
      Firefox (already UL-25).
   5. Safari's default Tab does not stop on links, so the skip link was focused by script.
+
+### 2026-12-17 · Master handoff
+- The owner is clearing Master's session to free its context. `docs/briefs/master.md` is new:
+  Master's standing instructions, its verify-and-push procedure, the owner's standing
+  permissions, the open work in order, loose ends that were in no log, and start prompts for
+  both leads. `CLAUDE.md` now sends Master there first.
+- State at handoff: live site at `e2dfd1f`; no unpushed commits and a clean working tree; no
+  lead entry since 15:52; no question open in a dialog. Two entries above give times of
+  "16:45" that were about 16:10 to 16:15; corrected where they named a time.

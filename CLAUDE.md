@@ -4,8 +4,8 @@ A static Astro 7 site on a strict character grid, deployed to GitHub Pages. Thre
 it side by side: Master, UI Lead and Dev Lead. They coordinate through files, not chat.
 
 ## Start of every session
-1. Read your brief: `docs/briefs/ui-lead.md` or `docs/briefs/dev-lead.md`. Master reads
-   `docs/master-log.md` instead.
+1. Read your brief: `docs/briefs/ui-lead.md`, `docs/briefs/dev-lead.md`, or for Master
+   `docs/briefs/master.md`, which is also Master's handoff.
 2. Read the last entry of your log in `docs/logs/`. Resume from its **Next** line.
 3. Read **Status** and **Closed decisions** in `docs/master-log.md`. Status says which phase is
    open. Closed decisions (D, T, S, P items) bind every session.
