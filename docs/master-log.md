@@ -10,8 +10,8 @@ is append-only.
   checkpoint when UI Lead's log says it is ready.
 - **UI Lead:** Phase 1, spec and prototype, in progress. Brief: `docs/briefs/ui-lead.md`, which
   now carries four spec questions from Dev Lead.
-- **Dev Lead:** Phase 1 scaffold done and verified by Master on 2026-12-16. Idle until Phase 2
-  opens, unless the owner's answer to Q3 changes the Astro version.
+- **Dev Lead:** Phase 1 scaffold done, verified by Master and deployed on 2026-12-16. Open task
+  now: upgrade to Astro 7 (D1 as amended), described in its brief. Then idle until Phase 2.
 - **Gate, visual work in `src/`:** CLOSED. Opens when the owner has chosen the font and accent
   at the checkpoint.
 - **Gate, Phase 2:** CLOSED.
@@ -19,24 +19,21 @@ is append-only.
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
   created 2026-12-16) and is the `origin` remote. `main` was first pushed on 2026-12-16 and
-  Pages is set to build from GitHub Actions. Nothing deploys until Dev Lead's workflow is
-  pushed. Master pushes `main` freely (P10).
+  Pages builds from GitHub Actions. The deploy workflow runs on every push to `main` that
+  touches more than docs, and first succeeded on 2026-12-16. Master pushes `main` freely (P10).
 
 ## Open questions for the owner
-- **Q3.** Stay on Astro 6.x or move to Astro 7? `npm audit` reports 6 advisories (1 critical,
-  1 high, 3 moderate, 1 low) in `astro`, `sharp`, `esbuild`, `svgo` and `css-what`. The only
-  fix offered is `astro@7.5.2`, and the Astro 6 docs are an unmaintained snapshot. Dev Lead's
-  reading, which Master shares: the Astro ones sit in server rendering, hydrated islands,
-  `transition:*` directives, the Node adapter and the Windows dev server, and the image ones
-  need a hostile image; a static build of the owner's own content uses none of those paths.
-  The cost of staying is a public repo that shows open advisories with no 6.x fix coming.
-  Asked 2026-12-16.
-- **Q4.** Add a 404 page to scope? Unknown URLs currently show GitHub's default page. Asked
-  2026-12-16.
-- **Q5.** Astro's anonymous telemetry is on for this machine. Dev Lead ran with it disabled per
-  command. Turn it off for good with `npx astro telemetry disable`? Asked 2026-12-16.
+None.
 
 ## Answers from the owner
+- **Q3, 2026-12-16.** Stay on Astro 6.x or move to Astro 7? Context: `npm audit` reported 6
+  advisories (1 critical, 1 high, 3 moderate, 1 low) in `astro`, `sharp`, `esbuild`, `svgo`
+  and `css-what`; the only fix offered was `astro@7.5.2`; the Astro 6 docs are an unmaintained
+  snapshot. None of the flagged paths is used by a static build of the owner's own content.
+  Answer: move to Astro 7 now. D1 is amended.
+- **Q4, 2026-12-16.** Add a 404 page to scope? Answer: yes. Added as S6.
+- **Q5, 2026-12-16.** Turn Astro's anonymous telemetry off on this machine? Answer: yes. Master
+  ran `npx astro telemetry disable`; it reported telemetry disabled.
 - **Q1, 2026-12-16.** Where does this deploy? Options: the existing `wobbblefoot.github.io` repo
   at the root URL; a new repo with a project URL; a new repo with a custom domain. Answer: a new
   repo with a project URL, named `personal-website-v2`.
@@ -51,8 +48,9 @@ Settled with the owner in the project brief of 2026-12-16. To change one, a lead
 and Master takes it to the owner.
 
 ### Product and design (D)
-- **D1. Stack.** Astro 6, static output, Node 22, deployed to GitHub Pages by GitHub Actions.
-  Astro APIs are checked against the current docs, not memory.
+- **D1. Stack.** Astro 7, static output, Node 22, deployed to GitHub Pages by GitHub Actions.
+  Astro APIs are checked against the current docs, not memory. (The brief said Astro 6; the
+  owner amended it to Astro 7 on 2026-12-16, see Q3.)
 - **D2. Grid.** A strict character grid. One monospace family for everything. Widths in `ch`,
   heights in whole line-heights, so every character sits in exactly one cell and box-drawing
   borders connect cleanly. The layout shrinks in whole-character steps. Images and other media
@@ -95,6 +93,7 @@ and Master takes it to the owner.
 - **S4.** A finished home page with the wordmark hero and all four motion types working.
 - **S5.** About, projects, blog and contact as on-grid stub pages reachable from the nav, plus a
   blog content collection with one sample post so prose styling is proven.
+- **S6.** An on-grid 404 page (added by the owner on 2026-12-16, see Q4).
 - **Out of scope:** real content, any page beyond these, analytics, comments, a contact form.
 
 ### Done when
@@ -132,8 +131,8 @@ and Master takes it to the owner.
   in system monospace. Fonts, accent, components and motion wait for the checkpoint.
 - **P7. Tooling.** npm. Node 22 pinned in `.nvmrc`, `engines` and CI; CI is the reference since
   this machine runs Node 24.
-- **P8. Astro version.** The docs now carry an Astro 7 upgrade guide. D1 says Astro 6, so the
-  project pins 6.x.
+- **P8. Astro version.** Superseded on 2026-12-16 by the amended D1: the project moves from
+  6.x to 7.x.
 - **P9. Verification.** Dev Lead writes the screenshot, JavaScript-size and Lighthouse scripts.
   Master runs them in Phase 3 and records the numbers here.
 - **P10. Pushing (owner, 2026-12-16).** Master may push `main` freely, without asking each
@@ -187,3 +186,12 @@ and Master takes it to the owner.
   49964313860: build 28 s on Node 22, deploy 10 s). All seven routes return 200 at
   `https://wobbblefoot.github.io/personal-website-v2/`. The live site is the unstyled Phase 1
   placeholder. First "Done when" item (check, build and deploy pass) holds as of this commit.
+
+### 2026-12-16 · Phase 1 · owner answers Q3 to Q5
+- Asked Q3 (Astro version), Q4 (404 page) and Q5 (telemetry) as multiple-choice questions.
+  Answers: move to Astro 7; add a 404 page; turn telemetry off. Details under Answers.
+- D1 amended to Astro 7, P8 superseded, S6 added. The Dev Lead brief has a new open task, the
+  Astro 7 upgrade, with its own done-when list. The UI Lead brief asks for a 404 wireframe.
+- Ran `npx astro telemetry disable` on this machine.
+- Both leads are running sessions and will not see brief changes until they re-read. Gave the
+  owner a one-line nudge for each.

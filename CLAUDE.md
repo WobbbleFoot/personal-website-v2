@@ -1,6 +1,6 @@
 # WobbbleFoot personal site
 
-A static Astro 6 site on a strict character grid, deployed to GitHub Pages. Three sessions build
+A static Astro 7 site on a strict character grid, deployed to GitHub Pages. Three sessions build
 it side by side: Master, UI Lead and Dev Lead. They coordinate through files, not chat.
 
 ## Start of every session

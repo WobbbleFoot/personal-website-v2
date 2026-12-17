@@ -20,9 +20,9 @@ Check the current Astro docs before using any Astro API (D1). Facts read from th
   `<Font />` from `astro:assets` in the head.
 - `<ViewTransitions />` is removed and `<ClientRouter />` is the client router we do not use
   (T1). The docs confirm native cross-document transitions work with plain navigation.
-- `docs.astro.build` now documents Astro 7. The Astro 6 docs are the snapshot at
-  `v6.docs.astro.build`; use that while the project is on 6.x (D1). Whether to stay on 6.x is
-  with the owner as Q3 in the master log; keep building on 6.x until Status says otherwise.
+- `docs.astro.build` documents Astro 7, the version this project now targets (D1 as amended).
+  The facts in this list were read for Astro 6; confirm each against the Astro 7 docs as you
+  upgrade.
 - `astro check` needs `@astrojs/check` and `typescript` installed (your Phase 1 finding).
 - The prefetch script is 1,023 B gzipped (your Phase 1 measurement); it counts toward T7.
 - Still to confirm: whether the Fonts API's optimized fallbacks satisfy "metric-matched" (T6).
@@ -53,6 +53,23 @@ Phase 1 is done when `npm run check` and `npm run build` pass, every nav link re
 both system settings, and your log entry records all of it. The workflow cannot run until the
 owner names the repo and approves a push; say in your log that it is ready and untested.
 
+## Open now: upgrade to Astro 7
+The owner chose Astro 7 on 2026-12-16 (Q3 in the master log), after your advisory report.
+
+Upgrade the scaffold to the newest Astro 7.x, following the Astro 7 upgrade guide, and keep
+everything Phase 1 delivered working. Keep Node 22 in `.nvmrc` and CI (D1); if Astro 7 needs a
+newer Node, stop and log that as a request with the docs reference.
+
+Done when:
+- `npm run check && npm test && npm run build` passes locally and in a clean Node 22 rehearsal.
+- `npm audit` output is in your log. For any advisory that remains, say whether a static build
+  of the owner's own content reaches it.
+- You have re-run the Phase 1 browser checks (links, no theme flash under both system
+  settings, JavaScript off) and re-measured the home page's gzipped JavaScript.
+- Your log lists each breaking change that touched this project and what you changed for it.
+
+Master pushes after verifying, which redeploys the live site.
+
 ## Phase 2: design system, styleguide, home
 Opens when Status in the master log says so, after the owner picks the font and accent.
 
@@ -62,7 +79,7 @@ Implement `docs/design/spec.md` exactly: tokens, then components, then pages.
    (S3).
 3. The finished home page: wordmark hero and all four motion types (S4).
 4. About, projects, blog and contact on the grid, and prose styling proven by the sample post
-   (S5).
+   (S5). An on-grid 404 page, served by GitHub Pages for unknown URLs (S6).
 5. Fonts through the Fonts API with the local provider (T6).
 
 When the spec is silent or ambiguous, log a spec question under Requests for Master, take the

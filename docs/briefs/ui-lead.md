@@ -66,8 +66,8 @@ Dev Lead finished the scaffold and needs four answers in the spec (routed by Mas
 - **Theme toggle.** The scaffold has a two-state light/dark toggle labelled "Dark theme", with
   no "back to system" state. Confirm or change it, and draw it on the grid.
 - **Favicon.** Specify one; the scaffold ships none.
-- **404 page.** Unknown URLs currently show GitHub's default page. Whether one is in scope is
-  with the owner as Q4 in the master log; design one only if Status says it is in.
+- **404 page.** The owner added one to scope (S6). Give it a wireframe in section 7, on the
+  grid, with a way back to home.
 
 The prototype is plain HTML and CSS that opens straight from disk, with fonts loaded from local
 files. It shows the font test, a grid overlay, the core components in both themes, the three
