@@ -268,3 +268,6 @@ and Master takes it to the owner.
   question.
 - Routed: `CLAUDE.md` lists the three measurement commands and the gate now ends with
   `npm run size`; the Dev Lead brief marks the task done.
+- Pushed `main` at `eb62956`. Deploy run 49972390955 succeeded, including the new
+  `npm run size` step in CI. The live site declares `color-scheme: dark` and carries no toggle
+  or theme script.
