@@ -270,3 +270,108 @@ start with tokens and fonts.
    If the spec wants no inline styles, I can switch Markdown back to the older processor
    (`markdown.processor: unified()` with `@astrojs/markdown-remark`); say which. (b) The
    empty `srcset` issue is gone. (c) Their sessions will meet the detached dev server too.
+
+## 2026-12-16 23:01 · Dark only and measurement scripts · both done, numbers below
+
+**Done:**
+- `53c59db` dark only: deleted `src/components/ThemeToggle.astro`; `src/layouts/Base.astro`
+  lost the head theme script, the `<noscript>` rule and the toggle, and its meta is now
+  `<meta name="color-scheme" content="dark">`; `src/styles/global.css` has one `:root` block
+  (`color-scheme: dark`, `#141414`, `#f5f4ef`) and no media query or `data-theme` rule.
+  Nothing reads or writes `localStorage`.
+- `0ff7f86` scripts: `scripts/js-size.mjs`, `scripts/screenshots.mjs`,
+  `scripts/lighthouse.mjs`, shared code in `scripts/lib/site.mjs` and
+  `scripts/lib/page-js.mjs` (tests in `scripts/lib/page-js.test.mjs`). `package.json`: npm
+  scripts `size`, `shots`, `lighthouse`; `npm test` now also runs `scripts/**/*.test.mjs`;
+  dev dependencies `playwright` 1.66.0, `lighthouse` 13.9.0, `chrome-launcher` 1.2.3.
+  `.gitignore`: `reports/`.
+- `2806e5c` CI: the workflow's command is now
+  `npm run check && npm test && npm run build && npm run size`.
+
+**State:** both jobs meet the brief's "done when". Not pushed.
+- Each script measures the build in `dist/`, so run `npm run build` first; without a build it
+  says so and exits 2. None of them starts `astro preview`: they serve `dist/` themselves on a
+  free port, under the base path, gzipped, with `404.html` for unknown URLs, so they cannot
+  collide with another session's server.
+- `npm run size`: home page JavaScript, gzipped, fails above 10,000 B.
+- `npm run shots`: every route in `dist/` at 360, 768 and 1440 px, grid overlay on, plus the
+  grid audit. PNGs go to `reports/screenshots/` (`--out <dir>` to change). Exits 1 if any box
+  is off the grid. **It fails today, as it should:** the scaffold is unstyled browser
+  defaults, not the grid.
+- `npm run lighthouse`: mobile, home and styleguide, 3 runs each (`--runs <n>`), median
+  reported. Fails below 95 or on any layout shift. JSON reports go to `reports/lighthouse/`.
+
+**Checks:** all on the final tree.
+- Gate, `npm run check && npm test && npm run build`: 0 errors, 0 warnings, 0 hints (24
+  files); 14 tests pass; 7 pages; exit 0. Node 24.18.1.
+- Clean Node 22 rehearsal (22.24.0 / npm 10.9.9) of the workflow's command, including
+  `npm run size`: exit 0, `dist/` byte-identical to the Node 24 build.
+- Dark first frame, Chrome 159.0.8154.107 (headless, system setting emulated): system light
+  and system dark, each with JavaScript on and off, throttled hard reload, every painted frame
+  recorded. All frames `#141414`, no toggle in the page, computed `color-scheme` is `dark`.
+  A leftover `theme=light` in `localStorage` from the old toggle changes nothing.
+- **`npm run size`:** 1,082 B gzipped (2,401 B raw), one file, the prefetch script. 10.8% of
+  the budget. Was 1,732 B before the toggle and head script went. Negative test in a scratch
+  copy: with a 30 KB script added to the home page it reports 31,779 B and exits 1.
+- **`npm run lighthouse`** (Lighthouse 13.9.0, mobile, 3 runs each):
+  - Home: performance 100 (100, 100, 100), accessibility 95, layout shift 0. FCP 602 ms,
+    LCP 602 ms, TBT 0 ms.
+  - Styleguide: performance 100 (100, 100, 100), accessibility 95, layout shift 0. FCP
+    602 ms, LCP 602 ms, TBT 73 ms.
+  - Both pass. Accessibility is 95, not 100, on one audit, `target-size`: the nav links are
+    18 px tall and stack with no gap when the nav wraps. See request 3.
+- **`npm run shots`:** 21 screenshots (7 routes x 3 widths), Chromium 160. 480 boxes audited,
+  291 off grid; exit 1. Cell measured 9.602 x 18 px, where the spec's is 8 x 24. Expected
+  until Phase 2: no tokens, no font, default margins and heading sizes.
+- Control for the audit: my port, run on UI Lead's `prototypes/index.html` at 360, 768 and
+  1,440 px, gives cell 8 x 24, 149 boxes, 0 off grid. That is the spec's own figure (1.7), so
+  the port measures what UI Lead's tool measures.
+- `npm audit`: unchanged, 4 moderate, the same `css-what` / `svgo` chain as the last entry.
+  The new dev dependencies added none.
+
+**Decisions:**
+- Budget is 10,000 B, the stricter reading of "10 KB". Each script file is gzipped on its
+  own at level 9, as a server sends it. Inline scripts are counted the same way, which
+  overstates them a little. The count follows imports, static and dynamic, so a lazy chunk
+  counts too.
+- `npm run size` also fails on a third-party script (T6) or a script tag naming a file the
+  build lacks.
+- The grid overlay: the script adds `show-grid` to `<body>`, the class spec 1.7 names. If the
+  site draws no overlay for it (true today), the script draws the spec's overlay itself from
+  the measured cell. Phase 2's real overlay takes over with no change to the script.
+- The audit is UI Lead's code with one change: the row height falls back to a measured line
+  when computed `line-height` is `normal`, which it is until the tokens exist. Its exemptions
+  (`.vh`, `tr`, `thead`, `tbody`, `img`, `.btn.is-active`) are kept as written.
+- Screenshots run with reduced motion on, as UI Lead's do, so animations are at rest.
+  Chromium only; the prototype tool also spot-checks Firefox. Say if Phase 3 wants that.
+- Lighthouse reports the median of 3 runs so one noisy run cannot fail the gate. It uses the
+  installed Chrome, or Playwright's Chromium if there is none.
+- Lighthouse and the screenshots are not in CI: the brief asks only for the size check
+  there, and both need a browser on the runner.
+- Routes come from the build (`dist/**/index.html`, plus `404.html` once it exists), not from
+  a list, so the 404 page and new pages are picked up without editing a script.
+- The Phase 1 theme checks are obsolete and I did not keep them. The dark-frame check above
+  was a one-off in a temp folder.
+- No separate `/review` run. I re-read the scripts myself and fixed two things: a string that
+  only looks like an import no longer fails the size check as a "missing script" (test
+  added), and `--out` with no value gives a message instead of a stack trace.
+
+**Next:** unchanged. When Status opens Phase 2: read the final `docs/design/spec.md`, tokens
+first, then fonts through the Fonts API. `npm run shots` is the measure of progress: it
+should reach 0 off grid.
+
+**Requests for Master:**
+1. **Verify and push**, which redeploys the dark-only site.
+2. **`CLAUDE.md`:** add `npm run size`, `npm run shots` and `npm run lighthouse` to Commands
+   (each needs `npm run build` first). CI's gate now ends with `&& npm run size`; the
+   `gstack:verify:` line could match it. On a machine with no Playwright browser,
+   `npm run shots` needs `npx playwright install chromium` once; this machine already has it.
+3. **For UI Lead, from Lighthouse:** the `target-size` audit wants each touch target at least
+   24 x 24 px, or spaced so a 24 px circle on it touches no other target. The spec's 24 px
+   rows meet the height; please confirm the nav still passes when it wraps to two rows at
+   360 px, and that short links such as `[x]` are wide enough.
+4. **For UI Lead:** the audit as written flags the skip link (`a.skip-link`, moved off screen
+   with `transform`). If the spec's skip link is positioned another way, or should be exempt
+   like `.vh`, tell me which.
+5. **Brief:** the "Open now: dark only, and the measurement scripts" task can be marked done,
+   and the fixed-inputs line about the prefetch script updated: it is 1,082 B on Astro 7.
