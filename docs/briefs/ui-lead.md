@@ -98,6 +98,14 @@ Make `docs/design/spec.md` and the prototype match:
    1.5 and 2, with screenshots as proof. If no technique achieves that, say so in your log with
    the evidence, so Master can take it back to the owner.
 4. Re-run the grid audit and contrast numbers for the final font and accent, dark theme only.
+5. **Touch targets** (from Dev Lead's Lighthouse run, routed 2026-12-16). Lighthouse's
+   `target-size` audit wants every touch target at least 24 x 24 px, or spaced so a 24 px
+   circle centred on it touches no other target. The JetBrains Mono row is 22 px, below that.
+   Specify nav links, the nav when it wraps at 360 px, and short links such as one-word or
+   bracketed links so each passes, and say how. Accessibility must stay at 95 or above (T7).
+6. **Skip link.** Dev Lead's port of your grid audit flags `a.skip-link` when it is moved off
+   screen with `transform`. Say how the skip link is positioned, and whether the audit exempts
+   it like `.vh`.
 
 Done when the spec names one font, one accent and one theme throughout, the prototype shows
 exactly that, item 3 has proof or a logged failure, and your log entry says the spec is final.

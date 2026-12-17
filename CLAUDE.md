@@ -59,6 +59,13 @@ Started from a session, `npm run dev` and `npm run preview` detach and keep runn
 with `npx astro dev stop` or `npx astro preview stop` when you finish. The dev server holds a
 lock, so one session runs it at a time; use `npm run preview` on a build if it is taken.
 
+Measurements, each run after `npm run build` (they serve `dist/` themselves on a free port):
+- `npm run size`: gzipped JavaScript on the home page; fails above 10,000 B
+- `npm run shots`: every route at 360, 768 and 1440 px with the grid overlay, plus the grid
+  audit; fails if any box is off the grid; output in `reports/screenshots/`
+- `npm run lighthouse`: mobile performance and accessibility for home and styleguide; fails
+  below 95 or on any layout shift
+
 The full gate, which CI also runs before every deploy:
 
-gstack:verify: npm run check && npm test && npm run build
+gstack:verify: npm run check && npm test && npm run build && npm run size

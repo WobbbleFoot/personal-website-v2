@@ -25,7 +25,8 @@ Check the current Astro docs before using any Astro API (D1). Facts read from th
   The facts in this list were read for Astro 6; confirm each against the Astro 7 docs as you
   upgrade.
 - `astro check` needs `@astrojs/check` and `typescript` installed (your Phase 1 finding).
-- The prefetch script is 1,023 B gzipped (your Phase 1 measurement); it counts toward T7.
+- The prefetch script is 1,082 B gzipped on Astro 7 (`npm run size`); it counts toward T7 and
+  is the only JavaScript on the home page today.
 - Still to confirm: whether the Fonts API's optimized fallbacks satisfy "metric-matched" (T6).
 
 ## Phase 1: scaffold
@@ -74,7 +75,10 @@ Done when:
 
 Master pushes after verifying, which redeploys the live site.
 
-## Open now: dark only, and the measurement scripts
+## Done: dark only, and the measurement scripts
+Done, verified and deployed by Master on 2026-12-16; kept as the record. Nothing is open for
+you until Status opens Phase 2.
+
 The owner answered the checkpoint on 2026-12-16: JetBrains Mono, coral, and dark only (Q6 and
 Q7 in the master log; D3 is amended). UI Lead is making the spec final, so Phase 2 stays
 closed. Two jobs need no spec values and are open now:

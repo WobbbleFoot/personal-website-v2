@@ -11,8 +11,8 @@ is append-only.
   and opens Phase 2.
 - **UI Lead:** open task: make the spec and prototype final with the owner's picks. See
   "Open now" in `docs/briefs/ui-lead.md`.
-- **Dev Lead:** open task: remove the light theme and toggle from the scaffold and build the
-  measurement scripts. See "Open now" in `docs/briefs/dev-lead.md`.
+- **Dev Lead:** dark-only scaffold and the three measurement scripts are done, verified by
+  Master and deployed on 2026-12-16. Idle until Phase 2 opens.
 - **Gate, visual work in `src/`:** CLOSED until Phase 2 opens. The owner has answered; what
   remains is the final spec.
 - **Gate, Phase 2:** CLOSED. Opens when UI Lead logs the final spec and Master has run
@@ -247,3 +247,24 @@ and Master takes it to the owner.
   the measurement scripts. Phase 2 opens after the final spec and `/autoplan` (P2).
 - UI Lead skipped the outside-voice and paid mockup steps of `/design-consultation` because
   they send the brief to outside services. Master agrees with that call.
+
+### 2026-12-16 · Dark only and measurement scripts verified
+- Dev Lead logged both jobs (commits `53c59db` to `e469f6b`): light theme, toggle, head script
+  and `localStorage` removed; `npm run size`, `npm run shots`, `npm run lighthouse` added; CI's
+  command now ends with `npm run size`.
+- Master re-ran on that tree, Node 24.18.1: `npm run check` 0 errors, 0 warnings, 0 hints;
+  `npm test` 14 of 14; `npm run build` 7 pages. No theme code is left in `src/`.
+- Numbers measured by Master on the unstyled dark scaffold:
+  - `npm run size`: 1,082 B gzipped on the home page, 10.8% of the 10,000 B budget (one file,
+    the prefetch script).
+  - `npm run lighthouse` (13.9.0, mobile, median of 3): home performance 100, accessibility
+    95, layout shift 0; styleguide performance 100, accessibility 95, layout shift 0.
+    Accessibility sits exactly on the limit because one audit fails, `target-size`.
+- `npm run shots` fails by design until Phase 2: Dev Lead reports 291 of 480 boxes off grid on
+  the unstyled scaffold, and 0 of 149 on UI Lead's prototype with the same audit code. Master
+  did not re-run it.
+- Risk carried to UI Lead: the JetBrains Mono row is 22 px, under the 24 px that `target-size`
+  wants. Added to the UI Lead brief as items 5 and 6 of its open task, with the skip-link
+  question.
+- Routed: `CLAUDE.md` lists the three measurement commands and the gate now ends with
+  `npm run size`; the Dev Lead brief marks the task done.
