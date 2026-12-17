@@ -123,7 +123,7 @@ export function makeDist(site, { sha = 'a'.repeat(40) } = {}) {
     'blog/sample-post/index.html',
     page(
       site,
-      `<article><h1>Sample post</h1>\n<figure class="media" style="--ar: calc(640 / 370)"><img src="${base}/_astro/sample.png" width="640" height="370" alt="A sample" loading="lazy" decoding="async"></figure></article>`,
+      `<article><h1>Sample post</h1>\n<figure class="media" style="--ar: calc(640 / 370); --w: 640"><img src="${base}/_astro/sample.png" width="640" height="370" alt="A sample" loading="lazy" decoding="async"></figure></article>`,
     ),
   );
   write(

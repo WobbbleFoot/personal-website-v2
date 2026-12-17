@@ -38,7 +38,7 @@ test('exit 0 on a sound build, with what was checked and where the fonts are', a
       '',
       'ok   fonts    fonts/jetbrains-mono-wf.woff2, fonts/jetbrains-mono-italic-wf.woff2 and fonts/OFL-JetBrainsMono.txt equal prototypes/fonts/ by sha256; no other woff2 file',
       'ok   art      2 pre.art in index.html, 1 pre.art in 404.html; each has exactly the text of its file in prototypes/art/',
-      'ok   media    1 figure.media, each --ar equal to its img width / height; 1 img in articles, none outside a figure.media',
+      'ok   media    1 figure.media, each --ar equal to its img width / height and --w to its width; 1 img in articles, none outside a figure.media',
       `ok   preload  4 pages, each with one font preload, ${BASE}/fonts/jetbrains-mono-wf.woff2, which is the URL of its upright @font-face rule and a file in the build`,
       'ok   origin   4 HTML files and 1 CSS file, 19 fetched URLs, none off https://wobbblefoot.github.io',
       '',

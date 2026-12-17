@@ -287,8 +287,8 @@ function imgTag(img) {
 }
 
 /**
- * Every `figure.media` has an `--ar` equal to its `img` width over height, and no `img` in an
- * `article` sits outside a `figure.media` (spec 1.6).
+ * Every `figure.media` has an `--ar` equal to its `img` width over height and a `--w` equal to
+ * its width, and no `img` in an `article` sits outside a `figure.media` (spec 1.6).
  * @param {Build} build
  * @returns {Result}
  */
@@ -307,6 +307,7 @@ export function checkMedia(build) {
         const images = [...elements(el)].filter((child) => child.tagName === 'img');
         if (images.length === 0) withoutImg++;
         const written = (attr(el, 'style') ?? '').match(/(?:^|;)\s*--ar\s*:\s*([^;]*)/)?.[1].trim() ?? null;
+        const wide = (attr(el, 'style') ?? '').match(/(?:^|;)\s*--w\s*:\s*([^;]*)/)?.[1].trim() ?? null;
         for (const img of images) {
           const width = Number(attr(img, 'width'));
           const height = Number(attr(img, 'height'));
@@ -334,6 +335,13 @@ export function checkMedia(build) {
                 ? 'width and height are swapped between the two: an EXIF-rotated photo measured before its rotation (DL-3)'
                 : '--ar and the img attributes come from different sizes: the image was replaced or resized, or one of the two is written by hand',
             );
+          } else if (wide === null || !PLAIN_NUMBER.test(wide) || Number(wide) !== width) {
+            fail(
+              file,
+              `--w: ${width}, from ${imgTag(img)}`,
+              wide === null ? `no --w in the figure's style` : `--w: ${wide}`,
+              '--w is the image\'s own width in px, without a unit, and keeps it from being drawn wider than its pixels (spec 1.6); the figure was written by hand or by markup older than that rule',
+            );
           }
         }
       }
@@ -354,7 +362,7 @@ export function checkMedia(build) {
   const bare = withoutImg === 0 ? '' : ` (${withoutImg} without an img, not compared)`;
   return {
     failures,
-    summary: `${figures} figure.media${bare}, each --ar equal to its img width / height; ${plural(articleImages, 'img')} in articles, none outside a figure.media`,
+    summary: `${figures} figure.media${bare}, each --ar equal to its img width / height and --w to its width; ${plural(articleImages, 'img')} in articles, none outside a figure.media`,
   };
 }
 

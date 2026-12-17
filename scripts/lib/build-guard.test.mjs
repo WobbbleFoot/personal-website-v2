@@ -52,7 +52,7 @@ test('a sound build passes, and the summary says what was checked', () => {
         'fonts/jetbrains-mono-wf.woff2, fonts/jetbrains-mono-italic-wf.woff2 and fonts/OFL-JetBrainsMono.txt equal fonts/ by sha256; no other woff2 file',
     },
     { name: 'art', summary: '2 pre.art in index.html, 1 pre.art in 404.html; each has exactly the text of its file in art/' },
-    { name: 'media', summary: '1 figure.media, each --ar equal to its img width / height; 1 img in articles, none outside a figure.media' },
+    { name: 'media', summary: '1 figure.media, each --ar equal to its img width / height and --w to its width; 1 img in articles, none outside a figure.media' },
     {
       name: 'preload',
       summary: `4 pages, each with one font preload, ${FONT}, which is the URL of its upright @font-face rule and a file in the build`,
@@ -196,8 +196,8 @@ describe('media: --ar equals the img width over height, and article images sit i
     const { lines, summaries } = guard((dist) =>
       write(
         dist,
-        `<figure class="media" style="--ar: 1.7297"><a href="https://elsewhere.example/">${img}</a><figcaption>Caption</figcaption></figure>
-         <figure class="media" style="color: red; --ar:calc(64 / 37) ;">${img}</figure>
+        `<figure class="media" style="--ar: 1.7297; --w: 640"><a href="https://elsewhere.example/">${img}</a><figcaption>Caption</figcaption></figure>
+         <figure class="media" style="color: red; --ar:calc(64 / 37) ; --w:640">${img}</figure>
          <figure class="media" style="--ar: calc(16 / 9)"><video></video></figure>`,
       ),
     );
@@ -223,7 +223,7 @@ describe('media: --ar equals the img width over height, and article images sit i
 
   test('a plain number that is not the ratio to three places', () => {
     // 640 / 370 is 1.7297...: 1.73 is that to three places, 1.72 is not.
-    assert.deepEqual(guard((dist) => write(dist, `<figure class="media" style="--ar: 1.73">${img}</figure>`)).lines, []);
+    assert.deepEqual(guard((dist) => write(dist, `<figure class="media" style="--ar: 1.73; --w: 640">${img}</figure>`)).lines, []);
     assert.match(oneLine((dist) => write(dist, `<figure class="media" style="--ar: 1.72">${img}</figure>`)), /^FAIL media: .*; actual --ar: 1\.72\./);
   });
 
@@ -232,6 +232,18 @@ describe('media: --ar equals the img width over height, and article images sit i
       oneLine((dist) => write(dist, `<figure class="media" style="--ar: 640 / 370">${img}</figure>`)),
       /actual --ar: 640 \/ 370\. Likely cause: --ar must be calc\(W \/ H\) or a plain number/,
     );
+  });
+
+  test('no --w, and a --w that is not the width of the img', () => {
+    assert.match(
+      oneLine((dist) => write(dist, `<figure class="media" style="--ar: calc(640 / 370)">${img}</figure>`)),
+      /^FAIL media: dist\/blog\/sample-post\/index\.html: expected --w: 640, from <img [^>]*>; actual no --w in the figure's style\. Likely cause: --w is the image's own width in px/,
+    );
+    assert.match(
+      oneLine((dist) => write(dist, `<figure class="media" style="--ar: calc(640 / 370); --w: 800">${img}</figure>`)),
+      /; actual --w: 800\. Likely cause/,
+    );
+    assert.match(oneLine((dist) => write(dist, `<figure class="media" style="--ar: calc(640 / 370); --w: 640px">${img}</figure>`)), /; actual --w: 640px\./);
   });
 
   test('no --ar', () => {
