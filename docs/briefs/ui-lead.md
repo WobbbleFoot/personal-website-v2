@@ -11,113 +11,100 @@ The D, T and S items under **Closed decisions** in `docs/master-log.md` are sett
 owner. Design inside them. If one blocks a better design, keep working within it and log a request
 for Master with the reason.
 
-Study the-monospace-web and WebTUI for technique (T8), then write our own approach.
+## Done so far
+The spec and prototype are final for JetBrains Mono, coral and a single dark theme. Your log
+holds the detail.
 
-## Phase 1: spec and prototype
-Deliver `docs/design/spec.md` and a static prototype in `prototypes/`.
+## Phase 2: open
+The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The review found
+gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
+log and for Master's map.
 
-Dev Lead builds from the spec alone. The spec is done when every value in it is a number, a
-token name or literal ASCII, and Dev Lead could implement any section without asking you a
-question. Run `/design-consultation` as input, giving it the closed decisions as constraints;
-its result goes into the spec.
+### First: amend the spec
+Dev Lead is building tokens, components and tooling now and waits for these amendments before
+building the hero. Where a default is given, take it or replace it with a better answer and say
+why in your log. Every amendment is a number, a token or literal text, as in the rest of the spec.
 
-The spec has these sections:
+- **UL-1. Fonts** (owner decision Q8). The site uses hand-written `@font-face` rules exactly as
+  spec 2.4 gives them; Astro's Fonts API is not used. Reword the last line of 2.4 to say so.
+- **UL-2. Who checks what cannot be tested here.** Replace the "check in Phase 2" lines of 2.3
+  and 2.4: the owner checks Safari on an iPhone or Mac (Q9); Menlo and Consolas are measured by
+  a cross-platform workflow on GitHub's macOS and Windows machines (Q10).
+- **UL-3. The first second has a budget.** Spec 5.2 takes 400 ms plus 40 ms a character:
+  1560 ms for the 29-character tagline. Default budget: the tagline fully readable within
+  1000 ms of first contentful paint. Retime the typewriter and the assemble to fit, or set a
+  different budget and justify it. State the budget as two measurable times after first
+  contentful paint: when `pre.art` is at opacity 1 with non-blank text, and when the tagline's
+  cover has fully left.
+- **UL-4. The wordmark never waits on a download.** Amend 6.2 and 6.3: the hero script is
+  inlined in the page and sets `data-live` before anything that can throw. If its first frame
+  comes late (default: more than 800 ms after navigation start) or after the CSS failsafe has
+  fired, it skips the intro and goes straight to rest. Shorten the failsafe (default 600 ms).
+  The late rule and the failsafe use one clock.
+- **UL-5. The intro plays once per session** (owner decision Q13). Mechanism: a small blocking
+  inline script in `<head>` reads `sessionStorage` inside try/catch and sets a class on
+  `<html>`; give the CSS that rests the typewriter, the cursor and the wordmark when the class
+  is present. Amend 6.2's "no inline script". Add a replay switch (default `?intro=1` on the
+  home URL, and always in `astro dev`).
+- **UL-6. The idle hop is capped**, so it does not recur without end (WCAG 2.2.2). Default: at
+  most three hops per page view.
+- **UL-7. Scroll reveals at rest.** At load, before any scrolling, nothing inside the viewport
+  is below full opacity or off its row, at any viewport height. A section that straddles the
+  fold must not sit half-revealed. Choose the mechanism and write it into 5.5.
+- **UL-8. The grid overlay toggle works without JavaScript.** Default: a real checkbox. Keep
+  one overlay rule with both selectors, `body.show-grid::after` and
+  `body:has(#grid:checked)::after`; the class is the hook the scripts use. State the fallback
+  where `:has()` is missing.
+- **UL-9. Empty and worst-case states.** Add to 7.1 and 7.3: zero posts, zero projects, many
+  posts (is the home list capped, and does it link to all posts). Add a worst-case block to
+  the styleguide wireframe: zero items, a 60-character title at 30 columns, a box title longer
+  than its box.
+- **UL-10. One line each** in the spec for: what shows in a `figure.media` whose image fails;
+  what signals that a table scrolls sideways; what `forced-colors` mode does to the seam
+  guard; the page `<title>` pattern; whether external links are marked; whether a scroll that
+  starts on the hero should fire the touch ripple; whether a project box holds a link, drawn;
+  which single element on the home page carries the accent at rest; what the nav does during a
+  page transition (default: no animation on `site-nav`); whether nav links get an invisible
+  larger hit area in the border rows.
+- **UL-11. Stub pages** say one plain line in the owner's voice. Default: "Nothing here yet."
+- **UL-12. Seam thresholds** in 6.1 cover every measured ratio: 0 at whole-number ratios, at
+  most 25 of 255 at fractional ones, with no seam visible in a screenshot at 100 %.
 
-1. **Grid metrics.** Font size, line-height and the resulting cell in px. Content width in `ch`
-   at 360, 768 and 1440 px viewports, and the rule by which the layout narrows in whole
-   characters. Gutters and vertical rhythm in cells. How borders are drawn (box-drawing
-   characters, CSS borders, or both) and why corners and junctions connect. How images and
-   media are padded back onto the grid. Each newer CSS feature the grid relies on, with its
-   browser support and fallback (T5).
-2. **Font.** One recommendation and two runners-up. For each: licence (it must allow self-hosting
-   and subsetting), weights, woff2 size after subsetting, and coverage of box-drawing
-   (U+2500 to U+257F) and block elements (U+2580 to U+259F). Prove with a test page and
-   screenshots that box-drawing glyphs join with no gaps or overlaps at the chosen line-height
-   in Chromium, Firefox and WebKit. Give the system-monospace fallback stack and the metric
-   overrides that keep the cell size identical while the font loads (T6).
-3. **Colour.** Near-black, off-white and three accent candidates, as values for both themes.
-   For each accent: contrast ratios for text, links and focus rings on both backgrounds against
-   WCAG 2.2 AA (4.5:1 text, 3:1 non-text). List the only places the accent may appear.
-4. **Component inventory.** Typography (headings, paragraph, emphasis, blockquote, long-form
-   prose), boxes and borders, nav bar, links, buttons, lists, tables, code (inline and block),
-   dividers, theme toggle. For each: a literal ASCII drawing at exact character dimensions,
-   every state (default, hover, focus-visible, active, disabled, current page), and its form at
-   360 px.
-5. **Motion.** Page transitions, typewriter reveal, blinking cursor, scramble on hover, scroll
-   reveals. For each: trigger, duration in ms, easing as `cubic-bezier()` or `steps()`,
-   properties animated, the reduced-motion version (T4), and whether CSS alone does it, with
-   browser support and fallback (T5).
-6. **Hero.** The wordmark as literal ASCII, the assemble-on-load sequence, the cursor reaction
-   (radius, effect, decay), touch and idle behaviour, the server-rendered first frame, and the
-   reduced-motion state (T2).
-7. **Page layouts.** ASCII wireframes of home, styleguide, a stub page and a blog post at 360
-   and 1440 px.
+### Also first: the seam spike
+- **UL-13.** Before the hero is built, measure the seam guard on `prototypes/font-test.html`
+  at device pixel ratios 1.25 and 1.75 in Chromium and Firefox, and at 2.625, 2.75, 3 and 3.5
+  in Chromium (common phone ratios). Extend `prototypes/tools/font-test.mjs` for this.
+- **UL-14.** `prototypes/tools/analyze-joins.py` takes the thresholds of UL-12, exits 1 naming
+  the engine, ratio, art and value that failed, and exits 2 with a usage line and the install
+  command when its argument or Pillow is missing. Today it exits 0 whatever it measures. Add
+  `prototypes/tools/requirements.txt`.
+- **UL-15.** If the spike fails, prove spec 6.1's `canvas` fallback in the prototype before the
+  hero is built, and log it for Master.
 
-Two spots need a deliberate answer in the spec:
-- **Typewriter and T3.** The common CSS typewriter animates `width`, which T3 rules out. Name a
-  technique that animates only `transform` or `opacity`, or that updates text content.
-- **Wordmark at 360 px.** "WobbbleFoot" is eleven letters and a phone has only a few dozen
-  columns. Draw a narrow form of the wordmark; Dev Lead must not have to invent one.
+**This first part is done** when your log entry is titled "spec amended for Phase 2", lists
+each UL item with its spec section, and gives the spike's numbers.
 
-Dev Lead finished the scaffold and needs four answers in the spec (routed by Master,
-2026-12-16):
-- **Code blocks.** Syntax colours, or one foreground colour? Highlighting is off until the spec
-  says. Any colours must fit D3: one accent.
-- **Theme toggle.** Withdrawn: the site is dark only since 2026-12-16 (see "Open now" below).
-- **Favicon.** Specify one; the scaffold ships none.
-- **404 page.** The owner added one to scope (S6). Give it a wireframe in section 7, on the
-  grid, with a way back to home.
-- **Table alignment.** The site is now on Astro 7, whose Markdown processor writes column
-  alignment as an inline `style="text-align: ..."` on each table cell. Say in the spec whether
-  that is acceptable; if tables must carry no inline styles, Dev Lead can switch processors.
+### Standing rule
+- **UL-16.** Run `npm test` after any change under `prototypes/`. Until Phase 3 sign-off,
+  `prototypes/` is the authority and a guard compares the site's copies of the fonts, art and
+  border runs with it.
 
-The prototype is plain HTML and CSS that opens straight from disk, with fonts loaded from local
-files. It shows the font test, a grid overlay, the core components in both themes, the three
-accents switchable, and the hero's resting frame. Motion sketches are welcome and optional.
-
-**Checkpoint.** Phase 1 ends when your log entry gives Master the font recommendation with its
-two runners-up and the three accents, each with a one-line case and a screenshot path. Master
-takes these to the owner. The owner's picks then go into the spec as final values.
-
-## Open now: make the spec final
-The owner answered the checkpoint on 2026-12-16 (Q6 and Q7 in the master log):
-- **Font: JetBrains Mono.** Apply spec 2.6 and remove the other two fonts from `prototypes/`.
-- **Accent: coral.**
-- **Dark only.** The owner dropped the light theme: "if people dont like dark, then my website
-  isnt for them". D3 is amended: one theme, no toggle, nothing follows the system setting.
-
-Make `docs/design/spec.md` and the prototype match:
-1. Every metric, token and wireframe uses the JetBrains Mono cell (10 x 22 px in your
-   measurements) and the coral dark value. Re-derive what the cell change moves: column widths,
-   the wordmark at each width, the favicon.
-2. Remove the light theme, the theme toggle (4.10) and every light-theme value and screenshot.
-   Say what the nav bar looks like without the toggle.
-3. **Seams in block art.** Your tests showed faint seams in solid block art with JetBrains Mono
-   in 4 of 7 runs, and the wordmark is block art. The spec must give a technique that renders
-   the wordmark with no visible seams in Chromium, Firefox and WebKit at device pixel ratios 1,
-   1.5 and 2, with screenshots as proof. If no technique achieves that, say so in your log with
-   the evidence, so Master can take it back to the owner.
-4. Re-run the grid audit and contrast numbers for the final font and accent, dark theme only.
-5. **Touch targets** (from Dev Lead's Lighthouse run, routed 2026-12-16). Lighthouse's
-   `target-size` audit wants every touch target at least 24 x 24 px, or spaced so a 24 px
-   circle centred on it touches no other target. The JetBrains Mono row is 22 px, below that.
-   Specify nav links, the nav when it wraps at 360 px, and short links such as one-word or
-   bracketed links so each passes, and say how. Accessibility must stay at 95 or above (T7).
-6. **Skip link.** Dev Lead's port of your grid audit flags `a.skip-link` when it is moved off
-   screen with `transform`. Say how the skip link is positioned, and whether the audit exempts
-   it like `.vh`.
-
-Done when the spec names one font, one accent and one theme throughout, the prototype shows
-exactly that, item 3 has proof or a logged failure, and your log entry says the spec is final.
-Master then opens Phase 2.
-
-## Phase 2: review
-Opens when Status in the master log says so. Dev Lead implements the spec in `src/`.
-
-Review the running site against your spec at 360, 768 and 1440 px, with the styleguide's grid
-overlay on, with reduced motion on, and with JavaScript off. Run
-`/design-review` as part of this. Log each discrepancy as a numbered item: spec section, page
-and element, what differs, severity (blocks sign-off, or polish). Dev Lead fixes; you re-check.
+### Then: review the running site
+- **UL-17.** Build into your own directory (`npx astro build --outDir <dir>`) and point the
+  scripts at it with `--dist`, so you never measure Dev Lead's half-written build. Every
+  discrepancy and number in your log cites the commit it was measured at.
+- **UL-18.** Review against the spec at 320, 360, 768 and 1440 px: with the grid overlay on;
+  with reduced motion on; with JavaScript off; and with motion on. Run `/design-review` as
+  part of this.
+- **UL-19. Motion on.** Give a verdict on each of spec 5.1 to 5.5 and 6.4 to 6.7: it matches
+  its trigger, duration and animated properties, obeys T2, T3 and T4, and meets the budget of
+  UL-3. A failure is a blocking discrepancy.
+- **UL-20. Seams on the built site.** Add a screenshot of the built home page's wordmark at
+  each ratio of UL-13. A seam is a spec problem, not a Dev Lead discrepancy: log it for
+  Master, with the `canvas` fallback as the remedy on the table.
+- **UL-21.** Log each discrepancy as a numbered item: spec section, page and element, what
+  differs, severity (blocks sign-off, or polish). Dev Lead fixes and answers by number; you
+  re-check.
 
 The review is done when every component in section 4, every motion type in section 5 and the
 hero each have a verdict in your log: pass, or a numbered discrepancy.

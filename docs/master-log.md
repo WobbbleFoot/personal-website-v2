@@ -5,15 +5,17 @@ is waiting on the owner. Status and Open questions are rewritten in place. The L
 is append-only.
 
 ## Status
-- **Phase:** 1, past the checkpoint. The owner chose JetBrains Mono, coral, and dark only on
-  2026-12-16.
-- **Master:** running `/autoplan` over the briefs and the final spec (P2), then opens Phase 2.
-- **UI Lead:** the spec and prototype are final (logged 2026-12-16 23:30). Idle until Phase 2
-  opens, then reviews the build.
-- **Dev Lead:** dark-only scaffold and the three measurement scripts are done, verified by
-  Master and deployed on 2026-12-16. Idle until Phase 2 opens.
-- **Gate, visual work in `src/`:** CLOSED until Phase 2 opens.
-- **Gate, Phase 2:** CLOSED. The final spec is in; what remains is Master's `/autoplan` run.
+- **Phase:** 2, open since 2026-12-17, when the owner approved the reviewed plan (Q8 to Q15).
+- **Master:** watches both logs; verifies and pushes; runs the owner hero checkpoint when Dev
+  Lead logs "hero ready for the owner"; then Phase 3.
+- **UI Lead:** first amends the spec (UL-1 to UL-12) and runs the seam spike (UL-13 to UL-15),
+  then reviews the build. Brief: `docs/briefs/ui-lead.md`.
+- **Dev Lead:** spikes and tooling now, then the site; builds the hero once UI Lead logs "spec
+  amended for Phase 2". Brief: `docs/briefs/dev-lead.md`.
+- **Gate, visual work in `src/`:** OPEN.
+- **Gate, hero:** CLOSED until UI Lead logs "spec amended for Phase 2".
+- **Gate, remaining pages after the hero:** open; the owner hero checkpoint runs alongside and
+  does not stop other work.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
@@ -25,6 +27,23 @@ is append-only.
 None.
 
 ## Answers from the owner
+- **Q8, 2026-12-17 (plan gate).** How should the site load its fonts, given that Astro 7.5.2's
+  Fonts API cannot produce the measured fallback fonts? Options: hand-written rules
+  (recommended), hybrid, Fonts API only. Answer: hand-written rules. T6 is amended.
+- **Q9, 2026-12-17.** Will the owner check the live site in Safari on an iPhone or Mac, at the
+  hero checkpoint and at the end? Answer: yes. Checklist: the wordmark is solid with no
+  hairlines; box borders meet at every corner; nothing jumps when the font loads; moving
+  between pages is smooth or plainly instant.
+- **Q10, 2026-12-17.** Add a manually triggered check on GitHub's macOS and Windows machines?
+  Answer: yes (DL-19).
+- **Q11, 2026-12-17.** Add a README.md at the repo root? Answer: yes; Master writes it.
+- **Q12, 2026-12-17.** Supply a real tagline and contact line now? Answer: keep placeholders.
+- **Q13, 2026-12-17.** Should the intro replay on returning to the home page? Options: once per
+  session (recommended), every time. Answer: once per session.
+- **Q14, 2026-12-17.** Block every deploy on an automated grid check? Answer: yes.
+- **Q15, 2026-12-17.** Approve the reviewed Phase 2 plan? Options: approve with the review's
+  changes (recommended), questions first, revise, original plan only. Answer: approve with
+  changes.
 - **Q6, 2026-12-16 (checkpoint).** Which font? Options: Inconsolata (UI Lead's and Master's
   recommendation), JetBrains Mono, Intel One Mono. Answer: JetBrains Mono. Known cost from UI
   Lead's tests: faint seams in solid block art in 4 of 7 runs, which the wordmark must solve.
@@ -86,8 +105,10 @@ and Master takes it to the owner.
 - **T4. Reduced motion.** Everything honours `prefers-reduced-motion`.
 - **T5. CSS first.** Prefer CSS over JavaScript for effects. Verify browser support before
   relying on a newer CSS feature and provide a fallback.
-- **T6. Fonts** are self-hosted through Astro's Fonts API: woff2, subset, with a metric-matched
-  fallback. No third-party requests of any kind.
+- **T6. Fonts** are self-hosted with hand-written `@font-face` rules: woff2, subset, with a
+  metric-matched fallback. No third-party requests of any kind. (The brief said "through
+  Astro's Fonts API"; the owner amended it on 2026-12-17, see Q8, because that API cannot
+  produce the measured fallback fonts.)
 - **T7. Budgets.** No UI framework runtime. Under 10 KB of gzipped JavaScript on the home page,
   zero layout shift, Lighthouse mobile performance and accessibility at 95 or above.
 - **T8. Prior art.** Study the-monospace-web and WebTUI for technique, but write our own CSS.
@@ -121,8 +142,17 @@ and Master takes it to the owner.
 - **Checkpoint:** Master brings the owner the font and accent choices as multiple-choice
   questions. Nothing visual is built in `src/` until the owner answers.
 - **Phase 2:** Dev Lead implements the design system, styleguide and home page from the spec.
-  UI Lead reviews against the spec and logs discrepancies.
-- **Phase 3:** Master verifies against Done when and reports.
+  UI Lead reviews against the spec and logs discrepancies. Inside it, the **owner hero
+  checkpoint**: Master deploys the home page with the hero and one styled stub page and asks
+  the owner about assemble speed, typing speed, the pointer effect and the hop, plus the
+  Safari checklist (Q9).
+- **Phase 3:** Master verifies against Done when and reports. Master also runs the grid audit
+  in Firefox, the font-blocked and motion modes, `npm run check:live` after the deploy, and
+  the cross-platform workflow; asks the owner for the second Safari check; and tells Dev Lead
+  to retire the source guard and repoint the build guard (end of the prototype freeze).
+- **Next, not part of this pass: content pass.** Real about, project and post content; the
+  real tagline and contact line; `noindex` removed page by page; a guard for characters
+  outside the font subset; then RSS feed, sitemap and share card image.
 
 ### Process (P), decided by Master on 2026-12-16
 - **P1. Fresh start.** The owner deleted the earlier GitHub repo and asked for a build from
@@ -152,6 +182,19 @@ and Master takes it to the owner.
 - **P11. Commit email (owner, 2026-12-16).** The repo is public, so commits carry the owner's
   GitHub noreply address, set in this repo's local git config. Every session inherits it;
   leave it as it is.
+- **P12. Plan review (2026-12-17).** `/autoplan` ran over the Phase 2 plan in four phases (CEO,
+  design, DX, engineering) with an independent reviewer in each; no outside-model reviewer was
+  available. Its accepted items live in the two briefs as numbered DL and UL items. The full
+  review record is kept outside the repo in gstack's project folder.
+- **P13. Prototype freeze.** Until Phase 3 sign-off `prototypes/` is the authority for fonts,
+  art and border runs, and guards compare the site with it. After sign-off `src/` is the
+  authority, the source guard is removed, the build guard compares `dist/` with `src/`, and
+  `prototypes/` is archived evidence.
+- **P14. Separate builds.** Dev Lead builds into `dist/`. UI Lead and Master build into their
+  own directory, and every logged number cites the commit it was measured at.
+- **P15. Accepted, untested risks.** Consolas and Windows display scaling until the
+  cross-platform workflow has run; an Android phone the owner does not own; anything in Safari
+  beyond the owner's four-point checklist.
 
 ## Log
 
@@ -286,3 +329,26 @@ and Master takes it to the owner.
   with the final one; `CLAUDE.md` grid rules carry the 10 x 22 px cell.
 - For the owner, optional: a look at the wordmark in Safari on an iPhone or Mac, and on a
   Windows laptop at 125 % scaling, would close two gaps no session can test on this machine.
+
+### 2026-12-17 · Plan review closed, Phase 2 open
+- `/autoplan` finished overnight: 42 minutes of review across four phases, about 100 findings
+  from seven reviewer passes. No critical gap remained. Themes that came up in more than one
+  phase: the first second of the home page; checks that could pass without checking; the
+  prototype as a second source of truth; platforms no session here can render.
+- The owner answered eight questions (Q8 to Q15), taking every recommendation. T6 amended.
+- Both briefs rewritten as current-state text. Map from the review's accepted items to brief
+  items:
+  - Feasibility spikes and fail rule: DL-1, DL-3, DL-4; seam spike UL-13 to UL-15.
+  - Fonts: DL-5, UL-1; who tests what cannot be tested here: UL-2, DL-19, Q9.
+  - Guards and the gate: DL-8, DL-9, DL-10; their end: Dev Lead brief "Later", P13, UL-16.
+  - Measurement scripts: DL-11 to DL-17; CI: DL-18, DL-19.
+  - The first second, late script, session rule, hop cap, reveals: UL-3 to UL-7, DL-20, DL-14.
+  - States and small decisions: UL-8 to UL-12, DL-6, DL-7, DL-7a.
+  - Hero structure and tests: DL-20 to DL-25; owner checkpoint: DL-26, DL-27.
+  - Review method: UL-17 to UL-21, DL-28, DL-29.
+  - Master's own items: README (Q11), Phase 3 additions and the content pass (Sequence), the
+    Safari checklist (Q9), `CLAUDE.md` gate line and Measurements text once Dev Lead logs that
+    `npm run gate` and the new script flags exist.
+- Not taken, as parts nobody asked for with no present harm: Lighthouse in CI, stable error
+  tags, a meta CSP, SHA-pinned actions, AI-generated mockups.
+- Wrote `README.md`. `CLAUDE.md` ownership now names `README.md` and `.gitattributes`.

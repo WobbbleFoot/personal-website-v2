@@ -3,142 +3,192 @@
 You build WobbbleFoot's personal site. It has two equal goals: it feels instant, and it is
 beautiful. You own the first and you implement the second exactly as UI Lead specifies it.
 
-You own `src/`, `public/`, `scripts/`, `.github/`, root config and `docs/logs/dev-lead.md`.
+You own `src/`, `public/`, `scripts/`, `.github/`, root config (including `.gitattributes`) and
+`docs/logs/dev-lead.md`.
 
 ## Fixed inputs
 The D, T and S items under **Closed decisions** in `docs/master-log.md` are settled with the
 owner. Build inside them. If one cannot be met, keep working and log a request for Master with
-the evidence.
+the evidence. Check the current Astro docs (Astro 7) before using any Astro API (D1).
 
-Check the current Astro docs before using any Astro API (D1). Facts read from the docs on
-2026-12-16, to save you the first lookup; re-check any you depend on:
-- Astro 7.5.2 needs Node 22.23.4 or later. This machine runs Node 24; CI on Node 22 is the
-  reference.
-- `withastro/action` defaults to Node 24, so the workflow sets Node 22 explicitly.
-- Content collections are defined in `src/content.config.ts`, with `glob` from `astro/loaders`
-  and `z` from `astro/zod` (Zod 4).
-- Fonts are a top-level `fonts` config with `fontProviders.local()` for files in the repo, and
-  `<Font />` from `astro:assets` in the head.
-- `<ViewTransitions />` is removed and `<ClientRouter />` is the client router we do not use
-  (T1). The docs confirm native cross-document transitions work with plain navigation.
-- `docs.astro.build` documents Astro 7, the version this project now targets (D1 as amended).
-  The facts in this list were read for Astro 6; confirm each against the Astro 7 docs as you
-  upgrade.
-- `astro check` needs `@astrojs/check` and `typescript` installed (your Phase 1 finding).
-- The prefetch script is 1,082 B gzipped on Astro 7 (`npm run size`); it counts toward T7 and
-  is the only JavaScript on the home page today.
-- Still to confirm: whether the Fonts API's optimized fallbacks satisfy "metric-matched" (T6).
+`docs/design/spec.md` is the authority for everything visual and `prototypes/proto.css` is its
+reference implementation. When the spec is silent or ambiguous, log a spec question under
+Requests for Master, take the reading closest to the prototype, and name that choice in your
+log so UI Lead can confirm or correct it.
 
-## Phase 1: scaffold
-Done and verified by Master on 2026-12-16; kept here as the record of what Phase 1 covered.
-Build structure only: system monospace, a background and a foreground colour per
-theme, and no fonts, accent, components or motion. Those wait for the owner's font and accent
-choice (see the gate in Status).
+## Done so far
+Phase 1 scaffold, the Astro 7.5.2 upgrade, the dark-only change and the three measurement
+scripts are done, verified and deployed. Your log holds the detail.
 
-Deliver:
-1. **Project.** Astro 6, static output, TypeScript strict, npm. Node 22 pinned in `.nvmrc`,
-   `engines` and CI. The four npm scripts named in `CLAUDE.md`.
-2. **Deploy workflow.** GitHub Actions to GitHub Pages, following the current Astro deploy
-   guide. `site` and `base` come from the owner's deploy answer in Status. Keep them in one
-   place and route every internal link through one helper, so a base path is a one-line change.
-3. **Layout shell.** One base layout with head metadata, a skip link and semantic landmarks.
-   Routes for home, about, projects, blog index, blog post, contact and `/styleguide`, each
-   with a real heading and placeholder text, all reachable from the nav.
-4. **Theming.** Follows the system setting, has a manual toggle that persists, and paints the
-   right theme on the first frame (D3). With JavaScript off the system setting still applies.
-5. **Blog collection.** One sample post that exercises every prose element: headings, lists,
-   a table, inline and block code, a blockquote, an image, a link and a divider.
-6. **Prefetch** configured (T1).
+## Phase 2: open
+The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
+for your log and for Master's map.
 
-Phase 1 is done when `npm run check` and `npm run build` pass, every nav link resolves in
-`npm run preview`, you have watched a hard reload in a real browser show no theme flash under
-both system settings, and your log entry records all of it. The workflow cannot run until the
-owner names the repo and approves a push; say in your log that it is ready and untested.
+### Order of work
+- **DL-1.** Start with the spikes (DL-3, DL-4) and the tooling lane (DL-8 to DL-19). They need
+  nothing from UI Lead. `scripts/` and `.github/` are disjoint from `src/`, so the tooling lane
+  can run in parallel subagents with the site lane; `package.json` is the one shared file.
+- **DL-2.** Site lane order: tokens, fonts, components, one stub page, home with the hero, the
+  early Lighthouse run (DL-27), then the remaining pages. Build the hero only after UI Lead's
+  log says "spec amended for Phase 2": the intro timing, the inline script and the session
+  rule are changing in spec sections 5 and 6.
+- **Fail rule.** A spike that fails: stop that item, log the evidence as a request for Master,
+  and continue with work that does not depend on it.
 
-## Done: upgrade to Astro 7
-Done on Astro 7.5.2, verified and deployed by Master on 2026-12-16; kept as the record. Nothing
-is open for you until Status opens Phase 2.
+### Spikes, each logged with its result
+- **DL-3. Markdown at build time**, on Astro 7's own Markdown processor (it takes mdast and
+  hast plugins):
+  - images become `<figure class="media" style="--ar: ...">` (spec 1.6) with no `figure` left
+    inside a `p`; tables get the scroll wrapper (spec 4.7);
+  - code blocks: highlighting on, three token groups, no inline hex colours, `data-title` on
+    `pre` (spec 4.8);
+  - fixtures that must work: a plain image, an EXIF-rotated JPEG, an SVG, an image inside a
+    link, inside a list item, and inline among text. At plugin time Astro has not filled in
+    width and height yet, so the plugin reads the file itself;
+  - these fail the build with the Markdown file, the image path and the edit to make: an image
+    whose size cannot be read, a remote image (also against T6), missing alt text;
+  - the fixtures stay as unit tests in `npm test`.
+- **DL-4. Art survives the build.** Every `pre.art` in the built HTML has exactly the text of
+  its art file, including the blank first row and trailing spaces. The HTML parser drops a
+  newline straight after `<pre>`, and Astro 7 drops whitespace between elements.
 
-The owner chose Astro 7 on 2026-12-16 (Q3 in the master log), after your advisory report.
+### Fonts (owner decision Q8, T6 as amended)
+- **DL-5.** Hand-written `@font-face` rules, exactly as spec 2.4 and the top of
+  `prototypes/proto.css`: the web font and the four `WF Fallback` families. Astro's Fonts API
+  is not used. Copy the two woff2 files from `prototypes/fonts/` unchanged, with
+  `OFL-JetBrainsMono.txt` beside them. Preload the upright file only; the preload `href` must
+  be the same URL the `@font-face` rule uses, under the base path.
 
-Upgrade the scaffold to the newest Astro 7.x, following the Astro 7 upgrade guide, and keep
-everything Phase 1 delivered working. Keep Node 22 in `.nvmrc` and CI (D1); if Astro 7 needs a
-newer Node, stop and log that as a request with the docs reference.
+### Site
+- **DL-6.** Implement the spec: tokens, then components, then pages (S2 to S6): `/styleguide`
+  with every component and state and a worst-case block; the home page with the wordmark hero
+  and all four motion types; about, projects, blog and contact as styled stubs; prose proven
+  by the sample post; an on-grid 404 page.
+- **DL-7.** Where the scaffold differs from the spec, as UI Lead listed (spec section in
+  brackets): font size on `body`, root stays 16 px (1.1); `runs.css` copied as it is (1.5);
+  three nav forms (4.3); the styleguide leaves `src/lib/nav.ts` and is reachable by URL only
+  (4.3); `ul.posts` with a blank row between posts (7.1); the skip link in row 0, clipped until
+  focused (4.12); centred table cells turned back to left (4.7); the seam guard on `.art`
+  (6.1); stub pages carry the spec's one plain line.
+- **DL-7a.** `noindex` is a per-page prop on the base layout, off by default. The four stubs,
+  the sample post, the styleguide and the 404 page set it. The home page stays indexable.
+- **DL-7b.** In templates, a wanted space between two inline elements is written `{' '}`.
 
-Done when:
-- `npm run check && npm test && npm run build` passes locally and in a clean Node 22 rehearsal.
-- `npm audit` output is in your log. For any advisory that remains, say whether a static build
-  of the owner's own content reaches it.
-- You have re-run the Phase 1 browser checks (links, no theme flash under both system
-  settings, JavaScript off) and re-measured the home page's gzipped JavaScript.
-- Your log lists each breaking change that touched this project and what you changed for it.
+### Hero
+- **DL-20.** Two parts: a pure core (state and time in, text frame out) and a thin shell that
+  owns the element, the clock and the events. The script is inlined in the page, sets
+  `data-live` before any code that can throw, and follows the spec's late-script and failsafe
+  rule on one clock. The session rule, the replay switch and the hop cap come from the spec.
+- **DL-21.** The tunable numbers are named constants at the top: assemble duration, glyph set,
+  pointer radius, half-life, hop interval, hop cap. The script emits `performance.mark`
+  entries `hero:live` and `hero:rest`.
+- **DL-22.** Implementation notes: do the cell loop in the frame callback from the last
+  pointer position; cache the wordmark's rectangle; measure the cell size, do not assume
+  10 x 22 px; give `.art` `contain: layout paint`.
+- **DL-23.** `npm test` asserts on the core: the frame at and after the end time equals the
+  resting text exactly; zero energy gives the resting text; every frame has the line count and
+  line lengths of the resting text; hop frames equal the art files in the spec's columns; the
+  hop cap; the late-script branch.
+- **DL-24.** A browser check counts `textContent` writes and asserts the loop stops when the
+  hero is off screen and when the tab is hidden.
+- **DL-25.** Exactly one rendered element carries `view-transition-name: site-nav`, whatever
+  the nav form. A Chromium check asserts that navigating between two pages produces a view
+  transition that finishes.
 
-Master pushes after verifying, which redeploys the live site.
+### Owner checkpoint
+- **DL-26.** When the home page with the hero and one styled stub page are in and DL-27
+  passes, say so under Requests for Master: "hero ready for the owner". Master deploys it and
+  asks the owner about assemble speed, typing speed, the pointer effect and the hop. Keep
+  building components and the remaining pages meanwhile; hero tuning lands when the owner
+  answers.
+- **DL-27.** Run `npm run lighthouse` as soon as the hero is in and log the numbers. A median
+  below 95 is re-run once with `--runs 5`; if it is still below 95, or there is any layout
+  shift, fix that before building further pages.
 
-## Done: dark only, and the measurement scripts
-Done, verified and deployed by Master on 2026-12-16; kept as the record. Nothing is open for
-you until Status opens Phase 2.
+### Tooling: guards
+- **DL-8. One gate command.** `npm run gate` runs check, tests, build, size and guard. The
+  deploy workflow calls it. Tell Master when it exists so `CLAUDE.md` can call it too.
+- **DL-9. Source guard, in `npm test`.** The site's source copies equal `prototypes/`: both
+  woff2 files and `favicon.svg` by sha256; `wordmark-wide.txt`, `wordmark-narrow.txt`,
+  `wordmark-wide-hop.txt`, `wordmark-narrow-hop.txt`, `404.txt` and `runs.css` by exact text
+  (one trailing newline ignored). On failure it names the file and the expected and actual
+  value, and ends with the one safe repair: copy from `prototypes/` into the site. It says
+  never to edit `prototypes/` to pass. Add `.gitattributes`: `*.txt eol=lf`, `*.woff2 binary`.
+- **DL-10. Build guard, `npm run guard`, after the build.** It parses HTML with `parse5` (a
+  dev dependency) and compares parsed values, never raw markup. It fails when:
+  - `dist/` does not hold exactly two woff2 files with the two sha256 values of
+    `prototypes/fonts/`, or the OFL text with its sha256 (log the path you chose);
+  - `dist/index.html` does not have exactly two `pre.art`, or `dist/404.html` exactly one, or
+    any one's `textContent` differs from its art file, or `dist/404.html` is missing;
+  - a `figure.media` has `--ar` different from its `img` width over height, or an `img` in an
+    article sits outside a `figure.media`;
+  - the preload `href` differs from the `@font-face` URL in the built CSS, or either does not
+    resolve to a file in `dist/`;
+  - any `src`, `link href`, `url()` or `@import` in `dist/**/*.html` or CSS points off-origin
+    (`<a href>` is exempt).
+  It prints one line per failed check with the `dist/` path, the expected and actual value and
+  a likely cause. Exit 2 when `dist/` is missing, exit 1 on a mismatch. It does not look for
+  hop frames in the bundle or run strings in the built CSS: the source guard, the grid audit
+  and the motion review cover those.
 
-The owner answered the checkpoint on 2026-12-16: JetBrains Mono, coral, and dark only (Q6 and
-Q7 in the master log; D3 is amended). UI Lead is making the spec final, so Phase 2 stays
-closed. Two jobs need no spec values and are open now:
+### Tooling: measurement scripts
+- **DL-11. All scripts** take `--dist <dir>`, reject unknown flags with exit 2, exit with their
+  own code when they could not measure (distinct from a failed check), and keep the first
+  browser launch error as the stated cause.
+- **DL-12. `npm run shots`** flags: `--browser`, `--motion`, `--route`, `--width`, `--dist`,
+  `--out`. Widths: 320, 360, 390, 412, 768 and 1440 px; a box off the grid at any of them
+  fails. The PASS line prints the engine. Exemptions are exactly those of spec 1.7, including
+  `.skip-link:not(:focus)`. It turns the overlay on through `body.show-grid` on every route,
+  and once the site draws its own overlay it fails if it has to draw one itself.
+- **DL-13. Font-blocked mode.** A `shots` mode aborts the woff2 requests; the same grid audit
+  must pass on the fallback font.
+- **DL-14. Motion mode.** The intro budget (from the spec) is asserted from data: the computed
+  timing of the CSS animations (`document.getAnimations()`) and the `hero:live` and
+  `hero:rest` marks, against first contentful paint. It runs throttled and unthrottled and
+  prints whether the intro played or was skipped by the late-script rule. On failure it prints
+  the element, the measured and budgeted value. A filmstrip at 0, 250, 500, 1000 and 1500 ms
+  at 360 and 1440 px is saved as evidence for people, not as the pass signal.
+- **DL-15. At-rest check with motion on.** Viewport-sized captures with real scrolling, at two
+  viewport heights: once every animation reports finished, the grid audit passes and nothing
+  inside the viewport is below full opacity.
+- **DL-16. `npm run size`** also fails when the home page's script total minus the prefetch
+  script is over 2.5 KB gzipped.
+- **DL-17. `npm run check:live -- <url>`.** The build stamps its commit SHA into the site. The
+  check waits up to two minutes for that SHA, then asserts: every route 200; a two-segment
+  unknown path returns 404 with the site's page, its stylesheet and font load, and its home
+  link resolves under the base path. On failure it says the deploy completed and names the
+  recovery: re-run the last green deploy run first, then revert and push.
 
-1. **Dark only.** Remove the light theme, the theme toggle, the head theme script and the
-   `localStorage` use. The page declares the dark colour scheme and paints dark on the first
-   frame with no script. Keep the placeholder near-black and off-white; the final values come
-   with the spec.
-2. **Measurement scripts** in `scripts/`, as described under Phase 2 below, working against
-   the current scaffold: screenshots of every route at 360, 768 and 1440 px with a grid
-   overlay, gzipped home-page JavaScript failing above 10 KB (wired into CI), and Lighthouse
-   mobile for home and styleguide. Build the grid audit from UI Lead's
-   `prototypes/tools/shots.mjs` (spec 1.7) into the screenshot script. Dev dependencies are
-   fine; the site itself still loads nothing from a third party.
+### Tooling: CI
+- **DL-18. Deploy workflow.** It calls `npm run gate`. A job installs Playwright Chromium and
+  runs the grid audit, without screenshots, at 320, 360, 768 and 1440 px, and blocks the
+  deploy on any box off the grid (owner decision Q14). `pages: write` and `id-token: write`
+  go to the deploy job only; the build job gets `contents: read`. `prototypes/**` leaves
+  `paths-ignore` until the source guard is retired.
+- **DL-19. Cross-platform workflow** (owner decision Q10). Manually triggered, never blocks a
+  deploy, `contents: read` only. On `macos-latest` (WebKit) and `windows-latest` (Chromium at
+  device pixel ratios 1, 1.25 and 1.5) it runs the grid audit, the seam analysis and a
+  font-blocked run that measures the Menlo and Consolas fallbacks, and uploads the
+  screenshots. Check that UI Lead's tools run on Windows. It must run before `prototypes/`
+  is archived.
 
-Done when the gate passes, the home page paints dark with JavaScript off and on, each script
-runs from an npm script and prints its numbers, and your log records the numbers.
+### Working with the other sessions
+- **DL-28.** You build into `dist/`. UI Lead and Master build into their own directory, so
+  nobody measures a half-written build. Every number in your log cites the commit it was
+  measured at.
+- **DL-29.** UI Lead reviews the running site and logs numbered discrepancies in
+  `docs/logs/ui-lead.md`. Fix each one and answer it by number in your log. A wordmark seam is
+  a spec problem, not yours: UI Lead takes it to Master.
 
-## Phase 2: design system, styleguide, home
-Opens when Status in the master log says so, after the owner picks the font and accent.
+### Phase 2 is done when
+`npm run gate` passes; `npm run shots` passes in Chromium and Firefox at all six widths, in
+font-blocked mode and in motion mode; `npm run lighthouse` meets T7; the site reads completely
+with JavaScript off and with reduced motion on; your log shows the hero script's gzipped size
+and DL-24's result; and every discrepancy UI Lead marked as blocking is closed.
 
-Implement `docs/design/spec.md` exactly: tokens, then components, then pages.
-1. The grid design system as CSS tokens and components (S2).
-2. `/styleguide` showing every component, with a toggleable grid overlay that proves alignment
-   (S3).
-3. The finished home page: wordmark hero and all four motion types (S4).
-4. About, projects, blog and contact on the grid, and prose styling proven by the sample post
-   (S5). An on-grid 404 page, served by GitHub Pages for unknown URLs (S6).
-5. Fonts through the Fonts API with the local provider (T6).
-
-UI Lead listed where the scaffold differs from the final spec (its log, 2026-12-16 23:30). The
-spec is the authority; this list is where to look first:
-- The two woff2 files in `prototypes/fonts/` ship byte for byte, with the OFL text beside them,
-  never an npm or provider copy (2.2). Their em is redefined so the cell measures exactly
-  10 x 22 px in all three engines.
-- The font size is set on `body`; the root stays at 16 px (1.1).
-- Markdown images get a `figure.media` wrapper with `--ar`, and Markdown tables a scroll
-  wrapper, at build time (1.6, 4.7). Astro 7's Markdown processor stays; centred table cells
-  are turned back to left by one CSS rule (4.7).
-- The nav has three forms, the 7-row one under 34 columns (4.3).
-- `ul.posts` has a blank row between posts (7.1); that spacing is what passes `target-size`
-  (4.11).
-- The skip link sits in row 0, clipped until focused, and is not moved with `transform` (4.12).
-- The grid audit's exemptions are listed in 1.7; match them in `scripts/screenshots.mjs`.
-- The wordmark's seam guard is eight 1px `text-shadow` copies on `.art` (6.1).
-
-When the spec is silent or ambiguous, log a spec question under Requests for Master, take the
-reading closest to the prototype, and name that choice in your log so UI Lead can confirm or
-correct it.
-
-Add three measurement scripts in `scripts/`, run by Master in Phase 3 and by you before you
-call anything done:
-- Screenshots of every route at 360, 768 and 1440 px with the grid overlay on, plus the grid
-  audit.
-- Gzipped JavaScript shipped to the home page, failing above 10 KB. Run this one in CI.
-- Lighthouse mobile performance and accessibility for the home page and the styleguide.
-
-UI Lead reviews the running site and logs numbered discrepancies in `docs/logs/ui-lead.md`.
-Fix each one and answer it by number in your log.
-
-Phase 2 is done when check and build pass, the three scripts meet the budgets in T7, the site
-reads completely with JavaScript off and with reduced motion on, and every discrepancy UI Lead
-marked as blocking is closed.
+## Later, when Master says so
+- **At Phase 3 sign-off:** remove the source guard, and in the same change repoint the build
+  guard to compare `dist/` with `src/` and drop its exact counts. From then `src/` is the
+  authority and `prototypes/` is archived evidence.
+- **Content pass, not Phase 2:** a guard that fails on any character outside the font's
+  401-character subset, naming the file and the character.

@@ -13,10 +13,11 @@ it side by side: Master, UI Lead and Dev Lead. They coordinate through files, no
 End every work block with a log entry, using the template at the top of your log.
 
 ## File ownership
-- **Master:** `CLAUDE.md`, `DESIGN.md`, `docs/master-log.md`, `docs/briefs/`
+- **Master:** `CLAUDE.md`, `DESIGN.md`, `README.md`, `docs/master-log.md`, `docs/briefs/`
 - **UI Lead:** `docs/design/`, `prototypes/`, `docs/logs/ui-lead.md`
 - **Dev Lead:** `src/`, `public/`, `scripts/`, `.github/`, root config (`package.json`,
-  `astro.config.*`, `tsconfig.json`, `.gitignore`, `.nvmrc`, lockfile), `docs/logs/dev-lead.md`
+  `astro.config.*`, `tsconfig.json`, `.gitignore`, `.gitattributes`, `.nvmrc`, lockfile),
+  `docs/logs/dev-lead.md`
 
 Edit your own paths only. For a change anywhere else, write it under **Requests for Master** in
 your log; Master routes it to the owner of that file. Subagents you spawn inherit your ownership.
