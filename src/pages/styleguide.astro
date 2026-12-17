@@ -14,15 +14,16 @@ const cssSample = `/* one cell is 1ch wide and one line tall */
 body {
   width: min(80ch, round(down, 100% - 2ch, 1ch));
 }`;
+const typed = 'Personal site, set on a grid.';
 const diagram = `┌────────┐    ┌────────┐    ┌────────┐    ┌────────┐    ┌────────┐    ┌────────┐
 │ source ├───→│ parse  ├───→│ shape  ├───→│ render ├───→│ guard  ├───→│ deploy │
 └────────┘    └────────┘    └────────┘    └────────┘    └────────┘    └────────┘`;
 ---
 
-<Base title="Styleguide" description="Every component of the design system, on the grid." noindex>
+<Base title="Styleguide" description="Every component of the design system, on the grid." noindex reveal>
   <h1>Styleguide</h1>
   <p>
-    <input class="vh" type="checkbox" id="grid" /><label class="check" for="grid">grid overlay</label>
+    <label class="check needs-has"><input class="vh" type="checkbox" id="grid" /><span>grid overlay</span></label>
   </p>
 
   <section class="flow reveal" aria-labelledby="sg-typography">
@@ -63,6 +64,10 @@ const diagram = `┌────────┐    ┌────────�
     <Box>
       <p>A box without a title.</p>
     </Box>
+    <Box title="Project one" titleTag="h3">
+      <p>One line on what it is and why it exists.</p>
+      <p><a class="solo" href={here}>Project page →</a></p>
+    </Box>
   </section>
 
   <section class="flow reveal" aria-labelledby="sg-nav">
@@ -98,6 +103,12 @@ const diagram = `┌────────┐    ┌────────�
       <div><small>focus-visible</small><a class="is-focus" href={here}>a link</a></div>
       <div><small>active</small><a class="is-active" href={here}>a link</a></div>
     </div>
+    <div class="states">
+      <div><small>standalone</small><a class="solo" href={here}>All posts →</a></div>
+      <div><small>hover</small><a class="solo is-hover" href={here}>All posts →</a></div>
+      <div><small>focus-visible</small><a class="solo is-focus" href={here}>All posts →</a></div>
+      <div><small>active</small><a class="solo is-active" href={here}>All posts →</a></div>
+    </div>
     <p>
       A link in running text is underlined as well as coloured, and{' '}
       <a href={here}>a link long enough to wrap onto a second row fills each row's own run of cells</a>{' '}
@@ -119,6 +130,8 @@ const diagram = `┌────────┐    ┌────────�
       <div><small>hover</small><button class="btn-inline is-hover" type="button">copy</button></div>
       <div><small>focus-visible</small><button class="btn-inline is-focus" type="button">copy</button></div>
       <div><small>disabled</small><button class="btn-inline" type="button" disabled>copy</button></div>
+      <div><small>checkbox</small><label class="check"><input class="vh" type="checkbox" /><span>option</span></label></div>
+      <div><small>checked</small><label class="check"><input class="vh" type="checkbox" checked /><span>option</span></label></div>
     </div>
   </section>
 
@@ -158,7 +171,20 @@ const diagram = `┌────────┐    ┌────────�
         </tbody>
       </table>
     </div>
-    <p><small>A table wider than the column scrolls sideways inside its own region.</small></p>
+    <p>
+      <small>A table wider than the column scrolls sideways inside its own region, and shows an arrow in its head row while there is more to the right:</small>
+    </p>
+    <div class="scroll-x" tabindex="0" role="region" aria-label="Table: Viewport, Columns, Column width, Left margin, Right margin, Form of the nav bar">
+      <table>
+        <thead>
+          <tr><th>Viewport</th><th>Columns</th><th>Column width</th><th>Left margin</th><th>Right margin</th><th>Form of the nav bar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>320px (smallest supported)</td><td>30</td><td>300px</td><td>1ch (10px)</td><td>1ch (10px)</td><td>links wrap, 7 rows</td></tr>
+          <tr><td>1440px</td><td>80</td><td>800px</td><td>32ch (320px)</td><td>32ch (320px)</td><td>one row, 3 rows</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section class="flow reveal" aria-labelledby="sg-code">
@@ -177,43 +203,53 @@ const diagram = `┌────────┐    ┌────────�
 
   <section class="flow reveal" aria-labelledby="sg-worst">
     <RuleTitle title="Worst case" id="sg-worst" />
-    <h3>Nothing to list</h3>
-    <p>No posts yet.</p>
-    <h3>A title that does not fit</h3>
-    <ul class="posts">
-      <li>
-        <time datetime="2026-12-16">2026-12-16</time>
-        <a href={here}>A post title of sixty characters, to see how it wraps at 30</a>
-      </li>
-      <li>
-        <time datetime="2026-12-02">2026-12-02</time>
-        <a href={here}>Averyveryverylongunbrokenwordthatcannotwrapatanyspaceatall</a>
-      </li>
-    </ul>
-    <Box title="A box title that is much longer than the box it names can ever show at thirty columns" titleTag="h3">
-      <p>The title is cut at the frame and never pushes the box wider.</p>
-    </Box>
-    <p><Button label="Twenty-six characters long" href={here} /></p>
-    <p>
-      An address with no spaces breaks wherever the row ends:
-      https://example.com/a/very/long/path/that/keeps/going/and/going/without/a/single/space/in/it
-    </p>
-    <div class="scroll-x" tabindex="0" role="region" aria-label="Table: Viewport, Columns, Column width, Left margin, Right margin">
-      <table>
-        <thead>
-          <tr><th>Viewport</th><th>Columns</th><th>Column width</th><th>Left margin</th><th>Right margin</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>320px (smallest supported)</td><td>30</td><td>300px</td><td>1ch (10px)</td><td>1ch (10px)</td></tr>
-          <tr><td>1440px</td><td>80</td><td>800px</td><td>32ch (320px)</td><td>32ch (320px)</td></tr>
-        </tbody>
-      </table>
+    {/* The 320px column, shown at every width (spec 7.2). */}
+    <div class="worst flow">
+      <p>Nothing here yet.</p>
+      <ul class="posts">
+        <li>
+          <time datetime="2026-12-16">2026-12-16</time>
+          <a href={here}>A sixty-character title, to show how a long one wraps in 18.</a>
+        </li>
+      </ul>
+      <Box title="A box title that is longer than its box" titleTag="h3">
+        <p>The title is cut to fit, with an ellipsis.</p>
+      </Box>
+      <CodeBlock code="/* cut at 24 characters */" lang="css" title="a-file-name-longer-than-the-frame.css" />
     </div>
   </section>
 
-  <section class="flow reveal" aria-labelledby="sg-art">
-    <RuleTitle title="Block art" id="sg-art" />
+  <section class="flow reveal" aria-labelledby="sg-motion">
+    <RuleTitle title="Motion" id="sg-motion" />
+    <h3>Typewriter and cursor</h3>
+    <p style={`--n: ${[...typed].length}`}>
+      <span class="typewriter">{typed}</span><span class="cursor" aria-hidden="true">█</span>
+    </p>
+    <p><small>One character every thirtieth of a second from the first paint, then four blinks and a solid block.</small></p>
+    <h3>Scramble on hover</h3>
+    <p><Button label="Point at me" href={here} /></p>
+    <p><small>The nav links, the home link and buttons flash two scrambled copies of their label for 80ms each.</small></p>
+    <h3>Scroll reveal</h3>
+    <p>
+      Every section of this page that starts below the screen rises one row and fades in when it
+      first enters. A section that is on screen when the page loads is never hidden.
+    </p>
+    <h3>Page transition</h3>
+    <p>
+      The old page fades out in 120ms and the new one fades in over 240ms, rising 8px. The nav
+      bar does not animate. Follow any nav link to see it.
+    </p>
+    <p><small>With reduced motion none of these run: every element is in its end state from the first paint.</small></p>
+  </section>
+
+  <section class="flow reveal" aria-labelledby="sg-hero">
+    <RuleTitle title="Hero" id="sg-hero" />
+    <Art name="wordmark-wide" class="art-wide" />
+    <Art name="wordmark-narrow" class="art-narrow" />
+    <p>
+      <small>The wordmark at rest, in the form for this width. On the home page it assembles once per session, thins out under the pointer, ripples from a tap, and its three b's hop three times.</small>
+    </p>
     <Art name="404" />
-    <p><small>Block art is decorative and sits beside real text. The wordmark is on the home page.</small></p>
+    <p><small>The digits of the 404 page. Block art is decorative and sits beside real text.</small></p>
   </section>
 </Base>

@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "check": "astro check",
     "test": "node --test \"src/**/*.test.mjs\" \"scripts/**/*.test.mjs\"",
-    "build": "astro build",
+    "build": "astro build --force",
     "preview": "astro preview",
     "size": "node scripts/js-size.mjs",
     "shots": "node scripts/screenshots.mjs",

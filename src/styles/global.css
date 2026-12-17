@@ -301,8 +301,11 @@ a.solo:active, .posts a:active, a.solo.is-active { background: var(--dim); color
   width: 1ch; height: var(--lh); margin-top: var(--lh);
   background: var(--bg); color: var(--dim); pointer-events: none; opacity: 0;
 }
+/* site: `!important` on the timeline, which changes nothing in the cascade (no other rule
+   sets it). Without it the build's CSS minifier (Lightning CSS 1.33) folds the timeline into
+   the `animation` shorthand, where browsers reject it, and the arrow never shows. */
 @supports (animation-timeline: scroll()) {
-  .scroll-x::after { animation: more-right linear both; animation-timeline: scroll(nearest inline); } /* nearest scroller: the wrapper */
+  .scroll-x::after { animation: more-right linear both; animation-timeline: scroll(nearest inline) !important; } /* nearest scroller: the wrapper */
 }
 table { border-collapse: separate; border-spacing: 0; }
 th, td { position: relative; overflow: hidden; padding: 0 2ch 0 0; text-align: left; vertical-align: top; font-weight: var(--w-regular); white-space: nowrap; }
