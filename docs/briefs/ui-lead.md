@@ -20,7 +20,7 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 18:00), in this order
+### Open now (updated 2026-12-17 19:00), in this order
 UL-23, UL-24, UL-25 and UL-27 are settled in the spec (your entry of 16:45) and routed to Dev
 Lead as DL-31 to DL-33. The live site has not changed since commit `e2dfd1f`.
 
@@ -46,6 +46,13 @@ Lead as DL-31 to DL-33. The live site has not changed since commit `e2dfd1f`.
   - The A and B pages have done their job. Keep them as evidence or remove them, your call.
   - **Done when** your log entry is titled "wide-screen layout in the spec", lists the
     sections changed, and `npm test` passes.
+- **UL-30. The pointer and tap effect: the owner wants it subtler (Q27).** The quarter-block
+  effect of 6.5 went live at `fa15223`. Asked on the live site whether to keep or adjust it,
+  the owner answered: "Make it subtler". They gave no more detail; how is yours to decide
+  (the area under the pointer, how much of a letter is taken away, the reach and length of
+  the ring on a tap, how fast it closes). On a phone a tap at present thins the whole
+  wordmark at once. Amend 6.5 and 6.6 with numbers Dev Lead can set in its named constants,
+  and say in your log what changed from what to what. It goes back to the owner once built.
 - **UL-29. Two spec questions from Dev Lead's entry of 18:47.** Answer both in the spec, in
   the same entry as UL-28 if it is still open:
   - Spec 5.7 counts its budget from first contentful paint. WebKit does not always report

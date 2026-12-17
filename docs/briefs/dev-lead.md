@@ -52,6 +52,9 @@ the prototype, while UI Lead finishes the spec.
   - Log part A as soon as it passes `npm run gate` and the grid audit at the new widths, so
     Master can deploy it for the owner to look at. In your log, list the changed defaults
     and flags so Master can correct `CLAUDE.md`.
+- **DL-35. Pointer and tap effect, subtler (owner decision Q27).** The owner looked at DL-31
+  on the live site and answered "Make it subtler". UI Lead puts the new numbers into spec 6.5
+  and 6.6 (UL-30). Build them when its log says so; no guess before that.
 - **UI Lead's numbered discrepancies**, as they are logged after DL-34.
 - **Hero tuning: none.** At the checkpoint on 2026-12-17 the owner kept the assemble, the
   typing speed and the hop as built (Q21 to Q23).

@@ -6,19 +6,19 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** verified and pushed UI Lead's two entries of 16:35 and 16:45; the owner picked a
-  wide-screen layout (Q25, Q26). Next: Dev Lead's DL-30 to DL-33, then UI Lead's spec for the
-  wide layout. Handoff: `docs/briefs/master.md`.
-- **UI Lead:** open: write direction C into the spec (UL-28). Then the review of the build
-  (UL-17 to UL-21) once the wide layout is built. Brief: `docs/briefs/ui-lead.md`.
-- **Dev Lead:** open now: the WebKit findings (DL-30), the pointer effect (DL-31), the stub
-  line (DL-32), tool changes (DL-33). Then the wide layout (DL-34) when the spec carries it.
-  No entry since 15:52. Brief: `docs/briefs/dev-lead.md`.
+- **Master:** verified and deployed Dev Lead's DL-30 to DL-33 (`fa15223`, live). Cross-platform
+  run 50187021187 is in progress. Next: part A of the wide layout from Dev Lead, the spec
+  from UI Lead. Handoff: `docs/briefs/master.md`.
+- **UI Lead:** open: direction C into the spec (UL-28), two spec questions from Dev Lead
+  (UL-29), a subtler pointer effect (UL-30). Then the review of the build (UL-17 to UL-21).
+  Brief: `docs/briefs/ui-lead.md`.
+- **Dev Lead:** open: the wide layout, part A now from the prototype, part B when the spec
+  carries it (DL-34); the subtler pointer effect when the spec carries it (DL-35). Brief:
+  `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
-- **Known wrong on the live site:** the pointer and tap effect on the wordmark. The remedy is
-  in spec 6.5 (UL-23); Dev Lead builds it (DL-31).
-- **Owner wants changed:** the wide-screen layout. Picked: direction C, 146 columns under a
-  double-size wordmark from 1480 px. Not built yet; the live site still caps at 80 columns.
+- **Owner wants changed:** the wide-screen layout (picked: direction C, 146 columns under a
+  double-size wordmark from 1480 px; not built yet, the live site still caps at 80 columns),
+  and a subtler pointer and tap effect (Q27).
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
@@ -35,6 +35,10 @@ None.
   Maximum elegance." Routed as UL-26. Led to the wide-screen checkpoint; answered by Q25.
 
 ## Answers from the owner
+- **Q27, 2026-12-17 (on the live site at `fa15223`).** The pointer and tap effect on the
+  wordmark, now thinning with quarter blocks: keep or adjust? Options: keep as built; make it
+  subtler; make it stronger; not looked yet. Answer: make it subtler. Routed as UL-30, then
+  DL-35.
 - **Q25, 2026-12-17 (wide-screen checkpoint).** Which of UI Lead's three directions for
   screens wider than about 1500 px? Options: C, Wide (UI Lead's recommendation): a page of 146
   characters under a double-size wordmark, sections two by two; B, Rail: the 80-character
@@ -540,3 +544,38 @@ and Master takes it to the owner.
   site's 404 page. The served site is the same as at `e2dfd1f`.
 - Not verified by anyone yet for C: Firefox and WebKit; the assemble, hop and pointer
   reaction of the double-size wordmark; seams at the 15 x 33 px cell.
+
+### 2026-12-17 · DL-30 to DL-33 verified and live; the owner wants a subtler pointer effect
+- Dev Lead logged at 18:47 (commits `550858c`, `330fcaa`, `94456f2`). DL-30: the slow WebKit
+  wordmark was a cold first load, and the assemble runs on a clock (new unit test and a
+  browser check with thinned frames: at 15 frames a second it rests after 735 ms); the
+  "measured nothing" row was the measurement, because WebKit often reports no first
+  contentful paint, so motion mode now counts from the first animation's start and runs one
+  unjudged warm-up load. DL-31: the pointer and tap effect in quarter blocks. DL-32: "Under
+  construction." DL-33: `axe-core` by name, WebKit seams in the cross-platform workflow, the
+  fallback-font limits of spec 2.4.
+- Master exported `ae7d376` to a scratch folder with a clean `npm ci` and ran there:
+  - `npm run gate`: exit 0. `astro check` 0 errors; 203 of 203 tests; 8 pages; guard PASS.
+  - JavaScript on the home page: 3,598 B gzipped of 10,000 (36.0%); 2,516 B of the new
+    3,000 B cap without the prefetch script (83.9%).
+  - Grid job's command: exit 0, Chromium 160, 0 boxes off the grid at 320, 360, 768, 1440 px.
+  - Motion mode, Chromium: PASS. Wordmark at rest 633 ms (360 px) and 667 ms (1440 px) after
+    first contentful paint unthrottled, 581 and 528 ms throttled; budget 800. At rest: 267
+    scroll stops, 9,345 elements, 0 failed.
+  - `npm run check:browser`: PASS. Font-blocked audit, six widths: PASS on the fallback font.
+  - Master's own screenshots of the built home page: under the pointer at 1440 px the
+    letters thin into small blocks and nothing gets fatter; a tap at 360 px thins the whole
+    wordmark for a moment; three seconds later no changed cell is left.
+- Pushed `main` at `fa15223` at 18:52, on the gate and the grid job passing; the motion,
+  browser and font-blocked runs finished after the push, all passing. Deploy run 50186754224
+  succeeded. `npm run check:live` by Master: `fa15223` is live, 8 of 8 routes answer 200, an
+  unknown URL gets the site's 404 page.
+- Started cross-platform run 50187021187 on `fa15223` (Q17). To read when it finishes: the
+  WebKit motion step and its warm-up, both font-blocked steps, WebKit seams.
+- Asked Q27. The owner wants the pointer and tap effect subtler. Routed as UL-30 (UI Lead
+  decides how) and DL-35.
+- The owner asked for speed ("let's get the skeleton of the website done"). DL-34 is split:
+  Dev Lead starts the wide layout now from the prototype (part A); the double-size wordmark
+  and the hero script wait for the spec (part B).
+- Routed from Dev Lead's entry: `CLAUDE.md` Commands (3,000 B cap, warm-up load, fallback
+  limit); DL-16 in its brief; two spec questions to UI Lead as UL-29.

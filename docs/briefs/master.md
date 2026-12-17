@@ -17,14 +17,14 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - **Owner decisions are multiple-choice questions.** Ask with the question tool, up to four
   questions a dialog. Each question stands on its own: the owner may see only the dialog.
   Record the question, its options and the answer in the master log under Answers. Next free
-  number: Q27.
+  number: Q28.
 - **Creative decisions belong to UI Lead.** When the owner gives design feedback, write it into
   UI Lead's brief in the owner's words with a done-when line; bring options back to the owner
   with screenshots. Do not pick a layout yourself.
 - **Leads act on their briefs and do not re-read them unprompted.** After you change a brief,
   give the owner one line to paste into that lead's session. If the owner cleared a lead's
   session, give the full start prompt (end of this file).
-- Number new brief items so logs can cite them. Next free: UL-29, DL-35.
+- Number new brief items so logs can cite them. Next free: UL-31, DL-36.
 - Keep replies to the owner short. Say what failed. Report your own measurements separately
   from a lead's.
 
@@ -74,28 +74,29 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 18:02)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `1a2dec7`. The
-site itself has not changed since `e2dfd1f`: the styled grid with the animated wordmark,
-capped at 80 columns. Everything on `main` after `e2dfd1f` is docs and prototypes. Phase 2 is
-open.
+## Where things stand (2026-12-17 19:00)
+**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `fa15223`: the
+styled grid with the animated wordmark, the quarter-block pointer effect and "Under
+construction." stubs, still capped at 80 columns. Phase 2 is open.
 
 **Open, in the order it should resolve:**
-1. **Dev Lead: DL-30 to DL-33**, which need nothing from anyone: the WebKit findings of the
-   cross-platform run, the pointer and tap effect from spec 6.5, "Under construction.", tool
-   changes. When logged: verify, push, deploy, check live. Then ask the owner whether to keep
-   or adjust the pointer and tap effect, and re-run the cross-platform workflow (it now
-   measures WebKit seams and uses the fallback-font tolerance).
-2. **UI Lead: UL-28**, direction C into the spec. The owner picked C, Wide (Q25), with code,
-   tables and images in a post's right column (Q26). When its entry "wide-screen layout in
-   the spec" lands: verify, push, and give Dev Lead the line to start DL-34.
-3. **Dev Lead: DL-34**, build C. When logged: verify with `npm run shots` at the new widths
-   and `--motion`, look at the pictures at 1920 and 2560 px, deploy. Then correct
-   `CLAUDE.md`: the Grid rules sentence on the cell (15 x 33 px from 2240 px) and the widths
-   in the `npm run shots` line and in step 2 of "Each time a lead logs an entry" above. Ask
-   the owner to look at the live site at 1920 px.
-4. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once items 1
-   and 3 are live. Six points: wordmark solid with no hairlines; borders meet at every
+1. **Cross-platform run 50187021187** on `fa15223`, started 18:55. Read it when it finishes
+   (`gh run view 50187021187`): the WebKit motion step and its warm-up block, both
+   font-blocked steps (should now pass on Menlo and Consolas), WebKit seam numbers. Log the
+   findings and route them.
+2. **Dev Lead: DL-34 part A**, the wide layout built from the prototype, started on the
+   owner's wish for speed. When logged: verify with `npm run shots` at the new widths, look
+   at the pictures at 1920 and 2560 px, deploy, and ask the owner to look at the live site at
+   1920 px. Then correct `CLAUDE.md`: the Grid rules sentence on the cell (15 x 33 px from
+   2240 px) and the widths in the `npm run shots` line and in step 2 of "Each time a lead
+   logs an entry" above.
+3. **UI Lead: UL-28** (direction C into the spec; the owner picked C with code, tables and
+   images in a post's right column, Q25 and Q26), **UL-29** (two spec questions) and
+   **UL-30** (the owner wants the pointer and tap effect subtler, Q27). When its entry
+   "wide-screen layout in the spec" lands: verify, push, and give Dev Lead the line for
+   DL-34 part B and DL-35. After DL-35 is live, ask the owner about the effect again.
+4. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once the wide
+   layout is live. Six points: wordmark solid with no hairlines; borders meet at every
    corner; nothing jumps when the font loads; page changes smooth or instant; the intro does
    not replay on coming back to home in the same tab; sections further down rise in on
    scrolling.
@@ -104,9 +105,9 @@ open.
 6. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
    against "Done when", every number measured by you.
 
-**Lead sessions.** UI Lead logged at 16:35 and 16:45 and waits for the pick. Dev Lead's
-session went idle at about 16:27 with no entry and no file change since 15:52; the owner was
-told. Both need a line pasted to pick up their new "Open now".
+**Lead sessions.** Both running. UI Lead has uncommitted UL-28 work in the tree and has not
+been told about UL-29 and UL-30 unless the owner pasted the line given at 19:00. Dev Lead
+was given the line for DL-34 part A at 18:55.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
