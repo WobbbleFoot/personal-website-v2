@@ -1,0 +1,3 @@
+# Art and licence text are compared byte for byte with prototypes/ (source guard, DL-9).
+*.txt eol=lf
+*.woff2 binary

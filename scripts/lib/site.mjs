@@ -8,7 +8,15 @@ import { gzipSync } from 'node:zlib';
 import config from '../../astro.config.mjs';
 
 export const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
-export const DIST = join(ROOT, 'dist');
+/**
+ * The build being measured. `dist/` unless a script was given `--dist <dir>` (DL-11): UI Lead
+ * and Master build into their own directory (P14). A live binding: importers see the change.
+ */
+export let DIST = join(ROOT, 'dist');
+/** Point every helper in this file at another build directory. Call it before anything else. */
+export function setDist(dir) {
+  if (dir) DIST = resolve(dir);
+}
 /** The base path from astro.config.mjs, without a trailing slash. `''` for a root deploy. */
 export const BASE = (config.base ?? '/').replace(/\/+$/, '');
 
@@ -35,7 +43,8 @@ const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.xml', '
 /** Stop with a clear message when there is no build to measure. */
 export function requireBuild() {
   if (!existsSync(join(DIST, 'index.html'))) {
-    console.error('No build found in dist/. Run `npm run build` first.');
+    const shown = relative(ROOT, DIST) || DIST;
+    console.error(`No build found in ${shown}/. Run \`npm run build\` first, or pass --dist <dir>.`);
     process.exit(2);
   }
 }

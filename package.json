@@ -14,7 +14,10 @@
     "preview": "astro preview",
     "size": "node scripts/js-size.mjs",
     "shots": "node scripts/screenshots.mjs",
-    "lighthouse": "node scripts/lighthouse.mjs"
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "guard": "node scripts/guard.mjs",
+    "check:live": "node scripts/check-live.mjs",
+    "gate": "npm run check && npm test && npm run build && npm run size && npm run guard"
   },
   "dependencies": {
     "astro": "^7.5.2"
@@ -23,6 +26,7 @@
     "@astrojs/check": "^0.9.12",
     "chrome-launcher": "^1.2.3",
     "lighthouse": "^13.9.0",
+    "parse5": "^8.1.1",
     "playwright": "^1.66.0",
     "typescript": "^6.0.3"
   }
