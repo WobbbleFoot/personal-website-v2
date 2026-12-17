@@ -346,6 +346,9 @@ figcaption { color: var(--dim); }
 
 /* ---------- 5. Motion ---------- */
 @view-transition { navigation: auto; }
+/* site: the reduced-motion rule of spec 5.1, which the reference leaves out. Without it a
+   reader who asks for reduced motion still gets the browser's default cross-fade (T4). */
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 .nav { view-transition-name: site-nav; }
 
 @media (prefers-reduced-motion: no-preference) {
