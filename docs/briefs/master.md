@@ -17,14 +17,14 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - **Owner decisions are multiple-choice questions.** Ask with the question tool, up to four
   questions a dialog. Each question stands on its own: the owner may see only the dialog.
   Record the question, its options and the answer in the master log under Answers. Next free
-  number: Q25.
+  number: Q27.
 - **Creative decisions belong to UI Lead.** When the owner gives design feedback, write it into
   UI Lead's brief in the owner's words with a done-when line; bring options back to the owner
   with screenshots. Do not pick a layout yourself.
 - **Leads act on their briefs and do not re-read them unprompted.** After you change a brief,
   give the owner one line to paste into that lead's session. If the owner cleared a lead's
   session, give the full start prompt (end of this file).
-- Number new brief items so logs can cite them. Next free: UL-28, DL-30.
+- Number new brief items so logs can cite them. Next free: UL-29, DL-35.
 - Keep replies to the owner short. Say what failed. Report your own measurements separately
   from a lead's.
 
@@ -74,43 +74,45 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 16:25)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `e2dfd1f`: the
-styled grid design with the animated wordmark. Everything on `main` after it is docs only.
-Phase 2 is open.
+## Where things stand (2026-12-17 18:10)
+**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves the design of commit
+`e2dfd1f`: the styled grid with the animated wordmark, capped at 80 columns. Everything on
+`main` after it is docs and prototypes. Phase 2 is open.
 
 **Open, in the order it should resolve:**
-1. **Wide screens (the owner's top request, UL-26).** UI Lead prototypes three directions
-   with screenshots at 1920 and 2560 px. When its log entry "wide-screen directions ready for
-   Master" lands: look at the screenshots yourself; ask the owner one multiple-choice question
-   that names each direction, its one-line case, its screenshot's absolute path and UI Lead's
-   recommendation; record the answer; tell UI Lead to write the pick into spec 1.2 and
-   section 7; tell Dev Lead to build it (its item 0); add the new widths to "Done when" and
-   to `CLAUDE.md`'s Measurements text.
-2. **Pointer and tap effect on the wordmark, known wrong on the live site (UL-23).** UI Lead
-   picks the remedy, Dev Lead builds it, you deploy, then ask the owner whether to keep or
-   adjust it. It was left out of the hero checkpoint (Q21 to Q23).
-3. **Dev Lead's item 0a**, from the cross-platform run: the intro took 1.3 s in WebKit at
-   360 px against a 0.8 s budget; one measurement could not be read in WebKit.
-4. **UI Lead's smaller items:** "Under construction." (UL-24, Q18), tool fixes (UL-25),
-   fallback font metrics (UL-27). After UL-27, re-run the cross-platform workflow to confirm.
-5. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once items 1
-   and 2 are live. Six points: wordmark solid with no hairlines; borders meet at every
+1. **Dev Lead: DL-30 to DL-33**, which need nothing from anyone: the WebKit findings of the
+   cross-platform run, the pointer and tap effect from spec 6.5, "Under construction.", tool
+   changes. When logged: verify, push, deploy, check live. Then ask the owner whether to keep
+   or adjust the pointer and tap effect, and re-run the cross-platform workflow (it now
+   measures WebKit seams and uses the fallback-font tolerance).
+2. **UI Lead: UL-28**, direction C into the spec. The owner picked C, Wide (Q25), with code,
+   tables and images in a post's right column (Q26). When its entry "wide-screen layout in
+   the spec" lands: verify, push, and give Dev Lead the line to start DL-34.
+3. **Dev Lead: DL-34**, build C. When logged: verify with `npm run shots` at the new widths
+   and `--motion`, look at the pictures at 1920 and 2560 px, deploy. Then correct
+   `CLAUDE.md`: the Grid rules sentence on the cell (15 x 33 px from 2240 px) and the widths
+   in the `npm run shots` line and in step 2 of "Each time a lead logs an entry" above. Ask
+   the owner to look at the live site at 1920 px.
+4. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once items 1
+   and 3 are live. Six points: wordmark solid with no hairlines; borders meet at every
    corner; nothing jumps when the font loads; page changes smooth or instant; the intro does
    not replay on coming back to home in the same tab; sections further down rise in on
    scrolling.
-6. **UI Lead's review of the build** (UL-17 to UL-21), after the wide-screen layout is built.
-   Dev Lead fixes its numbered discrepancies.
-7. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
+5. **UI Lead's review of the build** (UL-17 to UL-21), after DL-34. Dev Lead fixes its
+   numbered discrepancies.
+6. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
    against "Done when", every number measured by you.
 
-**Lead sessions.** Both prompts went in: at 16:22 both sessions were running, UI Lead on UL-26
-and Dev Lead on item 0a. Neither has logged yet (last entries 15:10 and 15:52). Master's
-session was cleared at 16:20 and resumed from this file at 16:21.
+**Lead sessions.** UI Lead logged at 16:35 and 16:45 and waits for the pick. Dev Lead's
+session went idle at about 16:27 with no entry and no file change since 15:52; the owner was
+told. Both need a line pasted to pick up their new "Open now".
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
   the page. They opened it afterwards and raised only the wide-screen point.
+- The 15 x 33 px cell from 2240 px is part of C as prototyped. The owner's screen is 1920 px,
+  so they chose without seeing that step on their own screen; UI Lead says it can be dropped.
+- A push that touches `prototypes/**` starts a deploy even when `src/` is unchanged.
 - gstack 1.112.0.0 is available (1.105.3.0 installed). The owner has been told and has not
   decided. Leave it unless asked.
 - `/autoplan` has run (P12). It took 45 minutes and seven reviewer passes; run it again only
@@ -135,7 +137,7 @@ Phase 2 is open. Work through the "Open now" section of your brief in its order.
 
 Edit only the paths CLAUDE.md assigns to UI Lead. End every work block with a log entry in docs/logs/ui-lead.md and a commit of your own paths, using the commit command in CLAUDE.md. Run npm test after any change under prototypes/.
 
-When your log entry titled "wide-screen directions ready for Master" is written, tell me it is ready for Master.
+When your log entry titled "wide-screen layout in the spec" is written, tell me it is ready for Master.
 ```
 
 **Dev Lead**

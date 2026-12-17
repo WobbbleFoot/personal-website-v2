@@ -6,19 +6,19 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** resumed on 2026-12-17 at 16:21 from `docs/briefs/master.md`, which lists the open
-  work in order. Next: the wide-screen checkpoint, when UI Lead's directions land.
-- **UI Lead:** working on the wide-screen directions (UL-26). Then the pointer-effect remedy
-  (UL-23), the stub line (UL-24), tool fixes (UL-25), fallback font metrics (UL-27), and the
-  review of the build (UL-17 to UL-21) once the wide-screen layout is built. Brief:
-  `docs/briefs/ui-lead.md`.
-- **Dev Lead:** its side of "Phase 2 is done when" is met. Working on item 0a, the WebKit
-  findings of the cross-platform run. Then it builds the wide-screen pick, UL-23 and UL-24 as
-  the spec carries them, and UI Lead's discrepancies. Brief: `docs/briefs/dev-lead.md`.
+- **Master:** verified and pushed UI Lead's two entries of 16:35 and 16:45; the owner picked a
+  wide-screen layout (Q25, Q26). Next: Dev Lead's DL-30 to DL-33, then UI Lead's spec for the
+  wide layout. Handoff: `docs/briefs/master.md`.
+- **UI Lead:** open: write direction C into the spec (UL-28). Then the review of the build
+  (UL-17 to UL-21) once the wide layout is built. Brief: `docs/briefs/ui-lead.md`.
+- **Dev Lead:** open now: the WebKit findings (DL-30), the pointer effect (DL-31), the stub
+  line (DL-32), tool changes (DL-33). Then the wide layout (DL-34) when the spec carries it.
+  No entry since 15:52. Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
-- **Known wrong on the live site:** the pointer and tap effect on the wordmark (UL-23).
-- **Owner wants changed:** the wide-screen layout (UL-26). UI Lead's first task now; the
-  review of the build waits for it.
+- **Known wrong on the live site:** the pointer and tap effect on the wordmark. The remedy is
+  in spec 6.5 (UL-23); Dev Lead builds it (DL-31).
+- **Owner wants changed:** the wide-screen layout. Picked: direction C, 146 columns under a
+  double-size wordmark from 1480 px. Not built yet; the live site still caps at 80 columns.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
@@ -32,9 +32,18 @@ None.
 ## Feedback from the owner
 - **2026-12-17, on the live home page at 1920 px wide:** "There is a lot of dead space to the
   left and the right of the page. I want it to be used coherently without appearing cluttered.
-  Maximum elegance." Routed as UL-26. Leads to a wide-screen checkpoint (see Sequence).
+  Maximum elegance." Routed as UL-26. Led to the wide-screen checkpoint; answered by Q25.
 
 ## Answers from the owner
+- **Q25, 2026-12-17 (wide-screen checkpoint).** Which of UI Lead's three directions for
+  screens wider than about 1500 px? Options: C, Wide (UI Lead's recommendation): a page of 146
+  characters under a double-size wordmark, sections two by two; B, Rail: the 80-character
+  column with the phone-size nav and wordmark in a rail beside it; A, Magnify: the same page
+  drawn 1.5 times larger; none of these. Answer: C, Wide. Judged from the prototype and the
+  1920 px screenshots in `docs/design/screenshots/wide/`.
+- **Q26, 2026-12-17.** In C, where do code blocks, tables and images go on a blog post?
+  Options: in the right column, as prototyped; stay in the text with only the contents at the
+  right. Answer: the right column.
 - **Q21 to Q23, 2026-12-17 (hero checkpoint, on the live site at `e2dfd1f`).** Assemble speed
   (0.7 s, left to right): keep. Typing speed (just under 1 s, cursor blinks four times): keep.
   Idle hop (every 6 s, three times): keep. The pointer and tap effect was excluded from the
@@ -154,7 +163,8 @@ and Master takes it to the owner.
 ### Done when
 - `astro check` and `astro build` pass, and the deploy workflow succeeds.
 - Screenshots at 360, 768 and 1440 px wide, in the dark theme (the only one, D3), show every
-  character and border on the grid overlay.
+  character and border on the grid overlay. Since the owner's wide-screen pick (Q25) the same
+  holds at 1920 and 2560 px.
 - The Lighthouse and JavaScript budgets in T7 are met, with the numbers recorded in this log.
 - The site is fully readable with JavaScript disabled and with reduced motion on.
 - All three logs are current enough to resume from cold.
@@ -173,7 +183,8 @@ and Master takes it to the owner.
 - **Wide-screen checkpoint (added 2026-12-17):** UI Lead prototypes three directions for using
   a wide screen; Master brings them to the owner as a multiple-choice question with
   screenshots; the pick goes into spec 1.2 and section 7; Dev Lead builds it; then UI Lead's
-  review. Until then the 80-character cap stands on the live site.
+  review. Until then the 80-character cap stands on the live site. Held on 2026-12-17: the
+  owner picked direction C (Q25, Q26). Open: the spec (UL-28), then the build (DL-34).
 - **Phase 3:** Master verifies against Done when and reports. Master also runs the grid audit
   in Firefox, the font-blocked and motion modes, `npm run check:live` after the deploy, and
   the cross-platform workflow; asks the owner for the second Safari check; and tells Dev Lead
@@ -498,3 +509,30 @@ and Master takes it to the owner.
   `version.json` at `e2dfd1f`, no run on GitHub since the cross-platform one.
 - Both lead sessions were running at 16:22, UI Lead on UL-26 and Dev Lead on item 0a, so the
   owner was not asked whether the prompts went in. No new lead entry yet. Watcher started.
+
+### 2026-12-17 · Wide-screen checkpoint: the owner picks C
+- UI Lead logged "wide-screen directions ready for Master" at 16:35 (commit `aa72577`): three
+  prototypes of the home page and a post, 30 screenshots, its own grid audit (48 runs, no box
+  off the grid). A, Magnify: the 80-column page with a larger cell. B, Rail: the phone header
+  beside the column. C, Wide: 146 columns under a double-size wordmark. It recommended C.
+- Master looked at the six 1920 px screenshots, then asked Q25 and Q26. The owner picked C
+  with code, tables and images in the right column of a post.
+- UI Lead logged a second entry at 16:45 (commit `86d3c0c`): UL-23, UL-24, UL-25 and UL-27
+  settled in the spec. The pointer effect thins the wordmark with quarter blocks, which
+  survive the seam guard (text-coloured pixels inside the pointer's radius: 48.8% at rest,
+  54.6% as built, 36.8% with quarter blocks; UI Lead's numbers). The inline-script cap rises
+  to 3,000 B. Stubs and empty lists both say "Under construction." The fallback font gets a
+  tolerance in place of new `size-adjust` values. Master looked at
+  `pointer-test.chromium.1x.png`: under the pointer the letters break into small blocks.
+- Master exported `aa72577` and then `86d3c0c` to scratch folders with a clean `npm ci` and
+  ran both jobs of the deploy workflow on each: `npm run gate` exit 0 (`astro check` 0 errors;
+  198 of 198 tests; 8 pages; size PASS at 35.4% and 98.4% of its two budgets; guard PASS,
+  5 checks) and the grid job's command exit 0 (Chromium 160, 1,904 boxes, 0 off the grid at
+  320, 360, 768 and 1440 px). Neither commit touches `src/`, so the site is unchanged.
+- Routed. UI Lead: UL-28, write C into the spec and close what its entry left unverified.
+  Dev Lead: DL-30 (the WebKit findings, formerly item 0a, still without an entry), DL-31
+  (pointer effect), DL-32 (stub line), DL-33 (tool changes), DL-34 (build C once the spec
+  carries it). "Done when" gains 1920 and 2560 px. `CLAUDE.md` changes when the build does:
+  the cell sentence and the widths `npm run shots` covers.
+- Not verified by anyone yet for C: Firefox and WebKit; the assemble, hop and pointer
+  reaction of the double-size wordmark; seams at the 15 x 33 px cell.

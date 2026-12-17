@@ -20,68 +20,36 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 16:15), in this order
-Your amendments (UL-1 to UL-15, UL-22) are in and Dev Lead has built them, hero included. The
-site is deployed at commit `e2dfd1f`.
+### Open now (updated 2026-12-17 18:05), in this order
+UL-23, UL-24, UL-25 and UL-27 are settled in the spec (your entry of 16:45) and routed to Dev
+Lead as DL-31 to DL-33. The site is still deployed at commit `e2dfd1f`.
 
-- **UL-26. Wide screens (owner feedback, 2026-12-17; do this first).** The owner opened the
-  live home page on a 1920 px wide screen and said: "There is a lot of dead space to the left
-  and the right of the page. I want it to be used coherently without appearing cluttered.
-  Maximum elegance." At that width the page is the 80-character column (800 px) with about
-  550 px empty on each side, because spec 1.2 caps the column at 80.
-  - **Deliver three distinct directions** for how the site uses a wide screen. Each is a
-    prototype page of the home page and of a blog post, with screenshots at 1920 x 1080 and
-    2560 x 1440. Give your recommendation and a one-line case for each. Master takes them to
-    the owner as a multiple-choice question; the owner's pick then goes into spec 1.2 and
-    section 7, and Dev Lead builds it.
-  - **The owner's bar:** coherent, uncluttered, elegant. The added width carries content or
-    structure the page already has. Width filled with ornament fails the bar.
-  - **What holds:** D2 (every character in one cell, widths in whole `ch`, the layout changes
-    in whole-character steps), D3, D4, T3, and a readable measure for prose. Everything below
-    about 82 columns stays as it is now.
-  - **Levers, to combine or reject:** a wider page with a composed multi-column arrangement;
-    a rail beside the column; a larger cell on large screens; a larger wordmark. The three
-    directions differ in idea, not in detail. If a direction needs the root font size to
-    change with the viewport, say so; that rule in `CLAUDE.md` can be amended.
-  - **For each direction, say what it changes in:** the nav bar; the wordmark and its script
-    (art sizes, breakpoints); the post page; the styleguide; the widths the grid audit must
-    cover; the first-second budget.
-  - **Done when** your log entry is titled "wide-screen directions ready for Master" and
-    lists the three with their screenshot paths.
-- **UL-23. The pointer effect shows the opposite of the spec's intent.** Dev Lead's log entry
-  of 15:33 has the evidence. The seam guard of 6.1 repaints each glyph 1 px away in eight
-  directions, which turns the shade glyphs `░ ▒ ▓` of 6.5 and 6.6 into solid blocks: under the
-  pointer and in the tap ripple the wordmark gets fatter where it should thin. Dev Lead offers
-  two remedies: thin a cell with solid quarter and half blocks that survive the guard, or drop
-  the guard while the wordmark moves and restore it at rest. Choose one, or a better one,
-  amend 6.5, 6.6 or 6.1, and say which in your log. The three inline scripts use 2,460 of
-  their 2,500 B; if the remedy needs more, raise that cap in 6.3 (all scripts together are
-  3,542 B of the owner's 10,000). The owner's hero checkpoint is waiting on this one item.
-- **UL-24. Stub line (owner decision Q18).** Pages with no real content say "Under
-  construction." in place of "Nothing here yet.": spec 7.3, the wireframes and the prototype.
-  Decide whether an empty list keeps its own line, and keep the two consistent.
-- **UL-25. From Dev Lead's tooling entry (15:52), for you to settle:** spec 2.3 says the
-  cross-platform workflow measures seams in WebKit on macOS, but `font-test.mjs` takes no
-  engine and drives Chromium and Firefox only; give it an engine argument or correct 2.3.
-  `seam-sheet.py` line 39 raises `KeyError` when a run lacks `plain` or `treated`.
-  `axe-targets.mjs` resolves `axe-core`, which is installed only through Lighthouse.
-  `requirements.txt` installs fonttools and brotli, which the seam job does not need. Confirm
-  in spec 1.7 that a box inside a pressed button may sit 1 px low with it. Note in the spec
-  that the build's CSS minifier needs `!important` on the table arrow's `animation-timeline`.
-- **UL-27. Fallback metrics, measured at last** (cross-platform run 50157939412, on
-  `532aca6`). With the web font blocked the grid audit fails on both systems by fractions of
-  a pixel, in the nav only:
-  - Windows, Chromium, Consolas: the cell measures 9.996 x 22 px, not 10. Nav items sit up to
-    0.17 px off (for example `li` at x=179.88 where 180 is expected).
-  - macOS, WebKit, Menlo: the cell measures 10 x 22 px, but nav items after the bold home link
-    sit 0.06 to 0.13 px off (x=179.92, 239.89, 410.13), which points at the bold fallback face.
-  Correct the `size-adjust` values in spec 2.4 and the reference CSS from these measurements
-  (Consolas regular and bold; Menlo Bold), or state a tolerance for the fallback font and why
-  it is acceptable. Dev Lead's workflow can be re-run to confirm. With the web font loaded
-  the audit passes on both systems, and WebKit on macOS at 2x draws the wordmark solid.
+- **UL-28. Wide screens: the owner picked C, Wide (Q25).** On a post, code, tables and images
+  stand in the right column, as you prototyped (Q26). The owner judged from your prototype and
+  the 1920 px screenshots, so the build must match `prototypes/wide/c-home.html` and
+  `c-post.html`, including the 15 x 33 px cell from 2240 px.
+  - **Write it into the spec** (1.2, 4.3, 6.1, 6.3, section 7 and wherever else it lands) and
+    move the C block of `prototypes/wide/wide.css` into `proto.css`. As in the rest of the
+    spec, every amendment is a number, a token or literal text: the breakpoints; the widths
+    the grid audit must cover; the third wordmark and its hop frame, and which file is the
+    original the guards compare against; the hero script's changes, literal where 6.3 is
+    literal; the pointer radius in the third form; the first-second budget at 1920 and
+    2560 px.
+  - **The inline-script cap.** 6.3 now says 3,000 B for UL-23. Say whether that also holds
+    C's third hop frame, or give the number that does.
+  - **Close what your entry of 16:35 left unverified, where this machine can:** the C pages
+    in Firefox; the seam test of 6.1 on `wordmark-xl` and at the 15 x 33 px cell, at the
+    fractional ratios of UL-13; what the contents block does while a post scrolls; a post
+    with no code, table or image, and one with several in a row. Give section 7 a rule for
+    each of those two posts. Name what stays unverified (WebKit); Master re-runs the
+    cross-platform workflow once it is built.
+  - The A and B pages have done their job. Keep them as evidence or remove them, your call.
+  - **Done when** your log entry is titled "wide-screen layout in the spec", lists the
+    sections changed, and `npm test` passes.
+- **Then the review**, UL-17 to UL-21 below, once Dev Lead's log says the wide layout is
+  built (DL-34). Add 1920 and 2560 px to UL-18's widths. The review also covers the pointer
+  and tap effect as built from 6.5 (DL-31).
 - **Scroll reveals keep the 350-byte script** (owner decision Q20). Nothing to change.
-- **Then the review**, UL-17 to UL-21 below, once the owner has chosen a wide-screen direction
-  and Dev Lead has built it. A review before that would be redone.
 
 ### First: amend the spec
 Dev Lead is building tokens, components and tooling now and waits for these amendments before

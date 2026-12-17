@@ -24,37 +24,58 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-17 16:15)
-Your side of "Phase 2 is done when" is met and Master verified and deployed it at `e2dfd1f`.
-What remains, in the order it will arrive:
-0a. **Cross-platform run 50157939412 (Master ran it on `532aca6`).** The grid audit with the web
-   font passes everywhere it ran (WebKit on macOS at 1x and 2x; Chromium on Windows at 1,
-   1.25 and 1.5) and both seam jobs pass. Three things for you, to do now:
-   - **Wordmark slow in WebKit at 360 px.** Motion mode, WebKit on macOS, 1x: at 360 px the
-     intro "played (1348 ms)" and `hero:rest` came 1,292 ms after first paint (budget 800); at
-     1440 px in the same job it took 755 ms and passed. The 360 px load ran first in the
-     browser. Find out whether this is a cold first load on the runner or the assemble
-     depending on frame count instead of time, and say which with evidence. A phone that
-     halves the frame rate must still finish in 700 ms.
-   - **"tw-cover end ... measured nothing" with scripts blocked, WebKit only.** The same
-     check passes unthrottled. Decide whether the page or the measurement is wrong.
-   - **WebKit does not reach the skip link with Tab** (Safari's default skips links); the
-     script focused it instead and it was on the grid. Keep that fallback; no change needed
-     unless you see a better check.
-   The fallback-font failures on both systems are UI Lead's (UL-27).
-0. **Wide screens.** The owner looked at the live site on a 1920 px screen and wants the empty
-   space left and right of the 80-character column used, coherently and without clutter. UI
-   Lead is designing three directions (UL-26); the owner picks one; spec 1.2 and section 7
-   then change. Build nothing for it until the spec carries the pick. Expect new widths in
-   `npm run shots` and possibly new wordmark art and breakpoints.
-1. **Pointer effect.** UI Lead is choosing the remedy for the seam guard turning the shade
-   glyphs solid (your entry of 15:33; UL-23 in its brief). Build it when the spec says which.
-2. **Stub line.** The owner chose "Under construction." for pages with no real content (Q18).
-   Build it when the spec carries it (UL-24).
-3. **UI Lead's numbered discrepancies**, as they are logged.
-4. **Hero tuning: none.** At the checkpoint on 2026-12-17 the owner kept the assemble, the
-   typing speed and the hop as built (Q21 to Q23). The owner judges the pointer and tap
-   effect once item 1 is built and deployed.
+### Open now (updated 2026-12-17 18:05), in this order
+Your side of "Phase 2 is done when" was met and deployed at `e2dfd1f`. Since then the owner
+has picked a wide-screen layout and UI Lead has settled four spec items. DL-30 to DL-33 need
+nothing more from anyone: do them now, in one or several log entries. DL-34 waits for the spec.
+
+- **DL-30. Cross-platform run 50157939412 (was item 0a). Your log has no entry on it yet.**
+  The grid audit with the web font passes everywhere it ran (WebKit on macOS at 1x and 2x;
+  Chromium on Windows at 1, 1.25 and 1.5) and both seam jobs pass. Three things for you:
+  - **Wordmark slow in WebKit at 360 px.** Motion mode, WebKit on macOS, 1x: at 360 px the
+    intro "played (1348 ms)" and `hero:rest` came 1,292 ms after first paint (budget 800); at
+    1440 px in the same job it took 755 ms and passed. The 360 px load ran first in the
+    browser. Find out whether this is a cold first load on the runner or the assemble
+    depending on frame count instead of time, and say which with evidence. A phone that
+    halves the frame rate must still finish in 700 ms.
+  - **"tw-cover end ... measured nothing" with scripts blocked, WebKit only.** The same
+    check passes unthrottled. Decide whether the page or the measurement is wrong.
+  - **WebKit does not reach the skip link with Tab** (Safari's default skips links); the
+    script focused it instead and it was on the grid. Keep that fallback; no change needed
+    unless you see a better check.
+- **DL-31. Pointer and tap effect (UL-23).** Spec 6.5 is amended, with notes in 6.1, 6.3, 6.4
+  and 6.6: energy takes quarters of a cell away and never adds one. The 16-character string
+  and the mask per level are literal in 6.5; 6.6 follows it. The cap on the three inline
+  scripts (DL-16) rises from 2,500 to 3,000 B (6.3). Log the bytes you measure. Evidence:
+  `prototypes/pointer-test.html`. The owner judges the effect once this is deployed.
+- **DL-32. Stub line (UL-24, Q18).** "Under construction." in `Stub.astro`, in
+  `PostList.astro` for an empty list, and in the styleguide's worst-case block (spec 7.3).
+- **DL-33. Tool changes from UI Lead's entry of 16:45 (UL-25, UL-27).**
+  - Add `axe-core` to `devDependencies` by name.
+  - Cross-platform workflow, macOS seam job: install WebKit and add a step
+    `node prototypes/tools/font-test.mjs prototypes <dir> --engine webkit` before
+    `analyze-joins.py`. Drop the "not measured" warning if it runs. `requirements.txt` is now
+    Pillow only.
+  - The audit may let any box inside a pressed button sit 1 px low (spec 1.7).
+  - Font-blocked audit (spec 2.4): with a fallback font the cell's width may be within
+    0.01 px of 10 px and a box within 0.25 px of its column and width. Rows stay at 0.05 px.
+- **DL-34. Wide screens: build direction C (owner decisions Q25 and Q26).** Start when UI
+  Lead's log has the entry "wide-screen layout in the spec"; build nothing for it before.
+  The owner chose from `prototypes/wide/c-home.html` and `c-post.html`, so the build must
+  match them. What to expect: from 1480 px a page of 146 columns under a double-size
+  wordmark (a third art form with its own hop frame); home sections two by two; on a post,
+  prose in the left column and the contents, code, tables and images in the right; from
+  2240 px a cell of 15 x 33 px. Tooling that goes with it:
+  - `npm run shots` covers the widths the spec names (UI Lead's audit used 1480, 1920, 2240
+    and 2560, and one pixel below each breakpoint) and checks that every width is whole
+    characters, which UI Lead's `wide-shots.mjs` does and `shots.mjs` does not.
+  - Motion mode measures the 5.7 budget at 1920 and 2560 px too.
+  - The deploy workflow's grid job gains 1920 and 2560 px.
+  - The guards cover the new art.
+  - In your log, list the changed defaults and flags so Master can correct `CLAUDE.md`.
+- **UI Lead's numbered discrepancies**, as they are logged after DL-34.
+- **Hero tuning: none.** At the checkpoint on 2026-12-17 the owner kept the assemble, the
+  typing speed and the hop as built (Q21 to Q23).
 
 ### Order of work
 - **DL-1.** Start with the spikes (DL-3, DL-4) and the tooling lane (DL-8 to DL-19). They need
