@@ -211,3 +211,6 @@ and Master takes it to the owner.
   inline-style question is in the UI Lead brief.
 - Rule for Phase 2 templates, from Dev Lead: Astro 7 drops whitespace between inline elements,
   so a wanted space is written `{' '}`.
+- Pushed `main` at `2025475`. Deploy run 49965959234 succeeded with `actions/checkout@v7`. The
+  live site reports "Astro v7.5.2", all seven routes return 200, and the blog index shows
+  "Sample post 2026-12-16" with its space.
