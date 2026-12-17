@@ -677,3 +677,137 @@ design choice.
       only; at rest the guard is back.
 2. Until UI Lead answers, the owner should be told that the pointer and tap effect is known
    to be wrong, so the checkpoint can still settle assemble speed, typing speed and the hop.
+
+## 2026-12-17 15:52 · Phase 2 · tooling lane done: gate, guards, shots in every mode, both workflows; my side of "done when" is met except UI Lead's review
+
+**Done:** commits `b5cb1f9`, `e5fc1e3`. Numbers below were measured at `b5cb1f9`; `e5fc1e3`
+changes only the manual workflow.
+- **DL-8:** `npm run gate` is check, tests, build, size, guard. The deploy workflow calls it.
+- **DL-11:** every script takes `--dist <dir>`, ends with exit 2 on an unknown flag or a
+  missing build, exit 3 when it could not measure, and names the first browser launch error
+  as the cause (`scripts/lib/args.mjs`, `scripts/lib/browser.mjs`).
+- **DL-12:** `npm run shots` flags `--browser`, `--width`, `--route`, `--dist`, `--out`,
+  `--dpr`, `--no-screenshots`, `--block-fonts`, `--motion`. Six widths. Per page it also
+  focuses the skip link with Tab and requires it on the grid. A page that draws no overlay
+  for `body.show-grid` fails. The PASS line names the engine and version.
+- **DL-13:** `--block-fonts` aborts every woff2 request, checks no web font loaded, names the
+  fallback face that rendered, and runs the same audit.
+- **DL-14, DL-15:** `--motion` loads the home page unthrottled, throttled (Chromium only:
+  562.5 ms latency, 1.47 Mbit/s, CPU 4x slower) and with the page's scripts blocked, and
+  asserts the table at the top of `scripts/lib/motion-budget.mjs`, which is spec 5.7, 5.3 and
+  6.2: wordmark visible 100 ms and at rest 800 ms after first paint, tagline 1,000 ms,
+  failsafe 601 ms, four blinks of 1,000 ms over within 5,000 ms. It prints whether the intro
+  played or was skipped by the late rule and saves a filmstrip. Then, at every width and at
+  640 and 1,000 px tall, it scrolls a viewport at a time and requires everything in view at
+  full opacity and on the grid once every animation has finished.
+- **DL-16:** `npm run size` also fails above 2,500 B for the scripts without Astro's prefetch
+  script, which it tells by the `data-astro-prefetch` attribute it reads.
+- **DL-18:** `.github/workflows/deploy.yml`: build job runs `npm run gate`; a `grid` job
+  installs Playwright Chromium and runs `npm run shots -- --no-screenshots --width
+  320,360,768,1440`; deploy needs both; `pages: write` and `id-token: write` on the deploy
+  job only; `prototypes/**` is no longer ignored.
+- **DL-19:** `.github/workflows/cross-platform.yml`, manual only, `contents: read`: grid
+  audit with screenshots and a font-blocked run on `macos-latest` in WebKit (1x and 2x) and
+  on `windows-latest` in Chromium at 1, 1.25 and 1.5; motion mode in WebKit on macOS; UI
+  Lead's seam tools on both systems; screenshots uploaded.
+- **Added to `npm run check:browser`:** every route is pixel for pixel the same with
+  JavaScript off as with it on, with reduced motion on; the table arrow on the built
+  styleguide.
+
+**State:** on my side every line of "Phase 2 is done when" is met at `b5cb1f9`, bar the last:
+UI Lead has not reviewed the build yet, so there are no discrepancies to close. One known
+spec conflict is open (the entry above: the pointer effect and the seam guard).
+
+**Checks:** all at `b5cb1f9`, Node 24.18.1 unless said.
+- **`npm run gate`: exit 0.** `astro check` 0 errors, 0 warnings, 0 hints (74 files); 198 of
+  198 tests; 8 pages; size PASS; guard PASS, 5 checks.
+- **Clean Node 22.24.0 / npm 10.9.9 rehearsal of both jobs of the new workflow**, from
+  `git archive` with `npm ci`: `npm run gate` exit 0 (198 tests), then the grid job's
+  command exit 0. `dist/version.json` carried the commit.
+- **`npm run shots`:**
+  - Chromium 160.0.8195.19: 48 pages (8 routes at 320, 360, 390, 412, 768, 1440 px), 2,856
+    boxes, 0 off grid, focused skip link on the grid, overlay drawn by the site;
+  - Firefox 162.0: 48 pages, 2,832 boxes, 0 off grid (Firefox counts a `button` drawn inline
+    as inline, as spec 1.7 notes);
+  - `--block-fonts`, both engines, six widths: PASS on `WF Fallback DejaVu` (DejaVu Sans
+    Mono), both woff2 requests aborted;
+  - `--motion`, Chromium: PASS. Home page, `hero:rest` after first paint: 669 ms (360 px) and
+    675 ms (1440 px) unthrottled, 663 ms and 585 ms throttled, budget 800. Tagline readable
+    950 to 962 ms, budget 1,000. `hero:live` 23 to 156 ms before first paint. Scripts
+    blocked: failsafe ends at 601 ms and the wordmark is at opacity 1. At rest: 267 scroll
+    stops, 9,345 elements checked, 0 failed;
+  - `--motion`, Firefox (cannot throttle): PASS. `hero:rest` 693 and 668 ms after first
+    paint; tagline 857 to 943 ms; at rest 267 stops, 9,343 elements, 0 failed.
+- **`npm run lighthouse`** (13.9.0, mobile, 3 runs): home performance 100 (100, 100, 100),
+  accessibility 100, layout shift 0, FCP 652 ms; styleguide performance 100 (100, 100, 100),
+  accessibility 100, layout shift 0, FCP 603 ms.
+- **`npm run size`:** 3,542 B of 10,000; 2,460 B of 2,500 without the prefetch script
+  (hero 1,938, head script 174, reveal script 348).
+- **`npm run check:browser`: PASS.** Page transitions and hero as in the entry of 15:30;
+  16 of 16 pages identical with JavaScript off; 2 tables that scroll show the arrow until
+  their end and 1 that fits never shows it.
+- **`npm run check:live`** against a local copy of GitHub Pages' behaviour (the scripts' own
+  server, which answers unknown URLs with `404.html` and status 404): PASS with the built
+  commit; exit 1 with a wrong `--sha`; exit 2 for a URL without the base path.
+- **Build guard, my own breakages on a copy of the real build:** one byte added to a font,
+  trailing spaces stripped from the art, `--ar` swapped, a Google Fonts link added, and
+  `404.html` removed each fail with the file, expected, actual and likely cause.
+- `npm audit`: unchanged, 4 moderate, the `css-what` / `svgo` chain.
+
+**Not tested:**
+- **Neither workflow has run on GitHub.** The new `grid` job installs a browser on the
+  runner for the first time.
+- **WebKit, in any mode, on this machine:** Playwright's WebKit does not start here (missing
+  system libraries). The WebKit code paths in `shots` have never run; the cross-platform
+  workflow is their first run.
+- `npm run check:live` against the live site: it needs a deploy that carries
+  `version.json`.
+- macOS and Windows. Node 22 only through the rehearsal above.
+
+**Decisions:**
+- **The audit lets a box inside a pressed button sit 1 px low with it.** With motion on,
+  `.scramble` is an inline-block (spec 5.4), so the label of the styleguide's "active"
+  button is a box, 1 px low. Spec 1.7 names only the button. Without this the at-rest check
+  fails on that specimen at every width.
+- **The throttled row of the budget stays in.** On the site it measured 585 and 663 ms
+  against 800.
+- **Motion mode is its own mode**: it does not also run the reduced-motion audit, and
+  without `--width` it takes the budget and filmstrip at 360 and 1440 px and the at-rest
+  check at all six.
+- The at-rest check reads the opacity of elements, not of pseudo-elements, so the
+  scramble's stand-ins and the table arrow are outside it; the arrow has its own check.
+- **Not in CI:** `npm run check:browser`, the Firefox, font-blocked and motion runs, and
+  Lighthouse. The brief puts the gate and the Chromium grid audit there. Master runs the
+  rest in Phase 3.
+
+**Next:** wait for UI Lead's numbered discrepancies and the answer on the pointer effect;
+fix and answer each by number. Hero tuning when the owner answers.
+
+**Requests for Master:**
+1. **Verify and push.** The first push with `b5cb1f9` or later runs the new deploy workflow
+   for the first time. Then `npm run build && npm run check:live --
+   https://wobbblefoot.github.io/personal-website-v2`.
+2. **`CLAUDE.md`, Commands:** the gate line can be `npm run gate`. New: `npm run guard`
+   (after a build), `npm run check:browser` (after a build), `npm run check:live -- <url>`.
+   `npm run shots` now audits six widths and takes `--browser`, `--block-fonts`, `--motion`,
+   `--no-screenshots`; Firefox needs `npx playwright install firefox` once. `npm run build`
+   is `astro build --force`. For UI Lead and Master: `npx astro build --force --outDir <dir>`
+   and `--dist <dir>` on any script.
+3. **Run "Cross-platform grid and seams" by hand after the push** (Actions tab). A red job
+   there is a finding, not a broken deploy.
+4. **For UI Lead, a gap in spec 2.3:** it says the cross-platform workflow runs the join and
+   seam test in WebKit on macOS. `prototypes/tools/font-test.mjs` drives Chromium and
+   Firefox only and takes no engine, and `font-test-webkit.py` needs WebKitGTK on Linux. So
+   the workflow's seam job measures Chromium and Firefox as macOS and Windows draw them,
+   says so in a warning, and takes WebKit screenshots of the built site at 1x and 2x for
+   people to look at. To measure WebKit seams, `font-test.mjs` needs an engine argument.
+   Also from reading the tools: `seam-sheet.py` line 39 raises `KeyError` when a run lacks
+   `plain` or `treated`; `axe-targets.mjs` resolves `axe-core`, which is in the tree only
+   through Lighthouse; `requirements.txt` installs fonttools and brotli, which the seam job
+   does not need. None of these was run on Windows or macOS.
+5. **For UI Lead to confirm:** the pressed-button allowance above, and that motion mode in
+   WebKit on macOS (your request 4) is now a step of the cross-platform workflow.
+6. **Phase 3 note for the brief:** when the source guard is retired, the originals to repoint
+   are `FONTS_FROM` and `ART_FROM` at the top of `scripts/guard.mjs`, the exact counts in
+   `scripts/lib/build-guard.mjs`, and the fixtures of `scripts/guard.test.mjs` and
+   `scripts/check-live.test.mjs`, which read `prototypes/`.
