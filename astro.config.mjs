@@ -1,5 +1,7 @@
 // @ts-check
+import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
+import { hastPlugins, shikiConfig, syntaxHighlight } from './src/lib/markdown/index.ts';
 
 // The deploy target lives here and nowhere else. Internal links read it through
 // `href()` in src/lib/paths.ts, so moving the site is a change to these two lines.
@@ -15,6 +17,12 @@ export default defineConfig({
   build: { format: 'directory' },
   // T1: prefetch internal links on hover. No client router.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  // Phase 1 has one foreground colour per theme. Code colours come with the spec in Phase 2.
-  markdown: { syntaxHighlight: false },
+  // Markdown is shaped for the grid at build time (src/lib/markdown): images become
+  // figures with their aspect ratio, tables get a scroll region, and code is highlighted
+  // into three token groups as classes, with no inline colours (spec 1.6, 4.7, 4.8).
+  markdown: {
+    processor: satteri({ hastPlugins }),
+    syntaxHighlight,
+    shikiConfig,
+  },
 });

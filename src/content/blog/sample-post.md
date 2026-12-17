@@ -67,9 +67,25 @@ export function href(path: string): string {
 
 ## Image
 
-![A flat grey rectangle, twice as wide as it is tall, standing in for a real image.](./sample-post-image.png)
+![A flat grey rectangle, twice as wide as it is tall, standing in for a real image.](./sample-post-image.png "Image: its box is rounded up to whole rows.")
 
 The paragraph after the image shows whether the text lands back on the grid.
+
+### Images in other places
+
+A photo saved sideways by a phone, which the build turns the right way up:
+
+![A tall grey rectangle, three wide by four high.](./sample-post-rotated.jpg)
+
+An image that is a link:
+
+[![A grey test card drawn as a vector image.](./sample-post-vector.svg)](https://docs.astro.build/)
+
+- A list item with text first, then
+  ![the same grey rectangle, inside a list.](./sample-post-image.png)
+- A list item after it
+
+An image in the middle of a sentence ![the vector card again, between two halves of a sentence](./sample-post-vector.svg) splits the paragraph around it.
 
 ## Divider
 

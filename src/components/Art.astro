@@ -1,0 +1,18 @@
+---
+// One piece of block art in a <pre> (spec 6.1, 7.5). Decorative: real text sits beside it.
+import { art, type ArtName } from '../lib/art';
+
+interface Props {
+  name: ArtName;
+  class?: string;
+  /** The wordmark the hero script animates (spec 6.2). */
+  hero?: boolean;
+}
+
+const { name, class: extra, hero = false } = Astro.props;
+// An HTML parser drops one newline straight after <pre>. The art starts with that newline, so
+// the parser's rule can never eat a row of the art itself (DL-4).
+const text = `\n${art[name]}`;
+---
+
+<pre class:list={['art', extra]} data-hero={hero ? '' : undefined} aria-hidden="true">{text}</pre>
