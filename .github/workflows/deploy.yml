@@ -1,0 +1,54 @@
+name: Deploy to GitHub Pages
+
+# Follows the Astro 6 GitHub Pages guide (https://v6.docs.astro.build/en/guides/deploy/github/).
+# In the repository settings, Pages > Source must be "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+    # Docs-only pushes change nothing on the site. `*.md` matches the repo root only,
+    # so blog posts under src/ still deploy.
+    paths-ignore:
+      - 'docs/**'
+      - 'prototypes/**'
+      - '*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push waits for the running deploy to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Use sharp's own prebuilt libvips even if the runner has one installed. With a
+      # system libvips, sharp's install script tries a source build, fails, and npm then
+      # drops sharp, so images cannot be built.
+      SHARP_IGNORE_GLOBAL_LIBVIPS: 1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Install, check, test, build and upload
+        uses: withastro/action@v6
+        with:
+          # The action defaults to Node 24. This project pins Node 22 (.nvmrc, engines).
+          node-version: 22
+          build-cmd: npm run check && npm test && npm run build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
