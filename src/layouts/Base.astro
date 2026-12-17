@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import ThemeToggle from '../components/ThemeToggle.astro';
 import { navItems } from '../lib/nav';
 import { href } from '../lib/paths';
 
@@ -23,23 +22,9 @@ const here = Astro.url.pathname;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    {
-      /* Theme, first frame (D3). The script below runs before anything paints: a stored
-         choice goes on <html data-theme>, which the CSS reads. No stored choice, or no
-         JavaScript, leaves the system setting in charge. */
-    }
-    <script is:inline>
-      (function () {
-        try {
-          var theme = localStorage.getItem('theme');
-          if (theme === 'light' || theme === 'dark') {
-            document.documentElement.dataset.theme = theme;
-            document.querySelector('meta[name="color-scheme"]').content = theme;
-          }
-        } catch (e) {}
-      })();
-    </script>
+    {/* One theme, dark (D3). Declared here and in the CSS, so the first frame is dark
+        with no script. */}
+    <meta name="color-scheme" content="dark" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -51,13 +36,6 @@ const here = Astro.url.pathname;
     <meta name="generator" content={Astro.generator} />
     {/* No favicon until Phase 2; this stops the browser asking the host root for one. */}
     <link rel="icon" href="data:," />
-    <noscript>
-      <style>
-        .theme-toggle {
-          display: none;
-        }
-      </style>
-    </noscript>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -78,7 +56,6 @@ const here = Astro.url.pathname;
           }
         </ul>
       </nav>
-      <ThemeToggle />
     </header>
     <main id="main">
       <slot />

@@ -1,31 +1,11 @@
 /*
- * Phase 1: structure only. System monospace, one background and one foreground
- * colour per theme. Tokens, components and motion arrive in Phase 2 from
- * docs/design/spec.md; the two colours below are placeholders until then.
+ * Structure only. System monospace, one background and one foreground colour.
+ * Tokens, components and motion arrive in Phase 2 from docs/design/spec.md; the
+ * two colours below are placeholders until then.
  */
 
-/* Theme. The system setting decides unless the visitor has chosen: the inline
-   script in the layout head copies a stored choice to <html data-theme>. */
+/* One theme: dark (D3). Nothing follows the system setting. */
 :root {
-  color-scheme: light dark;
-  --color-bg: #f5f4ef;
-  --color-fg: #141414;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #141414;
-    --color-fg: #f5f4ef;
-  }
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
-  --color-bg: #f5f4ef;
-  --color-fg: #141414;
-}
-
-:root[data-theme='dark'] {
   color-scheme: dark;
   --color-bg: #141414;
   --color-fg: #f5f4ef;
