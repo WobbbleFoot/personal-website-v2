@@ -14,7 +14,9 @@ export default defineConfig({
   output: 'static',
   // GitHub Pages serves `about/index.html` at `/about/`, so links always end in a slash.
   trailingSlash: 'always',
-  build: { format: 'directory' },
+  // The stylesheet is small (about 4 KB gzipped), so it travels inside each page: the first
+  // paint needs one request, not two, and a page transition never waits on a stylesheet.
+  build: { format: 'directory', inlineStylesheets: 'always' },
   // T1: prefetch internal links on hover. No client router.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // Markdown is shaped for the grid at build time (src/lib/markdown): images become
