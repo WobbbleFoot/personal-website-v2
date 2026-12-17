@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font test: box-drawing joins</title>
+<link rel="stylesheet" href="runs.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+/* Measurement page: pure black on pure white, so a gap shows as a light pixel on a dark line. */
+:root { color-scheme: light; --bg: #fff; --fg: #000; --dim: #000; --rule: #000; }
+body { width: auto; margin: 0; padding: 24px 16px; font: 13px/20px system-ui, sans-serif; }
+.ft { display: block; margin: 0 0 24px; }
+.ft pre { display: block; width: fit-content; margin: 0 0 var(--lh); font: inherit; }
+.ft .label { font: 13px/20px system-ui, sans-serif; margin: 0 0 8px; max-width: none; }
+#probe { position: absolute; visibility: hidden; }
+</style>
+</head>
+<body>
+<p style="max-width:none;margin:0 0 16px">Font test for docs/design/spec.md section 2. Each lattice puts a line through every cell edge; each block is solid. A gap would show as a light break. <a href="index.html">Back to the prototype</a>.</p>
+
+<section class="ft font-inc" data-font="font-inc">
+<p class="label">Inconsolata: 17.5px, cell 8 x 24 px, width axis pinned at 89.29</p>
+<pre data-test="lattice" data-cols="24" data-rows="6">┌┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┐
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+└┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┘</pre>
+<pre data-test="block" data-cols="24" data-rows="4">████████████████████████
+████████████████████████
+████████████████████████
+████████████████████████</pre>
+<pre data-test="shapes">╭──────╮ ╔══╦══╗ ┏━━┳━━┓ ┌┄┄┄┄┐ ▀▄▀▄ ░▒▓█
+│ box  │ ║  ║  ║ ┃  ┃  ┃ ┆    ┆ ▌▐▌▐ ░▒▓█
+│      │ ╠══╬══╣ ┣━━╋━━┫ ┆    ┆ ▖▗▘▝ ▁▂▃▄▅▆▇█
+╰──────╯ ╚══╩══╝ ┗━━┻━━┛ └┄┄┄┄┘ ▙▟▛▜ ▏▎▍▌▋▊▉█</pre>
+<pre data-test="text">The quick brown fox jumps over the lazy dog.
+WobbbleFoot 0O1lI| {}[]() =&gt; != -- “quotes” — dash
+<b>Bold weight</b> <i>emphasis</i> ABCDEFGHIJKLM nopqrstuvwxyz</pre>
+</section>
+<section class="ft font-jbm" data-font="font-jbm">
+<p class="label">JetBrains Mono: 16.667px, cell 10 x 22 px</p>
+<pre data-test="lattice" data-cols="24" data-rows="6">┌┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┐
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+└┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┘</pre>
+<pre data-test="block" data-cols="24" data-rows="4">████████████████████████
+████████████████████████
+████████████████████████
+████████████████████████</pre>
+<pre data-test="shapes">╭──────╮ ╔══╦══╗ ┏━━┳━━┓ ┌┄┄┄┄┐ ▀▄▀▄ ░▒▓█
+│ box  │ ║  ║  ║ ┃  ┃  ┃ ┆    ┆ ▌▐▌▐ ░▒▓█
+│      │ ╠══╬══╣ ┣━━╋━━┫ ┆    ┆ ▖▗▘▝ ▁▂▃▄▅▆▇█
+╰──────╯ ╚══╩══╝ ┗━━┻━━┛ └┄┄┄┄┘ ▙▟▛▜ ▏▎▍▌▋▊▉█</pre>
+<pre data-test="text">The quick brown fox jumps over the lazy dog.
+WobbbleFoot 0O1lI| {}[]() =&gt; != -- “quotes” — dash
+<b>Bold weight</b> <i>emphasis</i> ABCDEFGHIJKLM nopqrstuvwxyz</pre>
+</section>
+<section class="ft font-one" data-font="font-one">
+<p class="label">One Mono (Intel One Mono, renamed subset): 16.287px, cell 10 x 22 px</p>
+<pre data-test="lattice" data-cols="24" data-rows="6">┌┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┐
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+└┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┘</pre>
+<pre data-test="block" data-cols="24" data-rows="4">████████████████████████
+████████████████████████
+████████████████████████
+████████████████████████</pre>
+<pre data-test="shapes">╭──────╮ ╔══╦══╗ ┏━━┳━━┓ ┌┄┄┄┄┐ ▀▄▀▄ ░▒▓█
+│ box  │ ║  ║  ║ ┃  ┃  ┃ ┆    ┆ ▌▐▌▐ ░▒▓█
+│      │ ╠══╬══╣ ┣━━╋━━┫ ┆    ┆ ▖▗▘▝ ▁▂▃▄▅▆▇█
+╰──────╯ ╚══╩══╝ ┗━━┻━━┛ └┄┄┄┄┘ ▙▟▛▜ ▏▎▍▌▋▊▉█</pre>
+<pre data-test="text">The quick brown fox jumps over the lazy dog.
+WobbbleFoot 0O1lI| {}[]() =&gt; != -- “quotes” — dash
+<b>Bold weight</b> <i>emphasis</i> ABCDEFGHIJKLM nopqrstuvwxyz</pre>
+</section>
+</body>
+</html>

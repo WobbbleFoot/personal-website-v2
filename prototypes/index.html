@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WobbbleFoot prototype</title>
+<link rel="icon" href="art/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="runs.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body class="flow">
+<input type="checkbox" id="flip" class="vh" aria-label="Switch theme">
+
+<header>
+<nav class="nav" aria-label="Site">
+  <a class="nav-home" href="index.html"><span class="scramble" data-a="tooFelbbboW" data-b="leFootWobbb"><span>WobbbleFoot</span></span></a>
+  <ul class="nav-links">
+    <li><a href="#about" aria-current="page"><span class="scramble" data-a="tuoba" data-b="outab"><span>about</span></span></a></li>
+    <li><a href="#projects"><span class="scramble" data-a="stcejorp" data-b="ectsproj"><span>projects</span></span></a></li>
+    <li><a href="#blog"><span class="scramble" data-a="golb" data-b="ogbl"><span>blog</span></span></a></li>
+    <li><a href="#contact"><span class="scramble" data-a="tcatnoc" data-b="tactcon"><span>contact</span></span></a></li>
+  </ul>
+  <label class="nav-toggle" for="flip">dark</label>
+</nav>
+</header>
+
+<main class="flow">
+
+<section class="hero flow" id="hero">
+<pre class="art art-wide" aria-hidden="true">                                                                         
+██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀                    
+██ ██ ██        ██     ██     ██     ██        ██                    ██  
+██ ██ ██ ▄█▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██ ▄█▀▀█▄ ██▀▀▀  ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
+██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██     ██  ██ ██  ██  ██  
+▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██     ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄</pre>
+<pre class="art art-narrow" aria-hidden="true">▄   ▄      ▄    ▄    ▄    ▄     
+█   █  ▄▄  █▄▄  █▄▄  █▄▄  █  ▄▄ 
+█ █ █ █  █ █  █ █  █ █  █ █ █▄▄█
+▀▄▀▄▀ ▀▄▄▀ █▄▄▀ █▄▄▀ █▄▄▀ █ ▀▄▄▄
+                                
+▄▄▄▄                            
+█     ▄▄   ▄▄  ▄█▄              
+█▀▀  █  █ █  █  █               
+█    ▀▄▄▀ ▀▄▄▀  █▄              </pre>
+<h1 class="vh">WobbbleFoot</h1>
+<p style="--n: 29"><span class="typewriter">Personal site, set on a grid.</span><span class="cursor" aria-hidden="true">█</span></p>
+</section>
+
+<section class="box" aria-labelledby="ctl-title">
+<div class="box-title" id="ctl-title">Prototype controls</div>
+<div class="box-in">
+  <div class="ctl"><span>Accent</span>
+    <input class="vh" type="radio" name="accent" id="a-amber" checked><label for="a-amber">amber</label>
+    <input class="vh" type="radio" name="accent" id="a-cobalt"><label for="a-cobalt">cobalt</label>
+    <input class="vh" type="radio" name="accent" id="a-coral"><label for="a-coral">coral</label>
+  </div>
+  <div class="ctl" style="margin-top:0"><span>Font</span>
+    <input class="vh" type="radio" name="font" id="f-inc" checked><label for="f-inc">Inconsolata</label>
+    <input class="vh" type="radio" name="font" id="f-jbm"><label for="f-jbm">JetBrains Mono</label>
+    <input class="vh" type="radio" name="font" id="f-one"><label for="f-one">One Mono</label>
+  </div>
+  <div class="ctl" style="margin-top:0"><span>Grid</span>
+    <input class="vh" type="checkbox" id="grid"><label for="grid">overlay</label>
+  </div>
+  <div class="ctl" style="margin-top:0"><span>Theme</span><span>follows the system; the nav toggle flips it</span></div>
+  <div class="ctl" style="margin-top:0"><span>Pages</span><a href="font-test.html">font test</a></div>
+</div>
+</section>
+
+<section class="flow reveal" id="about">
+<h1>Typography</h1>
+<p>One typeface at one size carries the whole site. Hierarchy comes from weight, case, colour and box-drawing, so every character sits in exactly one cell. This paragraph is set to a measure of 72 characters and wraps at whole characters.</p>
+<h2>Second-level heading</h2>
+<p>Body text can hold <strong>strong emphasis</strong>, <em>emphasis</em>, <a href="#links">a link</a>, and inline code such as <code>round(down, 100%, 1ch)</code>. Secondary text is dimmer: <small>last updated 16 December 2026.</small></p>
+<h3>Third-level heading</h3>
+<p>A third-level heading sits directly on its paragraph, with no rule and no blank row.</p>
+<h4>Fourth-level heading</h4>
+<p>The smallest heading is regular weight, uppercase and dim.</p>
+<blockquote>
+<p>A blockquote keeps a rule of box-drawing characters down its left edge for as many rows as the quote runs, however the text wraps.</p>
+<p>— Someone, somewhere</p>
+</blockquote>
+<ul>
+  <li>Unordered item</li>
+  <li>A longer item that wraps onto a second row at narrow widths, to show the hanging indent of two cells
+    <ul><li>Nested item</li><li>Second nested item</li></ul></li>
+  <li>Last item</li>
+</ul>
+<ol>
+  <li>First ordered item</li>
+  <li>Second ordered item</li>
+  <li>Third ordered item</li>
+</ol>
+</section>
+
+<section class="flow reveal" id="links">
+<p class="rule-title">Links and buttons</p>
+<div class="states">
+  <div><small>default</small><a href="#links">a link</a></div>
+  <div><small>hover</small><a class="is-hover" href="#links">a link</a></div>
+  <div><small>focus-visible</small><a class="is-focus" href="#links">a link</a></div>
+  <div><small>active</small><a class="is-active" href="#links">a link</a></div>
+</div>
+<div class="states">
+  <div><small>default</small><a class="btn" href="#links">Read more</a></div>
+  <div><small>hover</small><a class="btn is-hover" href="#links">Read more</a></div>
+  <div><small>focus-visible</small><a class="btn is-focus" href="#links">Read more</a></div>
+  <div><small>active</small><a class="btn is-active" href="#links">Read more</a></div>
+  <div><small>disabled</small><button class="btn" disabled>Read more</button></div>
+</div>
+<div class="states">
+  <div><small>one-row</small><a class="btn-inline" href="#links">copy</a></div>
+  <div><small>hover</small><a class="btn-inline is-hover" href="#links">copy</a></div>
+  <div><small>focus-visible</small><a class="btn-inline is-focus" href="#links">copy</a></div>
+</div>
+<div class="states">
+  <div><small>nav item</small><span class="nav-demo"><a href="#links">about</a></span></div>
+  <div><small>hover</small><span class="nav-demo"><a class="is-hover" href="#links">about</a></span></div>
+  <div><small>focus-visible</small><span class="nav-demo"><a class="is-focus" href="#links">about</a></span></div>
+  <div><small>active</small><span class="nav-demo"><a class="is-active" href="#links">about</a></span></div>
+  <div><small>current page</small><span class="nav-demo"><a href="#links" aria-current="page">about</a></span></div>
+</div>
+</section>
+
+<section class="flow reveal" id="projects">
+<p class="rule-title">Table, code, box, divider, image</p>
+<div class="scroll-x" tabindex="0" role="region" aria-label="Sample table">
+<table>
+  <thead><tr><th>Component</th><th>Border</th><th class="num">Rows</th></tr></thead>
+  <tbody>
+    <tr><td>Nav bar</td><td>one element, two pieces</td><td class="num">3</td></tr>
+    <tr><td>Button</td><td>one element, two pieces</td><td class="num">3</td></tr>
+    <tr><td>Box</td><td>two elements, four pieces</td><td class="num">any</td></tr>
+  </tbody>
+</table>
+</div>
+<pre class="code" data-title="grid.css"><code><span class="tok-c">/* one cell is 1ch wide and one line tall */</span>
+<span class="tok-k">body</span> <span class="tok-c">{</span>
+  width<span class="tok-c">:</span> min(80ch, round(down, 100% - 2ch, 1ch))<span class="tok-c">;</span>
+<span class="tok-c">}</span></code></pre>
+<div class="box">
+  <div class="box-title">Box</div>
+  <div class="box-in">
+    <p>A box of any height. Its border is text: four pieces cut from long runs of box-drawing characters by <code>overflow</code>.</p>
+    <p>It grows a row at a time.</p>
+  </div>
+</div>
+<hr>
+<figure class="media" style="--ar: calc(640 / 370)">
+  <img src="art/sample.svg" width="640" height="370" alt="Grey test card, 640 by 370 pixels">
+</figure>
+<p><small>The image above is 640 by 370. Its box is rounded up to whole rows, so this caption lands on the grid.</small></p>
+</section>
+
+<section class="flow reveal" id="blog">
+<p class="rule-title">404 art</p>
+<pre class="art" aria-hidden="true">██  ██ ▄█▀▀█▄ ██  ██
+██  ██ ██  ██ ██  ██
+██▄▄██ ██  ██ ██▄▄██
+    ██ ██  ██     ██
+    ██ ▀█▄▄█▀     ██</pre>
+</section>
+
+</main>
+
+<footer class="flow" id="contact">
+<hr>
+<p><small>Prototype for docs/design/spec.md. Not the site.</small></p>
+</footer>
+</body>
+</html>

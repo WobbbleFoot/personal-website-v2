@@ -1,0 +1,384 @@
+/* WobbbleFoot prototype stylesheet. Reference implementation of docs/design/spec.md.
+   Plain CSS, no build step. Section numbers match the spec. */
+
+/* ---------- 2. Font ---------- */
+@font-face { font-family: "Inconsolata WF"; src: url("fonts/inconsolata-wf.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono WF"; src: url("fonts/jetbrains-mono-wf.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono WF"; src: url("fonts/jetbrains-mono-italic-wf.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "One Mono WF"; src: url("fonts/one-mono-wf.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "One Mono WF"; src: url("fonts/one-mono-italic-wf.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
+
+/* Metric-matched fallbacks for Inconsolata WF. size-adjust makes one character 0.457143em wide,
+   the same as the web font, so nothing re-wraps when it arrives. */
+@font-face { font-family: "WF Fallback Menlo"; src: local("Menlo Regular"), local("Menlo"); size-adjust: 75.93%; ascent-override: 113.1%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "WF Fallback Menlo"; src: local("Menlo Bold"); font-weight: 700; size-adjust: 75.93%; ascent-override: 113.1%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "WF Fallback Consolas"; src: local("Consolas"); size-adjust: 83.15%; ascent-override: 103.3%; descent-override: 22.9%; line-gap-override: 0%; }
+@font-face { font-family: "WF Fallback Consolas"; src: local("Consolas Bold"); font-weight: 700; size-adjust: 83.15%; ascent-override: 103.3%; descent-override: 22.9%; line-gap-override: 0%; }
+@font-face { font-family: "WF Fallback DejaVu"; src: local("DejaVu Sans Mono"); size-adjust: 75.93%; ascent-override: 113.1%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "WF Fallback DejaVu"; src: local("DejaVu Sans Mono Bold"); font-weight: 700; size-adjust: 75.93%; ascent-override: 113.1%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "WF Fallback Liberation"; src: local("Liberation Mono"), local("Courier New"), local("Droid Sans Mono"); size-adjust: 76.18%; ascent-override: 112.7%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "WF Fallback Liberation"; src: local("Liberation Mono Bold"), local("Courier New Bold"); font-weight: 700; size-adjust: 76.18%; ascent-override: 112.7%; descent-override: 25%; line-gap-override: 0%; }
+
+/* ---------- 1 and 3. Tokens ---------- */
+:root {
+  color-scheme: light dark;
+
+  /* colour */
+  --bg: light-dark(#f4f3ee, #0e0e0d);
+  --fg: light-dark(#151513, #e9e7e0);
+  --dim: light-dark(#5b5a54, #a09e96);
+  --faint: light-dark(#8a8880, #6e6c66);
+  --accent: light-dark(#8f5200, #f2a93b); /* amber */
+  --rule: var(--dim);
+  --grid-line: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.18));
+
+  /* grid: one cell is 1ch wide and var(--lh) tall */
+  --font: "Inconsolata WF", "WF Fallback Menlo", "WF Fallback Consolas", "WF Fallback DejaVu", "WF Fallback Liberation", monospace;
+  --fs: 1.09375rem; /* 17.5px at the default root size of 16px */
+  --lh: 1.5rem;     /* 24px */
+  --w-regular: 400;
+  --w-bold: 700;
+  --measure: 72ch;
+
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg);
+  color: var(--fg);
+}
+/* The font goes on body, not the root, so 1rem stays 16px and --lh: 1.5rem is 24px. */
+body {
+  font: var(--w-regular) var(--fs) / var(--lh) var(--font);
+  font-variant-ligatures: none;
+  font-kerning: none;
+  font-optical-sizing: none;
+  font-synthesis-weight: none;
+  tab-size: 4;
+}
+
+/* Prototype switches. Production sets data-theme on <html> instead (spec 3.4). */
+@media (prefers-color-scheme: light) { :root:has(#flip:checked) { color-scheme: dark; --is-dark: "x"; } }
+@media (prefers-color-scheme: dark) { :root { --is-dark: "x"; } :root:has(#flip:checked) { color-scheme: light; --is-dark: " "; } }
+:root:has(#a-cobalt:checked) { --accent: light-dark(#1d4fd0, #7ea6ff); }
+:root:has(#a-coral:checked) { --accent: light-dark(#b8321f, #ff7f6e); }
+:root:has(#f-jbm:checked), .font-jbm { --font: "JetBrains Mono WF", monospace; --fs: 1.0416667rem; --lh: 1.375rem; }
+:root:has(#f-one:checked), .font-one { --font: "One Mono WF", monospace; --fs: 1.0179153rem; --lh: 1.375rem; }
+.font-inc { --font: "Inconsolata WF", monospace; --fs: 1.09375rem; --lh: 1.5rem; }
+.font-inc, .font-jbm, .font-one { font: var(--w-regular) var(--fs) / var(--lh) var(--font); }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ---------- 1. Page column ---------- */
+body {
+  position: relative;
+  margin: 0 auto;
+  padding: var(--lh) 0;
+  width: min(80ch, 100% - 2ch);
+  overflow-wrap: break-word;
+}
+@supports (width: round(down, 1px, 1px)) {
+  body {
+    width: min(80ch, round(down, 100% - 2ch, 1ch));
+    margin-left: round(down, calc((100% - min(80ch, round(down, 100% - 2ch, 1ch))) / 2), 1ch);
+    margin-right: 0;
+  }
+}
+
+/* grid overlay (spec 1.7) */
+:root:has(#grid:checked) body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 1ch var(--lh);
+}
+
+::selection { background: var(--fg); color: var(--bg); }
+
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- 4.1 Typography ---------- */
+h1, h2, h3, h4, p, ul, ol, blockquote, pre, figure, table, hr { margin: 0; }
+h1, h2, h3, h4 { font-size: inherit; line-height: inherit; font-weight: var(--w-bold); }
+h1 { text-transform: uppercase; }
+h1, h2 { width: fit-content; max-width: 100%; }
+h1::after, h2::after {
+  display: block;
+  width: 0;
+  min-width: 100%;
+  height: var(--lh);
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: var(--w-regular);
+  color: var(--rule);
+}
+h1::after { content: var(--run-h-double); content: var(--run-h-double) / ""; }
+h2::after { content: var(--run-h); content: var(--run-h) / ""; }
+h4 { font-weight: var(--w-regular); text-transform: uppercase; color: var(--dim); }
+
+p, ul, ol, blockquote { max-width: var(--measure); }
+strong, b { font-weight: var(--w-bold); }
+em, i { font-style: italic; }
+small { font-size: inherit; color: var(--dim); }
+
+/* vertical rhythm: space above, in whole rows */
+.flow > * + * { margin-top: var(--lh); }
+.flow > * + :is(h1, h2, h3), .flow > * + section { margin-top: calc(2 * var(--lh)); }
+.flow > :is(h3, h4) + * { margin-top: 0; }
+
+blockquote { position: relative; overflow: hidden; padding-left: 2ch; color: var(--dim); }
+blockquote::before {
+  content: var(--run-v); content: var(--run-v) / "";
+  position: absolute; top: 0; left: 0; white-space: pre; color: var(--rule);
+}
+blockquote > * + * { margin-top: var(--lh); }
+
+/* ---------- 4.6 Lists ---------- */
+ul, ol { padding: 0; list-style: none; }
+li { position: relative; }
+ul > li { padding-left: 2ch; }
+ul > li::before { content: "•"; content: "•" / ""; position: absolute; left: 0; color: var(--dim); }
+ul ul > li::before { content: "-"; content: "-" / ""; }
+ol { counter-reset: item; }
+ol > li { counter-increment: item; padding-left: 4ch; }
+ol > li::before { content: counter(item) "."; position: absolute; left: 0; width: 3ch; text-align: right; color: var(--dim); }
+
+/* ---------- 4.4 Links ---------- */
+a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
+a:hover, a.is-hover { background: var(--accent); color: var(--bg); text-decoration: none; }
+a:focus-visible, a.is-focus { background: var(--accent); color: var(--bg); text-decoration: none; outline: 2px solid var(--accent); outline-offset: 2px; }
+a:active, a.is-active { background: var(--fg); color: var(--bg); text-decoration: none; }
+
+/* ---------- 4.2 Boxes and borders ---------- */
+/* Unknown height: two elements, four pieces. Each piece is text clipped by overflow.
+   The two long pieces run 2px into the corner cells, under the corner glyph, so no seam shows
+   where a clipped run meets a corner. */
+.box { position: relative; overflow: hidden; padding: var(--lh) 2ch; }
+.box::before, .box::after, .box-in::before, .box-in::after {
+  position: absolute; white-space: pre; pointer-events: none; color: var(--rule); font-weight: var(--w-regular);
+}
+.box::before { /* top edge and left edge, anchored top left */
+  content: "┌" var(--run-h) "\A" var(--run-v);
+  content: "┌" var(--run-h) "\A" var(--run-v) / "";
+  inset: 0 calc(1ch - 2px) calc(var(--lh) - 2px) 0; overflow: hidden;
+}
+.box::after { /* right edge and bottom edge, anchored bottom right */
+  content: var(--run-v) var(--run-h) "┘";
+  content: var(--run-v) var(--run-h) "┘" / "";
+  inset: calc(var(--lh) - 2px) 0 0 calc(1ch - 2px); overflow: hidden;
+  display: flex; justify-content: flex-end; align-items: flex-end; text-align: right;
+}
+.box-in::before { content: "┐"; content: "┐" / ""; top: 0; right: 0; }
+.box-in::after { content: "└"; content: "└" / ""; bottom: 0; left: 0; }
+.box-title { position: absolute; top: 0; left: 2ch; max-width: calc(100% - 4ch); padding: 0 1ch; overflow: hidden; white-space: nowrap; background: var(--bg); font-weight: var(--w-bold); }
+.box-in > * + * { margin-top: var(--lh); }
+
+/* ---------- 4.5 Buttons ---------- */
+/* Known height (3 rows): one element, two pieces. */
+.btn {
+  position: relative; display: inline-block; vertical-align: top; overflow: hidden;
+  padding: var(--lh) 2ch; border: 0; background: none; color: var(--fg);
+  font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.btn::before, .btn::after { position: absolute; top: 0; white-space: pre; pointer-events: none; text-align: left; color: var(--fg); }
+.btn::before {
+  content: "┌" var(--run-h) "\A│\A└" var(--run-h);
+  content: "┌" var(--run-h) "\A│\A└" var(--run-h) / "";
+  left: 0; right: calc(1ch - 2px); bottom: 0; overflow: hidden;
+}
+.btn::after { content: "┐\A│\A┘"; content: "┐\A│\A┘" / ""; right: 0; }
+.btn:hover, .btn.is-hover, .btn:focus-visible, .btn.is-focus, .btn:active, .btn.is-active {
+  color: var(--bg); text-decoration: none;
+  background: linear-gradient(var(--fill), var(--fill)) 1ch var(--lh) / calc(100% - 2ch) var(--lh) no-repeat;
+}
+.btn { --fill: var(--fg); }
+.btn:focus-visible, .btn.is-focus { --fill: var(--accent); outline: none; }
+.btn:focus-visible::before, .btn:focus-visible::after, .btn.is-focus::before, .btn.is-focus::after { color: var(--accent); }
+.btn:active, .btn.is-active { --fill: var(--dim); transform: translateY(1px); }
+.btn:disabled, .btn.is-disabled { color: var(--faint); cursor: not-allowed; background: none; transform: none; }
+.btn:disabled::before, .btn.is-disabled::before {
+  content: "┌" var(--run-h-dash) "\A┆\A└" var(--run-h-dash);
+  content: "┌" var(--run-h-dash) "\A┆\A└" var(--run-h-dash) / "";
+  color: var(--faint);
+}
+.btn:disabled::after, .btn.is-disabled::after { content: "┐\A┆\A┘"; content: "┐\A┆\A┘" / ""; color: var(--faint); }
+
+/* one-row button: [ label ] */
+.btn-inline { display: inline; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; text-decoration: none; cursor: pointer; }
+.btn-inline::before { content: "[ "; color: var(--dim); }
+.btn-inline::after { content: " ]"; color: var(--dim); }
+.btn-inline:hover, .btn-inline.is-hover { background: var(--fg); color: var(--bg); }
+.btn-inline:focus-visible, .btn-inline.is-focus { background: var(--accent); color: var(--bg); outline: none; }
+.btn-inline:hover::before, .btn-inline:hover::after, .btn-inline.is-hover::before, .btn-inline.is-hover::after,
+.btn-inline:focus-visible::before, .btn-inline:focus-visible::after, .btn-inline.is-focus::before, .btn-inline.is-focus::after { color: inherit; }
+
+/* ---------- 4.3 Nav bar ---------- */
+.nav {
+  position: relative; overflow: hidden;
+  display: grid; column-gap: 2ch;
+  grid-template: "home toggle" var(--lh) "rule rule" var(--lh) "links links" var(--lh) / 1fr auto;
+  padding: var(--lh) 1ch;
+}
+.nav::before, .nav::after { position: absolute; top: 0; white-space: pre; pointer-events: none; color: var(--rule); }
+.nav::before {
+  content: "┌" var(--run-h) "\A│\A├" var(--run-h) "\A│\A└" var(--run-h);
+  content: "┌" var(--run-h) "\A│\A├" var(--run-h) "\A│\A└" var(--run-h) / "";
+  left: 0; right: calc(1ch - 2px); bottom: 0; overflow: hidden;
+}
+.nav::after { content: "┐\A│\A┤\A│\A┘"; content: "┐\A│\A┤\A│\A┘" / ""; right: 0; }
+.nav-home { grid-area: home; justify-self: start; }
+.nav-links { grid-area: links; display: flex; max-width: none; }
+.nav-links > li { padding: 0; }
+.nav-links > li::before { content: none; }
+.nav-toggle { grid-area: toggle; }
+@media (min-width: 31rem) {
+  .nav { grid-template: "home links toggle" var(--lh) / 1fr auto auto; }
+  .nav::before { content: "┌" var(--run-h) "\A│\A└" var(--run-h); content: "┌" var(--run-h) "\A│\A└" var(--run-h) / ""; }
+  .nav::after { content: "┐\A│\A┘"; content: "┐\A│\A┘" / ""; }
+}
+.nav a, .nav-toggle { display: block; padding: 0 1ch; color: var(--fg); text-decoration: none; white-space: nowrap; }
+.nav-home { font-weight: var(--w-bold); }
+.nav a:hover, .nav a.is-hover, .nav-toggle:hover { background: var(--fg); color: var(--bg); }
+.nav a:focus-visible, .nav a.is-focus, .nav-toggle:focus-visible, .nav:has(#flip:focus-visible) .nav-toggle { background: var(--accent); color: var(--bg); outline: none; }
+.nav a:active, .nav a.is-active { background: var(--dim); color: var(--bg); }
+.nav a[aria-current="page"] { padding: 0; font-weight: var(--w-bold); }
+.nav a[aria-current="page"]::before { content: "["; color: var(--accent); font-weight: var(--w-regular); }
+.nav a[aria-current="page"]::after { content: "]"; color: var(--accent); font-weight: var(--w-regular); }
+.nav a[aria-current="page"]:hover::before, .nav a[aria-current="page"]:hover::after { color: inherit; }
+
+/* ---------- 4.10 Theme toggle ---------- */
+.nav-toggle { border: 0; background: none; font: inherit; cursor: pointer; }
+.nav-toggle::before { content: "[" var(--is-dark, " ") "] "; }
+
+/* ---------- 4.7 Tables ---------- */
+.scroll-x { overflow-x: auto; scrollbar-width: none; }
+.scroll-x::-webkit-scrollbar { display: none; }
+.scroll-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table { border-collapse: separate; border-spacing: 0; }
+th, td { position: relative; overflow: hidden; padding: 0 2ch 0 0; text-align: left; vertical-align: top; font-weight: var(--w-regular); white-space: nowrap; }
+th:last-child, td:last-child { padding-right: 0; }
+td.num, th.num { text-align: right; }
+thead th { padding-top: var(--lh); padding-bottom: var(--lh); font-weight: var(--w-bold); }
+thead th::before, thead th::after, tbody tr:last-child td::after { position: absolute; left: 0; white-space: pre; pointer-events: none; color: var(--rule); font-weight: var(--w-regular); }
+thead th::before { content: var(--run-h-heavy); content: var(--run-h-heavy) / ""; top: 0; }
+thead th::after { content: var(--run-h); content: var(--run-h) / ""; bottom: 0; }
+tbody tr:last-child td { padding-bottom: var(--lh); }
+tbody tr:last-child td::after { content: var(--run-h-heavy); content: var(--run-h-heavy) / ""; bottom: 0; }
+
+/* ---------- 4.8 Code ---------- */
+code, kbd, samp, pre { font: inherit; }
+:not(pre) > code::before, :not(pre) > code::after { content: "`"; color: var(--dim); }
+pre.code { position: relative; overflow: hidden; padding: var(--lh) 2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.code::before, pre.code::after, pre.code > code::before, pre.code > code::after {
+  position: absolute; white-space: pre; pointer-events: none; color: var(--rule);
+}
+pre.code::before {
+  content: "┌" var(--run-h) "\A" var(--run-v); content: "┌" var(--run-h) "\A" var(--run-v) / "";
+  inset: 0 calc(1ch - 2px) calc(var(--lh) - 2px) 0; overflow: hidden;
+}
+pre.code::after {
+  content: var(--run-v) var(--run-h) "┘"; content: var(--run-v) var(--run-h) "┘" / "";
+  inset: calc(var(--lh) - 2px) 0 0 calc(1ch - 2px); overflow: hidden;
+  display: flex; justify-content: flex-end; align-items: flex-end; text-align: right;
+}
+pre.code > code { display: block; }
+pre.code > code::before { content: "┐"; content: "┐" / ""; top: 0; right: 0; }
+pre.code > code::after { content: "└"; content: "└" / ""; bottom: 0; left: 0; }
+pre.code[data-title]::before {
+  content: "┌─ " attr(data-title) " " var(--run-h) "\A" var(--run-v);
+  content: "┌─ " attr(data-title) " " var(--run-h) "\A" var(--run-v) / "";
+}
+pre.code.nowrap { white-space: pre; }
+pre.code.nowrap > code { overflow-x: auto; scrollbar-width: none; }
+pre.code.nowrap > code::-webkit-scrollbar { display: none; }
+.tok-c { color: var(--dim); }           /* comments, punctuation */
+.tok-k { font-weight: var(--w-bold); }  /* keywords */
+
+/* ---------- 4.9 Dividers ---------- */
+hr { height: var(--lh); border: 0; overflow: hidden; white-space: nowrap; color: var(--rule); }
+hr::before { content: var(--run-h); content: var(--run-h) / ""; }
+.rule-title { display: flex; overflow: hidden; white-space: pre; font-weight: var(--w-bold); max-width: none; }
+.rule-title::before { content: "── "; content: "── " / ""; color: var(--rule); font-weight: var(--w-regular); }
+.rule-title::after { content: " " var(--run-h); content: " " var(--run-h) / ""; color: var(--rule); font-weight: var(--w-regular); }
+
+/* ---------- 1.6 Media ---------- */
+.media { container-type: inline-size; }
+.media > img { display: block; width: 100%; height: auto; }
+@supports (height: round(up, 1px, 1px)) {
+  .media > img { height: round(up, calc(100cqi / var(--ar)), var(--lh)); object-fit: contain; object-position: left top; }
+}
+figcaption { color: var(--dim); }
+
+/* ---------- 6. Hero ---------- */
+.art { white-space: pre; overflow: hidden; user-select: none; color: var(--fg); }
+.art-wide { display: none; }
+@media (min-width: 37.5rem) { .art-wide { display: block; } .art-narrow { display: none; } }
+.cursor { color: var(--accent); }
+
+/* ---------- 5. Motion ---------- */
+@view-transition { navigation: auto; }
+.nav { view-transition-name: site-nav; }
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: vt-out 120ms cubic-bezier(0.4, 0, 1, 1) both; }
+  ::view-transition-new(root) { animation: vt-in 240ms cubic-bezier(0, 0, 0.2, 1) 60ms both; }
+
+  /* typewriter: a cover in the page colour steps off to the right, one cell per step */
+  .typewriter { position: relative; display: inline-block; vertical-align: top; overflow: hidden; white-space: nowrap; }
+  .typewriter::after {
+    content: "█"; content: "█" / "";
+    position: absolute; inset: 0; background: var(--bg); color: var(--accent);
+    animation: tw-cover calc(var(--n) * 40ms) steps(var(--n), end) 400ms both;
+  }
+  .typewriter + .cursor { animation: tw-show 1ms linear calc(400ms + var(--n) * 40ms) both, blink 1000ms steps(1, end) calc(400ms + var(--n) * 40ms) 4; }
+
+  /* scramble on hover: two stand-in strings flash before the real label returns */
+  .scramble { position: relative; display: inline-block; }
+  .scramble::before, .scramble::after { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
+  .scramble::before { content: attr(data-a); content: attr(data-a) / ""; }
+  .scramble::after { content: attr(data-b); content: attr(data-b) / ""; }
+  @media (hover: hover) {
+    :is(a, button):hover .scramble > span { animation: sc-real 240ms steps(1, end); }
+    :is(a, button):hover .scramble::before { animation: sc-a 240ms steps(1, end); }
+    :is(a, button):hover .scramble::after { animation: sc-b 240ms steps(1, end); }
+  }
+
+  /* scroll reveal: tied to scroll position, no script */
+  @supports (animation-timeline: view()) {
+    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  }
+}
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes tw-cover { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes tw-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sc-real { 0% { opacity: 0; } 66.7% { opacity: 1; } }
+@keyframes sc-a { 0% { opacity: 1; } 33.3% { opacity: 0; } }
+@keyframes sc-b { 0% { opacity: 0; } 33.3% { opacity: 1; } 66.7% { opacity: 0; } }
+@keyframes reveal { from { opacity: 0; transform: translateY(var(--lh)); } to { opacity: 1; transform: none; } }
+
+/* ---------- Prototype-only controls ---------- */
+.ctl { display: flex; flex-wrap: wrap; column-gap: 2ch; }
+.ctl > span:first-child { width: 8ch; color: var(--dim); }
+.ctl label { cursor: pointer; white-space: nowrap; }
+.ctl input[type="radio"] + label::before { content: "( ) "; color: var(--dim); }
+.ctl input[type="radio"]:checked + label::before { content: "(•) "; color: var(--fg); }
+.ctl input[type="checkbox"] + label::before { content: "[ ] "; color: var(--dim); }
+.ctl input[type="checkbox"]:checked + label::before { content: "[x] "; color: var(--fg); }
+.ctl label:hover { background: var(--fg); color: var(--bg); }
+.ctl input:focus-visible + label { background: var(--accent); color: var(--bg); }
+.states { display: flex; flex-wrap: wrap; gap: var(--lh) 2ch; align-items: start; }
+.states > div > small { display: block; }
+.swatch { display: inline-block; width: 4ch; height: var(--lh); vertical-align: top; }
+.nav-demo { display: inline-block; }
+.nav-demo a { display: block; padding: 0 1ch; color: var(--fg); text-decoration: none; }
+.nav-demo a:hover, .nav-demo a.is-hover { background: var(--fg); color: var(--bg); }
+.nav-demo a.is-focus, .nav-demo a:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
+.nav-demo a.is-active { background: var(--dim); color: var(--bg); }
+.nav-demo a[aria-current="page"] { padding: 0; font-weight: var(--w-bold); }
+.nav-demo a[aria-current="page"]::before { content: "["; color: var(--accent); font-weight: var(--w-regular); }
+.nav-demo a[aria-current="page"]::after { content: "]"; color: var(--accent); font-weight: var(--w-regular); }

@@ -1,0 +1,6 @@
+gap in vertical lines / gap in horizontal lines / lightest pixel inside the solid block (0 = none)
+             chromium 1x   |  chromium 1.5x  |   chromium 2x   |    firefox 1x   |   firefox 1.5x  |    firefox 2x   |    webkit 1x   
+font-inc      0 /  0 /  0  |    0 /  0 /  0  |    0 /  0 /  0  |    7 /  0 /  0  |    0 /  0 /  0  |    0 /  0 /  0  |    7 /  0 /  0 
+font-jbm      0 /  0 /  0  |    0 /  0 / 12  |    0 /  0 / 12  |   19 / 14 /  0  |    0 /  0 / 51  |    0 /  0 /  0  |   35 / 13 / 49 
+font-one      0 /  0 /  0  |    0 /  0 /  0  |    0 /  0 /  0  |    4 /  3 /  5  |    0 /  0 /  2  |    0 /  0 /  0  |    4 /  3 /  5 
+measured cell (CSS px): font-inc chromium 8x24, font-inc firefox 8x24, font-inc webkit 8x24, font-jbm chromium 10x22, font-jbm firefox 10x22, font-jbm webkit 9.99375x22, font-one chromium 10x22, font-one firefox 10x22, font-one webkit 9.99687x22
