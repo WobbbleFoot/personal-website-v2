@@ -379,3 +379,8 @@ and Master takes it to the owner.
   copies them byte for byte.
 - Routed: Dev Lead's nine spec questions are UL-22 a to i in the UI Lead brief, plus one from
   Master (j, the home page's About placeholder copy).
+- Pushed `main` at `f7c7e2f`. Deploy run 50142043506 succeeded. The live site reports that
+  commit in `version.json`; all seven routes, the font, the licence text and the favicon
+  return 200; `/no/such-page` returns 404 with the site's own page; the live woff2 has the
+  same sha256 as `prototypes/fonts/`. The live site is now the styled grid design, with a
+  static wordmark and tagline until the hero lands.
