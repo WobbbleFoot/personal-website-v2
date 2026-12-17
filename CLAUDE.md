@@ -26,7 +26,7 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
   and box-drawing, so every character sits in exactly one cell.
 - The font size is set on `body`; the root stays at 16px, so `rem` does not move the rows.
 - The site has one theme, dark.
-- A cell is `1ch` wide and one line-height tall. Widths are whole `ch`. Heights, margins and
+- A cell is `1ch` wide and one line-height tall: 10 x 22 px in JetBrains Mono at 16px. Widths are whole `ch`. Heights, margins and
   padding are whole line-heights.
 - Box-drawing borders occupy cells and connect at every corner and junction.
 - The layout narrows in whole-character steps.

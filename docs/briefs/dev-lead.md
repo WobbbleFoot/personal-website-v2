@@ -109,10 +109,21 @@ Implement `docs/design/spec.md` exactly: tokens, then components, then pages.
    (S5). An on-grid 404 page, served by GitHub Pages for unknown URLs (S6).
 5. Fonts through the Fonts API with the local provider (T6).
 
-UI Lead listed where the scaffold differs from the spec (its log, 2026-12-16): the font is set
-on `body` and the root stays at 16 px (spec 1.1); Markdown images get a `figure.media` wrapper
-and Markdown tables a scroll wrapper at build time (1.6, 4.7); a head script adds class `js`
-to `<html>` (6.2); the woff2 is copied unchanged and the OFL text ships beside it (2.2).
+UI Lead listed where the scaffold differs from the final spec (its log, 2026-12-16 23:30). The
+spec is the authority; this list is where to look first:
+- The two woff2 files in `prototypes/fonts/` ship byte for byte, with the OFL text beside them,
+  never an npm or provider copy (2.2). Their em is redefined so the cell measures exactly
+  10 x 22 px in all three engines.
+- The font size is set on `body`; the root stays at 16 px (1.1).
+- Markdown images get a `figure.media` wrapper with `--ar`, and Markdown tables a scroll
+  wrapper, at build time (1.6, 4.7). Astro 7's Markdown processor stays; centred table cells
+  are turned back to left by one CSS rule (4.7).
+- The nav has three forms, the 7-row one under 34 columns (4.3).
+- `ul.posts` has a blank row between posts (7.1); that spacing is what passes `target-size`
+  (4.11).
+- The skip link sits in row 0, clipped until focused, and is not moved with `transform` (4.12).
+- The grid audit's exemptions are listed in 1.7; match them in `scripts/screenshots.mjs`.
+- The wordmark's seam guard is eight 1px `text-shadow` copies on `.art` (6.1).
 
 When the spec is silent or ambiguous, log a spec question under Requests for Master, take the
 reading closest to the prototype, and name that choice in your log so UI Lead can confirm or

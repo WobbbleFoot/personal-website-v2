@@ -7,16 +7,13 @@ is append-only.
 ## Status
 - **Phase:** 1, past the checkpoint. The owner chose JetBrains Mono, coral, and dark only on
   2026-12-16.
-- **Master:** waiting for UI Lead's final spec, then runs `/autoplan` over briefs and spec (P2)
-  and opens Phase 2.
-- **UI Lead:** open task: make the spec and prototype final with the owner's picks. See
-  "Open now" in `docs/briefs/ui-lead.md`.
+- **Master:** running `/autoplan` over the briefs and the final spec (P2), then opens Phase 2.
+- **UI Lead:** the spec and prototype are final (logged 2026-12-16 23:30). Idle until Phase 2
+  opens, then reviews the build.
 - **Dev Lead:** dark-only scaffold and the three measurement scripts are done, verified by
   Master and deployed on 2026-12-16. Idle until Phase 2 opens.
-- **Gate, visual work in `src/`:** CLOSED until Phase 2 opens. The owner has answered; what
-  remains is the final spec.
-- **Gate, Phase 2:** CLOSED. Opens when UI Lead logs the final spec and Master has run
-  `/autoplan`.
+- **Gate, visual work in `src/`:** CLOSED until Phase 2 opens.
+- **Gate, Phase 2:** CLOSED. The final spec is in; what remains is Master's `/autoplan` run.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
@@ -271,3 +268,21 @@ and Master takes it to the owner.
 - Pushed `main` at `eb62956`. Deploy run 49972390955 succeeded, including the new
   `npm run size` step in CI. The live site declares `color-scheme: dark` and carries no toggle
   or theme script.
+
+### 2026-12-16 · Final spec received
+- UI Lead logged the spec as final (commits `60290cb`, `93d5adf`): JetBrains Mono, coral, dark
+  only; 1,764 lines; prototype rebuilt; 52 new evidence files.
+- Master looked at `proto.1440.png` and `seam-proof.png`. The untreated wordmark shows seams at
+  1.5x in Chromium, Firefox and WebKit; with the eight-shadow seam guard it is solid in all
+  nine runs. The spec holds no leftover runner-up font, accent or light-theme value.
+- Final metrics: cell 10 x 22 px; columns 30 at 320 px, 34 at 360, 74 at 768, 80 at 1440;
+  coral `#ff7f6e` at 7.83:1 on `#0e0e0d`; text 15.61:1. Grid audit on the prototype: 144
+  boxes, 0 off grid. axe-core `target-size`: 0 failures across 26 targets, passed on spacing
+  because the 22 px row is under 24 px.
+- Not verified by UI Lead, carried into Phase 2 and Phase 3: Safari on macOS and iOS; WebKit at
+  real device pixel ratios above 1 (emulated with zoom here); the seam guard at 1.25x and
+  1.75x; Menlo and Consolas fallback metrics; Lighthouse's own `target-size` on the built site.
+- Routed UI Lead's requests: the scaffold-versus-spec list in the Dev Lead brief is replaced
+  with the final one; `CLAUDE.md` grid rules carry the 10 x 22 px cell.
+- For the owner, optional: a look at the wordmark in Safari on an iPhone or Mac, and on a
+  Windows laptop at 125 % scaling, would close two gaps no session can test on this machine.
