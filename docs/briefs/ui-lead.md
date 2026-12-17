@@ -46,6 +46,16 @@ Lead as DL-31 to DL-33. The live site has not changed since commit `e2dfd1f`.
   - The A and B pages have done their job. Keep them as evidence or remove them, your call.
   - **Done when** your log entry is titled "wide-screen layout in the spec", lists the
     sections changed, and `npm test` passes.
+- **UL-29. Two spec questions from Dev Lead's entry of 18:47.** Answer both in the spec, in
+  the same entry as UL-28 if it is still open:
+  - Spec 5.7 counts its budget from first contentful paint. WebKit does not always report
+    one (missing in 11 of 18 loads of the cross-platform run). Motion mode then counts from
+    the start of the page's first animation, which Dev Lead measured 11 to 164 ms before the
+    paint and never after it. Confirm that stand-in in 5.7, or give another.
+  - Spec 2.4 lets a box sit within 0.25 px of its column on a fallback font. Say whether the
+    same 0.25 px holds for a box's width; the audit checks widths from DL-34.
+  The pointer and tap effect is built as 6.5 says (DL-31, 2,516 of 3,000 B);
+  `prototypes/pointer-test.html` can be held against it in the review.
 - **Then the review**, UL-17 to UL-21 below, once Dev Lead's log says the wide layout is
   built (DL-34). Add 1920 and 2560 px to UL-18's widths. The review also covers the pointer
   and tap effect as built from 6.5 (DL-31).

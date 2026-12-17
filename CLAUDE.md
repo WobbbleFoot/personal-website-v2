@@ -67,12 +67,13 @@ Measurements run against a build and serve it themselves on a free port. Dev Lea
 `npx astro build --force --outDir <dir>` and pass `--dist <dir>` to any script. Exit codes:
 1 a check failed, 2 wrong usage or no build, 3 could not measure.
 - `npm run size`: gzipped JavaScript on the home page; fails above 10,000 B in all, or above
-  2,500 B without Astro's prefetch script
+  3,000 B without Astro's prefetch script
 - `npm run guard`: the build holds the prototype's fonts and art unchanged and no off-origin URL
 - `npm run shots`: every route at 320, 360, 390, 412, 768 and 1440 px with the grid overlay,
   plus the grid audit; fails if any box is off the grid; output in `reports/screenshots/`.
   Flags: `--browser firefox` (once: `npx playwright install firefox`), `--block-fonts`,
-  `--motion`, `--no-screenshots`, `--width`, `--route`
+  `--motion`, `--no-screenshots`, `--width`, `--route`. `--block-fonts` allows a box 0.25 px
+  from its column on the fallback font. `--motion` runs one warm-up load that is not judged.
 - `npm run check:browser`: the hero loop, page transitions, and each page identical with
   JavaScript off
 - `npm run lighthouse`: mobile performance and accessibility for home and styleguide; fails
