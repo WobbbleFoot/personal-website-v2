@@ -20,10 +20,34 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 16:10), in this order
+### Open now (updated 2026-12-17 16:45), in this order
 Your amendments (UL-1 to UL-15, UL-22) are in and Dev Lead has built them, hero included. The
 site is deployed at commit `e2dfd1f`.
 
+- **UL-26. Wide screens (owner feedback, 2026-12-17; do this first).** The owner opened the
+  live home page on a 1920 px wide screen and said: "There is a lot of dead space to the left
+  and the right of the page. I want it to be used coherently without appearing cluttered.
+  Maximum elegance." At that width the page is the 80-character column (800 px) with about
+  550 px empty on each side, because spec 1.2 caps the column at 80.
+  - **Deliver three distinct directions** for how the site uses a wide screen. Each is a
+    prototype page of the home page and of a blog post, with screenshots at 1920 x 1080 and
+    2560 x 1440. Give your recommendation and a one-line case for each. Master takes them to
+    the owner as a multiple-choice question; the owner's pick then goes into spec 1.2 and
+    section 7, and Dev Lead builds it.
+  - **The owner's bar:** coherent, uncluttered, elegant. The added width carries content or
+    structure the page already has. Width filled with ornament fails the bar.
+  - **What holds:** D2 (every character in one cell, widths in whole `ch`, the layout changes
+    in whole-character steps), D3, D4, T3, and a readable measure for prose. Everything below
+    about 82 columns stays as it is now.
+  - **Levers, to combine or reject:** a wider page with a composed multi-column arrangement;
+    a rail beside the column; a larger cell on large screens; a larger wordmark. The three
+    directions differ in idea, not in detail. If a direction needs the root font size to
+    change with the viewport, say so; that rule in `CLAUDE.md` can be amended.
+  - **For each direction, say what it changes in:** the nav bar; the wordmark and its script
+    (art sizes, breakpoints); the post page; the styleguide; the widths the grid audit must
+    cover; the first-second budget.
+  - **Done when** your log entry is titled "wide-screen directions ready for Master" and
+    lists the three with their screenshot paths.
 - **UL-23. The pointer effect shows the opposite of the spec's intent.** Dev Lead's log entry
   of 15:33 has the evidence. The seam guard of 6.1 repaints each glyph 1 px away in eight
   directions, which turns the shade glyphs `░ ▒ ▓` of 6.5 and 6.6 into solid blocks: under the
@@ -45,7 +69,8 @@ site is deployed at commit `e2dfd1f`.
   in spec 1.7 that a box inside a pressed button may sit 1 px low with it. Note in the spec
   that the build's CSS minifier needs `!important` on the table arrow's `animation-timeline`.
 - **Scroll reveals keep the 350-byte script** (owner decision Q20). Nothing to change.
-- **Then the review**, UL-17 to UL-21 below, at `e2dfd1f` or later.
+- **Then the review**, UL-17 to UL-21 below, once the owner has chosen a wide-screen direction
+  and Dev Lead has built it. A review before that would be redone.
 
 ### First: amend the spec
 Dev Lead is building tokens, components and tooling now and waits for these amendments before

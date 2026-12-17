@@ -24,9 +24,14 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-17 16:10)
+### Open now (updated 2026-12-17 16:45)
 Your side of "Phase 2 is done when" is met and Master verified and deployed it at `e2dfd1f`.
 What remains, in the order it will arrive:
+0. **Wide screens.** The owner looked at the live site on a 1920 px screen and wants the empty
+   space left and right of the 80-character column used, coherently and without clutter. UI
+   Lead is designing three directions (UL-26); the owner picks one; spec 1.2 and section 7
+   then change. Build nothing for it until the spec carries the pick. Expect new widths in
+   `npm run shots` and possibly new wordmark art and breakpoints.
 1. **Pointer effect.** UI Lead is choosing the remedy for the seam guard turning the shade
    glyphs solid (your entry of 15:33; UL-23 in its brief). Build it when the spec says which.
 2. **Stub line.** The owner chose "Under construction." for pages with no real content (Q18).

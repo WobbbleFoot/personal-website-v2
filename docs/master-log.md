@@ -13,6 +13,8 @@ is append-only.
   discrepancies and the owner's hero answers. Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Known wrong on the live site:** the pointer and tap effect on the wordmark (UL-23).
+- **Owner wants changed:** the wide-screen layout (UL-26). UI Lead's first task now; the
+  review of the build waits for it.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
@@ -22,6 +24,11 @@ is append-only.
 
 ## Open questions for the owner
 None.
+
+## Feedback from the owner
+- **2026-12-17, on the live home page at 1920 px wide:** "There is a lot of dead space to the
+  left and the right of the page. I want it to be used coherently without appearing cluttered.
+  Maximum elegance." Routed as UL-26. Leads to a wide-screen checkpoint (see Sequence).
 
 ## Answers from the owner
 - **Q21 to Q23, 2026-12-17 (hero checkpoint, on the live site at `e2dfd1f`).** Assemble speed
@@ -159,6 +166,10 @@ and Master takes it to the owner.
   checkpoint**: Master deploys the home page with the hero and one styled stub page and asks
   the owner about assemble speed, typing speed, the pointer effect and the hop, plus the
   Safari checklist (Q9).
+- **Wide-screen checkpoint (added 2026-12-17):** UI Lead prototypes three directions for using
+  a wide screen; Master brings them to the owner as a multiple-choice question with
+  screenshots; the pick goes into spec 1.2 and section 7; Dev Lead builds it; then UI Lead's
+  review. Until then the 80-character cap stands on the live site.
 - **Phase 3:** Master verifies against Done when and reports. Master also runs the grid audit
   in Firefox, the font-blocked and motion modes, `npm run check:live` after the deploy, and
   the cross-platform workflow; asks the owner for the second Safari check; and tells Dev Lead
@@ -437,3 +448,13 @@ and Master takes it to the owner.
 - Started the manual "Cross-platform grid and seams" workflow (run 50157939412) under Q17.
 - Owner hero checkpoint held as multiple-choice questions: assemble, typing and hop all kept
   as built (Q21 to Q23). No hero tuning is needed. Safari not checked yet (Q24).
+
+### 2026-12-17 · Owner feedback: wide screens
+- The owner opened the live site on a 1920 px screen and asked for the empty space beside the
+  80-character column to be used, coherently, without clutter, "maximum elegance". The owner's
+  screenshot stays out of the repo: it shows unrelated browser tabs.
+- Master did not pick a layout: that is UI Lead's work. UL-26 asks for three directions with
+  screenshots at 1920 and 2560 px wide, then an owner checkpoint. D2 stands; spec 1.2's cap of
+  80 columns is what will change. UI Lead's review of the build moves after that checkpoint.
+- The cross-platform run 50157939412 is still in progress; one job (grid, WebKit on macOS at
+  2x) has failed. To be read when the run finishes.
