@@ -10,8 +10,8 @@ is append-only.
   checkpoint when UI Lead's log says it is ready.
 - **UI Lead:** Phase 1, spec and prototype, in progress. Brief: `docs/briefs/ui-lead.md`, which
   now carries four spec questions from Dev Lead.
-- **Dev Lead:** Phase 1 scaffold done, verified by Master and deployed on 2026-12-16. Open task
-  now: upgrade to Astro 7 (D1 as amended), described in its brief. Then idle until Phase 2.
+- **Dev Lead:** Phase 1 scaffold and the Astro 7 upgrade (7.5.2) are done, verified by Master
+  and deployed on 2026-12-16. Idle until Phase 2 opens.
 - **Gate, visual work in `src/`:** CLOSED. Opens when the owner has chosen the font and accent
   at the checkpoint.
 - **Gate, Phase 2:** CLOSED.
@@ -195,3 +195,19 @@ and Master takes it to the owner.
 - Ran `npx astro telemetry disable` on this machine.
 - Both leads are running sessions and will not see brief changes until they re-read. Gave the
   owner a one-line nudge for each.
+
+### 2026-12-16 · Phase 1 · Astro 7 upgrade verified
+- Dev Lead logged the upgrade (commits `2378a62` to `9ff909b`): `astro` 7.5.2, `engines.node`
+  `>=22.23.4`, one template fix for the new `compressHTML` default, `actions/checkout@v7`.
+- Master re-ran the gate on that tree, Node 24.18.1: `npm run check` 0 errors, 0 warnings,
+  0 hints (18 files); `npm test` 6 of 6; `npm run build` 7 pages. Installed Astro is 7.5.2.
+- `npm audit`, run by Master: 4 moderate, down from 6 with 1 critical and 1 high. All four are
+  one chain (`css-what` through `css-select` and `svgo` into `astro`). Dev Lead traced `svgo` to
+  an optional SVG optimizer this project does not enable; the only offered "fix" is a downgrade
+  to Astro 5. Accepted as is; re-check when dependencies next move.
+- Home page JavaScript, gzipped, by Dev Lead's measurement: 1,732 B of the 10 KB budget.
+- Routed Dev Lead's requests: `CLAUDE.md` now explains the detached dev and preview servers;
+  the Dev Lead brief carries the Node 22.23.4 floor and marks the upgrade done; the table
+  inline-style question is in the UI Lead brief.
+- Rule for Phase 2 templates, from Dev Lead: Astro 7 drops whitespace between inline elements,
+  so a wanted space is written `{' '}`.

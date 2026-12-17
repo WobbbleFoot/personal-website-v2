@@ -12,7 +12,8 @@ the evidence.
 
 Check the current Astro docs before using any Astro API (D1). Facts read from the docs on
 2026-12-16, to save you the first lookup; re-check any you depend on:
-- Astro 6 needs Node 22.12.0 or later. This machine runs Node 24; CI on Node 22 is the reference.
+- Astro 7.5.2 needs Node 22.23.4 or later. This machine runs Node 24; CI on Node 22 is the
+  reference.
 - `withastro/action` defaults to Node 24, so the workflow sets Node 22 explicitly.
 - Content collections are defined in `src/content.config.ts`, with `glob` from `astro/loaders`
   and `z` from `astro/zod` (Zod 4).
@@ -53,7 +54,10 @@ Phase 1 is done when `npm run check` and `npm run build` pass, every nav link re
 both system settings, and your log entry records all of it. The workflow cannot run until the
 owner names the repo and approves a push; say in your log that it is ready and untested.
 
-## Open now: upgrade to Astro 7
+## Done: upgrade to Astro 7
+Done on Astro 7.5.2, verified and deployed by Master on 2026-12-16; kept as the record. Nothing
+is open for you until Status opens Phase 2.
+
 The owner chose Astro 7 on 2026-12-16 (Q3 in the master log), after your advisory report.
 
 Upgrade the scaffold to the newest Astro 7.x, following the Astro 7 upgrade guide, and keep

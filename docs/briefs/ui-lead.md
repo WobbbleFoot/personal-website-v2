@@ -68,6 +68,9 @@ Dev Lead finished the scaffold and needs four answers in the spec (routed by Mas
 - **Favicon.** Specify one; the scaffold ships none.
 - **404 page.** The owner added one to scope (S6). Give it a wireframe in section 7, on the
   grid, with a way back to home.
+- **Table alignment.** The site is now on Astro 7, whose Markdown processor writes column
+  alignment as an inline `style="text-align: ..."` on each table cell. Say in the spec whether
+  that is acceptable; if tables must carry no inline styles, Dev Lead can switch processors.
 
 The prototype is plain HTML and CSS that opens straight from disk, with fonts loaded from local
 files. It shows the font test, a grid overlay, the core components in both themes, the three

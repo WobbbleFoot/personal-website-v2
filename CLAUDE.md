@@ -53,6 +53,10 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
 - `npm run build`: static build into `dist/`
 - `npm run preview`: serve the built site at `http://localhost:4321/personal-website-v2/`
 
+Started from a session, `npm run dev` and `npm run preview` detach and keep running. Stop yours
+with `npx astro dev stop` or `npx astro preview stop` when you finish. The dev server holds a
+lock, so one session runs it at a time; use `npm run preview` on a build if it is taken.
+
 The full gate, which CI also runs before every deploy:
 
 gstack:verify: npm run check && npm test && npm run build
