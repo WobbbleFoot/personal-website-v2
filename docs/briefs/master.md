@@ -47,6 +47,10 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
    silently drops image support on this machine.
 3. Before every push, check the batch: no `Co-Authored-By` or AI credit line, every author
    and committer email ends in `users.noreply.github.com`, no private string in the diff.
+   **Read the list before pushing and stop if it holds a commit you have not verified.** A
+   lead can commit between your check and your push: on 2026-12-17 at 19:11 a docs push
+   carried Dev Lead's two layout commits to the live site before Master had run them (CI's
+   gate and grid job passed, so nothing broke). Run the check and the push as two commands.
 4. Push `main`. A push that touches anything outside `docs/**` and root `*.md` runs "Deploy
    to GitHub Pages" (jobs: build with `npm run gate`, grid, deploy). Watch it with
    `gh run watch <id> --exit-status`.
@@ -78,17 +82,19 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 19:10)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `d9732af`, the same site as at `fa15223`: the
-styled grid with the animated wordmark, the quarter-block pointer effect and "Under
-construction." stubs, still capped at 80 columns. Phase 2 is open.
+## Where things stand (2026-12-17 19:12)
+**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `75693d0`: the
+styled grid with the animated wordmark, the quarter-block pointer effect, "Under
+construction." stubs and, from 1500 px, the 146-column layout (DL-34 part A). The wordmark
+is still the 80-column one. Phase 2 is open.
 
 **Open, in the order it should resolve:**
 1. **Cross-platform run 50187021187** on `fa15223`: all seven jobs passed (master log).
    Run it again once the wide layout is built.
-2. **Dev Lead: DL-34**, the wide layout. The spec carries it since UI Lead's entry of 19:00
-   (sheet of 146 columns from 1500 px, cell of 15 x 33 px from 2240 px). Part A (layout) may
-   be logged before part B (the double-size wordmark). When logged: verify with `npm run
+2. **Dev Lead: DL-34**, the wide layout (sheet of 146 columns from 1500 px, cell of 15 x
+   33 px from 2240 px). Part A, the layout, is live at `75693d0` and verified by Master's
+   gate and grid audit at twelve widths; still to run on it: `--motion`, `check:browser`,
+   `--block-fonts`, Firefox. Part B, the double-size wordmark, is open. When logged: verify with `npm run
    shots` at the new widths and `--motion`, look at the pictures at 1920 and 2560 px,
    deploy, and ask the owner to look at the live site at 1920 px. Tell the owner then that
    the post page differs from the screenshot judged for Q26 in two places (contents links

@@ -6,18 +6,19 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** verified and deployed Dev Lead's DL-30 to DL-33 (`fa15223`, live). Cross-platform
-  run 50187021187 on it passed in all seven jobs. Next: part A of the wide layout from Dev Lead, the spec
-  from UI Lead. Handoff: `docs/briefs/master.md`.
+- **Master:** the wide layout without the double-size wordmark (DL-34 part A) is live at
+  `75693d0` and verified after the push. Next: part B and DL-35 from Dev Lead, then the
+  owner's look and UI Lead's review. Handoff: `docs/briefs/master.md`.
 - **UI Lead:** UL-28, UL-29 and UL-30 are done (entry of 19:00). Next: the review of the
   build (UL-17 to UL-21) once the wide layout is built.
   Brief: `docs/briefs/ui-lead.md`.
-- **Dev Lead:** open: the wide layout from the spec, layout first, then the double-size
-  wordmark (DL-34); the subtler pointer effect from spec 6.5 and 6.6 (DL-35). Brief:
+- **Dev Lead:** the wide layout's part A is committed and live, not yet logged. Open: part B,
+  the double-size wordmark (DL-34); the subtler pointer effect from spec 6.5 and 6.6 (DL-35). Brief:
   `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Owner wants changed:** the wide-screen layout (picked: direction C, 146 columns under a
-  double-size wordmark from 1500 px; not built yet, the live site still caps at 80 columns),
+  double-size wordmark from 1500 px; the 146-column layout is live, the wordmark is still
+  the 80-column one),
   and a subtler pointer and tap effect (Q27).
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
@@ -648,3 +649,26 @@ and Master takes it to the owner.
 - Pushed `main` at `d9732af` at 19:10. Deploy run 50189683639 succeeded; `npm run check:live`
   by Master: `d9732af` is live, 8 of 8 routes answer 200. The served site is still the one
   of `fa15223`.
+
+### 2026-12-17 · Wide layout, part A, live; pushed before Master had verified it
+- **What happened.** At 19:10 Dev Lead committed part A of DL-34 (`770ab36` layout, `1876651`
+  tooling) in the seconds between Master's batch check and its push of a docs commit. The
+  push at 19:11 (`75693d0`) carried both to GitHub unverified by Master. Deploy run
+  50189870884 ran CI's own checks on them and succeeded: `npm run gate`, and the grid job,
+  which since `1876651` covers 320, 360, 768, 1440, 1920 and 2560 px and reported every box
+  on the grid and every page on its column or sheet. Master's brief now tells Master to
+  read the batch and stop on any commit it has not verified.
+- **Verified by Master afterwards**, on a clean export of `1876651`: `npm run gate` exit 0
+  (0 errors, 203 of 203 tests, 8 pages, size 36.0% and 83.9% of its budgets, guard PASS);
+  `npm run shots` with screenshots, Chromium 160: PASS at 320, 360, 390, 412, 768, 1440,
+  1499, 1500, 1920, 2239, 2240 and 2560 px, every box on the grid and every page on its
+  column or sheet. `npm run check:live`: `75693d0` is live, 8 of 8 routes answer 200.
+- **Master looked at** the home page and the sample post at 1920 px with the overlay. Home:
+  the nav spans 146 columns, About and Projects sit side by side, then Writing and Contact,
+  as in the prototype; the wordmark is still the 80-column one and ends half way across
+  (part B). Post: prose left; contents, table, code and images right. The sample post is a
+  worst-case fixture, and it shows three things for UI Lead's review: four images stack in
+  the right column below one another; an image inside a list item stays in the left column;
+  an image in the middle of a sentence leaves the sentence split in two.
+- Not run by Master on this build yet: motion mode, the browser check, the font-blocked
+  audit, Firefox. Dev Lead has not logged part A yet.
