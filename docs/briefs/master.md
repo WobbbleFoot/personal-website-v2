@@ -17,7 +17,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - **Owner decisions are multiple-choice questions.** Ask with the question tool, up to four
   questions a dialog. Each question stands on its own: the owner may see only the dialog.
   Record the question, its options and the answer in the master log under Answers. Next free
-  number: Q30.
+  number: Q31.
 - **Creative decisions belong to UI Lead.** When the owner gives design feedback, write it into
   UI Lead's brief in the owner's words with a done-when line; bring options back to the owner
   with screenshots. Do not pick a layout yourself.
@@ -89,9 +89,7 @@ the F's arm (142, 71 and 32 columns). The owner has kept the wide layout (Q28) a
 effect (Q29). Phase 2 is open.
 
 **Open, in the order it should resolve:**
-1. **The owner's look at the F-o gap**, asked as Q30 at 20:31. The name now ends 40 px short
-   of the sheet's right edge; UI Lead's rejected alternative keeps the edge with more space
-   between e and F.
+1. **The F-o gap is settled:** the owner keeps the wordmark as built (Q30).
 2. **UI Lead: UL-31**, the owner's picture as ASCII art, the character alone. The owner's
    bar is "immaculate". When its entry "owner's picture ready for Master" lands: look at
    every screenshot and the recognition results yourself; show the owner (screenshots'

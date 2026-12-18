@@ -16,9 +16,9 @@ is append-only.
   (DL-36). Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Owner wants changed:** a picture worked into the design as ASCII art, the character
-  alone (UL-31). Built and waiting for the owner's look: the narrower gap between F and o.
-- **Owner has kept:** the wide-screen layout as built (Q28) and the subtler pointer and tap
-  effect (Q29). No part of the live site is known wrong.
+  alone (UL-31).
+- **Owner has kept:** the wide-screen layout as built (Q28), the subtler pointer and tap
+  effect (Q29) and the wordmark with the narrower F-o gap (Q30). No part of the live site is known wrong.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
@@ -47,6 +47,9 @@ None.
   the figure alone, cut from its black rectangle.
 
 ## Answers from the owner
+- **Q30, 2026-12-17 (on the live site at `e0badea`).** The wordmark with the o under the F's
+  arm (gap 100 px to 60 px), ending 40 px short of the sheet's right edge: keep as built;
+  gap right, fix the edge; gap still too wide; not looked yet. Answer: keep as built.
 - **Q28, 2026-12-17 (on the live site at `0128903`).** Is the wide home page, direction C as
   built, what the owner wanted? Options: keep as built; adjust it; not looked yet. Answer:
   keep as built.
@@ -760,3 +763,5 @@ and Master takes it to the owner.
 - Pushed `main` at `e0badea` at 20:28. Deploy run 50201460979 succeeded; `npm run check:live`
   by Master: `e0badea` is live, 8 of 8 routes answer 200. Dev Lead messaged for the log
   entries it owes.
+- Asked Q30 on the live site. The owner keeps the wordmark as built, the 40 px before the
+  right edge included.
