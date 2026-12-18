@@ -5,8 +5,10 @@
 // per page, after the page has loaded.
 //
 // The audit is UI Lead's, from prototypes/tools/shots.mjs: every block-level box must start on
-// a whole column and row and be a whole number of rows tall, measured from the top left of
-// <body>. Three differences from that tool, none of them an exemption:
+// a whole column and row, be a whole number of columns wide and a whole number of rows tall,
+// measured from the top left of <body> (the width since UL-28). `sheet` holds the four checks
+// of spec 1.7 that belong to the page as a whole, from prototypes/tools/wide-shots.mjs.
+// Three differences from those tools, none of them an exemption:
 //   - the row height falls back to a measured line when computed `line-height` is not in px;
 //   - an element with no box at all (`display: none`, its own or an ancestor's, or
 //     `display: contents`) is not a box, so it is not counted;
@@ -15,10 +17,12 @@
 //     is an inline-block (spec 5.4), so it is a box of its own, and it moves with its button.
 //
 // Limits. With the web font a box is on the grid within 0.05px (spec 1.7). In a fallback font
-// (`{ fallback: true }`, the font-blocked audit) a box may be 0.25px from its column, because
-// Menlo and Consolas are that far off in single items; rows keep 0.05px, since a row is
-// `--lh` and does not depend on the font (spec 2.4, UL-27). In both cases the cell must be
-// within 0.01px of 0.625em wide: 10px at 16px, 15px at 24px.
+// (`{ fallback: true }`, the font-blocked audit) the limits are parts of the cell, so they
+// hold at both cells (spec 2.4, UL-27 and UL-29): a box within a fortieth of a cell of its
+// column (0.25px at the 10px cell, 0.375px at the 15px cell), and its width within that or
+// 0.2 % of the width, whichever is more, because a bold run is a hundredth of a pixel a cell
+// off. Rows keep 0.05px: a row is `--lh` and does not depend on the font. With either font
+// the cell must be within a thousandth of 0.625em wide: 10px at 16px, 15px at 24px.
 
 export function installGridTools() {
   // Spec 1.7, and no others. Not audited: `.vh` and its descendants, the skip link until it
@@ -29,13 +33,28 @@ export function installGridTools() {
   // Spec 1.7: a pressed button may sit 1px low. What is inside it is pressed with it.
   const PRESSED = '.btn:active, .btn.is-active';
   const TOLERANCE_PX = 0.05;
-  // Spec 2.4: the two limits for text set in a fallback font, and the cell's width in em.
-  const FALLBACK_COLUMN_PX = 0.25;
-  const CELL_TOLERANCE_PX = 0.01;
+  // Spec 2.4: the limits for text set in a fallback font, as parts of the cell and of a
+  // width, and the cell's own limit and size in em.
+  const FALLBACK_COLUMN_CELLS = 1 / 40;
+  const FALLBACK_WIDTH_RATE = 0.002;
+  const CELL_TOLERANCE = 1 / 1000;
   const CELL_EM = 0.625;
+  const ROW_EM = 1.375;
+  // Spec 1.2: the sheet, its two columns and the two breakpoints that belong to it.
+  const SHEET_COLUMNS = 146;
+  const COLUMN_MAX = 80;
+  const MEASURE = 72;
+  const RIGHT_COLUMN_AT = 74;
+  const SHEET_QUERY = '(min-width: 93.75rem)';
+  const LARGE_CELL_QUERY = '(min-width: 140rem)';
 
-  const near = (value, unit, tolerance = TOLERANCE_PX) => Math.abs(value / unit - Math.round(value / unit)) * unit < tolerance;
-  const columnLimit = (options) => (options?.fallback ? FALLBACK_COLUMN_PX : TOLERANCE_PX);
+  const off = (value, unit) => Math.abs(value / unit - Math.round(value / unit)) * unit;
+  const near = (value, unit, tolerance = TOLERANCE_PX) => off(value, unit) < tolerance;
+  /** How far a box may be from its column, in px. */
+  const columnLimit = (options, cellWidth) => (options?.fallback ? cellWidth * FALLBACK_COLUMN_CELLS : TOLERANCE_PX);
+  /** How far a width may be from whole columns, in px. */
+  const widthLimit = (options, cellWidth, width) =>
+    options?.fallback ? Math.max(cellWidth * FALLBACK_COLUMN_CELLS, width * FALLBACK_WIDTH_RATE) : TOLERANCE_PX;
   const round = (value) => Math.round(value * 1000) / 1000;
   const boxless = (el) => el.getClientRects().length === 0;
   const exempt = (el) =>
@@ -64,16 +83,18 @@ export function installGridTools() {
     return { left: origin.left, top: origin.top, width: origin.width, height: origin.height, cell: cell() };
   }
 
-  /** Where a box is, and whether that is on the grid. `columnPx` is how far it may be from its column. */
-  function place(el, g, columnPx = TOLERANCE_PX) {
+  /** Where a box is, and whether that is on the grid. `options` are the audit's. */
+  function place(el, g, options) {
     const rect = el.getBoundingClientRect();
     const x = rect.left - g.left;
     const y = rect.top - g.top;
     const onRow = near(y, g.cell.height) || (el.closest(PRESSED) !== null && near(y - 1, g.cell.height));
+    const onColumn = near(x, g.cell.width, columnLimit(options, g.cell.width));
+    const wholeColumns = near(rect.width, g.cell.width, widthLimit(options, g.cell.width, rect.width));
     return {
       rect,
-      onGrid: near(x, g.cell.width, columnPx) && onRow && near(rect.height, g.cell.height),
-      text: `${describe(el)} x=${x.toFixed(2)} y=${y.toFixed(2)} h=${rect.height.toFixed(2)}`,
+      onGrid: onColumn && wholeColumns && onRow && near(rect.height, g.cell.height),
+      text: `${describe(el)} x=${x.toFixed(2)} y=${y.toFixed(2)} w=${rect.width.toFixed(2)} h=${rect.height.toFixed(2)}`,
     };
   }
 
@@ -88,21 +109,126 @@ export function installGridTools() {
     for (const el of document.body.querySelectorAll('*')) {
       if (boxless(el) || exempt(el)) continue;
       boxes++;
-      const at = place(el, g, columnLimit(options));
+      const at = place(el, g, options);
       if (!at.onGrid) offGrid.push(at.text);
     }
     const cellExpected = parseFloat(getComputedStyle(document.body).fontSize) * CELL_EM;
     return {
       cellWidth: round(g.cell.width),
       cellExpected: round(cellExpected),
-      cellOk: Math.abs(g.cell.width - cellExpected) <= CELL_TOLERANCE_PX,
-      columnLimit: columnLimit(options),
+      cellOk: Math.abs(g.cell.width - cellExpected) <= cellExpected * CELL_TOLERANCE,
       cellHeight: round(g.cell.height),
       columns: round(g.width / g.cell.width),
       rows: round(g.height / g.cell.height),
       boxes,
       offGrid,
     };
+  }
+
+  /**
+   * The checks of spec 1.7 that belong to the page as a whole (UL-28):
+   *   sheet     146 columns from 1500px and the column of spec 1.2 below; the cell 15 x 33px
+   *             from 2240px and 10 x 22px below; a gutter of at least one character each
+   *             side; no sideways scroll;
+   *   columns   on the sheet every child of a post's article starts in column 0 and is at
+   *             most 72 wide, or starts in column 74 and is exactly 72 wide; no two overlap;
+   *   sections  on the sheet every h2 of a post after the first starts below everything
+   *             before it, with two rows of padding above its text;
+   *   contents  the contents block shows on the sheet and not below it. (That it scrolls
+   *             away with the page is `contentsScroll`.)
+   * @returns {{ columns: number, expectedColumns: number, rightColumn: number, contentsShown: boolean, problems: string[] }}
+   *   `rightColumn` counts the article's children in the right column. Each of `problems` is
+   *   one failed check, starting with the name of its row above.
+   */
+  function sheet(options) {
+    const g = grid();
+    const root = document.documentElement;
+    const cw = g.cell.width;
+    const lh = g.cell.height;
+    const problems = [];
+    const onSheet = matchMedia(SHEET_QUERY).matches;
+    const columnPx = columnLimit(options, cw);
+    const widthPx = (width) => widthLimit(options, cw, width);
+
+    // the sheet
+    const columns = g.width / cw;
+    const expectedColumns = onSheet ? SHEET_COLUMNS : Math.min(COLUMN_MAX, Math.floor(root.clientWidth / cw) - 2);
+    if (Math.abs(g.width - expectedColumns * cw) >= widthPx(expectedColumns * cw)) {
+      problems.push(`sheet: the page is ${round(columns)} columns wide, expected ${expectedColumns}`);
+    }
+    const fontSize = matchMedia(LARGE_CELL_QUERY).matches ? 24 : 16;
+    const cell = { width: fontSize * CELL_EM, height: fontSize * ROW_EM };
+    if (Math.abs(cw - cell.width) > cell.width * CELL_TOLERANCE || Math.abs(lh - cell.height) >= TOLERANCE_PX) {
+      problems.push(`sheet: the cell is ${round(cw)} x ${round(lh)} px, expected ${cell.width} x ${cell.height}`);
+    }
+    const left = g.left / cw;
+    const right = (root.clientWidth - g.left - g.width) / cw;
+    if (left < 0.999 || right < 0.999) {
+      problems.push(`sheet: the gutters are ${left.toFixed(2)} and ${right.toFixed(2)} characters, each must be at least 1`);
+    }
+    if (root.scrollWidth > root.clientWidth) problems.push(`sheet: the page scrolls sideways (${root.scrollWidth} px in a viewport of ${root.clientWidth})`);
+
+    // a post on the sheet
+    const article = document.querySelector('article');
+    let rightColumn = 0;
+    if (article && onSheet) {
+      const kids = [...article.children]
+        .filter((el) => !boxless(el))
+        .map((el) => {
+          const rect = el.getBoundingClientRect();
+          return { el, x: rect.left - g.left, width: rect.width, top: (rect.top - g.top) / lh, bottom: (rect.bottom - g.top) / lh, right: false };
+        });
+      for (const kid of kids) {
+        const inLeft = Math.abs(kid.x) < columnPx && kid.width < MEASURE * cw + widthPx(kid.width);
+        kid.right = Math.abs(kid.x - RIGHT_COLUMN_AT * cw) < columnPx && Math.abs(kid.width - MEASURE * cw) < widthPx(kid.width);
+        if (kid.right) rightColumn++;
+        if (!inLeft && !kid.right) {
+          problems.push(`columns: ${describe(kid.el)} starts at column ${(kid.x / cw).toFixed(2)} and is ${(kid.width / cw).toFixed(2)} wide`);
+        }
+      }
+      for (let i = 0; i < kids.length; i++) {
+        for (let j = i + 1; j < kids.length; j++) {
+          const a = kids[i];
+          const b = kids[j];
+          if (a.right === b.right && a.top < b.bottom - 0.01 && b.top < a.bottom - 0.01) problems.push(`columns: ${describe(a.el)} and ${describe(b.el)} overlap`);
+        }
+      }
+      const headings = kids.filter((kid) => kid.el.tagName === 'H2');
+      for (const heading of headings.slice(1)) {
+        const lowest = Math.max(...kids.slice(0, kids.indexOf(heading)).map((kid) => kid.bottom));
+        // The heading's box holds its two blank rows as padding: the box starts where the
+        // last thing above it ends.
+        const padding = parseFloat(getComputedStyle(heading.el).paddingTop) / lh;
+        if (heading.top < lowest - 0.01 || Math.abs(padding - 2) > 0.01) {
+          problems.push(
+            `sections: h2 "${heading.el.textContent.trim()}" starts at row ${heading.top.toFixed(2)} with ${round(padding)} rows of padding; ` +
+              `everything before it ends at row ${lowest.toFixed(2)}`,
+          );
+        }
+      }
+    }
+
+    // the contents block
+    const contents = document.querySelector('.toc');
+    const contentsShown = contents !== null && !boxless(contents);
+    if (contents !== null && contentsShown !== onSheet) {
+      problems.push(`contents: the contents block is ${contentsShown ? 'shown' : 'hidden'} at ${round(columns)} columns`);
+    }
+    return { columns: round(columns), expectedColumns, rightColumn, contentsShown, problems };
+  }
+
+  /**
+   * Spec 4.13: the contents block is not sticky. Scroll the page 600px and see how far the
+   * block moved; then scroll back. `scrolled` is 0 on a page too short to scroll.
+   */
+  function contentsScroll() {
+    const contents = document.querySelector('.toc');
+    const before = contents.getBoundingClientRect().top;
+    window.scrollTo({ top: 600, behavior: 'instant' });
+    const moved = before - contents.getBoundingClientRect().top;
+    const scrolled = window.scrollY;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return { moved, scrolled };
   }
 
   /**
@@ -139,7 +265,7 @@ export function installGridTools() {
       return { problem: `Tab from the top of the page focused ${got}, not the skip link` };
     }
     const g = grid();
-    const at = place(el, g, columnLimit(options));
+    const at = place(el, g, options);
     return {
       onGrid: at.onGrid,
       text: at.text,
@@ -306,7 +432,7 @@ export function installGridTools() {
         }
       }
       if (!exempt(el)) {
-        const at = place(el, g, columnLimit(options));
+        const at = place(el, g, options);
         if (!at.onGrid) offGrid.push(at.text);
       }
     }
@@ -321,5 +447,5 @@ export function installGridTools() {
     };
   }
 
-  window.__grid = { audit, showGrid, skipLink, fonts, comeToRest, atRest };
+  window.__grid = { audit, sheet, contentsScroll, showGrid, skipLink, fonts, comeToRest, atRest };
 }

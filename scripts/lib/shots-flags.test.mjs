@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { DEFAULT_WIDTHS, list, parseBrowser, parseDpr, parseWidths, pickRoutes, variant } from './shots-flags.mjs';
 
 test('the default widths are the six of DL-12', () => {
-  assert.deepEqual(parseWidths([]), [320, 360, 390, 412, 768, 1440]);
+  assert.deepEqual(parseWidths([]), [320, 360, 390, 412, 768, 1440, 1499, 1500, 1920, 2239, 2240, 2560]);
   assert.equal(parseWidths([]), DEFAULT_WIDTHS);
 });
 

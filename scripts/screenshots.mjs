@@ -3,9 +3,12 @@
 //   npm run build && npm run shots [-- flags]
 //
 // Without a mode flag every route is loaded at every width with reduced motion on, so the page
-// is at rest. Per page: the overlay goes on through `body.show-grid`, every block-level box
-// must be on the grid, the skip link is focused with Tab and must be on the grid too (spec
-// 4.12), and a full-page screenshot is saved.
+// is at rest. Per page: the overlay goes on through `body.show-grid`; every block-level box
+// must start on a whole column and row and be whole columns wide and whole rows tall; the
+// page must be the column or the sheet that spec 1.2 gives its width, and a post on the
+// sheet must keep to its two columns (the four sheet checks of spec 1.7); the skip link is
+// focused with Tab and must be on the grid too (spec 4.12); and a full-page screenshot is
+// saved.
 //
 //   --block-fonts     the same, with every woff2 request aborted: the audit must pass on the
 //                     fallback font (DL-13), where a box may be 0.25 px from its column
@@ -13,10 +16,12 @@
 //   --motion          reduced motion off: the intro budget, a filmstrip and the at-rest check
 //                     (DL-14, DL-15; see lib/motion.mjs and lib/motion-budget.mjs). The budget
 //                     and the filmstrip are taken at 360 and 1440 px and the at-rest check at
-//                     every width; with --width, all three at the widths given
+//                     every default width but 1499 and 2239 px; with --width, all three at
+//                     the widths given
 //
 //   --browser <name>  chromium (default), firefox or webkit
-//   --width <list>    viewport widths in px; default 320,360,390,412,768,1440
+//   --width <list>    viewport widths in px; default 320,360,390,412,768,1440,1499,1500,
+//                     1920,2239,2240,2560
 //   --route <list>    site paths without the base, such as /,/about/,/404.html; default all
 //   --dpr <n>         device pixel ratio; default 1
 //   --dist <dir>      the build to measure; default dist/
@@ -31,7 +36,7 @@ import { listFlag, readFlags, unmeasured, usageError } from './lib/args.mjs';
 import { engineName, launch, newPage, Unmeasured, visit } from './lib/browser.mjs';
 import { installGridTools } from './lib/grid-audit.mjs';
 import { INTRO_WIDTHS, runMotion } from './lib/motion.mjs';
-import { list, parseBrowser, parseDpr, parseWidths, pickRoutes, variant } from './lib/shots-flags.mjs';
+import { list, parseBrowser, parseDpr, parseWidths, pickRoutes, REST_WIDTHS, variant } from './lib/shots-flags.mjs';
 import { BASE, listRoutes, requireBuild, ROOT, routeName, serveDist, setDist } from './lib/site.mjs';
 
 const USAGE = `usage: npm run shots -- [--browser chromium|firefox|webkit] [--width 320,360] [--route /,/about/]
@@ -104,6 +109,7 @@ async function runAudit(browser, origin) {
   let pages = 0;
   let boxes = 0;
   let offGrid = 0;
+  let sheetFailed = 0;
   let partCell = false;
 
   for (const route of routes) {
@@ -117,13 +123,21 @@ async function runAudit(browser, origin) {
         await page.waitForTimeout(150);
         const audit = await page.evaluate((options) => window.__grid.audit(options), { fallback: blockFonts });
         const fonts = await page.evaluate(() => window.__grid.fonts());
+        const sheet = await page.evaluate((options) => window.__grid.sheet(options), { fallback: blockFonts });
         const name = `${routeName(route)}.${width}`;
         if (outDir) await page.screenshot({ path: join(outDir, `${name}.grid${suffix}.png`), fullPage: true });
+        if (sheet.contentsShown) {
+          // Spec 4.13: the contents block is not sticky. It scrolls away with the page.
+          const { moved, scrolled } = await page.evaluate(() => window.__grid.contentsScroll());
+          if (scrolled === 0) sheet.problems.push('contents: the page is too short to scroll, so the check could not see whether the contents block scrolls away');
+          else if (Math.abs(moved - scrolled) > 0.5) sheet.problems.push(`contents: the page scrolled ${scrolled} px and the contents block moved ${moved} px`);
+        }
         const skip = await focusSkipLink(page);
 
         pages++;
         boxes += audit.boxes;
         offGrid += audit.offGrid.length;
+        sheetFailed += sheet.problems.length;
         faces.add(fonts.rendered);
         overlays.add(overlay);
         for (const url of blocked) aborted.add(url);
@@ -134,13 +148,16 @@ async function runAudit(browser, origin) {
           : `skip link ${skip.columns} x ${skip.rows} cells, ${skip.onGrid ? 'on the grid' : 'OFF the grid'}${skip.focusedByScript ? ' (focused by script: Tab did not reach it)' : ''}`;
         console.log(
           `${name}: cell ${audit.cellWidth} x ${audit.cellHeight}, ${audit.columns} columns, ${audit.rows} rows, ` +
-            `${audit.boxes} boxes, ${audit.offGrid.length} off grid; ${skipText}`,
+            `${audit.boxes} boxes, ${audit.offGrid.length} off grid` +
+            `${sheet.rightColumn > 0 ? `, ${sheet.rightColumn} in the right column` : ''}; ${skipText}`,
         );
         for (const line of audit.offGrid.slice(0, LIST_LIMIT)) console.log(`   ${line}`);
         if (audit.offGrid.length > LIST_LIMIT) console.log(`   ... and ${audit.offGrid.length - LIST_LIMIT} more`);
+        for (const line of sheet.problems) console.log(`   ${line}`);
         if (!skip.problem && !skip.onGrid) console.log(`   ${skip.text} (focused)`);
 
         if (audit.offGrid.length > 0) fail(route, width, `${audit.offGrid.length} box${audit.offGrid.length === 1 ? '' : 'es'} off the grid`);
+        for (const line of sheet.problems) fail(route, width, line);
         if (!audit.cellOk) fail(route, width, `the cell is ${audit.cellWidth} px wide, more than 0.01 px from ${audit.cellExpected} px (0.625 em, spec 1.1 and 2.4)`);
         if (overlay === 'script') fail(route, width, 'no overlay for body.show-grid (spec 1.7), so the script drew its own');
         if (skip.problem) fail(route, width, `skip link: ${skip.problem}`);
@@ -154,7 +171,7 @@ async function runAudit(browser, origin) {
 
   const summary = [
     `${pages} page${pages === 1 ? '' : 's'} audited (${routes.length} route${routes.length === 1 ? '' : 's'} x ${widths.length} width${widths.length === 1 ? '' : 's'}), ` +
-      `${boxes} boxes, ${offGrid} off grid${outDir ? `, screenshots in ${shownDir(outDir)}` : ', no screenshots'}`,
+      `${boxes} boxes, ${offGrid} off grid, ${sheetFailed} sheet check${sheetFailed === 1 ? '' : 's'} failed${outDir ? `, screenshots in ${shownDir(outDir)}` : ', no screenshots'}`,
     `grid overlay drawn by: ${[...overlays].map((who) => (who === 'site' ? 'the site' : 'this script')).join(' and ')}`,
     `font: ${[...faces].join('; ')}`,
   ];
@@ -170,7 +187,7 @@ async function runAudit(browser, origin) {
     failures: [...failed].map(([what, at]) => `${what} (at ${list(at)} px)`),
     summary,
     passed:
-      `every box and the focused skip link on the grid at ${list(widths)} px` +
+      `every box and the focused skip link on the grid, every page on its column or sheet, at ${list(widths)} px` +
       (blockFonts ? ', on the fallback font (a box within 0.25 px of its column, the cell within 0.01 px of its width; spec 2.4)' : ''),
   };
 }
@@ -180,7 +197,7 @@ async function runMotionMode(browser, origin) {
     browser,
     origin,
     routes,
-    widths,
+    widths: widthsGiven.length > 0 ? widths : REST_WIDTHS,
     introWidths: widthsGiven.length > 0 ? widths : INTRO_WIDTHS,
     dpr,
     blockFonts,

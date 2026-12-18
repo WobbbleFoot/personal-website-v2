@@ -1,8 +1,17 @@
 // The values of the `npm run shots` flags, checked. Pure: each function returns the value or
 // throws an Error whose message is the usage problem (exit 2 in the script).
 
-/** DL-12: a box off the grid at any of these fails. */
-export const DEFAULT_WIDTHS = [320, 360, 390, 412, 768, 1440];
+/**
+ * DL-12, and spec 1.7 since UL-28: a box off the grid at any of these fails. 1499 and 1500 px
+ * are one pixel below and at the breakpoint of the sheet, 2239 and 2240 px the same for the
+ * larger cell, and 1920 and 2560 px the two wide screens "Done when" names.
+ */
+export const DEFAULT_WIDTHS = [320, 360, 390, 412, 768, 1440, 1499, 1500, 1920, 2239, 2240, 2560];
+/**
+ * Motion mode's at-rest check scrolls every page at two heights, so it leaves out the two
+ * widths that sit one pixel below a breakpoint: 1440 and 1920 px show the same layouts.
+ */
+export const REST_WIDTHS = [320, 360, 390, 412, 768, 1440, 1500, 1920, 2240, 2560];
 export const BROWSERS = ['chromium', 'firefox', 'webkit'];
 
 /** `--browser`, one engine. */

@@ -136,11 +136,18 @@ jobs:
         run: |
           mkdir -p reports/cross-platform/seams
           node prototypes/tools/font-test.mjs prototypes reports/cross-platform/seams
-      # Adds font-test.geometry.playwright-webkit.json beside the file of the step above. It may
-      # fail without failing the job: the two engines above are measured either way.
+      # The art a screen of 1500 px or more shows, at both cells of spec 1.1 (UL-28, DL-34):
+      # the double-size wordmark, the 404 digits, a solid block and the lattice, in Chromium
+      # and Firefox, into font-test.geometry.wide.json. If it fails the job fails, and the
+      # steps after it still measure what the step before it captured.
+      - name: Screenshot the wide font test page at both cells
+        if: ${{ !cancelled() && steps.capture.outcome == 'success' }}
+        run: node prototypes/tools/font-test.mjs prototypes reports/cross-platform/seams --wide
+      # Adds font-test.geometry.playwright-webkit.json beside the files of the steps above. It
+      # may fail without failing the job: the two engines above are measured either way.
       - name: Screenshot the font test page in WebKit
         id: webkit
-        if: runner.os == 'macOS'
+        if: ${{ !cancelled() && steps.capture.outcome == 'success' && runner.os == 'macOS' }}
         continue-on-error: true
         run: node prototypes/tools/font-test.mjs prototypes reports/cross-platform/seams --engine webkit
       - name: Say that WebKit was not measured
@@ -153,6 +160,7 @@ jobs:
       # Exit 1 means a seam or a join is over the limits of spec 6.1 and 2.3 on this system.
       # The numbers are kept in the artifact.
       - name: Measure joins and seams
+        if: ${{ !cancelled() && steps.capture.outcome == 'success' }}
         run: >-
           python prototypes/tools/analyze-joins.py reports/cross-platform/seams
           | tee reports/cross-platform/seams/font-test.results.txt
