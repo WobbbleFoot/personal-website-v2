@@ -40,7 +40,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
    mkdir -p "$V" && git archive HEAD | tar -x -C "$V" && cd "$V"
    export SHARP_IGNORE_GLOBAL_LIBVIPS=1 ASTRO_TELEMETRY_DISABLED=1 GITHUB_SHA=$SHA
    npm ci --no-audit --no-fund && npm run gate \
-     && npm run shots -- --no-screenshots --width 320,360,768,1440
+     && npm run shots -- --no-screenshots --width 320,360,768,1440,1920,2560
    ```
    For visual or motion work also run `npm run shots` and `npm run shots -- --motion` there
    and look at the pictures in `reports/screenshots/`. Without the sharp variable `npm ci`

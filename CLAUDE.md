@@ -29,8 +29,11 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
   and box-drawing, so every character sits in exactly one cell.
 - The font size is set on `body`; the root stays at 16px, so `rem` does not move the rows.
 - The site has one theme, dark.
-- A cell is `1ch` wide and one line-height tall: 10 x 22 px in JetBrains Mono at 16px. Widths are whole `ch`. Heights, margins and
-  padding are whole line-heights.
+- A cell is `1ch` wide and one line-height tall: 10 x 22 px in JetBrains Mono at 16px, and
+  15 x 33 px from a viewport of 2240 px. Widths are whole `ch`. Heights, margins and padding
+  are whole line-heights.
+- The page is a column of at most 80 characters and, from a viewport of 1500 px, a sheet of
+  146 characters.
 - Box-drawing borders occupy cells and connect at every corner and junction.
 - The layout narrows in whole-character steps.
 - Images and other media are padded so the content after them lands back on the grid.
@@ -71,8 +74,10 @@ Measurements run against a build and serve it themselves on a free port. Dev Lea
 - `npm run size`: gzipped JavaScript on the home page; fails above 10,000 B in all, or above
   3,000 B without Astro's prefetch script
 - `npm run guard`: the build holds the prototype's fonts and art unchanged and no off-origin URL
-- `npm run shots`: every route at 320, 360, 390, 412, 768 and 1440 px with the grid overlay,
-  plus the grid audit; fails if any box is off the grid; output in `reports/screenshots/`.
+- `npm run shots`: every route at 320, 360, 390, 412, 768, 1440, 1499, 1500, 1920, 2239, 2240
+  and 2560 px with the grid overlay, plus the grid audit; fails if any box is off the grid,
+  is not whole characters wide, or the page is not the column or the sheet; output in
+  `reports/screenshots/`.
   Flags: `--browser firefox` (once: `npx playwright install firefox`), `--block-fonts`,
   `--motion`, `--no-screenshots`, `--width`, `--route`. `--block-fonts` allows a box 0.25 px
   from its column on the fallback font. `--motion` runs one warm-up load that is not judged.

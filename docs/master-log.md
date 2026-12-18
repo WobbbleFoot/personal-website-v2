@@ -12,7 +12,7 @@ is append-only.
 - **UI Lead:** UL-28, UL-29 and UL-30 are done (entry of 19:00). Next: the review of the
   build (UL-17 to UL-21) once the wide layout is built.
   Brief: `docs/briefs/ui-lead.md`.
-- **Dev Lead:** the wide layout's part A is committed and live, not yet logged. Open: part B,
+- **Dev Lead:** the wide layout's part A is live and logged (entry of 19:15). Open: part B,
   the double-size wordmark (DL-34); the subtler pointer effect from spec 6.5 and 6.6 (DL-35). Brief:
   `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
@@ -672,3 +672,11 @@ and Master takes it to the owner.
   an image in the middle of a sentence leaves the sentence split in two.
 - Not run by Master on this build yet: motion mode, the browser check, the font-blocked
   audit, Firefox. Dev Lead has not logged part A yet.
+- Dev Lead logged part A at 19:15 (commit `c93fe39`). Its own numbers at `1876651`, not
+  re-measured by Master: Firefox 162, twelve widths, 5,714 boxes, 0 off the grid; the
+  font-blocked audit passes in both engines at both cells; below 1500 px 56 of 56 full-page
+  screenshots are identical byte for byte to a build of `fa15223`, in Chromium and Firefox;
+  the new sheet checks each caught the page broken twelve ways. Its browser check, motion
+  mode and Lighthouse were still running and come with part B.
+- `CLAUDE.md`: the cell sentence, a line on the column and the sheet, and the twelve widths
+  of `npm run shots`. Master's verify command now names CI's six widths.
