@@ -8,7 +8,7 @@ import { hopPatch } from './patch.ts';
 
 const ID = 'virtual:hero-script';
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
-const SOURCES = ['./shell.ts', './core.ts', './patch.ts', '../art/wordmark-wide-hop.txt', '../art/wordmark-narrow-hop.txt'].map(here);
+const SOURCES = ['./shell.ts', './core.ts', './patch.ts', '../art/wordmark-xl-hop.txt', '../art/wordmark-wide-hop.txt', '../art/wordmark-narrow-hop.txt'].map(here);
 
 /** The hero script as one string: an immediately invoked function, no imports, no exports. */
 export async function buildHeroScript() {
@@ -18,6 +18,7 @@ export async function buildHeroScript() {
     logLevel: 'warn',
     transform: {
       define: {
+        __HOP_XL__: JSON.stringify(hopPatch('xl', hopArt('xl'))),
         __HOP_WIDE__: JSON.stringify(hopPatch('wide', hopArt('wide'))),
         __HOP_NARROW__: JSON.stringify(hopPatch('narrow', hopArt('narrow'))),
       },

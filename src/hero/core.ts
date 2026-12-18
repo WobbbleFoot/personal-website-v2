@@ -7,10 +7,13 @@
 export const ASSEMBLE_MS = 700;
 /** What an unresolved cell shows while the wordmark assembles. */
 export const GLYPHS = '░▒▓█▀▄';
-/** How far from the pointer a cell still reacts (7 columns, about 3 rows). */
-export const POINTER_RADIUS_PX = 70;
-/** A cell's energy halves in this time, so a trail heals in about 700 ms. */
-export const HALF_LIFE_MS = 220;
+/**
+ * How far from the pointer a cell still reacts, in columns of the form (spec 6.5; the owner
+ * asked for a subtler effect, Q27). Doubled in the double-size form, like every distance here.
+ */
+export const POINTER_RADIUS_COLS = 4;
+/** A cell's energy halves in this time, so a cell is whole again after about 240 ms. */
+export const HALF_LIFE_MS = 120;
 /** The wait before the three b's hop, and before each hop after that. */
 export const HOP_INTERVAL_MS = 6000;
 /** Hops per page view. After the last one the wordmark moves only when touched (WCAG 2.2.2). */
@@ -33,28 +36,35 @@ const ENERGY_FLOOR = 0.02;
  * Energy takes quarters of a cell away and never adds one (spec 6.5). A block's place in
  * QUARTERS is its quarters as bits: upper left 8, upper right 4, lower left 2, lower right 1.
  * KEEP is the quarters that stay at each level: all, all but the upper right, upper left and
- * lower right, upper left only. The levels start at an energy of 0.10, 0.33 and 0.66.
+ * lower right. The levels start at an energy of 0.25 and 0.60; a cell never loses three.
  */
 export const QUARTERS = ' ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█';
-const KEEP = [15, 11, 9, 8];
-/** The touch ripple: a ring that grows to RIPPLE_PX over RIPPLE_MS, RIPPLE_WIDTH_PX either side. */
-const RIPPLE_PX = 240;
-const RIPPLE_MS = 600;
-const RIPPLE_WIDTH_PX = 30;
+const KEEP = [15, 11, 9];
+/**
+ * The touch ripple (spec 6.6): a ring that grows to RIPPLE_COLS columns over RIPPLE_MS,
+ * RIPPLE_WIDTH_COLS either side of its centre line, where a cell gets RIPPLE_ENERGY: enough
+ * to take one quarter and never two.
+ */
+export const RIPPLE_COLS = 8;
+export const RIPPLE_MS = 400;
+export const RIPPLE_WIDTH_COLS = 2;
+export const RIPPLE_ENERGY = 0.5;
 /** A hop: letter k is up from k * HOP_STAGGER_MS for HOP_UP_MS; 360 ms in all. */
 const HOP_STAGGER_MS = 90;
 const HOP_UP_MS = 180;
 export const HOP_MS = 2 * HOP_STAGGER_MS + HOP_UP_MS;
 
 /**
- * The cells that differ in the hop frame, cut from the hop art (patch.ts). The three b's are
- * one glyph, so `rows` holds the columns of one raised b; letter k starts at column
- * `x + k * pitch`.
+ * What the script holds of one form (patch.ts). The cells that differ in the hop frame, cut
+ * from the hop art: the three b's are one glyph, so `rows` holds the columns of one raised b,
+ * and letter k starts at column `x + k * pitch`. And `scale`, the multiplier for distances:
+ * 2 in the double-size form, whose pixels are twice as large, 1 in the other two.
  */
 export interface Patch {
   x: number;
   pitch: number;
   rows: string[];
+  scale: number;
 }
 
 /** A wordmark for one page view. Made by `create`; every time and position is handed in. */
@@ -177,15 +187,17 @@ export function create(rest: string, patch: Patch, path: string, seed: number): 
       const tick = (t / REROLL_MS) | 0;
       const out: string[] = [];
       let busy = hopT >= 0 || taps.length > 0;
+      /** One column of the form's distances, in px: the measured cell times the form's multiplier. */
+      const col = hero.cw * patch.scale;
 
       for (let i = 0; i < cells.length; i++) {
         const x = ((i % cols) + 0.5) * hero.cw;
         const y = (((i / cols) | 0) + 0.5) * hero.ch;
         let e = energy[i] * keep;
-        if (point) e = Math.max(e, 1 - Math.hypot(x - point[0], y - point[1]) / POINTER_RADIUS_PX);
+        if (point) e = Math.max(e, 1 - Math.hypot(x - point[0], y - point[1]) / (POINTER_RADIUS_COLS * col));
         for (const ring of taps) {
-          const radius = RIPPLE_PX * easeOut((now - ring[2]) / RIPPLE_MS);
-          e = Math.max(e, 1 - Math.abs(Math.hypot(x - ring[0], y - ring[1]) - radius) / RIPPLE_WIDTH_PX);
+          const radius = RIPPLE_COLS * col * easeOut((now - ring[2]) / RIPPLE_MS);
+          e = Math.max(e, RIPPLE_ENERGY * (1 - Math.abs(Math.hypot(x - ring[0], y - ring[1]) - radius) / (RIPPLE_WIDTH_COLS * col)));
         }
         energy[i] = e;
         if (e >= ENERGY_FLOOR) busy = true;
@@ -196,7 +208,7 @@ export function create(rest: string, patch: Patch, path: string, seed: number): 
           out[i] = cells[i] != ' ' ? GLYPHS[(roll * GLYPHS.length) | 0] : roll < EMPTY_NOISE ? '░' : ' ';
         } else {
           // An empty cell has no quarters, so it stays empty at every level.
-          const level = +(e >= 0.1) + +(e >= 0.33) + +(e >= 0.66);
+          const level = +(e >= 0.25) + +(e >= 0.6);
           out[i] = QUARTERS[QUARTERS.indexOf(cells[i]) & KEEP[level]];
         }
       }

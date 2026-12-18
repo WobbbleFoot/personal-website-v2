@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ASSEMBLE_MS, create, GLYPHS, HOP_CAP, HOP_MS, POINTER_RADIUS_PX, QUARTERS } from './core.ts';
+import { ASSEMBLE_MS, create, GLYPHS, HALF_LIFE_MS, HOP_CAP, HOP_MS, POINTER_RADIUS_COLS, QUARTERS, RIPPLE_COLS, RIPPLE_ENERGY, RIPPLE_MS, RIPPLE_WIDTH_COLS } from './core.ts';
 import { artText, hopPatch, LETTERS } from './patch.ts';
 
 const art = (name) => readFileSync(new URL(`../art/${name}.txt`, import.meta.url), 'utf8');
-const FORMS = ['wide', 'narrow'].map((form) => ({
+const FORMS = ['xl', 'wide', 'narrow'].map((form) => ({
   form,
   rest: artText(art(`wordmark-${form}`)),
   hopArt: artText(art(`wordmark-${form}-hop`)),
@@ -18,7 +18,7 @@ const START = 5000; // the clock does not start at zero in a browser either
 
 const shape = (text) => text.split('\n').map((row) => row.length);
 /** Columns of letter k, as spec 6.7 lists them: 0-based, inclusive. */
-const SPEC_COLUMNS = { wide: [[16, 21], [23, 28], [30, 35]], narrow: [[11, 14], [16, 19], [21, 24]] };
+const SPEC_COLUMNS = { xl: [[32, 43], [46, 57], [60, 71]], wide: [[16, 21], [23, 28], [30, 35]], narrow: [[11, 14], [16, 19], [21, 24]] };
 
 for (const { form, rest, hopArt, patch, letters } of FORMS) {
   test(`${form}: the art files are rectangles, and the hop art differs only in the b columns`, () => {
@@ -109,25 +109,40 @@ for (const { form, rest, hopArt, patch, letters } of FORMS) {
       assert.ok(lost > 0 && gained === 0, `"${was}" became "${now}": quarters are taken away, never added`);
     }
     [...rest].forEach((char, i) => char === ' ' && assert.equal(hit[i], ' ', 'empty cells do not change'));
-    assert.equal(hit.split('\n')[1][letters.x], '▘', 'under the pointer only the upper left quarter stays');
+    assert.equal(hit.split('\n')[1][letters.x], '▚', 'under the pointer two quarters stay, never fewer');
+    const quarters = (char) => QUARTERS.indexOf(char).toString(2).replaceAll('0', '').length;
+    for (const [was, now] of changed) {
+      assert.ok(quarters(was) - quarters(now) <= 2, `"${was}" became "${now}": at most two quarters are taken`);
+      if (was === '█') assert.ok(quarters(now) >= 2, `"█" became "${now}": a full cell keeps two quarters`);
+    }
     let text = hit;
     let t = 33;
     while (hero.busy && t < 5000) text = hero.frame(START + (t += 33));
     assert.equal(text, rest);
-    assert.ok(t > 700 && t < 1500, `energy 1 falls below 0.02 in about 1.2 s at a 220 ms half-life, took ${t} ms`);
+    // Energy 1 is below 0.02 after log2(50) half-lives: 677 ms at 120 ms.
+    const expected = Math.log2(50) * HALF_LIFE_MS;
+    assert.ok(t > expected && t < expected + 100, `the loop ran ${t} ms; energy 1 falls below 0.02 after ${Math.round(expected)} ms`);
   });
 
-  test(`${form}: a tap sends a ring outwards for 600 ms, then the wordmark rests`, () => {
+  test(`${form}: a tap sends a small ring outwards for ${RIPPLE_MS} ms that takes one quarter and never two, then the wordmark rests`, () => {
     const hero = create(rest, patch, 'session', 1);
-    hero.tap(0, 0, START);
+    // On the first b, as the pointer test: there is ink all round it.
+    hero.tap((letters.x + 0.5) * hero.cw, 1.5 * hero.ch, START);
     const early = hero.frame(START + 100);
-    const later = hero.frame(START + 400);
+    const later = hero.frame(START + 300);
     assert.notEqual(early, rest);
     assert.notEqual(later, early);
     assert.deepEqual(shape(later), shape(rest));
-    let t = 400;
+    for (const frame of [early, later]) {
+      [...frame].forEach((char, i) => {
+        if (char === rest[i]) return;
+        const lost = QUARTERS.indexOf(rest[i]) & ~QUARTERS.indexOf(char);
+        assert.ok([1, 2, 4, 8].includes(lost), `"${rest[i]}" became "${char}": a tap takes one quarter of a cell`);
+      });
+    }
+    let t = 300;
     while (hero.busy && t < 5000) hero.frame(START + (t += 33));
-    assert.ok(t >= 600, 'the ring itself keeps the loop going for 600 ms');
+    assert.ok(t >= RIPPLE_MS, `the ring itself keeps the loop going for ${RIPPLE_MS} ms`);
     assert.equal(hero.frame(START + t + 33), rest);
   });
 
@@ -195,13 +210,11 @@ test('energy takes quarters away as the table of spec 6.5 says, for the pointer 
   const SPEC = [
     // energy, what █ ▀ ▄ and a space become
     [0, '█▀▄ '],
-    [0.099, '█▀▄ '],
-    [0.101, '▙▘▄ '],
-    [0.329, '▙▘▄ '],
-    [0.331, '▚▘▗ '],
-    [0.659, '▚▘▗ '],
-    [0.661, '▘▘  '],
-    [1, '▘▘  '],
+    [0.249, '█▀▄ '],
+    [0.251, '▙▘▄ '],
+    [0.599, '▙▘▄ '],
+    [0.601, '▚▘▗ '],
+    [1, '▚▘▗ '],
   ];
   assert.equal(QUARTERS.length, 16);
   [...QUARTERS].forEach((char, bits) => {
@@ -212,20 +225,54 @@ test('energy takes quarters away as the table of spec 6.5 says, for the pointer 
   for (const { rest } of FORMS) {
     for (const char of rest) assert.ok(char === '\n' || QUARTERS.includes(char), `the art's "${char}" is in the table`);
   }
-  const patch = { x: 0, pitch: 0, rows: [] };
+  const patch = { x: 0, pitch: 0, rows: [], scale: 1 };
   for (const [energy, expected] of SPEC) {
     [...'█▀▄ '].forEach((char, k) => {
       const hero = create(char, patch, 'session', 1);
       hero.frame(START);
       // The cell's centre is at 5, 11. A pointer this far to its right gives it `energy`.
-      hero.move(5 + (1 - energy) * POINTER_RADIUS_PX, 11);
+      hero.move(5 + (1 - energy) * POINTER_RADIUS_COLS * hero.cw, 11);
       assert.equal(hero.frame(START + 1), expected[k], `"${char}" at energy ${energy}`);
     });
   }
-  // The ring of a tap draws with the same table (spec 6.6): at its start the ring is a point.
+  // The ring of a tap draws with the same table (spec 6.6). At its start the ring is a point,
+  // and on its centre line a cell gets an energy of 0.5: one quarter gone.
+  assert.equal(RIPPLE_ENERGY, 0.5);
   const tapped = create('█', patch, 'session', 1);
   tapped.tap(5, 11, START);
-  assert.equal(tapped.frame(START), '▘');
+  assert.equal(tapped.frame(START), '▙');
+});
+
+test('distances are in columns of the form, doubled in the double-size form, at either cell', () => {
+  // One row of full blocks. Which columns does a pointer over column 20 change, and how far
+  // has a tap's ring come when it is done?
+  const row = '█'.repeat(81);
+  const changed = (frame) => [...frame].flatMap((char, column) => (char === '█' ? [] : [column]));
+  for (const [scale, cw] of [[1, 10], [2, 10], [2, 15]]) {
+    const ch = cw * 2.2;
+    const reach = POINTER_RADIUS_COLS * scale;
+    const hero = create(row, { x: 0, pitch: 0, rows: [], scale }, 'session', 1);
+    hero.cw = cw;
+    hero.ch = ch;
+    hero.frame(START);
+    hero.move(40.5 * cw, ch / 2);
+    const columns = changed(hero.frame(START + 1));
+    // A quarter goes from an energy of 0.25: within three quarters of the radius.
+    const far = Math.floor(reach * 0.75);
+    assert.deepEqual([columns[0], columns.at(-1)], [40 - far, 40 + far], `pointer, multiplier ${scale}, cell ${cw} px: columns ${40 - far} to ${40 + far}`);
+
+    const tapped = create(row, { x: 0, pitch: 0, rows: [], scale }, 'session', 1);
+    tapped.cw = cw;
+    tapped.ch = ch;
+    tapped.tap(40.5 * cw, ch / 2, START);
+    const ring = changed(tapped.frame(START + RIPPLE_MS));
+    // At its end the ring's centre line is RIPPLE_COLS away, and a quarter goes within half
+    // its width of that line (energy 0.25 of the 0.5 on the line).
+    const out = RIPPLE_COLS * scale;
+    const half = (RIPPLE_WIDTH_COLS * scale) / 2;
+    assert.deepEqual([ring[0], ring.at(-1)], [40 - out - half, 40 + out + half], `tap, multiplier ${scale}, cell ${cw} px`);
+    assert.ok(!ring.includes(40), 'the ring has left its centre');
+  }
 });
 
 test('the assemble ends on the clock, however few frames the screen gives it', () => {

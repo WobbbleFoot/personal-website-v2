@@ -1,9 +1,10 @@
 // The hero's shell (spec 6.3, DL-20): it owns the element, the clock and the events, and asks
 // the core (core.ts) for each frame. Bundled by plugin.mjs into one classic script that is
 // inlined as the last child of the hero section, so it runs during parsing, before the first
-// paint. The two hop frames arrive as build-time constants.
+// paint. What it holds of the three forms arrives as build-time constants.
 import { create, FRAME_MS, type Hero, HOP_CAP, HOP_INTERVAL_MS, type Patch } from './core.ts';
 
+declare const __HOP_XL__: Patch;
 declare const __HOP_WIDE__: Patch;
 declare const __HOP_NARROW__: Patch;
 
@@ -12,9 +13,13 @@ declare const __HOP_NARROW__: Patch;
   const doc = document;
   const perf = performance;
   const root = doc.documentElement;
+  // The three forms in the order of the markup: double size, wide, narrow (spec 6.1).
   const pres = doc.querySelectorAll<HTMLElement>('pre[data-hero]');
+  const sheet = matchMedia('(min-width: 93.75rem)');
   const wide = matchMedia('(min-width: 46.875rem)');
-  let pre = pres[wide.matches ? 0 : 1];
+  /** Which form the page shows now. */
+  const form = () => (sheet.matches ? 0 : wide.matches ? 1 : 2);
+  let pre = pres[form()];
   let late = false;
   try {
     // The only animation the wordmark can have is the failsafe of spec 6.2. Past 600 ms it has
@@ -28,7 +33,7 @@ declare const __HOP_NARROW__: Patch;
   // From here on the wordmark is visible whatever happens.
 
   // ---------- everything else ----------
-  const rest = [pres[0].textContent || '', pres[1].textContent || ''];
+  const rest = [0, 1, 2].map((index) => pres[index].textContent || '');
   let hero!: Hero;
   let shown: string;
   let raf = 0;
@@ -50,8 +55,7 @@ declare const __HOP_NARROW__: Patch;
       dead = true;
       cancelAnimationFrame(raf);
       clearTimeout(timer);
-      pres[0].textContent = rest[0];
-      pres[1].textContent = rest[1];
+      rest.forEach((text, index) => (pres[index].textContent = text));
       atRest();
     }
   };
@@ -95,15 +99,20 @@ declare const __HOP_NARROW__: Patch;
 
   /**
    * Input at a point of the page. The art's place and cell size are measured, never assumed,
-   * and only when input first needs them (and again after a resize).
+   * and only when input first needs them (and again after a resize). The element gives the
+   * art's top left corner and its height. Its width does not give the cell: the element is as
+   * wide as the column, and the wide and narrow forms are narrower than that. The text's own
+   * width does, and every form has a row inked in its last column.
    */
   const input = (event: PointerEvent, isTap?: boolean) => {
     if (!active()) return;
     if (!measured) {
       const box = pre.getBoundingClientRect();
+      const text = doc.createRange();
+      text.selectNodeContents(pre);
       left = box.left + scrollX;
       top = box.top + scrollY;
-      hero.cw = box.width / hero.cols;
+      hero.cw = text.getBoundingClientRect().width / hero.cols;
       hero.ch = box.height / hero.rows;
       measured = true;
     }
@@ -115,12 +124,12 @@ declare const __HOP_NARROW__: Patch;
   const setup = (intro?: boolean) => {
     cancelAnimationFrame(raf);
     raf = 0;
-    const index = wide.matches ? 0 : 1;
+    const index = form();
     const hops = hero ? hero.hops : 0;
     if (hero) write(hero.rest);
     pre = pres[index];
     shown = rest[index];
-    hero = create(rest[index], index ? __HOP_NARROW__ : __HOP_WIDE__, intro && !doc.hidden ? path : '', (Math.random() * 1e9) | 0);
+    hero = create(rest[index], [__HOP_XL__, __HOP_WIDE__, __HOP_NARROW__][index], intro && !doc.hidden ? path : '', (Math.random() * 1e9) | 0);
     hero.hops = hops;
     measured = false;
     if (hero.busy) {
@@ -168,6 +177,9 @@ declare const __HOP_NARROW__: Patch;
     }).observe(section);
     doc.addEventListener('visibilitychange', check);
     motion.addEventListener('change', check);
+    // Another form took over: start it from rest. Crossing 140rem changes the cell and not
+    // the form, and the resize listener below has the next input measure it again.
+    sheet.addEventListener('change', () => guard(setup));
     wide.addEventListener('change', () => guard(setup));
     addEventListener('resize', () => (measured = false));
   });

@@ -37,6 +37,8 @@ const posts = await getPosts();
   {!import.meta.env.DEV && <script is:inline slot="head" set:html={sessionScript} />}
 
   <section class="hero flow" id="hero">
+    {/* All three forms, in this order: the hero script takes them by position (spec 6.1, 6.3). */}
+    <Art name="wordmark-xl" class="art-xl" hero />
     <Art name="wordmark-wide" class="art-wide" hero />
     <Art name="wordmark-narrow" class="art-narrow" hero />
     <h1 class="vh">WobbbleFoot</h1>

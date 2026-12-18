@@ -385,7 +385,7 @@ figcaption { color: var(--dim); }
 /* Forced colours drop text-shadow, and with it the seam guard. Opt the art out and give it the
    system text colour, so the shadows stay and follow the user's palette. */
 @media (forced-colors: active) { .art { forced-color-adjust: none; color: CanvasText; } }
-.art-wide { display: none; }
+.art-wide, .art-xl { display: none; }
 .art-narrow { margin-inline: -1ch; } /* under 34 columns the 32-column wordmark borrows the gutters */
 @media (min-width: 22.5rem) { .art-narrow { margin-inline: 0; } }
 @media (min-width: 46.875rem) { .art-wide { display: block; } .art-narrow { display: none; } }
@@ -453,11 +453,9 @@ figcaption { color: var(--dim); }
 @keyframes more-right { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------- 1.2 Wide screens ---------- */
-/* The contents block of a post (spec 4.13) is in the page at every width and shown only on the
-   wide sheet.
-   site: the reference also has the double-size wordmark here (.art-xl, and .art-wide hidden on
-   the sheet). It comes with the third form of the hero (DL-34 part B); until then the sheet
-   shows the wide wordmark at its left. */
+/* The contents block of a post (spec 4.13) and the double-size wordmark (spec 6.1) are in the
+   page at every width and shown only on the wide sheet.
+   site: `.art-xl { display: none }` is with the other two forms, in section 6 above. */
 .toc { display: none; }
 .toc + header { margin-top: 0; } /* the contents block comes first in the article and must not push the post header down */
 .toc > ul { max-width: none; }
@@ -473,6 +471,8 @@ figcaption { color: var(--dim); }
   @supports (width: round(down, 1px, 1px)) {
     body { margin-left: round(down, calc((100% - 146ch) / 2), 1ch); }
   }
+  .art-xl { display: block; }
+  .art-wide { display: none; }
 
   /* home and styleguide: the sections fill two columns in source order; what is not a section,
      the hero, and a section marked `across` span both */
