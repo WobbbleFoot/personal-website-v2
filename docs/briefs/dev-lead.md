@@ -24,10 +24,10 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-17 19:49), in this order
-DL-34 (both parts) and DL-35 are verified by Master, deployed and live at `0128903`; your
-log entry for part B and DL-35 is still owed. Open now: DL-37 first. DL-36 waits for the
-owner.
+### Open now (updated 2026-12-17 20:30), in this order
+DL-34, DL-35, DL-37 and DL-38 are committed, verified by Master at `87fca30` and deployed.
+**Owed now: your log entries** for DL-34 part B, DL-35, DL-37 (site or check, with the
+evidence) and DL-38, with your own check results. DL-36 waits for the owner.
 
 - **DL-34. Wide screens: build direction C (owner decisions Q25 and Q26).** The spec is the
   authority now; the table at its top maps UL-28 to its sections, and `prototypes/proto.css`
@@ -82,8 +82,20 @@ owner.
   mode).
 - **DL-38. The wordmark's F and o (owner, 2026-12-17).** The owner finds the gap between
   F and o in the double-size wordmark a little too wide. UI Lead corrects the art and spec
-  6.1 (UL-32). When its log says so: take the new art files, the hop columns and whatever
-  else 6.1 to 6.7 name, and log it. Nothing to build before that.
+  6.1 (UL-32) and announced at 19:55 what is coming, about ten minutes ahead of its commit:
+  - "oot" moves 2 pixels left under the F's arm and the F's middle bar loses 1 pixel, in
+    the one pixel map both bold forms are made from. The double-size wordmark becomes 142
+    columns (was 146), the 73-column form 71; the narrow form changes by 1 column and stays
+    32 wide. The sheet stays 146, so the wordmark ends 4 columns short of its right edge.
+  - Six files change in `prototypes/art`: `wordmark-wide`, `wordmark-wide-hop`,
+    `wordmark-narrow`, `wordmark-narrow-hop`, `wordmark-xl`, `wordmark-xl-hop`. The b's do
+    not move, so the hop columns of 6.7 stand.
+  - **`npm test` and the gate are red in the shared tree from UI Lead's write until you
+    copy the art into `src/art`.** That is expected. The source guard's own test expects a
+    first row of 73 spaces in the wide form and will need 71.
+  - Build it as soon as UI Lead's commit is in; Master pushes UI Lead's commit and yours
+    together, never the first alone. Check anything that assumed the old widths (the art's
+    `--w`, the hero script's widths, the audit's sheet checks, the styleguide) and log it.
 - **DL-36. The owner's picture (owner request, 2026-12-17).** The owner wants a picture
   worked into the design as ASCII art. UI Lead is designing it (UL-31) and the owner sees it
   before anything is built. Build nothing for it yet; expect new art files, possibly new

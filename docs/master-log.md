@@ -6,17 +6,17 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** verified Dev Lead's double-size wordmark and subtler pointer effect (`e7865f2`)
-  and pushed them; then the owner's look at the wide page and the effect. Handoff:
-  `docs/briefs/master.md`.
-- **UI Lead:** open: the owner's picture as ASCII art (UL-31), the wordmark's F-o gap
-  (UL-32), then the review of the build (UL-17 to UL-21).
-- **Dev Lead:** DL-34 and DL-35 are live; its entry for part B and DL-35 is owed. Open: two
-  intermittent failures of the browser check (DL-37). Waiting on UI Lead: the F-o gap
-  (DL-38), the picture (DL-36). Brief: `docs/briefs/dev-lead.md`.
+- **Master:** verified and pushed the narrower F-o gap (UL-32, DL-38) and the fix for the
+  browser check's two failures (DL-37). Next: the owner's look at the gap; UI Lead's picture
+  design. Handoff: `docs/briefs/master.md`.
+- **UI Lead:** UL-32 done (entry of 20:16). Open: the owner's picture as ASCII art (UL-31),
+  then the review of the build (UL-17 to UL-21).
+- **Dev Lead:** DL-34, DL-35, DL-37 and DL-38 are committed and verified by Master. Its log
+  entries for DL-34 part B, DL-35, DL-37 and DL-38 are owed. Waiting on UI Lead: the picture
+  (DL-36). Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Owner wants changed:** a picture worked into the design as ASCII art, the character
-  alone (UL-31); the gap between F and o in the double-size wordmark, narrower (UL-32).
+  alone (UL-31). Built and waiting for the owner's look: the narrower gap between F and o.
 - **Owner has kept:** the wide-screen layout as built (Q28) and the subtler pointer and tap
   effect (Q29). No part of the live site is known wrong.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
@@ -731,3 +731,29 @@ and Master takes it to the owner.
   evidence. CI does not run this check.
 - Asked Q28 and Q29. The owner keeps the wide layout and the subtler effect, and wants the
   gap between F and o in the double-size wordmark reduced. Routed as UL-32 and DL-38.
+
+### 2026-12-17 · The F-o gap narrowed (UL-32, DL-38); the browser check fixed (DL-37)
+- UI Lead logged UL-32 at 20:16 (commits `4217724`, `53d6d47`) and messaged Master. In the
+  double-size wordmark "oot" moves 4 columns left and the F's middle bar is 2 columns
+  shorter: the gap from the F's stem to the o goes from 100 px to 60 px. The wide and narrow
+  forms take the same correction. Widths: 142 columns (was 146), 71 (was 73), 32. The b's and
+  the hop columns are unchanged. **Cost, for the owner to see:** the sheet stays 146
+  columns, so the name now ends 40 px short of the sheet's right edge where it used to end
+  on it. UI Lead drew the alternative, more space between e and F, and rejected it because
+  it reads as two words. Its seam numbers: 50 runs, every treated value 0.
+- Dev Lead committed `28eb83e` (DL-37: a hop and a tap's ring start with their first frame,
+  on one clock; the browser check waits for what must happen) and `87fca30` (DL-38: the six
+  art files in `src/art`, the two tests that expected 73 spaces). No log entry yet for
+  either, nor for DL-34 part B and DL-35.
+- UI Lead's commit alone fails the source guard, as announced, so the four commits were
+  verified and pushed together. Master, on a clean export of `87fca30`, with the machine's
+  load average at 22:
+  - `npm run gate`: exit 0. 0 errors; 217 of 217 tests; 8 pages; size 37.2% and 87.8% of its
+    two budgets; guard PASS.
+  - `npm run shots`, Chromium 160, twelve widths: PASS.
+  - `npm run check:browser`: PASS three times in three runs (it failed two of three on
+    `e7865f2`).
+  - Motion mode at 360, 1440, 1920 and 2560 px: PASS; wordmark at rest 583 to 671 ms after
+    first contentful paint in nine loads; budget 800.
+  - Master looked at the home page at 1920 px: the o sits under the F's arm, and the t ends
+    four columns before the sheet's edge.
