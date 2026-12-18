@@ -24,7 +24,7 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-17 21:50), in this order
+### Open now (updated 2026-12-17 22:01), in this order
 DL-34, DL-35, DL-37 and DL-38 are done, logged (your entry of 20:42), verified by Master and
 live. DL-36 is released: start now.
 
@@ -107,11 +107,19 @@ live. DL-36 is released: start now.
     easy." signed "— Me"; no script, no image, no motion, no new glyph. The build guard
     counts 3 `pre.art` on the home page and must count what the spec now gives (UI Lead
     says 30).
-  - **Two things are changing in the spec while you build (UL-34); take them from UI Lead's
-    entry "character band final in the spec" when it lands:** on bigger screens the owner
-    wants her at the left of the page and the quote at the right (6.9 at `b8751ca` has the
-    quote left of her from 750 px and either side of her on the sheet); and the credit line
-    names the artist only, not the character or the series.
+  - **The layout from 750 px up, final (owner, 22:00): she stands at the right and the
+    quote at the left, so she faces the quote.** The owner first asked for her at the left
+    (UL-34, commit `cd0560f`) and reversed it: "Oops, I want the direction reversed so the
+    image faces the quote. Do this with no mistakes go go go". She is not mirrored and the
+    art does not change. Take the three media blocks of 6.9 (46.875rem, 93.75rem, the
+    39-row block) from UI Lead's entry "character band: she faces the quote" (UL-35); do
+    not commit the layout with her at the left, and do not guess the blocks.
+  - **Settled in `cd0560f`:** the credit line, `Drawing after a picture by the artist who
+    signs "vb.o".`, naming the artist only; the aria-label, "Block drawing of a girl with
+    long pink hair, wide-eyed and mortified."
+  - **No mistakes:** before you log, run the full set (gate, the twelve-width audit,
+    `check:browser`, motion mode, Lighthouse) and look at the page at 360, 1440 and 1920 px
+    yourself.
   - Also: `__pycache__/` into `.gitignore` (a Python tool's cache got into a local commit
     of UI Lead's and was amended out).
   - Log: the home page's gzipped HTML before and after, the first second (5.7) and

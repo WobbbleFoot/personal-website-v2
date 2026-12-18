@@ -28,7 +28,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
   the first line say what changed, and point at the brief, which stays the authority. Ask
   to be notified when the session goes idle. Leads answer in their logs, not by message. If
   the owner cleared a lead's session, send it the start prompt (end of this file).
-- Number new brief items so logs can cite them. Next free: UL-35, DL-39.
+- Number new brief items so logs can cite them. Next free: UL-36, DL-39.
 - Keep replies to the owner short. Say what failed. Report your own measurements separately
   from a lead's.
 
@@ -82,19 +82,21 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 21:50)
+## Where things stand (2026-12-17 22:01)
 **Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `a19a5af`, the same site as at `e0badea`:
 direction C in full, the subtler pointer and tap effect, and the wordmark with the o under
 the F's arm (142, 71 and 32 columns). The owner has kept the wide layout (Q28) and the
 effect (Q29). Phase 2 is open.
 
 **Open, in the order it should resolve:**
-1. **Dev Lead: DL-36**, build the character, released at 21:50 for everything settled.
-   **UI Lead: UL-34**, the band's final layout (on bigger screens her at the left and the
-   quote at the right; on smaller screens her above the quote) and a footer credit naming
-   the artist only, written straight into the spec. The owner is not asked again before the
-   build. When UI Lead's entry "character band final in the spec" lands: verify, push,
-   message Dev Lead that the two open points are in.
+1. **Dev Lead: DL-36**, build the character, released at 21:50. **UI Lead: UL-35**, the
+   band's sides reversed at the owner's word of 22:00: from 750 px up the quote at the left
+   and her at the right, facing it; not mirrored; below 750 px her above the quote. The
+   owner first asked for her at the left (Q35, UL-34, commit `cd0560f`, unpushed). When UI
+   Lead's entry "character band: she faces the quote" lands: look at the 1440 and 1920 px
+   screenshots, message Dev Lead that the three media blocks are in, and push UI Lead's
+   commits only together with a build that matches them, or alone if the gate passes on
+   them alone.
 2. **When Dev Lead logs DL-36:** verify (gate, twelve-width audit with pictures at 360, 1440
    and 1920 px, motion mode, the browser check, her HTML weight), push, deploy, check live,
    then ask the owner to judge her on the live page (phone and 1920 px).
@@ -112,8 +114,8 @@ effect (Q29). Phase 2 is open.
 6. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
    against "Done when", every number measured by you.
 
-**Lead sessions.** Master messages them directly. Both were messaged at 21:50: UI Lead with
-UL-34, Dev Lead with the release of DL-36.
+**Lead sessions.** Master messages them directly. Both were messaged at 22:00 with the
+reversed sides.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening

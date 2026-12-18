@@ -9,15 +9,15 @@ is append-only.
 - **Master:** took the character's band to the owner (Q35 to Q38) and released the build.
   Next: Dev Lead's build of her, UI Lead's final layout, deploy, the owner's look at the
   live page. Handoff: `docs/briefs/master.md`.
-- **UI Lead:** open: the band's final layout and the artist-only credit (UL-34). Then the
-  review of the build (UL-17 to UL-21).
-- **Dev Lead:** open: build the character (DL-36), the settled parts now, the bigger-screen
-  layout and the credit line when UL-34 lands. Brief: `docs/briefs/dev-lead.md`.
+- **UI Lead:** UL-34 done (21:57). Open: the sides reversed so she faces the quote (UL-35).
+  Then the review of the build (UL-17 to UL-21).
+- **Dev Lead:** open: build the character (DL-36); the layout from 750 px up comes from
+  UL-35. Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Owner wants built:** the character (S7), all of it decided: her drawing in three sizes
-  and her own colours; a band under the wordmark; on bigger screens her at the left and the
-  quote at the right, on smaller screens her above and the quote below; v1's wording; a
-  footer credit naming the artist only.
+  and her own colours; a band under the wordmark; on bigger screens the quote at the left
+  and her at the right, facing it; on smaller screens her above and the quote below; v1's
+  wording; a footer credit naming the artist only.
 - **Owner has kept:** the wide-screen layout as built (Q28), the subtler pointer and tap
   effect (Q29) and the wordmark with the narrower F-o gap (Q30). No part of the live site is known wrong.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
@@ -46,6 +46,11 @@ None.
 - **2026-12-17 19:43, on the same picture:** "I want only the character in the picture
   integrated, not the whole picture itself. Yall must do this flawlessly". Added to UL-31:
   the figure alone, cut from its black rectangle.
+
+- **2026-12-17 22:00, on the band:** "Oops, I want the direction reversed so the image faces
+  the quote. Do this with no mistakes go go go". It replaces the sides given in Q35. Master's
+  reading: from 750 px up she stands at the right and the quote at the left; she is not
+  mirrored. Routed as UL-35 and into DL-36.
 
 ## Answers from the owner
 - **Q35 to Q38, 2026-12-17 21:47 (the character's band, on UI Lead's screenshots).**
@@ -852,3 +857,17 @@ and Master takes it to the owner.
 - Pushed `main` at `a19a5af` at 21:50. Deploy run 50212381117 succeeded; `npm run check:live`:
   `a19a5af` is live, 8 of 8 routes answer 200. The served site is still that of `e0badea`:
   the character is in the spec and prototypes, not yet in `src/`.
+
+### 2026-12-17 · The band's sides: left as asked, then reversed
+- UI Lead logged "character band final in the spec" at 21:57 (commit `cd0560f`) and messaged
+  Master: from 750 px she at the left and the quote at the right, as the owner asked in Q35;
+  the credit `Drawing after a picture by the artist who signs "vb.o".`; an aria-label that
+  names nobody. Its numbers: band audit at 20 window sizes in two engines, 0 failed; tagline
+  readable 899 to 954 ms after first paint; layout shift 0. It noted that she faces left in
+  the picture, so at the left she looks away from the quote, and that it did not mirror her.
+  Master looked at the 1440 and 1920 px screenshots and passed the note on to the owner.
+- The owner, 22:00: reverse it, so she faces the quote. Master read that as the sides
+  changing places, not as a mirrored drawing, and messaged both leads within the minute:
+  UL-35 for UI Lead; Dev Lead not to commit the left-hand layout and to take the three
+  media blocks from UI Lead's next entry.
+- `cd0560f` is not pushed; it goes out with UL-35 and the build.

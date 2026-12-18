@@ -20,34 +20,24 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 21:50), in this order
-UL-33 is done (your entry of 21:41). The owner has seen the band (Q35 to Q38). The phone form
-and the wording are approved; the layout on bigger screens and the credit line change.
+### Open now (updated 2026-12-17 22:01), in this order
+UL-34 is done (your entry of 21:57). One change from the owner on top of it; Dev Lead is
+building, so it is urgent.
 
-- **UL-34. The band, as the owner wants it (owner, 2026-12-17 21:47).**
-  - **Layout (Q35).** Shown the quote either side of her face and the quote under her, the
-    owner chose neither and said: "The image to the left of the screen the quote to the
-    right of the screen for bigger screens and the image above and the quote below for
-    smaller screens". So on bigger screens she stands at the left of the page and the quote
-    at the right; on smaller screens she is above and the quote below, as your phone layout
-    already is. Yours to decide: the width where "bigger" begins, her size in each layout,
-    how high the quote sits beside her, and what the band stands on. Your 750 px layout had
-    them the other way round (quote left, her right).
-  - **Phone eyes (Q36): "Yes, good now".** The small form is approved as drawn.
-  - **Wording (Q37):** v1's, as in your screenshots: "I chose to program not because it was
-    easy, but because I thought it was easy." signed "— Me".
-  - **Credit (Q38): "Just credit the artist".** The footer line names the artist's mark and
-    nothing else: no character, no series. Write the line; `README.md` now reads "after a
-    picture by the artist who signs "vb.o"". The screen-reader text for her may still say
-    what she is, in plain words; keep the series' and character's names out of it too
-    unless you see a reason, and say which you did.
-  - **Write it straight into spec 6.9 and 7.1 and `proto.css`**, with screenshots at 360,
-    1440 and 1920 px. The owner is not asked again before the build: Dev Lead builds from
-    your entry and the owner judges it live. Dev Lead has already been released on
-    everything that does not depend on the bigger-screen layout (the art, the layers, the
-    colours, the phone layout, the guards), so tell it in your entry exactly which rules
-    of 6.9 and 7.1 changed.
-  - **Done when** your log entry is titled "character band final in the spec".
+- **UL-35. She faces the quote (owner, 2026-12-17 22:00).** Told that at the left she looks
+  away from the quote, the owner said: "Oops, I want the direction reversed so the image
+  faces the quote. Do this with no mistakes go go go".
+  - Master's reading: the two sides change places. From 750 px up she stands at the right
+    and the quote at her left, at the height of her face. She is not mirrored: her hair
+    cubes stay where the picture has them. Below 750 px nothing changes. If you see a
+    reason the owner could have meant a mirrored drawing, say so in your log; do not draw
+    one.
+  - Change the three media blocks of 6.9 (46.875rem, 93.75rem, the 39-row block), the row
+    table and wireframes of 7.1, the audit's "place" and "quote" rows of 1.7, `proto.css`,
+    and the screenshots at 360, 1440 and 1920 px with the whole pages. Check that nothing
+    else on the page moved.
+  - **Done when** your log entry is titled "character band: she faces the quote" and lists
+    for Dev Lead exactly which declarations changed since `cd0560f`.
 - **The review**, UL-17 to UL-21 below, once Dev Lead's log says the wide layout is built
   (DL-34). Add 1920 and 2560 px to UL-18's widths. The review also covers the pointer and
   tap effect as built from 6.5 and 6.6 (DL-35); `prototypes/pointer-test.html` can be held
