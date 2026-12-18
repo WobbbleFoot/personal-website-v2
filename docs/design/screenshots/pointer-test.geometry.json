@@ -5,22 +5,27 @@
    {
     "draw": "rest",
     "x": 50,
-    "y": 264
+    "y": 308
    },
    {
     "draw": "shades",
     "x": 50,
-    "y": 462
+    "y": 506
    },
    {
     "draw": "quarters",
     "x": 50,
-    "y": 660
+    "y": 704
    },
    {
     "draw": "shades, guard lifted",
     "x": 50,
-    "y": 858
+    "y": 902
+   },
+   {
+    "draw": "subtle",
+    "x": 50,
+    "y": 1100
    }
   ]
  },
@@ -30,22 +35,27 @@
    {
     "draw": "rest",
     "x": 50,
-    "y": 264
+    "y": 308
    },
    {
     "draw": "shades",
     "x": 50,
-    "y": 462
+    "y": 506
    },
    {
     "draw": "quarters",
     "x": 50,
-    "y": 660
+    "y": 704
    },
    {
     "draw": "shades, guard lifted",
     "x": 50,
-    "y": 858
+    "y": 902
+   },
+   {
+    "draw": "subtle",
+    "x": 50,
+    "y": 1100
    }
   ]
  },
@@ -55,22 +65,27 @@
    {
     "draw": "rest",
     "x": 50,
-    "y": 264
+    "y": 308
    },
    {
     "draw": "shades",
     "x": 50,
-    "y": 462
+    "y": 506
    },
    {
     "draw": "quarters",
     "x": 50,
-    "y": 660
+    "y": 704
    },
    {
     "draw": "shades, guard lifted",
     "x": 50,
-    "y": 858
+    "y": 902
+   },
+   {
+    "draw": "subtle",
+    "x": 50,
+    "y": 1100
    }
   ]
  },
@@ -80,22 +95,27 @@
    {
     "draw": "rest",
     "x": 50,
-    "y": 264
+    "y": 308
    },
    {
     "draw": "shades",
     "x": 50,
-    "y": 462
+    "y": 506
    },
    {
     "draw": "quarters",
     "x": 50,
-    "y": 660
+    "y": 704
    },
    {
     "draw": "shades, guard lifted",
     "x": 50,
-    "y": 858
+    "y": 902
+   },
+   {
+    "draw": "subtle",
+    "x": 50,
+    "y": 1100
    }
   ]
  },
@@ -105,22 +125,27 @@
    {
     "draw": "rest",
     "x": 50,
-    "y": 264
+    "y": 308
    },
    {
     "draw": "shades",
     "x": 50,
-    "y": 462
+    "y": 506
    },
    {
     "draw": "quarters",
     "x": 50,
-    "y": 660
+    "y": 704
    },
    {
     "draw": "shades, guard lifted",
     "x": 50,
-    "y": 858
+    "y": 902
+   },
+   {
+    "draw": "subtle",
+    "x": 50,
+    "y": 1100
    }
   ]
  },
@@ -130,22 +155,27 @@
    {
     "draw": "rest",
     "x": 50,
-    "y": 264
+    "y": 308
    },
    {
     "draw": "shades",
     "x": 50,
-    "y": 462
+    "y": 506
    },
    {
     "draw": "quarters",
     "x": 50,
-    "y": 660
+    "y": 704
    },
    {
     "draw": "shades, guard lifted",
     "x": 50,
-    "y": 858
+    "y": 902
+   },
+   {
+    "draw": "subtle",
+    "x": 50,
+    "y": 1100
    }
   ]
  }

@@ -610,12 +610,11 @@ fresh session: `python -m venv <dir>` and `pip install -r prototypes/tools/requi
    and 0.25px for a box's column and width; rows stay at 0.05px (2.4).
 5. **`CLAUDE.md` and `README.md`:** nothing from this entry.
 
-## 2026-12-17 19:00 · Phase 2 · wide-screen layout in the spec
+## 2026-12-17 19:00 · Phase 2 · wide-screen layout in the spec; UL-29 and UL-30 answered
 **Done:** UL-28 and UL-29. Direction C is in the spec as numbers, tokens and literal text, and
 in `prototypes/proto.css`. Commit: made right after this entry; see
-`git log -- docs/design prototypes`. **UL-30 (the pointer and tap effect, subtler, Q27) is not
-in this commit:** it is added to this entry in the next one. Until then 6.5 and 6.6 say what
-is built.
+`git log -- docs/design prototypes`. Two commits: `9de9f59` (UL-28 and UL-29) and the one
+after it (**UL-30, the pointer and tap effect, subtler**, added to this entry at 19:10).
 - `docs/design/spec.md`. **Sections changed:** the table at the top; 0; 1.1, 1.2, 1.3, 1.4,
   1.5, 1.6, 1.7, 1.8; 2.3, 2.4; 4.2, 4.3, 4.7, 4.8, 4.9, 4.11, 4.12; new 4.13 (the contents
   block); 5.5, 5.7; 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7; 7 (its opening), 7.1, 7.2, 7.3, 7.4,
@@ -632,10 +631,15 @@ is built.
   and four new checks), `shots.mjs` (widths checked; 1920 and 2560px), `font-test.mjs`
   (`--wide`), `seam-sheet.py` (a second sheet), `intro-test.mjs`, `rest-test.mjs`,
   `axe-targets.mjs` (each gains 1920 and 2560px).
-- `docs/design/screenshots/`: 55 new files and the results files made again.
+- `docs/design/screenshots/`: 55 new files and the results files made again. For UL-30: the
+  six `pointer-test.*.png` made again with a fifth block, and new `tap.built-and-subtler.360.png`.
+- For UL-30 also `prototypes/pointer-test.html`, `tools/pointer-test.mjs` and
+  `tools/pointer-ink.py`, which now fails unless the subtler effect leaves less ink than rest
+  and more than the effect as first built.
 - **`npm test`: 203 of 203 pass** (UL-16), on this tree over `fa15223`. `npm run gate` on a
   scratch export of `fa15223` with my `prototypes/` and `docs/design/` laid over it: exit 0
-  (0 errors, 203 tests, 8 pages, size PASS, guard PASS with 5 checks).
+  (0 errors, 203 tests, 8 pages, size PASS, guard PASS with 5 checks). Again after UL-30, over
+  `30a30fe`: `npm run gate` exit 0, 203 of 203 tests.
 
 **State:** complete. Dev Lead can build part B of DL-34 from the spec, and correct part A
 against it (request 1 lists what moved). To see the layout: open `prototypes/wide/index.html`
@@ -661,6 +665,36 @@ everything again: `node prototypes/tools/gen-wide.mjs`, then
 | a post with several in a row | they stack in source order, one blank row apart; every `h2` after the first starts below them all | 7.4 |
 | UL-29, no first contentful paint | confirmed: count from the start of the page's first animation. Budgets unchanged | 5.7 |
 | UL-29, a width on a fallback font | **not a flat 0.25px:** 0.25px, or 0.2 % of the width if that is more. At the larger cell all three limits grow with the cell | 2.4 |
+| UL-30, the pointer and tap effect, subtler | seven numbers changed; the list is below | 6.5, 6.6 |
+
+**UL-30: what changed, from what to what** (Dev Lead can build DL-35 from 6.5 and 6.6 now)
+
+| | As built at `fa15223` | Now |
+|---|---|---|
+| pointer: radius | 7 columns, 70px | 4 columns, 40px |
+| pointer: what energy takes | one quarter from 0.10, two from 0.33, three from 0.66 | one quarter from 0.25, two from 0.60, never three (`KEEP = [15, 11, 9]`) |
+| half-life of the energy | 220ms | 120ms |
+| tap: the ring grows to | 24 columns, 240px | 8 columns, 80px |
+| tap: over | 600ms | 400ms |
+| tap: the ring's width either side | 3 columns, 30px | 2 columns, 20px |
+| tap: energy on the ring's centre line | 1 | 0.5 (a new number) |
+
+In the double-size form the three distances are doubled, as in UL-28: 8, 16 and 4 columns.
+**Measured,** in two scratch copies of the site with the numbers set both ways (Chromium):
+
+| | As built | Now |
+|---|---|---|
+| tap on a phone, 360px: cells changed at once, of 95 inked | 91 (96 %) | 10 (11 %) |
+| the same tap: most ink taken at once, of the whole wordmark | 57.4 % | 3.9 % |
+| the same tap: how long anything is changed | 950ms | 483ms |
+| pointer on the wide form, 1440px: cells changed at once, of 198 | 30 (15 %) | 8 (4 %) |
+| the same move: most ink taken at once | 8.2 % | 1.5 % |
+| the same move: how long anything is changed | 750ms | 283ms |
+| ink left inside 70px of a still pointer (prototype, Chromium 1x; 48.8 % at rest) | 36.8 % | 45.9 % |
+
+The first row is the owner's phone as Master described it: one tap thinned the whole wordmark.
+`tap.built-and-subtler.360.png` shows both, about 120 and 260ms after a tap. The bytes do not
+move: 2,598 B for the three scripts in the scratch copy, 4 B less.
 
 **The post page differs from the one the owner judged, in two places. The home page does not.**
 Measured against the committed screenshots of 16:35: `wide.c.home.1920.png` and
@@ -741,6 +775,14 @@ new ones.
 - **UL-29, widths:** my request 4 of 16:45 said 0.25px "for a box's column and width". That was
   wrong for a width. The two measured offsets were the width of a bold run, 0.010 to 0.013px
   a cell; a bold heading of 25 characters is then 0.33px off.
+- **UL-30: every lever a little, none removed.** "Subtler" came with no detail, so I turned
+  all four the brief names: the area (a third of what it was), how much is taken (never
+  more than half a cell, and that only next to the pointer), how long it lasts (a third),
+  and the tap (a ring a third as far, at half strength, so it takes one quarter and no
+  more). The effect is still there to find: a few cells under the pointer are nicked and
+  close again in a quarter of a second. I looked at the still picture and at the two tap
+  pictures: the letters keep their shape in both. If the owner finds it too faint, the
+  first number to raise is the radius, to 5 columns.
 - **The scratch copy is kept as a patch,** `docs/design/screenshots/wide/scratch-copy.36ac2ee.patch`,
   so the bytes and times can be made again. It is a rig for measuring; I did not touch `src/`.
 
@@ -758,6 +800,9 @@ new ones.
 - The stroke as a seam guard in WebKit, in forced colours, under the pointer effect, and on
   the shades of the assemble.
 - Forced colours on the wide art.
+- **UL-30 in motion on a real screen or phone:** the numbers are from Chromium driven by a
+  script. Nobody has felt it. The moving effect was not run in Firefox; the still picture
+  was, at 1x and 1.5x.
 
 **Next:** the review, UL-17 to UL-21, when Dev Lead's log says the wide layout is built
 (DL-34), with 1920 and 2560px added to UL-18's widths. Setup for a fresh session:
@@ -803,3 +848,8 @@ one disk, link `node_modules` into it and build there (`--outDir` on another dis
    seam guard in full and bring it back as a spec change.
 8. **Finding 4, for information:** the spec now says two blank rows above the nav. Dev Lead
    changes nothing.
+9. **Dev Lead, DL-35:** the numbers are in 6.5 and 6.6, each beside the constant it replaces.
+   One is new: the ring's energy on its centre line, 0.5. With UL-28's columns the radius and
+   the ring are counted in columns of the form, so the px constants go.
+10. **For the owner, once DL-35 is live:** the same question as Q27, on a phone and with a
+    mouse. `tap.built-and-subtler.360.png` can go with it, to show what changed.

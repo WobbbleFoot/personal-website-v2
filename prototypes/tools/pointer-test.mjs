@@ -1,5 +1,5 @@
-// Screenshot prototypes/pointer-test.html for UL-23 (spec 6.5): the pointer effect frozen at its
-// start, drawn four ways. Writes one screenshot per device pixel ratio and the geometry that
+// Screenshot prototypes/pointer-test.html for UL-23 and UL-30 (spec 6.5): the pointer effect
+// frozen at its start, drawn five ways. Writes one screenshot per device pixel ratio and the geometry that
 // pointer-ink.py needs to count the ink inside the pointer's radius.
 // usage: node prototypes/tools/pointer-test.mjs <output dir>      (needs playwright)
 import { chromium, firefox } from 'playwright';

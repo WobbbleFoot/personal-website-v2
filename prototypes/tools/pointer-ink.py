@@ -3,10 +3,12 @@
 
 usage: pointer-ink.py <dir with pointer-test.*.png and pointer-test.geometry.json>
 
-For each screenshot and each of the four blocks it prints the share of pixels, inside a circle of
-radius 70px round the pointer, that are nearer the text colour than the page colour. The amended
-spec 6.5 holds when the quarter-block row is below the row at rest at every ratio.
-Exits 1 if it is not, 2 on wrong usage or a missing Pillow (pip install -r prototypes/tools/requirements.txt).
+For each screenshot and each of the five blocks it prints the share of pixels, inside a circle of
+radius 70px round the pointer, that are nearer the text colour than the page colour. The same
+circle is used for every block, so the shares compare. Spec 6.5 holds when, at every ratio, the
+quarter blocks as first built (UL-23) leave less ink than rest, and the subtler effect (UL-30)
+leaves less than rest and more than the effect as first built.
+Exits 1 if not, 2 on wrong usage or a missing Pillow (pip install -r prototypes/tools/requirements.txt).
 """
 import json
 import os
@@ -40,8 +42,8 @@ for name, g in geometry.items():
                     total += 1
                     ink += sum(abs(a - c) for a, c in zip(p, FG)) < sum(abs(a - c) for a, c in zip(p, BG))
         shares[b["draw"]] = 100 * ink / total
-    ok = shares["quarters"] < shares["rest"]
+    ok = shares["quarters"] < shares["subtle"] < shares["rest"]
     bad += not ok
-    print(f"{name}: " + "; ".join(f"{k} {v:.1f}%" for k, v in shares.items()) + ("" if ok else "   FAIL quarters not below rest"))
-print("FAIL" if bad else "PASS  quarter blocks leave less ink than rest at every ratio")
+    print(f"{name}: " + "; ".join(f"{k} {v:.1f}%" for k, v in shares.items()) + ("" if ok else "   FAIL expected quarters < subtle < rest"))
+print("FAIL" if bad else "PASS  at every ratio the subtler effect leaves less ink than rest and more than the effect as first built")
 sys.exit(1 if bad else 0)

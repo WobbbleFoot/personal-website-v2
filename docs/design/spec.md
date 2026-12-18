@@ -34,6 +34,7 @@ are unchanged. What changed, by item of the UI Lead brief:
 | UL-27 | Menlo and Consolas measured; the fallback font has a tolerance | 2.4 |
 | UL-28 | wide screens (owner decisions Q25 and Q26): from 1500px a sheet of 146 columns under a double-size wordmark; from 2240px a cell of 15 x 33px; the contents block of a post; two blank rows above the nav, as built | 0, 1.1 to 1.8, 2.3, 2.4, 4.2, 4.3, 4.7 to 4.9, 4.11 to 4.13, 5.5, 5.7, 6.1 to 6.7, 7, 8 |
 | UL-29 | what the first second is counted from when a browser reports no first contentful paint; the fallback font's limit for a box's width | 2.4, 5.7 |
+| UL-30 | the pointer and tap effect is subtler (owner decision Q27): a smaller radius, at most two quarters taken, a faster heal, a small ring on a tap | 6.3, 6.5, 6.6 |
 
 Also new since the first edition: standalone links (4.4), the one-row checkbox (4.5), and the
 first statements of the hero script as literal code (6.3). Measurements for the amendments were
@@ -1979,6 +1980,8 @@ One rule covers the case that should not happen, a paint that comes before the s
   Astro's prefetch script (1,082 B) the home page then carries 3,684 B of the 10,000 B that T7
   allows. The copy is a measurement, not the build: Dev Lead logs the real numbers. Its build
   of 6.5 (DL-31, `550858c`) measures 2,516 B for the three, 12 B under the copy's second row.
+  The subtler numbers of 6.5 and 6.6 (UL-30) cost nothing: with them the copy's last row is
+  2,598 B.
 - **Its first statements are these, in this order**, before any other work. Names and
   minification are free; the calls and their order are not:
 
@@ -2113,10 +2116,19 @@ for the font).
 
 For mouse and pen (`pointermove` on the hero section, `pointerType` not `touch`).
 
-- **Radius:** 7 columns of the form, measured in px from the pointer to each cell's centre.
-  In the wide and narrow forms that is 70px (about 3 rows). **In the double-size form every
-  distance is doubled, as its pixels are (UL-28): 14 columns**, which is 140px at the 10 x 22
-  cell and 210px at the 15 x 33 cell (about 6 rows).
+**The owner asked for a subtler effect (Q27, UL-30).** The numbers changed and the idea did
+not: the letters keep their shape, and a few cells under the pointer are nicked and heal.
+
+| | As first built (`fa15223`) | **Now** |
+|---|---|---|
+| radius | 7 columns: 70px | **4 columns: 40px** |
+| what energy takes from a cell | one quarter from 0.10, two from 0.33, three from 0.66 | **one quarter from 0.25, two from 0.60, never three** |
+| half-life of the energy | 220ms: a cell is whole again after about 730ms | **120ms: whole again after 240ms** |
+
+- **Radius:** 4 columns of the form, measured in px from the pointer to each cell's centre.
+  In the wide and narrow forms that is 40px (about 2 rows). **In the double-size form every
+  distance is doubled, as its pixels are (UL-28): 8 columns**, which is 80px at the 10 x 22
+  cell and 120px at the 15 x 33 cell.
 - **Effect:** a cell inside the radius gets energy `max(current, 1 - distance / radius)`.
   **Energy takes quarters of a cell away (UL-23).** A cell is four quarters: `█` has all four, `▀` the
   upper two, `▄` the lower two. Energy never adds a quarter, so the wordmark thins out under
@@ -2124,19 +2136,23 @@ For mouse and pen (`pointermove` on the hero section, `pointerType` not `touch`)
 
 | Energy | Quarters that stay | `█` becomes | `▀` becomes | `▄` becomes |
 |---|---|---|---|---|
-| below 0.10 | all: the resting character | `█` | `▀` | `▄` |
-| 0.10 and up | all but the upper right | `▙` | `▘` | `▄` |
-| 0.33 and up | upper left and lower right | `▚` | `▘` | `▗` |
-| 0.66 and up | upper left only | `▘` | `▘` | a space |
+| below 0.25 | all: the resting character | `█` | `▀` | `▄` |
+| 0.25 and up | all but the upper right | `▙` | `▘` | `▄` |
+| 0.60 and up | upper left and lower right | `▚` | `▘` | `▗` |
 
   As code, with the quarters as bits (upper left 8, upper right 4, lower left 2, lower right 1)
-  and `level` 0 to 3 from the table:
+  and `level` 0 to 2 from the table:
 
 ```js
-var Q = " ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█", KEEP = [15, 11, 9, 8];
+var Q = " ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█", KEEP = [15, 11, 9];
 out = Q[Q.indexOf(rest) & KEEP[level]];
 ```
 
+  - In the wide form one quarter is taken within 30px of the pointer and two within 16px:
+    the cell under the pointer and its neighbours. No cell is ever left with one quarter.
+  - **The numbers as Dev Lead's constants:** the radius 4 columns (it was `POINTER_RADIUS_PX =
+    70`); `HALF_LIFE_MS = 120` (220); `KEEP = [15, 11, 9]` with the levels starting at 0.25 and
+    0.60 (`[15, 11, 9, 8]` at 0.10, 0.33 and 0.66). The 16-character string is unchanged.
   - **Why not the shades `▓ ▒ ░`**, which the first edition gave here. The seam guard (6.1)
     paints every glyph again 1px away in eight directions. The dots of a shade are about 1px
     apart, so each shade is drawn as a solid block: `█` cells did not change and half-block
@@ -2144,35 +2160,55 @@ out = Q[Q.indexOf(rest) & KEEP[level]];
     the built site (its log, 2026-12-17 15:33). Quarter blocks are solid shapes 5 x 11px; the
     guard makes them 1px fatter and they stay quarters.
   - **Measured** on `prototypes/pointer-test.html`: the share of text-coloured pixels inside
-    the 70px radius, with the pointer at the centre of the wide wordmark and no decay.
+    a circle of 70px round the pointer, with the pointer at the centre of the wide wordmark
+    and no decay. The same circle for every column, so the shares compare.
 
-| Run | At rest | Shades with the guard (first edition) | **Quarter blocks with the guard** | Shades, guard lifted |
-|---|---|---|---|---|
-| Chromium, 1x | 48.8% | 54.6% | **36.8%** | 32.1% |
-| Chromium, 1.25x | 49.7% | 54.9% | **38.8%** | 29.3% |
-| Chromium, 1.5x | 49.0% | 54.9% | **38.1%** | 40.2% |
-| Chromium, 2x | 48.9% | 54.6% | **36.8%** | 32.2% |
-| Firefox, 1x | 48.8% | 54.6% | **36.8%** | 32.1% |
-| Firefox, 1.5x | 50.3% | 55.5% | **38.4%** | 40.0% |
+| Run | At rest | Shades with the guard (first edition) | Quarter blocks as first built | Shades, guard lifted | **Subtler: now** |
+|---|---|---|---|---|---|
+| Chromium, 1x | 48.8% | 54.6% | 36.8% | 32.1% | **45.9%** |
+| Chromium, 1.25x | 49.7% | 54.9% | 38.8% | 29.3% | **47.0%** |
+| Chromium, 1.5x | 49.0% | 54.9% | 38.1% | 40.2% | **46.3%** |
+| Chromium, 2x | 48.9% | 54.6% | 36.8% | 32.2% | **45.9%** |
+| Firefox, 1x | 48.8% | 54.6% | 36.8% | 32.1% | **45.9%** |
+| Firefox, 1.5x | 50.3% | 55.5% | 38.4% | 40.0% | **47.3%** |
+
+  - At 1x the effect as first built took 12.0 points of ink out of that circle and the
+    subtler one takes 2.9: about a quarter as much. `pointer-ink.py` fails unless, at every
+    ratio, the subtler effect leaves less ink than rest and more than the effect as built.
+  - **Measured in motion**, on a scratch copy of the site with the hero's numbers set both
+    ways (Chromium, one move of the pointer onto the middle of the art):
+
+| | As first built | **Now** |
+|---|---|---|
+| wide form, 1440px: cells changed at once, of 198 inked | 30 (15 %) | **8 (4 %)** |
+| wide form: most ink taken at once, of the whole wordmark | 8.2 % | **1.5 %** |
+| wide form: from the first changed frame to the last | 750ms | **283ms** |
+| double-size form, 1920px: cells changed at once, of 650 inked | 95 (15 %) | **27 (4 %)** |
+| double-size form: most ink taken at once | 6.8 % | **1.4 %** |
+| double-size form: from the first changed frame to the last | 750ms | **283ms** |
 
   - **Not adopted: lifting the guard while the wordmark moves** (Dev Lead's second remedy).
     The guard makes the whole wordmark 1px fatter on every side. Without it for the length of
     a pointer move, every letter would lose that pixel when the pointer arrives and gain it
     back at rest, and at fractional pixel ratios the hairlines of 6.1 would show for as long
-    as the pointer moves. The last column of the table also shows the shades drawing unevenly
-    from ratio to ratio.
+    as the pointer moves. The table of shares also shows the shades drawing unevenly from
+    ratio to ratio with the guard lifted.
   - All 32 block elements, U+2580 to U+259F, are in both font files (checked with fontTools on
     2026-12-17), so no quarter block falls back to another font.
 - **In the double-size form** the table is the same and only `█` occurs at rest. A quarter is
   5 x 11px against a letter pixel of 20 x 22px, so the effect is finer in proportion to the
   letters than in the wide form. At the 15 x 33 cell a quarter is 7.5 x 16.5px: its edges are
   soft while the effect shows, and the resting art is whole again when it has healed.
-  Measured on the scratch copy of 5.7, pointer at the centre of the art: the furthest cell
-  that changed was 129px away at 1920px and 191px at 2560px (the effect starts at energy 0.10,
-  which is 126 and 189px), and the glyphs drawn were `█ ▙ ▚ ▘` and the space.
-- **Decay:** every frame, `energy *= 0.5 ^ (dt / 220)`: a half-life of 220ms. A moving pointer
-  leaves a trail that heals behind it in about 700ms.
+  Measured on the scratch copy, pointer at the centre of the art: the furthest cell that
+  changed was 60px away at 1920px and 91px at 2560px (the effect starts at energy 0.25, which
+  is 60 and 90px), and the glyphs drawn were `█ ▙ ▚` and the space.
+- **Decay:** every frame, `energy *= 0.5 ^ (dt / 120)`: a half-life of 120ms (was 220ms). A cell
+  the pointer has crossed is missing two quarters for at most 88ms and one for at most 240ms,
+  so a moving pointer leaves a short trail that closes behind it in a quarter of a second
+  (was about 730ms).
 - The loop stops when every cell's energy is below 0.02.
+- **Not measured:** how the subtler effect feels on a real screen. The owner judges it on the
+  live site once it is built, as they judged the first.
 
 ### 6.6 Touch
 
@@ -2183,12 +2219,41 @@ hero fills the top of the screen, so most scrolls begin on it.
 - If `pointerup` follows with no `pointercancel` in between (the browser sends `pointercancel`
   when it takes the touch for scrolling) and the pointer moved less than 10px, that was a tap:
   the ripple starts from the point of the `pointerdown`.
-- The ripple: a ring that grows to 24 columns of the form over 600ms, its radius
-  `24 columns * easeOut(t / 600)`, and is 3 columns wide either side. In the wide and narrow
-  forms that is 240px and 30px. In the double-size form both are doubled (UL-28): 48 and 6
-  columns, 480 and 60px at the 10 x 22 cell, 720 and 90px at the 15 x 33 cell. A cell gets
-  energy `max(current, 1 - |distance - radius| / width)` while the ring covers it, then decays
-  as in 6.5. A cell is drawn by its energy with the quarter blocks of 6.5 (UL-23).
+- **The ripple is a small ring (UL-30).** As first built it grew to 240px, which is wider than
+  a phone's whole wordmark, at full energy: one tap thinned every letter at once.
+
+| | As first built (`fa15223`) | **Now** |
+|---|---|---|
+| the ring grows to | 24 columns: 240px | **8 columns: 80px** |
+| over | 600ms | **400ms** |
+| its width, either side of its centre line | 3 columns: 30px | **2 columns: 20px** |
+| energy on its centre line | 1: up to three quarters taken | **0.5: one quarter taken** |
+
+- Its radius is `8 columns * easeOut(t / 400)`. A cell gets energy
+  `max(current, 0.5 * (1 - |distance - radius| / width))` while the ring covers it, then
+  decays as in 6.5. A cell is drawn by its energy with the quarter blocks of 6.5 (UL-23).
+  So a cell loses one quarter while it is within one column of the ring's centre line and
+  has it back at most 120ms after the ring has passed. A tap never takes two.
+- **As Dev Lead's constants:** the reach 8 columns (it was `RIPPLE_PX = 240`); `RIPPLE_MS = 400`
+  (600); the width 2 columns (`RIPPLE_WIDTH_PX = 30`); and one new number, the ring's energy
+  on its centre line, 0.5.
+- In the double-size form the reach and the width are doubled (UL-28): 16 and 4 columns, 160
+  and 40px at the 10 x 22 cell, 240 and 60px at the 15 x 33 cell.
+- **Measured in motion**, on the scratch copy of 6.5 with a touch screen emulated (Chromium,
+  one tap on the middle of the art):
+
+| | As first built | **Now** |
+|---|---|---|
+| narrow form, 360px: cells changed at once, of 95 inked | 91 (96 %) | **10 (11 %)** |
+| narrow form: cells changed at any time during the tap | 95 (100 %) | **20 (21 %)** |
+| narrow form: most ink taken at once, of the whole wordmark | 57.4 % | **3.9 %** |
+| narrow form: from the first changed frame to the last | 950ms | **483ms** |
+| wide form, 1440px: cells changed at once, of 198 inked | 127 (64 %) | **24 (12 %)** |
+| wide form: most ink taken at once | 31.8 % | **3.7 %** |
+| wide form: from the first changed frame to the last | 1,283ms | **483ms** |
+
+  `tap.built-and-subtler.360.png` is the picture: a phone-size wordmark about 120 and 260ms
+  after a tap, as first built above and with these numbers below.
 - The 10px of the tap test is how far a finger may move. It is the same in every form.
 - The script never calls `preventDefault` and its listeners are passive, so scrolling is
   unaffected.
@@ -3146,7 +3211,8 @@ All in `docs/design/screenshots/`, made by the tools in `prototypes/tools/`.
 | `rest-test.results.txt` | scroll reveals at rest, the table arrow, the nav hit area (5.5, 4.7, 4.11) | `rest-test.mjs` |
 | `table-arrow.{chromium,firefox}.png` | the arrow on a table that scrolls, at 360px | `rest-test.mjs` |
 | `axe.results.txt` | axe-core `target-size` and all other rules at four widths | `axe-targets.mjs` |
-| `pointer-test.{chromium.{1,1.25,1.5,2},firefox.{1,1.5}}x.png`, `pointer-test.geometry.json` | the pointer effect drawn four ways (6.5); the ink counts are printed by `pointer-ink.py` | `pointer-test.mjs`, `pointer-ink.py` |
+| `pointer-test.{chromium.{1,1.25,1.5,2},firefox.{1,1.5}}x.png`, `pointer-test.geometry.json` | the pointer effect drawn five ways (6.5): the last is the subtler one of UL-30; the ink counts are printed by `pointer-ink.py` | `pointer-test.mjs`, `pointer-ink.py` |
+| `tap.built-and-subtler.360.png` | a tap on the phone-size wordmark about 120 and 260ms after it lands: as first built (top) and with the numbers of 6.6 (bottom); from two scratch copies of the site | by hand |
 | `wide/wide.c.{home,post,post-plain,post-bare,post-stack}.{1920,2560}.png`, their `.grid` forms, and `.full` for the posts | the wide-screen layout as specified (1.2, 7.1, 7.4) | `wide-shots.mjs` |
 | `wide/wide.c.{home,post}.1920.firefox.png` | the home page and a post in Firefox | `wide-shots.mjs --engine firefox` |
 | `wide/wide.c.post.1920.q25.png`, `wide/wide.c.post.1920.q25.full.png` | the post as the owner judged it (Q25, Q26), before the contents links were set a blank row apart and a later `h2` cleared the right column: kept to lay beside `wide.c.post.1920.png` | the `wide-shots.mjs` of commit `aa72577` |

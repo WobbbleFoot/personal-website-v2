@@ -16,15 +16,17 @@
 <body class="flow">
 <main class="flow">
 <h1>Pointer effect test</h1>
-<p>The wide wordmark with the energy of spec 6.5 frozen at its start: a pointer at the centre of each block, radius 70px, no decay. Every block but the last has the seam guard of spec 6.1. <code>tools/pointer-test.mjs</code> screenshots this page and <code>tools/pointer-ink.py</code> counts the ink inside the radius.</p>
+<p>The wide wordmark with the energy of spec 6.5 frozen at its start: a pointer at the centre of each block, no decay. Every block but the fourth has the seam guard of spec 6.1. <code>tools/pointer-test.mjs</code> screenshots this page and <code>tools/pointer-ink.py</code> counts the ink inside a circle of 70px round the pointer. The last block is the effect as spec 6.5 gives it since UL-30; the third is the effect as first built, for comparison.</p>
 <p class="rule-title">At rest</p>
 <pre class="art" data-draw="rest" aria-hidden="true"></pre>
 <p class="rule-title">Shades, as first specified: ▓ ▒ ░</p>
 <pre class="art" data-draw="shades" aria-hidden="true"></pre>
-<p class="rule-title">Quarter blocks, the amended 6.5</p>
+<p class="rule-title">Quarter blocks as first built: radius 70px, up to three quarters taken</p>
 <pre class="art" data-draw="quarters" aria-hidden="true"></pre>
 <p class="rule-title">Shades with the seam guard lifted</p>
 <pre class="art plain" data-draw="shades" aria-hidden="true"></pre>
+<p class="rule-title">Subtler, spec 6.5 since UL-30: radius 40px, at most two quarters taken</p>
+<pre class="art" data-draw="subtle" aria-hidden="true"></pre>
 </main>
 <script>
 (function () {
@@ -41,13 +43,18 @@
   var Q = " ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█", KEEP = [15, 11, 9, 8];
   var CW = 10, LH = 22, R = 70, px = 36.5 * CW, py = 3.5 * LH; // pointer: centre of column 36, row 3
   function level(e) { return e < 0.1 ? 0 : e < 0.33 ? 1 : e < 0.66 ? 2 : 3; }
+  // Spec 6.5 since UL-30: 4 columns, and two levels. The third mask is never reached.
+  var R_SUBTLE = 40, KEEP_SUBTLE = [15, 11, 9];
+  function levelSubtle(e) { return e < 0.25 ? 0 : e < 0.6 ? 1 : 2; }
   document.querySelectorAll("pre[data-draw]").forEach(function (pre) {
     var how = pre.getAttribute("data-draw"), out = "";
     REST.forEach(function (row, r) {
       for (var c = 0; c < row.length; c++) {
         var ch = row[c], d = Math.hypot((c + 0.5) * CW - px, (r + 0.5) * LH - py), l = level(Math.max(0, 1 - d / R));
+        if (how === "subtle") l = levelSubtle(Math.max(0, 1 - d / R_SUBTLE));
         if (ch === " " || how === "rest" || !l) out += ch;
         else if (how === "shades") out += "▓▒░"[l - 1];
+        else if (how === "subtle") out += Q[Q.indexOf(ch) & KEEP_SUBTLE[l]];
         else out += Q[Q.indexOf(ch) & KEEP[l]];
       }
       if (r < REST.length - 1) out += "\n";
