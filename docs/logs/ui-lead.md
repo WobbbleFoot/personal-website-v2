@@ -854,7 +854,7 @@ one disk, link `node_modules` into it and build there (`--outDir` on another dis
 10. **For the owner, once DL-35 is live:** the same question as Q27, on a phone and with a
     mouse. `tap.built-and-subtler.360.png` can go with it, to show what changed.
 
-## 2026-12-17 20:25 · Phase 2 · UL-32: the o stands under the F's arm in all three wordmarks
+## 2026-12-17 20:16 · Phase 2 · UL-32: the o stands under the F's arm in all three wordmarks
 **Done:** UL-32 (owner decision Q29: "The gap between F and o in WobbbleFoot big text is a
 little too wide, reduce it"). Commit: made right after this entry; see
 `git log -- docs/design prototypes`. UL-31, the owner's picture, is in progress and is not in
