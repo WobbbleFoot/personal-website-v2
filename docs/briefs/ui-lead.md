@@ -20,75 +20,52 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 19:53), in this order
-UL-28, UL-29 and UL-30 are done (your entry of 19:00, commits `9de9f59` and `aa08489`) and
-routed to Dev Lead as DL-34 and DL-35.
+### Open now (updated 2026-12-17 20:49), in this order
+UL-31 and UL-32 are done. The owner has seen the character (Q31 to Q34) and keeps the wordmark
+(Q30). What the owner said about her, in full, is below; UL-33 is the whole of your work now.
 
-- **UL-31. The owner's picture (owner request, 2026-12-17 19:36; do this first).** The owner
-  gave Master a picture and said: "I want you to integrate this image seemlessly in the
-  website design. make it into ascii art if you can but it must be instantly recognizable.
-  I want you to integrate this picture elegantly and to the best possible way into the
-  design of the website no matter what. failure is unacceptable but the result should also
-  be immaculate else it is failed."
-  - **Owner, 19:50, added:** "I want only the character in the picture integrated, not the
-    whole picture itself. Yall must do this flawlessly". So: the figure alone, cut from its
-    black rectangle. No frame of the picture, no picture-shaped block, no empty left half,
-    no artist's mark. The figure's outline is the art's outline and the page shows through
-    around it.
-  - **The picture:** `~/Downloads/bocchi.png`, 3840 x 2160, outside the repo. A flat vector
-    portrait on black. The figure fills the right half: long pink hair with a pale
-    highlight along its edge, a strand flying off to the left, two hair clips (pale blue,
-    yellow), a shaded upper face with thin blue vertical lines over it, two wide blank
-    white eyes with heavy black rims and slanted brows, a pale lower face, a pink tracksuit
-    with a white stripe. Bottom left is the mark of the artist who drew it, "vb.o".
-  - **Do not commit the original.** It is another artist's signed work of a character
-    someone else owns, and this repo is public. What goes into the repo is what you make
-    from it. Leave the artist's mark out of the art; say in your log whether and where the
-    site should credit the artist, for Master to put to the owner.
-  - **The owner's bar, all of it:** ASCII art if it can be done; recognised at once;
-    elegant; a part of the design and not an object pasted onto it; immaculate.
-  - **Yours to decide:** where it lives and what it is there for; its size in the 30 to
-    34-column page, the 80-column page and the 146-column sheet; the glyphs; whether and
-    how it moves; its colour.
-  - **What holds:** D2 (every glyph in one cell); T2 (one `pre`, `aria-hidden`, real text
-    beside it, first frame in the HTML); T3 and T4; T7 (the home page's first second in 5.7
-    and zero layout shift stand, and the art's weight in the HTML is a number in your log);
-    the seam guard of 6.1 for block art; the font subset (a glyph outside it means a
-    rebuilt font, which is a guarded file, so name every new glyph for Dev Lead).
-  - **Colour, D3:** near-black, off-white and one accent, coral, used sparingly; your own
-    3.3 keeps the cursor as the home page's only accent at rest. The picture is pink. If
-    the best result needs coral over a large area, or a tone the palette does not have,
-    prototype it within D3 and beyond it, show both, and say which you would take. Master
-    puts a change to D3 to the owner; do not assume it.
-  - **Recognition is tested, not claimed.** Show the art at the size the site draws it to
-    viewers who have not seen the source (fresh subagents given only a screenshot count)
-    and write down what each says it sees. Do it for the phone size too. Lay each form
-    beside the source in a screenshot. If a size cannot be made recognisable in glyphs, say
-    so with the evidence and give the best alternative for that size.
-  - **Deliver** your one recommended integration, as prototype pages with screenshots at
-    360, 1440 and 1920 px, with the spec amendments written but marked as waiting for the
-    owner. Add an alternative only where you are truly torn. Master shows the owner before
-    anything is built.
-  - **Done when** your log entry is titled "owner's picture ready for Master" and lists the
-    screenshots, the recognition results and what Dev Lead would have to build.
-- **UL-32. The wordmark: the gap between F and o (owner, 2026-12-17 19:51, on the live
-  site at 1920 px).** The owner kept the wide layout (Q28) and the subtler pointer effect
-  (Q29) as built, and said of the double-size wordmark: "The gap between F and o in
-  WobbbleFoot big text is a little too wide, reduce it. rest is good, keep as built".
-  In the art the F's arm runs right and the first o of "Foot" starts after it, so under the
-  arm there is a hole wider than the gap between any other two letters.
-  - Yours to decide: how much, and how (move the o under the arm, shorten the arm, both),
-    and whether the 73-column and the narrow form take the same correction so the three
-    stay one drawing. The owner spoke of the big one.
-  - What it touches: the sheet is 146 columns because the double-size wordmark is 146. If
-    the wordmark gets narrower, say what the sheet does (stays 146 with the wordmark
-    shorter, or the letters respaced to keep 146). The hop frames and their columns (6.7),
-    the art files, which are guarded, and the seam and recognition evidence follow.
-  - It is small and the owner is looking at the live page now: do it ahead of, or beside,
-    UL-31 (a subagent can take it), as long as the picture is not held up.
-  - **Done when** the art files and spec 6.1 carry it, `npm test` passes, and your log
-    entry says what moved by how many columns, with a before and after screenshot at
-    1920 px.
+- **UL-33. The character, second round (owner, 2026-12-17 20:47, on your screenshots).**
+  - **The drawing at 1920 and 1440 px: approved.** "Everything looks good ... The rest are
+    good".
+  - **The phone size is not:** "can you do something about the 360 version? Due to the white
+    sclera of the eyes the image looks horrifying." At 30 x 13 each eye is a white block
+    with a dark rim. How to cure it is yours (the eyes drawn another way at that size, a
+    larger phone form, another crop); she must stay herself. Look at it at the phone's real
+    size before you call it done, and show it to fresh viewers again.
+  - **Colours: her own** (Q32). D3 has an exception from today: the eight colours of the
+    character, used in her and nowhere else. The coral cursor stays the page's one accent.
+  - **Her place is not the one you drew.** The owner declined both the stack beside her and
+    another place within two by two, and said: "I was honestly thinking giving her her own
+    section under the WobbbleFoot banner but above the rest of the functional elements of
+    the website. My original v1 website had a quote that went \"I chose to program not
+    because it's easy, but because I thought it was easy\" -Me, that was under a Ryo image
+    from bocchi the rock, Refer to v1 if you want to refer what i am talking about. I would
+    like a similar setup for v2 with the ascii image".
+    - So: a section of her own, directly under the wordmark and tagline and above About,
+      Projects, Writing and Contact, with that quote and its "- Me" under her. The four
+      sections stay two by two on the sheet, as the owner kept them (Q28).
+    - **What v1 did** (https://wobbblefoot.github.io/personal-website-v1/, repo
+      `WobbbleFoot/personal-website-v1`, public): under the hero came a centred block: a
+      picture of a character from the same series, then the heading "Hey There" and two
+      lines of introduction. The quote stood centred further down, large, with "- Me" under
+      it in smaller type. v1's own wording is "I chose to program not because it was easy,
+      but because I thought it was easy." The owner typed "it's easy" from memory: use
+      v1's wording and say so in your log, so Master can confirm it.
+    - Yours to decide inside that: her size at each width now that she has a band of her
+      own, whether she is centred or sits with the quote beside her on the sheet, how the
+      quote is set in a design with one font size (weight, case, colour, box-drawing), and
+      what the band stands on. "A similar setup", not a copy: v1 was a centred Bootstrap
+      page and this site is a grid.
+    - The home page's first second (5.7) and its one-screen fit at 1920 x 1080 change with
+      a new band: give the row counts.
+  - **Credit (Q34: "Publish with a credit").** One dim line in the home page's footer, as
+    you proposed, naming the artist's mark and the series. Write the exact line. Master has
+    put the same credit into `README.md`.
+  - **Deliver in one pass, so Dev Lead can start at once after the owner's yes:** the
+    prototype page and screenshots at 360, 1440 and 1920 px (first screen and whole page);
+    the phone form's recognition results; and the amendments in the spec, `mascot.css` in
+    `proto.css`. The owner looks at the three screenshots before Dev Lead builds.
+  - **Done when** your log entry is titled "character section ready for Master".
 - **The review**, UL-17 to UL-21 below, once Dev Lead's log says the wide layout is built
   (DL-34). Add 1920 and 2560 px to UL-18's widths. The review also covers the pointer and
   tap effect as built from 6.5 and 6.6 (DL-35); `prototypes/pointer-test.html` can be held

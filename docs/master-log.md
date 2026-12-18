@@ -6,17 +6,17 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** verified and pushed the narrower F-o gap (UL-32, DL-38) and the fix for the
-  browser check's two failures (DL-37). Next: the owner's look at the gap; UI Lead's picture
-  design. Handoff: `docs/briefs/master.md`.
-- **UI Lead:** UL-32 done (entry of 20:16). Open: the owner's picture as ASCII art (UL-31),
-  then the review of the build (UL-17 to UL-21).
-- **Dev Lead:** DL-34, DL-35, DL-37 and DL-38 are committed and verified by Master. Its log
-  entries for DL-34 part B, DL-35, DL-37 and DL-38 are owed. Waiting on UI Lead: the picture
-  (DL-36). Brief: `docs/briefs/dev-lead.md`.
+- **Master:** took UI Lead's character design to the owner (Q31 to Q34) and routed the
+  answers. Next: UI Lead's second round, the owner's look, then the build. Handoff:
+  `docs/briefs/master.md`.
+- **UI Lead:** open: the character's second round (UL-33): the phone form's eyes, a section
+  of her own with the quote, the credit line. Then the review of the build (UL-17 to UL-21).
+- **Dev Lead:** DL-34, DL-35, DL-37 and DL-38 are done, logged (20:42) and live. Waiting:
+  the character (DL-36), after the owner's next look. Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
-- **Owner wants changed:** a picture worked into the design as ASCII art, the character
-  alone (UL-31).
+- **Owner wants changed:** the character (S7): approved as drawn at 1440 and 1920 px and in
+  her own colours; the phone form's eyes to be cured; her place to be a section of her own
+  under the wordmark with a quote (UL-33).
 - **Owner has kept:** the wide-screen layout as built (Q28), the subtler pointer and tap
   effect (Q29) and the wordmark with the narrower F-o gap (Q30). No part of the live site is known wrong.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
@@ -47,6 +47,24 @@ None.
   the figure alone, cut from its black rectangle.
 
 ## Answers from the owner
+- **Q31 to Q34, 2026-12-17 20:47 (the character, on UI Lead's screenshots).**
+  - Q31, is this the integration you want (yes, build it; right idea, adjust; wrong place or
+    style)? Answer: "Everything looks good but can you do something about the 360 version?
+    Due to the white sclera of the eyes the image looks horrifying. The rest are good".
+  - Q32, her colours (her own, eight beyond D3; the site's palette only; coral hair with her
+    own details)? Answer: her own colours. D3 is amended.
+  - Q33, the wide home page (stack the four sections beside her; keep two by two and find
+    her another place)? Answer, in place of both: "I was honestly thinking giving her her
+    own section under the WobbbleFoot banner but above the rest of the functional elements
+    of the website. My original v1 website had a quote that went "I chose to program not
+    because it's easy, but because I thought it was easy" -Me, that was under a Ryo image
+    from bocchi the rock, Refer to v1 if you want to refer what i am talking about. I would
+    like a similar setup for v2 with the ascii image". v1 is
+    `WobbbleFoot/personal-website-v1`; its wording is "because it was easy".
+  - Q34, publishing her, given that the art is made from a drawing signed "vb.o" of a
+    character from a published series (publish with a credit; publish without; hold)?
+    Answer: publish with a credit. `README.md` has a Credits section; the footer line is
+    UL-33.
 - **Q30, 2026-12-17 (on the live site at `e0badea`).** The wordmark with the o under the F's
   arm (gap 100 px to 60 px), ending 40 px short of the sheet's right edge: keep as built;
   gap right, fix the edge; gap still too wide; not looked yet. Answer: keep as built.
@@ -144,7 +162,8 @@ and Master takes it to the owner.
 - **D3. Colour.** Near-black and off-white plus exactly one accent, coral, used sparingly. One
   theme: dark. No light theme, no theme toggle, and nothing follows the system setting. (The
   brief asked for dark and light themes with a toggle; the owner dropped the light theme on
-  2026-12-16, see Q7.)
+  2026-12-16, see Q7.) One exception since 2026-12-17 (Q32): the character on the home
+  page is drawn in eight colours of her own, used in her and nowhere else.
 - **D7. Font.** JetBrains Mono (owner, 2026-12-16, see Q6).
 - **D4. Navigation.** A plain box-drawn nav bar. No keyboard shortcuts, command palette or fake
   terminal prompt.
@@ -185,6 +204,9 @@ and Master takes it to the owner.
 - **S5.** About, projects, blog and contact as on-grid stub pages reachable from the nav, plus a
   blog content collection with one sample post so prose styling is proven.
 - **S6.** An on-grid 404 page (added by the owner on 2026-12-16, see Q4).
+- **S7.** A character in block art on the home page, in a section of her own under the
+  wordmark and above the four sections, with a quote under her and a credit in the footer
+  (added by the owner on 2026-12-17, see Q31 to Q34).
 - **Out of scope:** real content, any page beyond these, analytics, comments, a contact form.
 
 ### Done when
@@ -765,3 +787,30 @@ and Master takes it to the owner.
   entries it owes.
 - Asked Q30 on the live site. The owner keeps the wordmark as built, the 40 px before the
   right edge included.
+
+### 2026-12-17 · The character: UI Lead's design, the owner's answers
+- UI Lead logged "owner's picture ready for Master" at 20:38 (commit `a701e0f`): the
+  character alone in quarter-block art, nine one-colour layers in one box, three sizes (30 x
+  13, 44 x 16, 72 x 31), no script, no image, no new glyph; 2,620 B more gzipped HTML in the
+  prototype. Its recognition test: 20 fresh subagents given one screenshot each; in the
+  site's palette 5 of 6 named her only as a guess, in her own colours all 9 named her and 3
+  of the last 4 at first glance. UI Lead's own caveat: the viewers are one AI model started
+  in this repo, not people.
+- Master looked at the first screens at 360, 1440 and 1920 px, the whole page at 1920 px,
+  the palette-only version, and the large form beside the source: the outline, hair, cubes,
+  eyes and tracksuit follow the picture closely.
+- Asked Q31 to Q34 (under Answers). Outcome: drawing and colours approved; the phone form's
+  eyes read as "horrifying" and must change; she gets a section of her own under the
+  wordmark with the quote from the owner's v1 site; published with a credit. D3 amended,
+  S7 added. Master read v1 (`WobbbleFoot/personal-website-v1`) and described its setup in
+  UL-33. Routed as UL-33 by message; DL-36 stays closed until the owner has seen round two.
+- Dev Lead logged its owed entry at 20:42 (commits `d7e5c78`, `08b90de`). Beyond what Master
+  had verified it reports two faults it found and fixed in the hero: the pointer effect had
+  landed left of the pointer at most widths since the first build, because the cell's width
+  was taken from the `pre`'s box (fixed in `f391053`: measured from the text); and a hop
+  timed from the idle timer could get a negative age and not be drawn, so a reader saw one
+  or two hops, not three (fixed in `28eb83e`). Of Master's two failures: the fourth hop was
+  the check miscounting; the tap was the ring leaving the tapped cell after 17 ms, now
+  started on its first frame. Its `check:browser` passes four times of four, twice with the
+  CPU slowed 6 and 12 times. Lighthouse at `1876651`, its numbers: home and styleguide 100
+  performance, 100 accessibility, layout shift 0.

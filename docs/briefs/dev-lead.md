@@ -24,10 +24,9 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-17 20:30), in this order
-DL-34, DL-35, DL-37 and DL-38 are committed, verified by Master at `87fca30` and deployed.
-**Owed now: your log entries** for DL-34 part B, DL-35, DL-37 (site or check, with the
-evidence) and DL-38, with your own check results. DL-36 waits for the owner.
+### Open now (updated 2026-12-17 20:49), in this order
+DL-34, DL-35, DL-37 and DL-38 are done, logged (your entry of 20:42), verified by Master and
+live at `e0badea`. Nothing is open for you until DL-36 is released.
 
 - **DL-34. Wide screens: build direction C (owner decisions Q25 and Q26).** The spec is the
   authority now; the table at its top maps UL-28 to its sections, and `prototypes/proto.css`
@@ -96,10 +95,14 @@ evidence) and DL-38, with your own check results. DL-36 waits for the owner.
   - Build it as soon as UI Lead's commit is in; Master pushes UI Lead's commit and yours
     together, never the first alone. Check anything that assumed the old widths (the art's
     `--w`, the hero script's widths, the audit's sheet checks, the styleguide) and log it.
-- **DL-36. The owner's picture (owner request, 2026-12-17).** The owner wants a picture
-  worked into the design as ASCII art. UI Lead is designing it (UL-31) and the owner sees it
-  before anything is built. Build nothing for it yet; expect new art files, possibly new
-  glyphs in the font subset, and guards over both.
+- **DL-36. The owner's character (owner decisions Q31 to Q34).** The owner approved the
+  drawing and her own colours, and wants her in a section of her own under the wordmark,
+  above the four sections, with a quote under her and a credit line in the footer. UI Lead
+  is redrawing the phone form and designing that section (UL-33). The owner sees it once
+  more; then Master messages you. Build nothing yet. To prepare, read
+  `docs/design/mascot.md` section 7 (what you would build): nine layers of block art in one
+  box, three sizes, 27 art files in `prototypes/art/`, no script, no new glyph; the guards
+  must cover the files, and the home page's HTML grows by about 2.6 KB gzipped.
 - **UI Lead's numbered discrepancies**, as they are logged after DL-34.
 - **Hero tuning: none.** At the checkpoint on 2026-12-17 the owner kept the assemble, the
   typing speed and the hop as built (Q21 to Q23).
