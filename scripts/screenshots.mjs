@@ -6,9 +6,10 @@
 // is at rest. Per page: the overlay goes on through `body.show-grid`; every block-level box
 // must start on a whole column and row and be whole columns wide and whole rows tall; the
 // page must be the column or the sheet that spec 1.2 gives its width, and a post on the
-// sheet must keep to its two columns (the four sheet checks of spec 1.7); the skip link is
-// focused with Tab and must be on the grid too (spec 4.12); and a full-page screenshot is
-// saved. The home page must also have the character's band as spec 6.9 places it (the six
+// sheet must keep to its two columns (the four sheet checks of spec 1.7); the text must be
+// set in the web font, so a font file the browser cannot read fails the audit (DL-40); the
+// skip link is focused with Tab and must be on the grid too (spec 4.12); and a full-page
+// screenshot is saved. The home page must also have the character's band as spec 6.9 places it (the six
 // band checks of spec 1.7), and is audited in eight more windows for it: 519, 520, 749 and
 // 750 px wide, and 1920 x 857, 1920 x 858, 2560 x 1286 and 2560 x 1287 px, each side of the
 // 39 rows her large size needs. With --width, only the widths given are audited.
@@ -180,6 +181,11 @@ async function runAudit(browser, origin) {
         if (skip.problem) fail(route, tag, `skip link: ${skip.problem}`);
         else if (!skip.onGrid) fail(route, tag, `the focused skip link is off the grid: ${skip.text}`);
         if (blockFonts && fonts.webLoaded.length > 0) fail(route, tag, `a web font loaded with woff2 blocked: ${fonts.webLoaded.join(', ')}`);
+        // Since DL-40 the font file in public/fonts is the original, and no guard compares it
+        // with another copy: a file the browser cannot read would otherwise pass on the fallback.
+        if (!blockFonts && fonts.webFamilies.length > 0 && !fonts.rendered.endsWith('(web font)')) {
+          fail(route, tag, `the text is set in ${fonts.rendered}, not in the web font: its file did not load or is not a font the browser can read`);
+        }
       } finally {
         await context.close();
       }

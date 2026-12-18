@@ -11,8 +11,8 @@ import { makeDist } from './lib/test-dist.mjs';
 import { BASE, ROOT } from './lib/site.mjs';
 
 const GUARD = fileURLToPath(new URL('./guard.mjs', import.meta.url));
-// The stand-in build uses the real base path and origin, and the fonts and art of prototypes/.
-const SITE = { base: BASE, origin: 'https://wobbblefoot.github.io', root: ROOT, fontsFrom: 'prototypes/fonts', artFrom: 'prototypes/art' };
+// The stand-in build uses the real base path and origin, and the site's own fonts and art.
+const SITE = { base: BASE, origin: 'https://wobbblefoot.github.io', root: ROOT, fontsFrom: 'public/fonts', artFrom: 'src/art' };
 
 const dist = makeDist(SITE);
 after(() => dist.cleanup());
@@ -37,11 +37,13 @@ test('exit 0 on a sound build, with what was checked and where the fonts are', a
   assert.equal(
     stdout,
     [
-      `build guard: ${shown}/ against prototypes/fonts/ and prototypes/art/`,
+      `build guard: ${shown}/ against public/fonts/ and src/art/`,
       `fonts and licence text: ${shown}/fonts/`,
       '',
-      'ok   fonts     fonts/jetbrains-mono-wf.woff2, fonts/jetbrains-mono-italic-wf.woff2 and fonts/OFL-JetBrainsMono.txt equal prototypes/fonts/ by sha256; no other woff2 file',
-      'ok   art       30 pre.art in index.html, 1 pre.art in 404.html; each has exactly the text of its file in prototypes/art/',
+      'ok   fonts     fonts/OFL-JetBrainsMono.txt, fonts/jetbrains-mono-italic-wf.woff2, fonts/jetbrains-mono-wf.woff2: the 3 files of public/fonts/, byte for byte by sha256, ' +
+        'the licence text among them; no other woff2 file in the build (2 fonts)',
+      'ok   art       31 pre.art in 2 pages, each with exactly the text of a file in src/art/ (34 files); index.html has its 30 pieces, each once and in their order; ' +
+        '404.html has the art of 404.txt',
       'ok   character her 27 pre.art in index.html are one image with a label, each aria-hidden, none with data-hero; 8 layers have their own colour there, and no other rule in the CSS of 4 pages names one; ' +
         'the quote reads letter for letter, and the credit line is in that page\'s footer and in no other page',
       'ok   media     1 figure.media, each --ar equal to its img width / height and --w to its width; 1 img in articles, none outside a figure.media',
@@ -60,7 +62,7 @@ test('exit 1 on a mismatch, with one line for each', async () => {
     // The real wide wordmark starts with a row of spaces as wide as the art; a formatter that
     // trims it is the classic break. The width is read from the art, which the owner may
     // have redrawn (71 columns since DL-38, 73 before).
-    const wide = readFileSync(join(ROOT, 'prototypes/art/wordmark-wide.txt'), 'utf8').split('\n')[0].length;
+    const wide = readFileSync(join(ROOT, 'src/art/wordmark-wide.txt'), 'utf8').split('\n')[0].length;
     assert.ok(home.includes(`\n${' '.repeat(wide)}\n`), 'the fixture holds the wide wordmark with its blank first row');
     dist.write('index.html', home.replace(`\n${' '.repeat(wide)}\n`, '\n').replace('</head>', '<link rel="preconnect" href="https://fonts.gstatic.com"></head>'));
     const { code, stdout, stderr } = await guard('--dist', dist.dir);
@@ -69,7 +71,7 @@ test('exit 1 on a mismatch, with one line for each', async () => {
     assert.equal(lines.length, 2, stdout);
     assert.match(
       lines[0],
-      new RegExp(`^FAIL art: ${shown}/index\\.html: expected pre\\.art\\.art-wide with the text of prototypes/art/wordmark-wide\\.txt, row 1 of 6: " {${wide}}" \\(${wide} characters\\); actual row 1 of 5: "██ ██ ██ .*" \\(${wide} characters\\)\\. Likely cause: only whitespace differs`),
+      new RegExp(`^FAIL art: ${shown}/index\\.html: expected pre\\.art\\.art-wide with the text of src/art/wordmark-wide\\.txt, row 1 of 6: " {${wide}}" \\(${wide} characters\\); actual row 1 of 5: "██ ██ ██ .*" \\(${wide} characters\\)\\. Likely cause: only whitespace differs`),
     );
     assert.match(lines[1], new RegExp(`^FAIL origin: ${shown}/index\\.html: .*; actual <link href> is https://fonts\\.gstatic\\.com\\. Likely cause: `));
     assert.match(stdout, /^ok {3}fonts /m);

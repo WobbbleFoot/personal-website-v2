@@ -32,7 +32,7 @@ function escapeHtml(text) {
 }
 
 /**
- * Stand-in originals in a temp directory, so a test does not depend on prototypes/.
+ * Stand-in fonts and art in a temp directory, so a test does not depend on the site's own.
  * @returns {{ root: string, fontsFrom: string, artFrom: string, cleanup: () => void }}
  */
 export function makeOriginals() {

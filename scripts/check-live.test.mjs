@@ -12,7 +12,7 @@ import { BASE, ROOT, serveDist, setDist } from './lib/site.mjs';
 import { makeDist, page } from './lib/test-dist.mjs';
 
 const CHECK = fileURLToPath(new URL('./check-live.mjs', import.meta.url));
-const SITE = { base: BASE, origin: 'https://wobbblefoot.github.io', root: ROOT, fontsFrom: 'prototypes/fonts', artFrom: 'prototypes/art' };
+const SITE = { base: BASE, origin: 'https://wobbblefoot.github.io', root: ROOT, fontsFrom: 'public/fonts', artFrom: 'src/art' };
 const SHA = '0123456789abcdef0123456789abcdef01234567';
 
 // `live` is what the server has; `local` is the build the check takes its routes from.
@@ -91,7 +91,7 @@ test('exit 1 when the commit does not go live: both SHAs, and the note about doc
       `FAIL: ${url}/version.json did not show the wanted commit within 1 s.`,
       `  wanted: ${wanted}`,
       `  found:  ${SHA}`,
-      'A push that changes only docs/ or the Markdown files at the repo root starts no deploy (paths-ignore in',
+      'A push that changes only docs/, prototypes/ or the Markdown files at the repo root starts no deploy (paths-ignore in',
       '.github/workflows/deploy.yml), so such a commit never goes live. Otherwise the deploy is still running or it',
       'failed: look at the Actions tab.',
       '',

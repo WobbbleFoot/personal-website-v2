@@ -2,6 +2,8 @@
 // and reads the line the guard prints for it.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { distFile, formatFailure, locate, pageUrl, runBuildGuard, srcsetUrls } from './build-guard.mjs';
 import { artPre, makeDist, makeOriginals, page, stylesheet } from './test-dist.mjs';
@@ -49,9 +51,15 @@ test('a sound build passes, and the summary says what was checked', () => {
     {
       name: 'fonts',
       summary:
-        'fonts/jetbrains-mono-wf.woff2, fonts/jetbrains-mono-italic-wf.woff2 and fonts/OFL-JetBrainsMono.txt equal fonts/ by sha256; no other woff2 file',
+        'fonts/OFL-JetBrainsMono.txt, fonts/jetbrains-mono-italic-wf.woff2, fonts/jetbrains-mono-wf.woff2: the 3 files of fonts/, byte for byte by sha256, ' +
+        'the licence text among them; no other woff2 file in the build (2 fonts)',
     },
-    { name: 'art', summary: '30 pre.art in index.html, 1 pre.art in 404.html; each has exactly the text of its file in art/' },
+    {
+      name: 'art',
+      summary:
+        '31 pre.art in 2 pages, each with exactly the text of a file in art/ (34 files); index.html has its 30 pieces, each once and in their order; ' +
+        '404.html has the art of 404.txt',
+    },
     {
       name: 'character',
       summary:
@@ -67,14 +75,34 @@ test('a sound build passes, and the summary says what was checked', () => {
   ]);
 });
 
-describe('fonts: exactly the two woff2 files and the licence of the originals', () => {
-  test('a font that is not the original', () => {
+describe('fonts: every file of the site\'s fonts is in the build byte for byte, and no other woff2 file', () => {
+  /** The guard's lines for a site with fonts of its own: `change` may alter the fonts and the build. */
+  function withOwnFonts(change) {
+    const own = makeOriginals();
+    const dist = makeDist({ ...SITE, ...own });
+    try {
+      change(own, dist);
+      return runBuildGuard({ ...SITE, ...own, dist: dist.dir }).failures.map((failure) => formatFailure(failure, 'dist'));
+    } finally {
+      dist.cleanup();
+      own.cleanup();
+    }
+  }
+
+  test('a font in the build that is not the site\'s font', () => {
     assert.equal(
       oneLine((dist) => dist.write('fonts/jetbrains-mono-wf.woff2', 'another font')),
       `FAIL fonts: dist/fonts/jetbrains-mono-wf.woff2: expected the file in fonts/jetbrains-mono-wf.woff2, sha256 ${sha256('upright font')}; ` +
-        `actual sha256 ${sha256('another font')}. Likely cause: public/fonts/jetbrains-mono-wf.woff2 is not a byte-for-byte copy of ` +
-        'fonts/jetbrains-mono-wf.woff2: re-subset, re-saved, or its line endings changed on checkout.',
+        `actual sha256 ${sha256('another font')}. Likely cause: the build changed fonts/jetbrains-mono-wf.woff2 on the way, or it is older than the file: run \`npm run build\`.`,
     );
+  });
+
+  test('a font changed in the site after the build: the build is stale', () => {
+    const lines = withOwnFonts((own) => writeFileSync(join(own.root, 'fonts/jetbrains-mono-wf.woff2'), 'a new upright font'));
+    assert.deepEqual(lines, [
+      `FAIL fonts: dist/fonts/jetbrains-mono-wf.woff2: expected the file in fonts/jetbrains-mono-wf.woff2, sha256 ${sha256('a new upright font')}; ` +
+        `actual sha256 ${sha256('upright font')}. Likely cause: the build changed fonts/jetbrains-mono-wf.woff2 on the way, or it is older than the file: run \`npm run build\`.`,
+    ]);
   });
 
   test('a font that is not in the build', () => {
@@ -82,22 +110,34 @@ describe('fonts: exactly the two woff2 files and the licence of the originals', 
       dist.remove('fonts/jetbrains-mono-italic-wf.woff2');
       dist.write('_astro/site.css', stylesheet('/base').replace(/@font-face\{[^}]*italic[^}]*\}/, ''));
     });
-    assert.match(line, /^FAIL fonts: dist\/fonts\/jetbrains-mono-italic-wf\.woff2: expected the file in fonts\/jetbrains-mono-italic-wf\.woff2, sha256 [0-9a-f]{64}; actual no such file\. Likely cause: public\/fonts\//);
+    assert.match(line, /^FAIL fonts: dist\/fonts\/jetbrains-mono-italic-wf\.woff2: expected the file in fonts\/jetbrains-mono-italic-wf\.woff2, sha256 [0-9a-f]{64}; actual no such file\. Likely cause: the build did not copy fonts\//);
   });
 
-  test('a third woff2 file anywhere in the build', () => {
+  test('a woff2 file anywhere in the build that is not one of the site\'s', () => {
     assert.equal(
       oneLine((dist) => dist.write('_astro/jetbrains-mono-wf.D3adB33f.woff2', 'upright font')),
-      'FAIL fonts: dist/_astro/jetbrains-mono-wf.D3adB33f.woff2: expected exactly 2 woff2 files in the build, fonts/jetbrains-mono-wf.woff2 and ' +
-        'fonts/jetbrains-mono-italic-wf.woff2; actual one more woff2 file. Likely cause: a stylesheet reaches a font through the bundler, which emits ' +
-        'a hashed copy (give @font-face the URL of the file in public/fonts/), or another font was added.',
+      'FAIL fonts: dist/_astro/jetbrains-mono-wf.D3adB33f.woff2: expected every woff2 file of the build to be a file of fonts/, at fonts/; actual a woff2 file that is not. ' +
+        'Likely cause: a stylesheet reaches a font through the bundler, which emits a hashed copy (give @font-face the URL of the file in fonts/), or a font was added outside fonts/.',
     );
   });
 
-  test('the licence text changed, and the licence text missing', () => {
+  test('a font added to the site\'s fonts is held like the others, with no list to edit', () => {
+    assert.deepEqual(
+      withOwnFonts((own, dist) => {
+        writeFileSync(join(own.root, 'fonts/another-face.woff2'), 'a third font');
+        dist.write('fonts/another-face.woff2', 'a third font');
+      }),
+      [],
+    );
+    const lines = withOwnFonts((own) => writeFileSync(join(own.root, 'fonts/another-face.woff2'), 'a third font'));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /^FAIL fonts: dist\/fonts\/another-face\.woff2: expected the file in fonts\/another-face\.woff2, sha256 [0-9a-f]{64}; actual no such file\./);
+  });
+
+  test('the licence text changed in the build, and missing from it', () => {
     assert.match(
       oneLine((dist) => dist.write('fonts/OFL-JetBrainsMono.txt', 'The licence text.\r\n')),
-      /^FAIL fonts: dist\/fonts\/OFL-JetBrainsMono\.txt: expected the file in fonts\/OFL-JetBrainsMono\.txt, sha256 [0-9a-f]{64}; actual sha256 [0-9a-f]{64}\. Likely cause: .*line endings/,
+      /^FAIL fonts: dist\/fonts\/OFL-JetBrainsMono\.txt: expected the file in fonts\/OFL-JetBrainsMono\.txt, sha256 [0-9a-f]{64}; actual sha256 [0-9a-f]{64}\. Likely cause: the build changed /,
     );
     assert.match(
       oneLine((dist) => dist.remove('fonts/OFL-JetBrainsMono.txt')),
@@ -105,48 +145,92 @@ describe('fonts: exactly the two woff2 files and the licence of the originals', 
     );
   });
 
-  test('an original that is gone stops the guard instead of passing', () => {
+  test('the licence text missing from the site\'s fonts', () => {
+    assert.deepEqual(
+      withOwnFonts((own) => rmSync(join(own.root, 'fonts/OFL-JetBrainsMono.txt'))),
+      [
+        'FAIL fonts: dist/fonts/OFL-JetBrainsMono.txt: expected the licence text of the web font, from fonts/OFL-JetBrainsMono.txt; actual fonts/ has no such file. ' +
+          'Likely cause: the SIL Open Font License asks that its text travels with the font files; restore the file from git.',
+      ],
+    );
+  });
+
+  test('the site\'s fonts gone stops the guard instead of passing', () => {
     const lonely = makeOriginals();
     const dist = makeDist({ ...SITE, ...lonely });
     try {
       lonely.cleanup();
-      assert.throws(() => runBuildGuard({ ...SITE, ...lonely, dist: dist.dir }), /fonts\/jetbrains-mono-wf\.woff2 is missing/);
+      assert.throws(() => runBuildGuard({ ...SITE, ...lonely, dist: dist.dir }), /fonts is missing, so the build has nothing to be compared with/);
     } finally {
       dist.cleanup();
     }
   });
 });
 
-describe('art: the three wordmarks and the character on the home page, in their order, one pre.art on the 404 page, each with the text of its file', () => {
+describe('art: every pre.art has the text of an art file of the site; the home page has the three wordmarks and the character, in their order, and the 404 page its digits', () => {
   const home = (dist) => dist.read('index.html');
 
-  test('a fourth pre.art on the home page', () => {
+  test('a pre.art whose text is no art file', () => {
     assert.equal(
-      oneLine((dist) => dist.write('index.html', home(dist).replace('</main>', `${artPre('▄▄', 'art-hop')}</main>`))),
-      'FAIL art: dist/index.html: expected exactly 30 pre.art; actual 31; not one of them: pre.art.art-hop. Likely cause: an extra ' +
-        'piece of art is rendered as markup (hop frames belong in the hero script, not in the page), or the page shows art that is not its own.',
+      oneLine((dist) => dist.write('index.html', home(dist).replace('</main>', `${artPre('▄▄', 'art-extra')}</main>`))),
+      'FAIL art: dist/index.html: expected pre.art.art-extra with exactly the text of a file in art/; actual 1 row, the text of no file; row 1: "▄▄" (2 characters). ' +
+        'Likely cause: the page holds art that is not a file of art/, or the build is older than the file: put the art there and import it, so the build can be held to it.',
+    );
+  });
+
+  test('one more pre.art with the text of an art file passes: the guard does not count the art of a page', () => {
+    const { lines } = guard((dist) => dist.write('index.html', home(dist).replace('</main>', `${artPre('██  ██\n██▄▄██\n    ██', 'art-extra')}</main>`)));
+    assert.deepEqual(lines, []);
+  });
+
+  test('a frame of the hero script written into the page', () => {
+    assert.equal(
+      oneLine((dist) => dist.write('index.html', home(dist).replace('</main>', `${artPre('    ▄▄      \n██ ▄█▀▀█▄   \n▀█ ▀█▄▄█▀ ▀▄', 'art-hop')}</main>`))),
+      'FAIL art: dist/index.html: expected pre.art.art-hop with exactly the text of a file in art/; actual the text of wordmark-wide-hop.txt. ' +
+        'Likely cause: that file is a frame the hero script draws: hop frames belong in the script, not in the page (spec 6.3).',
+    );
+  });
+
+  test('art on a page the list does not name is held to the files too', () => {
+    // The about page shows the 404 digits with the trailing spaces of their last row lost.
+    const about = (dist) => dist.read('about/index.html').replace('</main>', `${artPre('██  ██\n██▄▄██\n    ██'.replace('██▄▄██', '██▄▄██  ').trimEnd() + '\n')}</main>`);
+    assert.match(
+      oneLine((dist) => dist.write('about/index.html', about(dist))),
+      /^FAIL art: dist\/about\/index\.html: expected pre\.art with exactly the text of a file in art\/; actual 4 rows, the text of no file; row 1: "██ {2}██" \(6 characters\)\. Likely cause: only whitespace differs from 404\.txt: a blank row or trailing spaces were lost/,
     );
   });
 
   test('no pre.art on the 404 page', () => {
     assert.equal(
       oneLine((dist) => dist.write('404.html', dist.read('404.html').replace('class="art"', 'class="digits"'))),
-      'FAIL art: dist/404.html: expected exactly 1 pre.art; actual none. Likely cause: the art was dropped from the page, or its element lost the `art` class.',
+      'FAIL art: dist/404.html: expected a pre.art with the text of art/404.txt; actual none. Likely cause: the art was dropped from the page, or its element lost the `art` class.',
     );
   });
 
   test('no 404 page', () => {
     assert.equal(
       oneLine((dist) => dist.remove('404.html')),
-      'FAIL art: dist/404.html: expected the page, with 1 pre.art; actual no such file. Likely cause: src/pages/404.astro is missing or was renamed; ' +
+      'FAIL art: dist/404.html: expected the page, with its art (404.txt); actual no such file. Likely cause: src/pages/404.astro is missing or was renamed; ' +
         'without 404.html GitHub Pages shows its own 404 page.',
     );
   });
 
-  test('the right number of pre.art, but not one of each kind', () => {
-    assert.match(
+  test('a form of the wordmark under another class', () => {
+    assert.equal(
       oneLine((dist) => dist.write('index.html', home(dist).replace('art art-narrow', 'art art-small'))),
-      /^FAIL art: dist\/index\.html: expected one pre\.art\.art-narrow; actual 0; the page has pre\.art\.art-small instead\. Likely cause: the `art-narrow` class was renamed or put on the wrong element\.$/,
+      'FAIL art: dist/index.html: expected one pre.art.art-narrow; actual none; its text is in pre.art.art-small. Likely cause: the art was dropped from the page, ' +
+        'or the `art-narrow` class was renamed or put on the wrong element.',
+    );
+  });
+
+  test('a form of the wordmark twice', () => {
+    const twice = (dist) => {
+      const [narrow] = home(dist).match(/<pre class="art art-narrow"[^]*?<\/pre>/);
+      return home(dist).replace(narrow, `${narrow}\n${narrow}`);
+    };
+    assert.equal(
+      oneLine((dist) => dist.write('index.html', twice(dist))),
+      'FAIL art: dist/index.html: expected one pre.art.art-narrow; actual 2. Likely cause: the page renders the piece 2 times; the hero script and the stylesheet expect it once.',
     );
   });
 
@@ -158,8 +242,8 @@ describe('art: the three wordmarks and the character on the home page, in their 
     };
     assert.equal(
       oneLine((dist) => dist.write('index.html', dropped(dist))),
-      'FAIL art: dist/index.html: expected exactly 30 pre.art; actual 29; missing: .mascot-s pre.art.m-line. Likely cause: the art was dropped from the page, ' +
-        'or its element lost the `art` class.',
+      'FAIL art: dist/index.html: expected one .mascot-s pre.art.m-line; actual none. Likely cause: the art was dropped from the page, ' +
+        'or the `m-line` class was renamed or put on the wrong element, or the element is no longer inside `.mascot-s`.',
     );
   });
 
@@ -171,8 +255,8 @@ describe('art: the three wordmarks and the character on the home page, in their 
     };
     assert.equal(
       oneLine((dist) => dist.write('index.html', moved(dist))),
-      'FAIL art: dist/index.html: expected one .mascot-l pre.art.m-line; actual 0; the page has pre.art.m-line instead. Likely cause: the `m-line` class was renamed ' +
-        'or put on the wrong element, or the element is no longer inside `.mascot-l`.',
+      'FAIL art: dist/index.html: expected one .mascot-l pre.art.m-line; actual none; its text is in pre.art.m-line. Likely cause: the art was dropped from the page, ' +
+        'or the `m-line` class was renamed or put on the wrong element, or the element is no longer inside `.mascot-l`.',
     );
   });
 
@@ -240,8 +324,37 @@ describe('art: the three wordmarks and the character on the home page, in their 
   test('changed text', () => {
     assert.match(
       oneLine((dist) => dist.write('404.html', dist.read('404.html').replace('██▄▄██', '██▄▄█▀'))),
-      /^FAIL art: dist\/404\.html: expected pre\.art with the text of art\/404\.txt, row 2 of 3: "██▄▄██" \(6 characters\); actual row 2 of 3: "██▄▄█▀" \(6 characters\)\. Likely cause: src\/art\/404\.txt is not art\/404\.txt/,
+      /^FAIL art: dist\/404\.html: expected pre\.art with the text of art\/404\.txt, row 2 of 3: "██▄▄██" \(6 characters\); actual row 2 of 3: "██▄▄█▀" \(6 characters\)\. Likely cause: the component or the build changes the text of art\/404\.txt on its way into the page, or the build is older than the file: run `npm run build`\.$/,
     );
+  });
+
+  test('an art file changed in the site after the build: the build is stale', () => {
+    const own = makeOriginals();
+    const dist = makeDist({ ...SITE, ...own });
+    try {
+      writeFileSync(join(own.root, 'art/404.txt'), '██  ██\n██▄▄██\n   ▄██\n');
+      const lines = runBuildGuard({ ...SITE, ...own, dist: dist.dir }).failures.map((failure) => formatFailure(failure, 'dist'));
+      assert.equal(lines.length, 1, lines.join('\n'));
+      assert.match(
+        lines[0],
+        /^FAIL art: dist\/404\.html: expected pre\.art with the text of art\/404\.txt, row 3 of 3: " {3}▄██" \(6 characters\); actual row 3 of 3: " {4}██" \(6 characters\)\. Likely cause: the component or the build changes the text of art\/404\.txt on its way into the page, or the build is older than the file/,
+      );
+    } finally {
+      dist.cleanup();
+      own.cleanup();
+    }
+  });
+
+  test('the site\'s art gone stops the guard instead of passing', () => {
+    const lonely = makeOriginals();
+    const dist = makeDist({ ...SITE, ...lonely });
+    try {
+      rmSync(join(lonely.root, 'art'), { recursive: true });
+      assert.throws(() => runBuildGuard({ ...SITE, ...lonely, dist: dist.dir }), /art is missing, so the build has nothing to be compared with/);
+    } finally {
+      dist.cleanup();
+      lonely.cleanup();
+    }
   });
 
   test('text is compared after parsing: entities and attribute order do not matter', () => {

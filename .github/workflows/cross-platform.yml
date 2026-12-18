@@ -8,8 +8,10 @@ name: Cross-platform grid and seams
 # starts it and no other workflow refers to it, so it never blocks a deploy. A red job here
 # is a finding to read, not a broken deploy.
 #
-# Run it before prototypes/ is archived: the seam jobs use UI Lead's tools in
-# prototypes/tools/ as they are.
+# The seam jobs use UI Lead's tools in prototypes/tools/ as they are, and those tools draw
+# the prototype's pages. prototypes/ stays in the repo as archived evidence. Since DL-40 no
+# guard keeps its fonts and art equal to the site's: if the site's art or font changes, the
+# seam jobs still measure the prototype's, and only the grid jobs measure the built site.
 
 on:
   workflow_dispatch:

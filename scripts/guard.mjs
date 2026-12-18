@@ -1,7 +1,7 @@
-// Build guard (DL-10): the built site still holds the fonts and the art of prototypes/
-// unchanged, shows the character as one labelled image in her own colours and uses those
-// colours nowhere else, pads its images from their own size, preloads the font file it uses,
-// and fetches nothing from another origin.
+// Build guard (DL-10): the built site holds the site's fonts and art unchanged, shows the
+// character as one labelled image in her own colours and uses those colours nowhere else,
+// pads its images from their own size, preloads the font file it uses, and fetches nothing
+// from another origin.
 //
 //   npm run build && npm run guard [-- --dist <dir>]
 //
@@ -15,10 +15,11 @@ import { FONT_DIR, formatFailure, runBuildGuard } from './lib/build-guard.mjs';
 import { BASE, DIST, requireBuild, ROOT, setDist } from './lib/site.mjs';
 
 const USAGE = 'usage: npm run guard [-- --dist <dir>]';
-// The originals the build is compared with. prototypes/ until Phase 3 sign-off (P13); from
-// then the site's own copies, public/fonts and src/art.
-const FONTS_FROM = 'prototypes/fonts';
-const ART_FROM = 'prototypes/art';
+// What the build is compared with: the site's own fonts and art. Until the first pass was
+// signed off they were the copies in prototypes/ (P13); since DL-40 src/ is the authority and
+// prototypes/ is archived evidence that no guard reads.
+const FONTS_FROM = 'public/fonts';
+const ART_FROM = 'src/art';
 
 const { values } = readFlags({ dist: { type: 'string' } }, { usage: USAGE });
 setDist(values.dist);

@@ -98,7 +98,7 @@ if (!waited.live) {
   console.error(`  wanted: ${wanted.sha}`);
   console.error(`  found:  ${waited.found ?? `none (${waited.why})`}`);
   console.error(
-    'A push that changes only docs/ or the Markdown files at the repo root starts no deploy (paths-ignore in\n' +
+    'A push that changes only docs/, prototypes/ or the Markdown files at the repo root starts no deploy (paths-ignore in\n' +
       '.github/workflows/deploy.yml), so such a commit never goes live. Otherwise the deploy is still running or it\n' +
       'failed: look at the Actions tab.',
   );

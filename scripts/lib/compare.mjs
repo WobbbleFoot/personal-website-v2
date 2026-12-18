@@ -1,5 +1,5 @@
-// Comparing a copy with its original, for the source guard (DL-9) and the build guard (DL-10):
-// by sha256 for binary files, by exact text for art and CSS.
+// Comparing a copy with its original, for the build guard (DL-10): by sha256 for binary
+// files, by exact text for art.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 

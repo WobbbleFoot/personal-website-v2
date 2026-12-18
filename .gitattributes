@@ -1,3 +1,4 @@
-# Art and licence text are compared byte for byte with prototypes/ (source guard, DL-9).
+# Art and licence text are compared byte for byte with the build (build guard, DL-10), and an
+# art file keeps its trailing spaces and its line feeds (src/lib/art.test.mjs).
 *.txt eol=lf
 *.woff2 binary

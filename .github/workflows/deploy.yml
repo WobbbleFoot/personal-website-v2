@@ -9,11 +9,11 @@ on:
     # Docs-only pushes change nothing on the site. `*.md` matches the repo root only,
     # so blog posts under src/ still deploy.
     #
-    # `prototypes/**` is not ignored: the source guard in `npm test` compares the site's
-    # fonts, art and border runs with prototypes/ (DL-9), so a change there has to run the
-    # gate. It returns to this list when the source guard is retired at Phase 3 sign-off.
+    # `prototypes/**` is ignored since DL-40: the site's own fonts and art are the
+    # originals, no guard reads prototypes/, and nothing there reaches the build.
     paths-ignore:
       - 'docs/**'
+      - 'prototypes/**'
       - '*.md'
   workflow_dispatch:
 
@@ -42,10 +42,10 @@ jobs:
         with:
           # The action defaults to Node 24. This project pins Node 22 (.nvmrc, engines).
           node-version: 22
-          # The gate (DL-8) is `astro check`, the unit tests with the source guard, the
-          # build, `npm run size` and `npm run guard`. `npm run size` fails the deploy if
-          # the home page ships more than 10 KB of gzipped JavaScript (T7); `npm run guard`
-          # fails it if the build lost a font, changed the art or fetches from another host.
+          # The gate (DL-8) is `astro check`, the unit tests, the build, `npm run size` and
+          # `npm run guard`. `npm run size` fails the deploy if the home page ships more
+          # than 10 KB of gzipped JavaScript (T7); `npm run guard` fails it if the build
+          # lost a font, changed the art on its way from src/art or fetches from another host.
           build-cmd: npm run gate
 
   # Owner decision Q14: no deploy with a box off the grid. The audit runs in Chromium at

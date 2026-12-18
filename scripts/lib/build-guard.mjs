@@ -3,9 +3,10 @@
 //
 // HTML is read with parse5 and compared as parsed values, never as raw markup.
 //
-// Until Phase 3 sign-off the originals are in prototypes/ (P13). At sign-off, point
-// `fontsFrom` and `artFrom` in scripts/guard.mjs at the site's own copies and drop the exact
-// counts in `checkFonts` and `checkArt`.
+// The originals are the site's own files (DL-40, the end of the prototype freeze, P13):
+// `fontsFrom` is public/fonts and `artFrom` is src/art, set in scripts/guard.mjs. The guard
+// holds the build to them. It does not say how many fonts or pieces of art the site has: a
+// font added to public/fonts and art added to src/art are checked like the rest.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { firstDifference, readText, sha256File } from './compare.mjs';
@@ -18,8 +19,8 @@ import { ancestor, attr, describe, elements, hasWord, is, parseHtml, textContent
  * @property {string} base       the base path without a trailing slash; `''` for a root deploy
  * @property {string} origin     the site's own origin, such as `https://example.com`
  * @property {string} root       the directory `fontsFrom` and `artFrom` are read from
- * @property {string} fontsFrom  where the original fonts and licence are, from `root`
- * @property {string} artFrom    where the original art is, from `root`
+ * @property {string} fontsFrom  where the site's fonts and their licence are, from `root`: public/fonts
+ * @property {string} artFrom    where the site's art is, from `root`: src/art
  *
  * @typedef {object} Failure
  * @property {string} check     which check failed: fonts, art, character, media, preload or origin
@@ -33,7 +34,7 @@ import { ancestor, attr, describe, elements, hasWord, is, parseHtml, textContent
 
 /** Where the build keeps the fonts and their licence: `dist/fonts/`, copied from `public/fonts/`. */
 export const FONT_DIR = 'fonts';
-export const FONTS = ['jetbrains-mono-wf.woff2', 'jetbrains-mono-italic-wf.woff2'];
+/** The licence of the web font. The SIL Open Font License asks that its text travels with the font files. */
 export const LICENCE = 'OFL-JetBrainsMono.txt';
 /** The family of the web font's `@font-face` rules (spec 2.4). */
 export const FONT_FAMILY = 'JetBrains Mono WF';
@@ -57,11 +58,13 @@ export const MASCOT_COLOURS = {
 };
 
 /**
- * The art each page shows, and the file it must equal. `className` picks the `pre.art` on a
- * page that has several, and `within` the class of the element it must be inside. On the home
- * page they must also come in this order: the hero script takes the three forms of the
- * wordmark by their place in the page (spec 6.1, 6.3), and the character's layers lie on the
- * first one of their size (spec 6.9).
+ * Art with a place of its own: the page that must hold it and the file it must equal.
+ * `className` picks the `pre.art`, and `within` the class of the element it must be inside;
+ * a piece without a class is any `pre.art` of the page. The pieces of the home page must each
+ * be there once and come in this order: the hero script takes the three forms of the wordmark
+ * by their place in the page (spec 6.1, 6.3), and the character's layers lie on the first one
+ * of their size (spec 6.9). A page may hold other art too: every `pre.art` of the build must
+ * have the text of a file in `artFrom`.
  */
 export const ART = [
   {
@@ -75,6 +78,8 @@ export const ART = [
   },
   { page: '404.html', art: [{ className: null, file: '404.txt' }] },
 ];
+/** Frames the hero script draws. They are art files, and never art in a page (spec 6.3). */
+const SCRIPT_ONLY = /-hop\.txt$/;
 /** The page the character is on, and the class of the element that makes her one image. */
 export const MASCOT_PAGE = 'index.html';
 const MASCOT = 'mascot';
@@ -192,8 +197,8 @@ function original(build, path, read) {
 }
 
 /**
- * The build holds exactly two woff2 files, the two of `fontsFrom` by sha256, and the licence
- * text beside them.
+ * The build holds every file of `fontsFrom` byte for byte, the licence text among them, and
+ * no woff2 file that is not one of them.
  * @param {Build} build
  * @returns {Result}
  */
@@ -202,47 +207,72 @@ export function checkFonts(build) {
   const failures = [];
   const fail = (file, expected, actual, cause) => failures.push({ check: 'fonts', file, expected, actual, cause });
 
-  for (const name of [...FONTS, LICENCE]) {
+  const fromDir = join(build.root, build.fontsFrom);
+  if (!existsSync(fromDir)) throw new Error(`${build.fontsFrom} is missing, so the build has nothing to be compared with`);
+  const names = listFiles(fromDir);
+  if (!names.includes(LICENCE)) {
+    fail(
+      `${FONT_DIR}/${LICENCE}`,
+      `the licence text of the web font, from ${build.fontsFrom}/${LICENCE}`,
+      `${build.fontsFrom}/ has no such file`,
+      'the SIL Open Font License asks that its text travels with the font files; restore the file from git',
+    );
+  }
+  for (const name of names) {
     const file = `${FONT_DIR}/${name}`;
     const from = `${build.fontsFrom}/${name}`;
     const expected = original(build, from, sha256File);
     const actual = sha256File(join(build.dist, file));
     if (actual === null) {
-      fail(file, `the file in ${from}, sha256 ${expected}`, 'no such file', `public/${file} is missing or was renamed, so the build copied nothing here`);
+      fail(file, `the file in ${from}, sha256 ${expected}`, 'no such file', `the build did not copy ${from}, or it is older than the file: run \`npm run build\``);
     } else if (actual !== expected) {
-      fail(file, `the file in ${from}, sha256 ${expected}`, `sha256 ${actual}`, `public/${file} is not a byte-for-byte copy of ${from}: re-subset, re-saved, or its line endings changed on checkout`);
+      fail(file, `the file in ${from}, sha256 ${expected}`, `sha256 ${actual}`, `the build changed ${from} on the way, or it is older than the file: run \`npm run build\``);
     }
   }
 
-  const wanted = FONTS.map((name) => `${FONT_DIR}/${name}`);
+  const wanted = names.map((name) => `${FONT_DIR}/${name}`);
   for (const file of listFiles(build.dist)) {
     if (!file.toLowerCase().endsWith('.woff2') || wanted.includes(file)) continue;
     fail(
       file,
-      `exactly ${FONTS.length} woff2 files in the build, ${wanted.join(' and ')}`,
-      'one more woff2 file',
-      'a stylesheet reaches a font through the bundler, which emits a hashed copy (give @font-face the URL of the file in public/fonts/), or another font was added',
+      `every woff2 file of the build to be a file of ${build.fontsFrom}/, at ${FONT_DIR}/`,
+      'a woff2 file that is not',
+      `a stylesheet reaches a font through the bundler, which emits a hashed copy (give @font-face the URL of the file in ${build.fontsFrom}/), or a font was added outside ${build.fontsFrom}/`,
     );
   }
 
+  const fonts = names.filter((name) => name.toLowerCase().endsWith('.woff2'));
   return {
     failures,
-    summary: `${wanted.join(', ')} and ${FONT_DIR}/${LICENCE} equal ${build.fontsFrom}/ by sha256; no other woff2 file`,
+    summary:
+      `${wanted.join(', ')}: the ${plural(names.length, 'file')} of ${build.fontsFrom}/, byte for byte by sha256, ` +
+      `the licence text among them; no other woff2 file in the build (${plural(fonts.length, 'font')})`,
   };
 }
 
-function artCause(build, piece, expected, actual) {
+/** The art files of the site: name and text, the one trailing newline of a file left out. */
+function artFiles(build) {
+  const dir = join(build.root, build.artFrom);
+  if (!existsSync(dir)) throw new Error(`${build.artFrom} is missing, so the build has nothing to be compared with`);
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.txt'))
+    .sort()
+    .map((name) => ({ name, text: /** @type {string} */ (readText(join(dir, name))) }));
+}
+
+const looseText = (text) => text.split('\n').map((row) => row.trimEnd()).join('\n').trim();
+const WHITESPACE_LOST =
+  'a blank row or trailing spaces were lost on the way into the page. The HTML parser drops one newline straight after <pre>, and Astro drops whitespace between elements (DL-4)';
+
+/** Why a piece does not have the text of its file. `files` are the art files of the site. */
+function artCause(build, piece, expected, actual, files) {
   if (actual.includes('\r')) {
     return 'carriage returns in the text: the art file was checked out with CRLF line endings (.gitattributes must keep `*.txt eol=lf`)';
   }
-  const others = readdirSync(join(build.root, build.artFrom)).filter((name) => name.endsWith('.txt') && name !== piece.file);
-  const other = others.find((name) => readText(join(build.root, build.artFrom, name)) === actual);
-  if (other) return `this is the text of ${other}: the page renders another art file`;
-  const loose = (text) => text.split('\n').map((row) => row.trimEnd()).join('\n').trim();
-  if (loose(actual) === loose(expected)) {
-    return 'only whitespace differs: a blank row or trailing spaces were lost on the way into the page. The HTML parser drops one newline straight after <pre>, and Astro drops whitespace between elements (DL-4)';
-  }
-  return `src/art/${piece.file} is not ${build.artFrom}/${piece.file} (the source guard in \`npm test\` names the line), or the component changes the text`;
+  const other = files.find(({ name, text }) => name !== piece.file && text === actual);
+  if (other) return `this is the text of ${other.name}: the page renders another art file`;
+  if (looseText(actual) === looseText(expected)) return `only whitespace differs: ${WHITESPACE_LOST}`;
+  return `the component or the build changes the text of ${build.artFrom}/${piece.file} on its way into the page, or the build is older than the file: run \`npm run build\``;
 }
 
 /** `pre.art.art-wide`, or `.mascot-l pre.art.m-shade` for a piece that has to be inside something. */
@@ -256,8 +286,12 @@ function isPiece(pre, piece) {
 }
 
 /**
- * Each page of `ART` has exactly its `pre.art`, in the order of `ART`, and the `textContent`
- * of each equals its art file with one trailing newline removed.
+ * The art of the build is the art of `artFrom`, unchanged:
+ *   - every `pre.art` of every page has exactly the text of an art file, with the file's one
+ *     trailing newline removed, and never that of a frame the hero script draws;
+ *   - each piece of `ART` is on its page: a named piece once, with the text of its own file,
+ *     and the named pieces in the order of `ART`.
+ * How many `pre.art` a page holds beyond those is not the guard's business.
  * @param {Build} build
  * @returns {Result}
  */
@@ -265,84 +299,132 @@ export function checkArt(build) {
   /** @type {Failure[]} */
   const failures = [];
   const fail = (file, expected, actual, cause) => failures.push({ check: 'art', file, expected, actual, cause });
+  const files = artFiles(build);
+  const pages = parsedPages(build);
+  let total = 0;
+  let withArt = 0;
 
   for (const { page, art } of ART) {
-    const pageFile = join(build.dist, page);
-    if (!existsSync(pageFile)) {
-      fail(
-        page,
-        `the page, with ${art.length} pre.art`,
-        'no such file',
-        page === '404.html'
-          ? 'src/pages/404.astro is missing or was renamed; without 404.html GitHub Pages shows its own 404 page'
-          : 'the build did not write this page',
-      );
-      continue;
-    }
-    const pres = [...elements(parseHtml(readFileSync(pageFile, 'utf8')))].filter((el) => is(el, 'pre', 'art'));
-    // Which piece each `pre.art` is, by its place in `art`; -1 for one that is none of them.
-    const which = pres.map((pre) => art.findIndex((piece) => isPiece(pre, piece)));
-    const strangers = pres.filter((_, i) => which[i] === -1).map(describe);
-    if (pres.length !== art.length) {
-      const missing = art.filter((_, i) => !which.includes(i)).map(pieceName);
-      fail(
-        page,
-        `exactly ${art.length} pre.art`,
-        pres.length === 0
-          ? 'none'
-          : `${pres.length}${strangers.length > 0 ? `; not one of them: ${strangers.join(', ')}` : ''}${missing.length > 0 ? `; missing: ${missing.join(', ')}` : ''}`,
-        pres.length > art.length
-          ? 'an extra piece of art is rendered as markup (hop frames belong in the hero script, not in the page), or the page shows art that is not its own'
-          : 'the art was dropped from the page, or its element lost the `art` class',
-      );
-    }
-    art.forEach((piece, index) => {
+    if (pages.some(({ file }) => file === page)) continue;
+    fail(
+      page,
+      `the page, with its art (${art.length === 1 ? art[0].file : `${art.length} pieces`})`,
+      'no such file',
+      page === '404.html'
+        ? 'src/pages/404.astro is missing or was renamed; without 404.html GitHub Pages shows its own 404 page'
+        : 'the build did not write this page',
+    );
+  }
+
+  for (const { file: page, doc } of pages) {
+    const pres = [...elements(doc)].filter((el) => is(el, 'pre', 'art'));
+    total += pres.length;
+    if (pres.length > 0) withArt++;
+    const art = ART.find((entry) => entry.page === page)?.art ?? [];
+    const named = art.filter((piece) => piece.className !== null);
+    // Which named piece each `pre.art` is, by its place in `named`; -1 for one that is none of them.
+    const which = pres.map((pre) => named.findIndex((piece) => isPiece(pre, piece)));
+    const free = pres.filter((_, i) => which[i] === -1);
+    /** The `pre.art` that a piece of `ART` accounts for; the rest are judged as any art. */
+    const claimed = new Set();
+
+    named.forEach((piece, index) => {
       const name = pieceName(piece);
       const from = `${build.artFrom}/${piece.file}`;
       const expected = original(build, from, readText);
       const found = pres.filter((_, i) => which[i] === index);
       if (found.length !== 1) {
-        // A wrong total is already reported above; this is the right total with the wrong classes.
-        if (pres.length === art.length) {
-          fail(
-            page,
-            `one ${name}`,
-            `${found.length}${strangers.length > 0 ? `; the page has ${strangers.join(', ')} instead` : ''}`,
-            `the \`${piece.className}\` class was renamed or put on the wrong element${piece.within ? `, or the element is no longer inside \`.${piece.within}\`` : ''}`,
-          );
-        }
+        const holders = free.filter((pre) => textContent(pre) === expected).map(describe);
+        fail(
+          page,
+          `one ${name}`,
+          found.length === 0 ? `none${holders.length > 0 ? `; its text is in ${holders.join(', ')}` : ''}` : `${found.length}`,
+          found.length === 0
+            ? `the art was dropped from the page, or the \`${piece.className}\` class was renamed or put on the wrong element${piece.within ? `, or the element is no longer inside \`.${piece.within}\`` : ''}`
+            : `the page renders the piece ${found.length} times; the hero script and the stylesheet expect it once`,
+        );
+        for (const pre of found) claimed.add(pre);
         return;
       }
+      claimed.add(found[0]);
       const actual = textContent(found[0]);
       const where = firstDifference(expected, actual, 'row');
-      if (where) fail(page, `${name} with the text of ${from}, ${where.expected}`, where.actual, artCause(build, piece, expected, actual));
+      if (where) fail(page, `${name} with the text of ${from}, ${where.expected}`, where.actual, artCause(build, piece, expected, actual, files));
     });
+
     // The right pieces in the wrong order: each is found by its class above, so only this sees it.
-    const complete = which.length === art.length && art.every((_, i) => which.filter((each) => each === i).length === 1);
-    if (complete && which.some((each, i) => each !== i)) {
-      const loose = art.map((piece, i) => (piece.within ? null : i)).filter((i) => i !== null);
-      const looseGot = which.filter((each) => loose.includes(each));
+    const order = which.filter((each) => each !== -1);
+    const complete = named.every((_, i) => order.filter((each) => each === i).length === 1);
+    if (complete && order.some((each, i) => each !== i)) {
+      const loose = named.map((piece, i) => (piece.within ? null : i)).filter((i) => i !== null);
+      const looseGot = order.filter((each) => loose.includes(each));
       if (looseGot.join() !== loose.join()) {
         fail(
           page,
-          `the pre.art in the order ${loose.map((i) => art[i].className).join(', ')}`,
-          looseGot.map((i) => art[i].className).join(', '),
+          `the pre.art in the order ${loose.map((i) => named[i].className).join(', ')}`,
+          looseGot.map((i) => named[i].className).join(', '),
           'the hero script takes the forms of the wordmark by their place in the page (spec 6.3), so in another order it would animate the wrong one',
         );
       } else {
-        const at = which.findIndex((each, i) => each !== i);
+        const at = order.findIndex((each, i) => each !== i);
         fail(
           page,
-          `the pre.art in the order of spec 6.9, with ${pieceName(art[at])} as number ${at + 1} of ${art.length}`,
-          `${pieceName(art[which[at]])} in that place`,
+          `the pre.art in the order of spec 6.9, with ${pieceName(named[at])} as number ${at + 1} of ${named.length}`,
+          `${pieceName(named[order[at]])} in that place`,
           'the character comes after the wordmarks, a size after a size (l, m, s), and the layers of a size bottom to top: the first is the one in the flow and the others lie on it',
         );
       }
     }
+
+    // A piece without a class: one of the page's other `pre.art` has the text of its file.
+    for (const piece of art.filter((each) => each.className === null)) {
+      const from = `${build.artFrom}/${piece.file}`;
+      const expected = original(build, from, readText);
+      const open = free.filter((pre) => !claimed.has(pre));
+      const holder = open.find((pre) => textContent(pre) === expected);
+      if (holder) {
+        claimed.add(holder);
+      } else if (open.length === 0) {
+        fail(page, `a pre.art with the text of ${from}`, 'none', 'the art was dropped from the page, or its element lost the `art` class');
+      } else if (open.length === 1) {
+        // The one candidate is the piece, changed: say where it differs.
+        claimed.add(open[0]);
+        const actual = textContent(open[0]);
+        const where = /** @type {{ expected: string, actual: string }} */ (firstDifference(expected, actual, 'row'));
+        fail(page, `pre.art with the text of ${from}, ${where.expected}`, where.actual, artCause(build, piece, expected, actual, files));
+      } else {
+        fail(page, `a pre.art with the text of ${from}`, `${open.length} pre.art, none with it: ${open.map(describe).join(', ')}`, artCause(build, piece, expected, '', files));
+      }
+    }
+
+    // Every other `pre.art`: the text of an art file, whichever, and not a frame of the hero script.
+    for (const pre of pres) {
+      if (claimed.has(pre)) continue;
+      const actual = textContent(pre);
+      const same = files.find(({ text }) => text === actual);
+      if (same && !SCRIPT_ONLY.test(same.name)) continue;
+      const near = files.find(({ text }) => looseText(text) === looseText(actual));
+      const rows = actual.split('\n');
+      fail(
+        page,
+        `${describe(pre)} with exactly the text of a file in ${build.artFrom}/`,
+        same ? `the text of ${same.name}` : `${plural(rows.length, 'row')}, the text of no file; row 1: "${rows[0]}" (${[...rows[0]].length} characters)`,
+        same
+          ? 'that file is a frame the hero script draws: hop frames belong in the script, not in the page (spec 6.3)'
+          : actual.includes('\r')
+            ? 'carriage returns in the text: the art file was checked out with CRLF line endings (.gitattributes must keep `*.txt eol=lf`)'
+            : near
+              ? `only whitespace differs from ${near.name}: ${WHITESPACE_LOST}`
+              : `the page holds art that is not a file of ${build.artFrom}/, or the build is older than the file: put the art there and import it, so the build can be held to it`,
+      );
+    }
   }
 
-  const counted = ART.map(({ page, art }) => `${art.length} pre.art in ${page}`).join(', ');
-  return { failures, summary: `${counted}; each has exactly the text of its file in ${build.artFrom}/` };
+  const required = ART.map(({ page, art }) => `${page} has ${art.length === 1 ? `the art of ${art[0].file}` : `its ${art.length} pieces, each once and in their order`}`).join('; ');
+  return {
+    failures,
+    summary: `${total} pre.art in ${plural(withArt, 'page')}, each with exactly the text of a file in ${build.artFrom}/ (${plural(files.length, 'file')}); ${required}`,
+  };
 }
 
 /** Rules of a stylesheet as `selector` and `declarations`, innermost blocks only; comments dropped. */
