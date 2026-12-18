@@ -36,6 +36,10 @@ for (const { form, rest, hopArt, patch, letters } of FORMS) {
       });
     });
     assert.ok(differing > 0);
+    // The shell measures the cell's width as the text's width over the art's columns, so the
+    // art's widest line must reach its last column in ink, whatever an engine does with
+    // spaces at the end of a line.
+    assert.ok(restRows.some((row) => row.at(-1) !== ' '), 'a row of the resting art is inked in its last column');
     // The table the script is built from says the same as the spec's column list.
     assert.deepEqual([0, 1, 2].map((k) => [letters.x + k * letters.pitch, letters.x + k * letters.pitch + letters.width - 1]), SPEC_COLUMNS[form]);
   });
@@ -73,7 +77,9 @@ for (const { form, rest, hopArt, patch, letters } of FORMS) {
         assert.deepEqual(shape(text), shape(rest), `the frame at ${t} ms keeps the shape`);
         assert.equal(hero.busy, t < lastCell, `assembling until the last cell resolves, at ${t} ms`);
         const left = [...text].filter((char, i) => char !== rest[i]).length;
-        assert.ok(left <= unresolved + 40, 'cells settle, they do not come apart again');
+        // An unresolved cell shows its resting character by chance now and then, so the count
+        // wobbles with each re-roll: by a few dozen cells, more in the larger form.
+        assert.ok(left <= unresolved + Math.max(40, rest.length / 16), 'cells settle, they do not come apart again');
         unresolved = Math.min(unresolved, left);
       }
       for (const t of [ASSEMBLE_MS, ASSEMBLE_MS + 1, ASSEMBLE_MS + 33, 60_000]) {
@@ -127,7 +133,9 @@ for (const { form, rest, hopArt, patch, letters } of FORMS) {
   test(`${form}: a tap sends a small ring outwards for ${RIPPLE_MS} ms that takes one quarter and never two, then the wordmark rests`, () => {
     const hero = create(rest, patch, 'session', 1);
     // On the first b, as the pointer test: there is ink all round it.
-    hero.tap((letters.x + 0.5) * hero.cw, 1.5 * hero.ch, START);
+    hero.tap((letters.x + 0.5) * hero.cw, 1.5 * hero.ch);
+    const first = hero.frame(START);
+    assert.equal(first.split('\n')[1][letters.x], '▙', 'the ring starts with its first frame, on the cell that was tapped');
     const early = hero.frame(START + 100);
     const later = hero.frame(START + 300);
     assert.notEqual(early, rest);
@@ -148,7 +156,7 @@ for (const { form, rest, hopArt, patch, letters } of FORMS) {
 
   test(`${form}: in a hop each b shows its columns of the hop art for 180 ms, 90 ms apart`, () => {
     const hero = create(rest, patch, 'session', 1);
-    assert.equal(hero.hop(START), true);
+    assert.equal(hero.hop(), true);
     const restRows = rest.split('\n');
     const hopRows = hopArt.split('\n');
     // [ms into the hop, which letters are up]
@@ -173,19 +181,24 @@ for (const { form, rest, hopArt, patch, letters } of FORMS) {
     const finish = () => {
       while (hero.busy) hero.frame((now += 33));
     };
-    assert.equal(hero.hop(now), true);
-    assert.equal(hero.hop(now + 1), false, 'no second hop while one is in progress');
+    assert.equal(hero.hop(), true);
+    assert.equal(hero.hop(), false, 'no second hop while one is in progress');
     finish();
-    assert.equal(hero.hop((now += 6000)), true);
+    now += 6000;
+    assert.equal(hero.hop(), true);
     assert.notEqual(hero.frame((now += 33)), rest, 'the first b is up');
     hero.touch(); // input during the second hop cancels it
     assert.equal(hero.frame((now += 33)), rest, 'and the b is down in the next frame');
     finish();
-    assert.equal(hero.hop((now += 6000)), true);
+    now += 6000;
+    assert.equal(hero.hop(), true);
     finish();
     assert.equal(hero.hops, HOP_CAP);
-    assert.equal(hero.hop((now += 6000)), false, 'the fourth does not start');
-    assert.equal(hero.hop((now += 60_000)), false, 'nor any later one');
+    now += 6000;
+    assert.equal(hero.hop(), false, 'the fourth does not start');
+    assert.equal(hero.frame((now += 33)), rest, 'and nothing moves');
+    now += 60_000;
+    assert.equal(hero.hop(), false, 'nor any later one');
     assert.equal(hero.busy, false);
     // The wordmark still answers the pointer after the last hop.
     hero.move((letters.x + 0.5) * hero.cw, 1.5 * hero.ch);
@@ -239,8 +252,35 @@ test('energy takes quarters away as the table of spec 6.5 says, for the pointer 
   // and on its centre line a cell gets an energy of 0.5: one quarter gone.
   assert.equal(RIPPLE_ENERGY, 0.5);
   const tapped = create('█', patch, 'session', 1);
-  tapped.tap(5, 11, START);
+  tapped.tap(5, 11);
   assert.equal(tapped.frame(START), '▙');
+});
+
+test('a hop and a ring start with their first frame, whatever time that frame carries (DL-37)', () => {
+  // The shell asks for a hop from a timer and for a ring from an event. The frame that follows
+  // may carry a time earlier than theirs, or one much later on a busy machine. Timed from the
+  // timer, a hop was over before its first frame, or negative, and was counted without being
+  // drawn. The core has one clock now: the frame's.
+  const { rest, patch, hopArt } = FORMS[1];
+  for (const firstFrame of [0, 3, START, START + 5000]) {
+    const hero = create(rest, patch, 'session', 1);
+    assert.equal(hero.hop(), true);
+    assert.equal(hero.busy, true);
+    const up = hero.frame(firstFrame);
+    assert.notEqual(up, rest, `first frame at ${firstFrame}: the first b is up`);
+    assert.equal(up.split('\n')[0].slice(16, 22), hopArt.split('\n')[0].slice(16, 22));
+    assert.equal(hero.busy, true);
+    assert.notEqual(hero.frame(firstFrame + HOP_MS - 1), rest, 'and the hop lasts its 360 ms from there');
+    assert.equal(hero.frame(firstFrame + HOP_MS), rest);
+    assert.equal(hero.busy, false);
+    assert.equal(hero.hops, 1);
+
+    const tapped = create(rest, patch, 'session', 1);
+    tapped.tap(16.5 * tapped.cw, 1.5 * tapped.ch);
+    assert.equal(tapped.frame(firstFrame).split('\n')[1][16], '▙', `first frame at ${firstFrame}: the tapped cell is the first to lose a quarter`);
+    assert.equal(tapped.busy, true);
+    assert.equal(tapped.frame(firstFrame + RIPPLE_MS + 1000), rest, 'and the ring is over 400 ms and a decay later');
+  }
 });
 
 test('distances are in columns of the form, doubled in the double-size form, at either cell', () => {
@@ -264,7 +304,8 @@ test('distances are in columns of the form, doubled in the double-size form, at 
     const tapped = create(row, { x: 0, pitch: 0, rows: [], scale }, 'session', 1);
     tapped.cw = cw;
     tapped.ch = ch;
-    tapped.tap(40.5 * cw, ch / 2, START);
+    tapped.tap(40.5 * cw, ch / 2);
+    tapped.frame(START);
     const ring = changed(tapped.frame(START + RIPPLE_MS));
     // At its end the ring's centre line is RIPPLE_COLS away, and a quarter goes within half
     // its width of that line (energy 0.25 of the 0.5 on the line).
@@ -305,5 +346,5 @@ test('the late-script branch: a script that ran after the failsafe starts at res
   assert.equal(late.frame(START), rest, 'late: the reader already saw the wordmark, so no assemble');
   assert.equal(late.busy, false);
   assert.ok(late.resolve.every((time) => time === 0));
-  assert.equal(late.hop(START + 6000), true, 'idle hops still run');
+  assert.equal(late.hop(), true, 'idle hops still run');
 });

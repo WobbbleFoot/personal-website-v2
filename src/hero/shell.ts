@@ -80,7 +80,7 @@ declare const __HOP_NARROW__: Patch;
     atRest();
     clearTimeout(timer);
     if (active() && hero.hops < HOP_CAP) {
-      timer = setTimeout(() => guard(() => active() && hero.hop(perf.now()) && kick()), HOP_INTERVAL_MS);
+      timer = setTimeout(() => guard(() => active() && hero.hop() && kick()), HOP_INTERVAL_MS);
     }
   };
 
@@ -116,7 +116,7 @@ declare const __HOP_NARROW__: Patch;
       hero.ch = box.height / hero.rows;
       measured = true;
     }
-    isTap ? hero.tap(event.pageX - left, event.pageY - top, perf.now()) : hero.move(event.pageX - left, event.pageY - top);
+    isTap ? hero.tap(event.pageX - left, event.pageY - top) : hero.move(event.pageX - left, event.pageY - top);
     kick();
   };
 

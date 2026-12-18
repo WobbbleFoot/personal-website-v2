@@ -1,6 +1,12 @@
 // The hero's pure core (spec 6.3 to 6.7, DL-20): state and time in, a frame of text out.
 // No DOM, no clock, no Math.random: the shell (shell.ts) owns the element, the clock and the
 // events, and hands every time and position in. Unit-tested in hero.test.mjs.
+//
+// One clock (DL-37): the only time the core is given is a frame's. A hop and a tap's ring
+// start with the first frame after they were asked for, as the assemble does, and not at a
+// time read elsewhere. A frame's time can be earlier than a timer's or an event's that ran
+// before it, and a hop timed from the timer was then over before it began: counted, never
+// drawn.
 
 // ---------- the numbers to tune (DL-21) ----------
 /** How long the assemble lasts (spec 6.4). Inside the first-second budget of spec 5.7. */
@@ -53,6 +59,8 @@ export const RIPPLE_ENERGY = 0.5;
 const HOP_STAGGER_MS = 90;
 const HOP_UP_MS = 180;
 export const HOP_MS = 2 * HOP_STAGGER_MS + HOP_UP_MS;
+/** Stands for the time of the next frame, in place of a start time. */
+const PENDING = -2;
 
 /**
  * What the script holds of one form (patch.ts). The cells that differ in the hop frame, cut
@@ -84,15 +92,15 @@ export interface Hero {
   resolve: number[];
   /** The pointer is at x, y, in px from the art's top left. */
   move(x: number, y: number): void;
-  /** A tap at x, y: a ripple starts there. */
-  tap(x: number, y: number, now: number): void;
+  /** A tap at x, y: a ripple starts there, with the next frame. */
+  tap(x: number, y: number): void;
   /** Any input at all cancels a hop in progress (spec 6.7). */
   touch(): void;
   /**
-   * The idle wait is over: start a hop, if this page view has any left. A started hop counts
-   * even when input cancels it. Returns whether a hop started.
+   * The idle wait is over: start a hop with the next frame, if this page view has any left. A
+   * started hop counts even when input cancels it. Returns whether a hop started.
    */
-  hop(now: number): boolean;
+  hop(): boolean;
   /** Stop where it stands and go to rest: off screen, tab hidden, or reduced motion (spec 6.3). */
   sleep(): void;
   /**
@@ -131,9 +139,12 @@ export function create(rest: string, patch: Patch, path: string, seed: number): 
   const energy: number[] = [];
   /** The last pointer position, until a frame has used it. */
   let point: number[] | null = null;
-  /** Ripples in flight: x, y, start time. */
+  /** Ripples in flight: x, y, start time. The start is PENDING until a frame has taken it up. */
   let taps: number[][] = [];
-  /** Start of the assemble's clock, time of the frame before this one, start of the hop in progress: -1 when there is none. */
+  /**
+   * Start of the assemble's clock, time of the frame before this one, start of the hop in
+   * progress: -1 when there is none. A hop that was asked for and has had no frame yet is PENDING.
+   */
   let t0 = -1;
   let last = -1;
   let hopAt = -1;
@@ -156,18 +167,18 @@ export function create(rest: string, patch: Patch, path: string, seed: number): 
       point = [x, y];
       hero.touch();
     },
-    tap(x, y, now) {
-      taps.push([x, y, now]);
+    tap(x, y) {
+      taps.push([x, y, PENDING]);
       hero.touch();
     },
     touch() {
       hopAt = -1;
       hero.busy = true;
     },
-    hop(now) {
+    hop() {
       if (hero.busy || hero.hops >= HOP_CAP) return false;
       hero.hops++;
-      hopAt = now;
+      hopAt = PENDING;
       return (hero.busy = true);
     },
     sleep() {
@@ -180,9 +191,14 @@ export function create(rest: string, patch: Patch, path: string, seed: number): 
     frame(now) {
       const t = now < 0 ? 0 : now - (t0 < 0 ? (t0 = now) : t0);
       const keep = last < 0 ? 1 : Math.pow(0.5, (now - last) / HALF_LIFE_MS);
-      if (now >= 0) last = now;
+      if (now >= 0) {
+        last = now;
+        // What was asked for since the last frame starts now.
+        if (hopAt == PENDING) hopAt = now;
+        for (const ring of taps) if (ring[2] == PENDING) ring[2] = now;
+      }
       taps = taps.filter((ring) => now - ring[2] <= RIPPLE_MS);
-      if (now - hopAt >= HOP_MS) hopAt = -1;
+      if (hopAt >= 0 && now - hopAt >= HOP_MS) hopAt = -1;
       const hopT = hopAt < 0 ? -1 : now - hopAt;
       const tick = (t / REROLL_MS) | 0;
       const out: string[] = [];
