@@ -1068,3 +1068,182 @@ of 1920 or 2560 px; neither workflow edit has run.
 1. **Verify and push `770ab36` and `1876651`** so the owner can look at the wide layout. The
    deploy workflow's grid job runs at six widths from this push on.
 2. `CLAUDE.md` as listed above.
+
+## 2026-12-17 20:42 · Phase 2 · DL-34 part B, DL-35, DL-37 and DL-38 done; two faults found in the hero and fixed
+
+**Done:** commits `f391053` and `e7865f2` (part B and DL-35), `28eb83e` (DL-37), `87fca30`
+(DL-38). Master has pushed all four; this is the entry they were owed. Numbers name the
+commit they were measured at. The machine was busy throughout (load average 6 to 22 on 8
+cores, the other sessions running browsers), which matters for two results below.
+
+**Part A, the checks that were still running at 19:15** (at `1876651`): `npm run
+check:browser` PASS; motion mode PASS in Chromium and Firefox (wordmark at rest 611 to 673 ms
+after first paint; at rest 427 scroll stops, 15,871 and 15,869 elements, 0 failed);
+Lighthouse home 100 (100, 100, 100) and styleguide 100 (100, 100, 100), accessibility 100,
+layout shift 0.
+
+**DL-34 part B, the double-size wordmark (spec 6.1 to 6.7), at `f391053` and `e7865f2`**
+- `src/art/wordmark-xl.txt` and `wordmark-xl-hop.txt`, copied from `prototypes/art/`. Three
+  `pre` on the home page in the order double size, wide, narrow; the styleguide's Hero section
+  holds all three. The two CSS rules I had left out in part A are in.
+- Hero script: the second media query in the first statements; it listens to both; one
+  object per form holds the rows of one raised b and the form's multiplier (1, 1, 2). Every
+  distance is in columns of the form times the measured cell.
+- Guards: the source guard's list gains the two files; the build guard expects exactly three
+  `pre.art` on the home page **in the order of the markup**, and fails on another order.
+- Motion mode measures the first second at 360 and 1440 px and on screens of 1920 x 1080
+  and 2560 x 1440.
+- **Bytes, gzipped, at `87fca30`:** hero script 2,113 B, head script 174, reveal script 348:
+  **2,635 B of 3,000.** With the prefetch script 3,717 B of 10,000. (UI Lead's scratch copy
+  said 2,598; mine carries the two fixes below.)
+
+**DL-35, the subtler pointer and tap (spec 6.5, 6.6), in `f391053`:** radius 4 columns; one
+quarter from an energy of 0.25, two from 0.60, never three (`KEEP = [15, 11, 9]`); half-life
+120 ms. Tap: the ring grows to 8 columns in 400 ms, 2 columns wide either side, energy 0.5 on
+its centre line. All doubled in the double-size form.
+
+**Fault 1, found while building DL-35: the pointer effect was not under the pointer.**
+- The script took the cell's width from the `pre`'s box divided by the art's columns, as spec
+  6.3 says. The `pre` is as wide as its column and the wide and narrow forms are narrower, so
+  the cell came out too wide and the effect landed to the left of the pointer. It has been so
+  since the first build of the hero.
+- **Measured before the fix** (Chromium, pointer on the centre of a cell): at 1440 px with
+  the pointer on column 68, columns 61 to 64 changed and the cell under the pointer did not;
+  at 412 px, pointer on column 27, columns 21 to 24; at 390 px, 21 to 26; at 768 px, 65 to
+  69. Exact only at 320 px and on the sheet, where the `pre` is as wide as its art.
+- **Fix (`f391053`):** the width comes from the text itself (a `Range` over the `pre`'s
+  contents), the corner and the height from the element. After it the cell under the pointer
+  changes at every width above, in Chromium and Firefox. WebKitGTK 2.54.5 gives the same
+  measure: 729.9996 px for 73 columns by the text, 799.98 px by the element.
+- With a radius of 7 columns this was easy to miss. With 4 it would have put the nick
+  beside the pointer. `npm run check:browser` now puts the pointer on an inked cell and
+  requires that cell to change, and nothing beyond the form's reach.
+
+**DL-37, the three failures of `npm run check:browser` on `e7865f2`**
+1. **Mine: "1920 px idle: 1 hops in the time for 6 (5 writes)". The site was wrong.**
+   - The script started a hop from its idle timer with `performance.now()` and drew it from
+     the frame's own time. A frame can carry a time a little earlier than a timer that ran
+     before it. The hop's age was then negative: nothing was drawn, the hop was over, and it
+     was counted against the cap. A reader saw two hops, or one, where there should be three.
+   - **Measured on the build of `e7865f2`** (1440 px, six page views, 18 hops): 16 hops whose
+     first frame came 11 to 16 ms after the timer were drawn; the 2 whose frame was timed
+     2.8 and 0.8 ms before the timer were not.
+   - **Fix (`28eb83e`):** the core takes no time but a frame's. A hop and a tap's ring start
+     with the first frame after they were asked for, as the assemble does. New unit test.
+2. **Master's run 3: "1440 px idle: 4 hops ... (15 writes)". The check was wrong.** 15 writes
+   are three hops of five writes. The check called a gap of more than 110 ms between writes a
+   new hop, and inside one hop the writes are 100 to 110 ms apart on an idle machine
+   (measured in 8 runs), so one late frame split a hop in two.
+3. **Master's run 1: "1920 px tap: the cell under the finger never changed". The check asked
+   for what the site did not promise; the site now does.** The ring was timed from the lifted
+   finger and leaves the tapped cell after 17 ms, so that cell changed only when a frame came
+   that fast: 10 of 10 taps here on a quieter machine (first ring frame written 10 to 23 ms
+   after the finger lifted), and not in Master's run. With the fix of failure 1 the ring
+   starts in its first frame, so the tapped cell is always the first to change.
+- **A fourth hop is ruled out in the script, in three places:** the idle timer is the only
+  thing that starts a hop; `settle()` sets it only while fewer than three hops have started;
+  and `hop()` refuses a fourth. The unit test asks for a fourth and gets none. The browser
+  check now counts the idle timers the page sets: exactly three in every run, and none in a
+  wait as long again as the three hops took.
+- **The check, rewritten to hold on a busy machine** (`scripts/browser-check.mjs`):
+  - it waits for what must happen, with a limit of 30 s, and gives nothing a fixed time;
+  - a hop is counted where the wordmark comes back to rest; three must be drawn and three
+    timers set;
+  - "at most one write a frame, 33 ms apart" is judged by the frames' own times, not by when
+    their callbacks ran;
+  - off screen and with the tab hidden it waits for the page to hear of it, then requires
+    the resting text and no write after a pointer move;
+  - the slow-screen check reads the frame the wordmark rested on and the frame before it;
+  - the idle wait is stretched to ten minutes on every page but the one that tests hops. On
+    a slow machine one width's checks took longer than 6 s and a hop began in the middle;
+  - new flag `--cpu <n>` slows the pages' CPU n times, to show that it holds.
+
+**DL-38, the F and the o (`87fca30`):** the six art files of `4217724`, copied unchanged and
+compared with it byte for byte. Double size 142 columns, wide 71, narrow 32.
+- **What assumed the old widths:** two guard tests held "73"; they read the width from the
+  art now. One hero test allowed a fixed 40 cells of noise wobble; it scales with the art.
+- **What did not:** the hero script reads columns and rows from the page and its hop columns
+  stand (checked: each hop file differs from its resting file in the b columns only); the
+  cell is measured from the text, and every form still has a row inked in its last column,
+  which a new unit test requires; the audit's sheet checks do not look at the art; the
+  browser check reads the art's size from the art; there is no `--w` on art.
+
+**State:** everything is committed and, by Master's message, live at `e0badea`. Nothing is
+half-done.
+
+**Checks at `87fca30`**, Node 24.18.1
+- **`npm run gate`: exit 0.** `astro check` 0 errors, 0 warnings, 0 hints; 217 of 217 tests;
+  8 pages; size PASS; guard PASS, 5 checks (3 `pre.art` on the home page).
+- **`npm run check:browser`: PASS four times of four:** twice as it is (load 15.9 and 7.6),
+  once with `--cpu 6` (load 14.7), once with `--cpu 12`. From its output: reach 30 px in the
+  wide and narrow forms, 60 px in the double-size form and 90 px at the 15 px cell, the cell
+  under the pointer changed every time; a tap's ring reaches 90, 180 and 270 px and takes one
+  quarter from each cell; 3 hops drawn and 3 timers set at 1440 and 1920 px, every changed
+  cell in the b columns; at half and a quarter of the frame rate the wordmark rests on the
+  frame 700 to 733 ms after its first.
+- **`npm run shots`:** Chromium 96 pages, 5,762 boxes, 0 off the grid, 0 sheet checks failed;
+  Firefox 96 pages, 5,714 boxes, 0 and 0. `--block-fonts` on the home page and the
+  styleguide (the two pages the art is on): 24 pages each engine, 0 and 0, on DejaVu.
+- **Motion mode on the home page and the styleguide.** Chromium PASS: `hero:rest` after first
+  paint 668, 676, 672 and 648 ms at 360, 1440, 1920 and 2560 px, and 616, 611, 619 and 626 ms
+  throttled; 42 or 43 frames per assemble, longest wait 17 to 33 ms. Firefox PASS: 652, 603,
+  673 and 661 ms. At rest 199 scroll stops, 8,665 elements, 0 failed, in each.
+- **At `e7865f2`, every route:** the same audits with the same counts, and `--block-fonts` on
+  all 96 pages in both engines, 0 and 0; motion mode PASS in both (Chromium 680, 662, 667,
+  648 ms; Firefox 631, 629, 564, 644 ms; at rest 433 stops, 15,847 and 15,845 elements, 0
+  failed).
+- **Firefox gives the double-size assemble few frames**, as UI Lead found: 14 and 12 frames
+  at `e7865f2`, 26 and 24 at `87fca30`, against 36 to 41 for the smaller forms, the longest
+  wait 100 ms. It ends on time. Headless, on a busy machine.
+- **Lighthouse could not be judged on this machine today.** At `87fca30`: home 99 (97, 99,
+  100) and styleguide 98 (82, 98, 100) in one run of the script; home 100 and styleguide
+  **94 (92, 92, 94, 96, 98), a FAIL**, in a run of five. Back to back with a build of
+  `94456f2`, which scored 100 and 100 on an idle machine at 18:47: that build home 98 and
+  97, styleguide **90 and 92**; this build home 95 and 99, styleguide 98 and 96. So the
+  spread is the machine's load and this build is no slower than that one. Accessibility 100
+  and layout shift 0 in every run.
+
+**Not tested**
+- **WebKit, macOS and Windows:** nothing of this entry. The cell is now measured with a
+  `Range`; in WebKit that is checked in WebKitGTK only, for the width.
+- **Lighthouse on an idle machine** at `87fca30`.
+- A real screen of 1920 or 2560 px, a real touch screen, a real Firefox.
+- Part B against "below 1500 px nothing may change" by pictures: the pages below 1500 px
+  gained a hidden `pre` and then new art on purpose, so I did not compare them again.
+- The audits with the web font blocked on the six routes without art, at `87fca30`.
+
+**Decisions**
+- **The cell's width is the text's, not the element's.** Spec 6.3 says the element's. I took
+  the reading that puts the effect under the pointer; request 2 asks UI Lead to confirm.
+- **A hop and a ring start with their first frame.** The spec gives their times "after the
+  hop starts" and from the tap; it does not say on which clock. The assemble already counts
+  from its first frame.
+- **The first statements create both media query lists before choosing the `pre`**, so the
+  second `matchMedia` runs on the sheet too. Every other call is in the spec's order.
+- **`--cpu` is in the check for good**, not a one-off: it is how to see that the check does
+  not lean on the clock.
+
+**Changed defaults and flags, for `CLAUDE.md`**
+- `npm run check:browser` takes `--cpu <n>`.
+- `npm run shots -- --motion` measures the intro at 360 and 1440 px and on screens of
+  1920 x 1080 and 2560 x 1440.
+- `npm run lighthouse` needs a machine that is doing nothing else.
+
+**Next:** nothing open until the owner has seen UI Lead's design for the picture (DL-36).
+
+**Requests for Master**
+1. **Run `npm run lighthouse` once when no other session is running a browser**, and the
+   cross-platform workflow on `87fca30` or later. Both seam jobs now measure the wide art.
+2. **For UI Lead, three sentences of the spec that the build does not follow as written:**
+   - 6.3, "the cell's width and height from the visible `pre`'s own box, divided by its
+     columns and rows": true for the height. The width must come from the text (fault 1).
+     The "measured in motion" tables of 6.5 and 6.6 for the wide and narrow forms were taken
+     on a scratch copy that had this fault, so their cell counts may differ now.
+   - 6.5, "No cell is ever left with one quarter": the table beside it leaves `▀` as `▘`
+     and `▄` as `▗`. Built as the table.
+   - 6.6 and 6.7: a hop and a ring count from their first frame (DL-37). Please write the
+     clock into the spec, or say if the ring should be timed from the finger.
+3. **For the owner, your call whether to say it:** until `28eb83e` a visitor could see fewer
+   than three idle hops (2 of 18 were lost in my measurement), and until `f391053` the
+   pointer effect sat up to 7 columns left of the pointer in the wide and narrow forms. The
+   owner's Q28 and Q29 were answered on a build that already had the second fix.
