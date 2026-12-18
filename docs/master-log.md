@@ -623,10 +623,11 @@ and Master takes it to the owner.
   anyone: WebKit, and any real screen.
 - Master exported `9de9f59` with a clean `npm ci`: `npm run gate` exit 0 (0 errors, 203 of
   203 tests, 8 pages, size and guard PASS); grid job's command exit 0. A first export came
-  out incomplete and was repeated.
+  out incomplete and was repeated; its grid audit then ran once in the shared tree against
+  Dev Lead's `dist/` and left a `grid.log` there, which Master removed.
 - Routed: the Dev Lead brief's DL-34 now builds from the spec (1500 px, the layout, the
   tooling, the third wordmark); Dev Lead messaged. `CLAUDE.md`'s cell sentence and widths
   change when the build lands.
-- Pushed `main` at `55cbec1` at 19:13. Deploy run 50188859579 succeeded; `npm run
+- Pushed `main` at `55cbec1` at 19:04. Deploy run 50188859579 succeeded; `npm run
   check:live` by Master: `55cbec1` is live, 8 of 8 routes answer 200. The served site is
   the one of `fa15223`: the push carried spec and prototype files only.

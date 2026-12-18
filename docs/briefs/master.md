@@ -78,7 +78,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 19:12)
+## Where things stand (2026-12-17 19:07)
 **Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `55cbec1`, the same site as at `fa15223`: the
 styled grid with the animated wordmark, the quarter-block pointer effect and "Under
 construction." stubs, still capped at 80 columns. Phase 2 is open.
@@ -113,8 +113,8 @@ construction." stubs, still capped at 80 columns. Phase 2 is open.
    against "Done when", every number measured by you.
 
 **Lead sessions.** Master messages them directly since 19:01. UI Lead logged UL-28 and
-UL-29 at 19:00 and has UL-30 open. Dev Lead was sent DL-34 at 19:01 and again at 19:12 with
-the spec; it had been idle since 18:47.
+UL-29 at 19:00 and has UL-30 open. Dev Lead was sent DL-34 at 19:01 and again at 19:04 with
+the spec, and has uncommitted work in `src/` and `scripts/` since.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
