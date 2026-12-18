@@ -144,14 +144,29 @@ jobs:
         if: ${{ !cancelled() && steps.capture.outcome == 'success' }}
         run: node prototypes/tools/font-test.mjs prototypes reports/cross-platform/seams --wide
       # The character of the home page (spec 6.9, DL-36): nine layers of block art in one
-      # box, each with the seam guard. Each size in the window that shows it, at every ratio
-      # of mascot-seams.mjs, with and without the guard, in Chromium and Firefox as this
-      # system draws text. The tool reads prototypes/wide/c-home.html, whose band the built
-      # home page equals pixel for pixel on Linux. It has no WebKit run.
+      # box, each with the seam guard. Each size in a window that shows it, at both cells and
+      # at every ratio of mascot-seams.mjs, with and without the guard, in Chromium and
+      # Firefox as this system draws text. The tool reads prototypes/wide/c-home.html, whose
+      # band the built home page equals pixel for pixel on Linux.
       - name: Screenshot the character
         id: character
         if: ${{ !cancelled() && steps.capture.outcome == 'success' }}
         run: node prototypes/tools/mascot-seams.mjs reports/cross-platform/mascot-seams
+      # On macOS also Playwright's WebKit, at ratios 1, 2 and 3 (UL-36, DL-39): it draws text
+      # as Safari does. Adds mascot-seams.geometry.webkit.json beside the file of the step
+      # above; mascot-seams.py reads every geometry file in the directory. Exit 3 means WebKit
+      # did not start: that is a warning, and Chromium and Firefox are measured all the same.
+      # Any other failure fails the step, and the measuring step below still runs.
+      - name: Screenshot the character in WebKit
+        if: ${{ !cancelled() && steps.character.outcome == 'success' && runner.os == 'macOS' }}
+        run: |
+          code=0
+          node prototypes/tools/mascot-seams.mjs reports/cross-platform/mascot-seams --engine webkit || code=$?
+          if [ "$code" -eq 3 ]; then
+            echo "::warning title=The character's seams in WebKit were not measured::mascot-seams.mjs --engine webkit exited 3 (WebKit did not start). The numbers of the next step are Chromium and Firefox as macOS draws them."
+          elif [ "$code" -ne 0 ]; then
+            exit "$code"
+          fi
       # Exit 1 means the page shows through inside her on this system, with the guard on.
       - name: Measure the seams in the character
         if: ${{ !cancelled() && steps.character.outcome == 'success' }}
