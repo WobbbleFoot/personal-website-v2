@@ -951,3 +951,12 @@ and Master takes it to the owner.
 - Master exported `468e98a` with a clean `npm ci`: `npm run gate` exit 0 (265 of 265 tests,
   size and guard PASS); grid job's command exit 0 at CI's six widths with the band in
   its place.
+- One line of UI Lead's review entry named a file by its absolute path under the home
+  directory. Master held the push; UI Lead replaced it in `c6569cc`. The line is still in
+  the history of `468e98a`; it holds no more than the folder name, which is the GitHub
+  handle. Pushed `main` at `c6569cc` at 00:14. Deploy run 50230605663 succeeded; `npm run
+  check:live`: `c6569cc` is live, 8 of 8 routes answer 200.
+- For UL-37 Master downloaded the run's two seam artifacts into the git-ignored
+  `reports/run-50221144398/`. UI Lead's first result: with subpixel text rendering forced on
+  here, Chromium reads 137 to 139 inside her at whole ratios too, at the edge between a
+  blue line and her hair, with no page in the pixel.
