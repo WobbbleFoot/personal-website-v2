@@ -1096,3 +1096,9 @@ a band of her own with the quote, in her own colours, credited to the artist.
     things stand, what is open, what the content pass will need), and each lead was asked
     for a "handoff" entry in its own log with what only it knows: setup, tools, traps,
     what is unverified. The start prompts in Master's brief point at those entries.
+- UI Lead's handoff entry is in (05:24, commit `1919019`), with its review scripts moved from
+  its scratch folder into `prototypes/tools/review/` and a paragraph at the top of the spec
+  on what is the authority after sign-off. It re-checked discrepancy 1 on a build of
+  `7206c96`: closed. Master exported `1919019` with a clean `npm ci`: `npm run gate` exit 0
+  (265 of 265 tests), grid job's command exit 0. UI Lead's brief now carries its five steps
+  for a design change after the freeze. UI Lead's session can be cleared.

@@ -64,9 +64,13 @@ Where the design lives:
   `docs/design/screenshots/` is the evidence.
 - **The prototype freeze has ended (P13).** With Dev Lead's DL-40, `src/` is the authority for
   the fonts and the art, and `prototypes/` is archived evidence: nothing compares the site
-  with it any more. A design change now goes into the spec. Prototype it first when that
-  helps you decide or show the owner, and say in your log when a prototype page has fallen
-  behind the site.
+  with it any more. A design change from now on, as your predecessor's handoff sets out in
+  five steps: write it into the spec first; try it on a scratch copy of the site, not on
+  the prototype; if the prototype is the handier place, bring it in step with the site
+  first; make new art with the tools into a folder under `docs/design/` and name it in
+  your log, for Dev Lead to copy into `src/art/`; keep a patch of what the scratch copy
+  changed as evidence.
+- `prototypes/tools/review/` holds the scripts the review of the build was done with.
 
 ## Open now
 Nothing.
