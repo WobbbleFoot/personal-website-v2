@@ -83,7 +83,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
 ## Where things stand (2026-12-17 20:50)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `e0badea`:
+**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `3ec05f3`, the same site as at `e0badea`:
 direction C in full, the subtler pointer and tap effect, and the wordmark with the o under
 the F's arm (142, 71 and 32 columns). The owner has kept the wide layout (Q28) and the
 effect (Q29). Phase 2 is open.
