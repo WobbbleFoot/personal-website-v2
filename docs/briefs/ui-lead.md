@@ -20,10 +20,57 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 19:10), in this order
+### Open now (updated 2026-12-17 19:45), in this order
 UL-28, UL-29 and UL-30 are done (your entry of 19:00, commits `9de9f59` and `aa08489`) and
-routed to Dev Lead as DL-34 and DL-35. Nothing is open for you until the build lands.
+routed to Dev Lead as DL-34 and DL-35.
 
+- **UL-31. The owner's picture (owner request, 2026-12-17 19:36; do this first).** The owner
+  gave Master a picture and said: "I want you to integrate this image seemlessly in the
+  website design. make it into ascii art if you can but it must be instantly recognizable.
+  I want you to integrate this picture elegantly and to the best possible way into the
+  design of the website no matter what. failure is unacceptable but the result should also
+  be immaculate else it is failed."
+  - **Owner, 19:50, added:** "I want only the character in the picture integrated, not the
+    whole picture itself. Yall must do this flawlessly". So: the figure alone, cut from its
+    black rectangle. No frame of the picture, no picture-shaped block, no empty left half,
+    no artist's mark. The figure's outline is the art's outline and the page shows through
+    around it.
+  - **The picture:** `~/Downloads/bocchi.png`, 3840 x 2160, outside the repo. A flat vector
+    portrait on black. The figure fills the right half: long pink hair with a pale
+    highlight along its edge, a strand flying off to the left, two hair clips (pale blue,
+    yellow), a shaded upper face with thin blue vertical lines over it, two wide blank
+    white eyes with heavy black rims and slanted brows, a pale lower face, a pink tracksuit
+    with a white stripe. Bottom left is the mark of the artist who drew it, "vb.o".
+  - **Do not commit the original.** It is another artist's signed work of a character
+    someone else owns, and this repo is public. What goes into the repo is what you make
+    from it. Leave the artist's mark out of the art; say in your log whether and where the
+    site should credit the artist, for Master to put to the owner.
+  - **The owner's bar, all of it:** ASCII art if it can be done; recognised at once;
+    elegant; a part of the design and not an object pasted onto it; immaculate.
+  - **Yours to decide:** where it lives and what it is there for; its size in the 30 to
+    34-column page, the 80-column page and the 146-column sheet; the glyphs; whether and
+    how it moves; its colour.
+  - **What holds:** D2 (every glyph in one cell); T2 (one `pre`, `aria-hidden`, real text
+    beside it, first frame in the HTML); T3 and T4; T7 (the home page's first second in 5.7
+    and zero layout shift stand, and the art's weight in the HTML is a number in your log);
+    the seam guard of 6.1 for block art; the font subset (a glyph outside it means a
+    rebuilt font, which is a guarded file, so name every new glyph for Dev Lead).
+  - **Colour, D3:** near-black, off-white and one accent, coral, used sparingly; your own
+    3.3 keeps the cursor as the home page's only accent at rest. The picture is pink. If
+    the best result needs coral over a large area, or a tone the palette does not have,
+    prototype it within D3 and beyond it, show both, and say which you would take. Master
+    puts a change to D3 to the owner; do not assume it.
+  - **Recognition is tested, not claimed.** Show the art at the size the site draws it to
+    viewers who have not seen the source (fresh subagents given only a screenshot count)
+    and write down what each says it sees. Do it for the phone size too. Lay each form
+    beside the source in a screenshot. If a size cannot be made recognisable in glyphs, say
+    so with the evidence and give the best alternative for that size.
+  - **Deliver** your one recommended integration, as prototype pages with screenshots at
+    360, 1440 and 1920 px, with the spec amendments written but marked as waiting for the
+    owner. Add an alternative only where you are truly torn. Master shows the owner before
+    anything is built.
+  - **Done when** your log entry is titled "owner's picture ready for Master" and lists the
+    screenshots, the recognition results and what Dev Lead would have to build.
 - **The review**, UL-17 to UL-21 below, once Dev Lead's log says the wide layout is built
   (DL-34). Add 1920 and 2560 px to UL-18's widths. The review also covers the pointer and
   tap effect as built from 6.5 and 6.6 (DL-35); `prototypes/pointer-test.html` can be held

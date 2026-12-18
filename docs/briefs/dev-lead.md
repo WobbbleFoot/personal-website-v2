@@ -68,6 +68,10 @@ possible.
   columns wide either side (was 3), with energy 0.5 on its centre line (new). In the
   double-size form the three distances double. It is a change of constants: put it in with
   whichever DL-34 commit comes next, and do not hold part A back for it.
+- **DL-36. The owner's picture (owner request, 2026-12-17).** The owner wants a picture
+  worked into the design as ASCII art. UI Lead is designing it (UL-31) and the owner sees it
+  before anything is built. Build nothing for it yet; expect new art files, possibly new
+  glyphs in the font subset, and guards over both.
 - **UI Lead's numbered discrepancies**, as they are logged after DL-34.
 - **Hero tuning: none.** At the checkpoint on 2026-12-17 the owner kept the assemble, the
   typing speed and the hop as built (Q21 to Q23).

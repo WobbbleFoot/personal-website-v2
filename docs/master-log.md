@@ -6,20 +6,19 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** the wide layout without the double-size wordmark (DL-34 part A) is live at
-  `75693d0` and verified after the push. Next: part B and DL-35 from Dev Lead, then the
-  owner's look and UI Lead's review. Handoff: `docs/briefs/master.md`.
-- **UI Lead:** UL-28, UL-29 and UL-30 are done (entry of 19:00). Next: the review of the
-  build (UL-17 to UL-21) once the wide layout is built.
+- **Master:** verified Dev Lead's double-size wordmark and subtler pointer effect (`e7865f2`)
+  and pushed them; then the owner's look at the wide page and the effect. Handoff:
+  `docs/briefs/master.md`.
+- **UI Lead:** open: the owner's picture as ASCII art (UL-31), then the review of the build
+  (UL-17 to UL-21).
   Brief: `docs/briefs/ui-lead.md`.
-- **Dev Lead:** the wide layout's part A is live and logged (entry of 19:15). Open: part B,
-  the double-size wordmark (DL-34); the subtler pointer effect from spec 6.5 and 6.6 (DL-35). Brief:
-  `docs/briefs/dev-lead.md`.
+- **Dev Lead:** DL-34 (both parts) and DL-35 are committed; part B and DL-35 are not logged
+  yet. Waiting: the owner's picture (DL-36) once the owner has seen UI Lead's design; UI
+  Lead's discrepancies. Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
-- **Owner wants changed:** the wide-screen layout (picked: direction C, 146 columns under a
-  double-size wordmark from 1500 px; the 146-column layout is live, the wordmark is still
-  the 80-column one),
-  and a subtler pointer and tap effect (Q27).
+- **Owner wants changed:** a picture worked into the design as ASCII art, the character
+  alone (UL-31). Built and waiting for the owner's look: the wide-screen layout (direction
+  C) and the subtler pointer and tap effect (Q27).
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
@@ -34,6 +33,18 @@ None.
 - **2026-12-17, on the live home page at 1920 px wide:** "There is a lot of dead space to the
   left and the right of the page. I want it to be used coherently without appearing cluttered.
   Maximum elegance." Routed as UL-26. Led to the wide-screen checkpoint; answered by Q25.
+
+- **2026-12-17 19:36, with a picture** (`bocchi.png`, a flat vector portrait of a pink-haired
+  figure on black; kept outside the repo): "I want you to integrate this image seemlessly in
+  the website design. make it into ascii art if you can but it must be instantly
+  recognizable. I want you to integrate this picture elegantly and to the best possible way
+  into the design of the website no matter what. failure is unacceptable but the result
+  should also be immaculate else it is failed." Routed as UL-31, then DL-36. Open with the
+  owner: the picture is another artist's signed work of a character someone else owns, on a
+  public site; and D3, if the design needs more colour than one sparing accent.
+- **2026-12-17 19:43, on the same picture:** "I want only the character in the picture
+  integrated, not the whole picture itself. Yall must do this flawlessly". Added to UL-31:
+  the figure alone, cut from its black rectangle.
 
 ## Answers from the owner
 - **Q27, 2026-12-17 (on the live site at `fa15223`).** The pointer and tap effect on the
@@ -680,3 +691,24 @@ and Master takes it to the owner.
   mode and Lighthouse were still running and come with part B.
 - `CLAUDE.md`: the cell sentence, a line on the column and the sheet, and the twelve widths
   of `npm run shots`. Master's verify command now names CI's six widths.
+
+### 2026-12-17 · Double-size wordmark and subtler pointer effect verified; the owner's picture
+- **Owner, 19:36 and 19:43:** a picture to be worked into the design as ASCII art, the
+  character alone, "immaculate" (words under Feedback). Routed to UI Lead as UL-31 by
+  message, with a placeholder DL-36. The original stays outside the repo. Master told the
+  owner that it is another artist's signed work of a character someone else owns.
+- Dev Lead committed part B of DL-34 and DL-35 at 19:24 (`f391053`, `e7865f2`) and has not
+  logged them yet. Master verified without waiting for the entry, on a clean export of
+  `e7865f2`:
+  - `npm run gate`: exit 0. `astro check` 0 errors; 216 of 216 tests; 8 pages; guard PASS.
+  - JavaScript on the home page: 3,707 B gzipped of 10,000 (37.1%); 2,625 B of 3,000 without
+    the prefetch script (87.5%); the hero script is 2,103 B.
+  - `npm run shots`, Chromium 160, twelve widths from 320 to 2560 px: PASS, every box on the
+    grid and every page on its column or sheet.
+  - Motion mode, Chromium, the home page's intro: wordmark at rest after first contentful
+    paint 675 ms (360 px), 615 ms (1440), 628 ms (1920), 594 ms (2560) unthrottled; 632, 716,
+    607 and 546 ms throttled; budget 800. The at-rest scroll check, the browser check, the
+    font-blocked audit and Firefox were still running at the push.
+  - Master looked at the home page at 1920 and 2560 px: the double-size wordmark spans the
+    sheet as in the prototype judged for Q25. Pointer at 1440 px: a few cells nicked near
+    the pointer. Tap at 360 px: two or three cells change, the letters keep their shape.

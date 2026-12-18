@@ -28,7 +28,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
   the first line say what changed, and point at the brief, which stays the authority. Ask
   to be notified when the session goes idle. Leads answer in their logs, not by message. If
   the owner cleared a lead's session, send it the start prompt (end of this file).
-- Number new brief items so logs can cite them. Next free: UL-31, DL-36.
+- Number new brief items so logs can cite them. Next free: UL-32, DL-37.
 - Keep replies to the owner short. Say what failed. Report your own measurements separately
   from a lead's.
 
