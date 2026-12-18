@@ -5,8 +5,8 @@ Astro and deployed to GitHub Pages.
 
 Live: https://wobbblefoot.github.io/personal-website-v2/
 
-**Status:** under construction. The first pass (the grid design system, the home page and a
-styleguide) is being built, and the pages hold placeholder text.
+**Status:** the first pass is finished: the grid design system, the home page and a
+styleguide. The pages still hold placeholder text; real content comes next.
 
 ## Run it
 

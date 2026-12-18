@@ -5,14 +5,14 @@ is waiting on the owner. Status and Open questions are rewritten in place. The L
 is append-only.
 
 ## Status
-- **Phase:** 3. Master's measurements against "Done when" are in (Log, 2026-12-18): every
-  line is met. Waiting for the owner's sign-off and the owner's Safari check.
-- **Master:** reported to the owner. After sign-off: Dev Lead retires the source guard and
-  repoints the build guard (P13); `README.md`'s status line; then the content pass. Handoff:
-  `docs/briefs/master.md`.
+- **Phase:** the first pass is signed off (owner, 2026-12-18, Q40). Every line of "Done
+  when" is met by Master's measurements (Log, "Phase 3") and the owner's Safari check found
+  all seven points fine (Q41).
+- **Master:** closing the pass: Dev Lead ends the prototype freeze (DL-40); then verify,
+  push, deploy. Next, with the owner: the content pass. Handoff: `docs/briefs/master.md`.
 - **UI Lead:** UL-36, the review (UL-17 to UL-21) and UL-37 done. Nothing open.
-- **Dev Lead:** DL-39 done and logged (00:32). Nothing open. Brief:
-  `docs/briefs/dev-lead.md`.
+- **Dev Lead:** open: DL-40, remove the source guard and repoint the build guard to `src/`
+  (P13). Brief: `docs/briefs/dev-lead.md`.
 - **Owner has kept:** the wide-screen layout as built (Q28), the subtler pointer and tap
   effect (Q29), the wordmark with the narrower F-o gap (Q30) and the character in her band
   (Q39). No part of the live site is known wrong.
@@ -49,6 +49,13 @@ None.
   mirrored. Routed as UL-35 and into DL-36.
 
 ## Answers from the owner
+- **Q40, 2026-12-18 (sign-off).** With Master's report against "Done when" in front of them:
+  sign off; not yet, changes first; later. Answer: sign off. The first pass is closed.
+- **Q41, 2026-12-18 (Safari on iPhone and Mac, seven points, first asked as Q9 and Q24).**
+  The wordmark solid with no hairlines; no hairlines inside the character; borders meet at
+  every corner; nothing jumps when the font loads; page changes smooth or instant; the
+  intro does not replay on coming back to home in the same tab; sections further down rise
+  in on scrolling. Answer: all seven fine.
 - **Q39, 2026-12-17 23:00 (on the live site at `06cb2c8`).** The character as built: the
   quote at the left and she at the right, facing it, not mirrored; on a phone she above the
   quote; the artist credited in the footer. Options: keep as built; I meant her mirrored;
@@ -1070,3 +1077,13 @@ a band of her own with the quote, in her own colours, credited to the artist.
 
 **Left for the content pass, by design:** placeholder copy ("Project one", "More soon.",
 "Under construction."), straight quotes, the real tagline and contact line, `noindex`.
+
+### 2026-12-18 · The owner signs off the first pass
+- Master reported against "Done when" at 00:56 and asked Q40 and Q41. The owner answered at
+  about 05:10: sign off; and Safari on iPhone and Mac, all seven points fine. That closes
+  the last thing no session could verify (Q9, Q24). Still seen by no one: a screen reader,
+  an Android phone (P15), Firefox on a real wide screen.
+- P13 takes effect: `src/` becomes the authority and `prototypes/` archived evidence once
+  Dev Lead has removed the source guard and repointed the build guard (DL-40, messaged at
+  05:12). `README.md`'s status line now says the first pass is finished.
+- Next, not started: the content pass (Sequence). It needs the owner's real text.

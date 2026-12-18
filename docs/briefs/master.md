@@ -28,7 +28,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
   the first line say what changed, and point at the brief, which stays the authority. Ask
   to be notified when the session goes idle. Leads answer in their logs, not by message. If
   the owner cleared a lead's session, send it the start prompt (end of this file).
-- Number new brief items so logs can cite them. Next free: UL-38, DL-40.
+- Number new brief items so logs can cite them. Next free: UL-38, DL-41.
 - Keep replies to the owner short. Say what failed. Report your own measurements separately
   from a lead's.
 
@@ -82,28 +82,27 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-18 00:55)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `06c4f99`, the
-whole first pass. Every line of "Done when" is met by Master's own measurements (master log,
-"Phase 3"), cross-platform run 50233098283 is green in all seven jobs, and both leads have
-nothing open.
+## Where things stand (2026-12-18 05:12)
+**The first pass is signed off** (owner, Q40) and the owner's Safari check on iPhone and Mac
+found all seven points fine (Q41). Live: https://wobbblefoot.github.io/personal-website-v2/
+serves it; "Done when" is met by Master's measurements (master log, "Phase 3").
 
 **Open, in the order it should resolve:**
-1. **The owner's sign-off** (asked as Q40) and **the owner's Safari check** on iPhone and Mac
-   (asked again as Q41; first asked as Q24). Six points: wordmark solid with no hairlines;
-   borders meet at every corner; nothing jumps when the font loads; page changes smooth or
-   instant; the intro does not replay on coming back to home in the same tab; sections
-   further down rise in on scrolling. With her on the page, a seventh: no hairlines inside
-   the character. If the owner has Firefox on the 1920 px screen: does the double-size
-   wordmark assemble smoothly, and are its top and bottom edges as sharp as its sides.
-2. **After sign-off:** message Dev Lead to retire the source guard and repoint the build
-   guard (its brief, "Later"; P13, P13's freeze ends); change `README.md`'s status line;
-   verify, push, deploy. `prototypes/` is then archived evidence.
-3. **Next, not part of this pass: the content pass** (Sequence in the master log). It needs
-   the owner's real text; plan it with the owner as multiple-choice questions.
+1. **Dev Lead: DL-40**, the end of the prototype freeze (P13): remove the source guard,
+   repoint the build guard to `src/`. When logged: check that `dist/` did not change for a
+   reader, verify (gate, CI's grid audit), push, deploy, check live, run the cross-platform
+   workflow once more (it reads `prototypes/`), and correct the `npm test`, `npm run guard`
+   and "Measurements" lines of `CLAUDE.md` from its entry.
+2. **The content pass, with the owner** (Sequence in the master log): real about, project
+   and post content; the real tagline and contact line; `noindex` removed page by page; a
+   guard for characters outside the font subset; then RSS feed, sitemap and share card.
+   It starts with the owner's text: ask what they want to write first, as multiple-choice
+   questions, and brief the leads from the answers. Do not start it unasked.
+3. **Housekeeping the owner may want:** both lead sessions have very long contexts and can
+   be cleared; `/tmp` holds another session's 3.3 GB scratch folder; gstack has an update.
 
-**Lead sessions.** Master messages them directly. Both have nothing open and were last
-messaged at 00:11 on 2026-12-18; both have long contexts by now and can be cleared.
+**Lead sessions.** Master messages them directly. Dev Lead was sent DL-40 at 05:12 on
+2026-12-18. UI Lead has nothing open.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening

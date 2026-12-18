@@ -24,12 +24,28 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-18 00:35)
-DL-30 to DL-39 are done, logged and verified by Master. Nothing is open for you. Master runs
-the cross-platform workflow on the pushed commit and then measures the live site against
-"Done when" (Phase 3). After the owner's sign-off comes the item under "Later": retire the
-source guard and repoint the build guard. Master messages you for it.
+### Open now (updated 2026-12-18 05:12)
+The owner signed off the first pass on 2026-12-18 (Q40) and checked the site in Safari on an
+iPhone and a Mac: all seven points fine (Q41). DL-30 to DL-39 are done. One item closes the
+pass.
 
+- **DL-40. End of the prototype freeze (P13).** Remove the source guard, and in the same
+  change repoint the build guard to compare `dist/` with `src/` and drop its exact counts.
+  From then `src/` is the authority and `prototypes/` is archived evidence. The places to
+  repoint, from your own notes: `FONTS_FROM` and `ART_FROM` in `scripts/guard.mjs`, the
+  counts in `scripts/lib/build-guard.mjs`, and the fixtures of `scripts/guard.test.mjs` and
+  `scripts/check-live.test.mjs`. Since those notes the guards have grown (the third
+  wordmark and its order, the character's 27 files, her colours, the quote and the credit
+  line): say for each check whether it goes, stays as it is, or stays with `src/` as its
+  original, and why.
+  - Nothing a reader sees may change: show that `dist/` is byte for byte the same before
+    and after, apart from `version.json`.
+  - The cross-platform workflow and UI Lead's tools read `prototypes/`; leave them
+    working or say what stops.
+  - In your log, list what Master must change in `CLAUDE.md` (the `npm test`, `npm run
+    guard` and "Measurements" lines).
+  - Done when `npm run gate` passes, with a planted change to a font and to an art file in
+    `src/` still caught by the build guard.
 - **UI Lead's numbered discrepancies**, as they are logged after DL-34.
 - **Hero tuning: none.** At the checkpoint on 2026-12-17 the owner kept the assemble, the
   typing speed and the hop as built (Q21 to Q23).
@@ -197,11 +213,6 @@ with JavaScript off and with reduced motion on; your log shows the hero script's
 and DL-24's result; and every discrepancy UI Lead marked as blocking is closed.
 
 ## Later, when Master says so
-- **At Phase 3 sign-off:** remove the source guard, and in the same change repoint the build
-  guard to compare `dist/` with `src/` and drop its exact counts. From then `src/` is the
-  authority and `prototypes/` is archived evidence. The places to repoint, from your own note:
-  `FONTS_FROM` and `ART_FROM` in `scripts/guard.mjs`, the counts in
-  `scripts/lib/build-guard.mjs`, and the fixtures of `scripts/guard.test.mjs` and
-  `scripts/check-live.test.mjs`.
+- **At Phase 3 sign-off:** now open as DL-40, above.
 - **Content pass, not Phase 2:** a guard that fails on any character outside the font's
   401-character subset, naming the file and the character.
