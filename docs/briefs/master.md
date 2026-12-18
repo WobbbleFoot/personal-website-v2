@@ -94,7 +94,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Clears every session, Master's included, to free context, and expects the briefs and logs
   to carry the work across. Asks to be told the moment it is safe.
 
-## Where things stand (2026-12-18 05:55)
+## Where things stand (2026-12-18 05:53)
 **The first pass is signed off** (owner, Q40) and the owner's Safari check on iPhone and Mac
 found all seven points fine (Q41). Live: https://wobbblefoot.github.io/personal-website-v2/
 serves commit `d3ffd79`, which has DL-40 in it: the prototype freeze is over, `src/` and
@@ -130,7 +130,7 @@ point at a "handoff" entry in the lead's own log.
 - **UI Lead:** its handoff entry is in and pushed (05:24, commit `1919019`). Nothing open.
 - **Dev Lead:** its DL-40 entry and its handoff entry are in and pushed (05:53 and 05:55,
   commit `71f8eea`). DL-42 and DL-41 wait in its brief.
-- Both were safe to clear, and the owner was told, at 05:55.
+- Both were safe to clear, and the owner was told, at 05:53.
 - A cleared session gets its start prompt (end of this file) only when there is work for it.
 
 **Loose ends that are in no log.**

@@ -1146,5 +1146,5 @@ a band of her own with the quote, in her own colours, credited to the artist.
   leaves `prototypes/` out; a push that changes only `prototypes/` starts no deploy. One
   fault found and left alone on the owner's "no new tasks": `npm test` hangs on a wordmark
   file with ragged rows. Recorded as DL-42 beside DL-41.
-- Pushed `71f8eea` (docs) at 05:54. **All three handoffs are pushed; the owner was told at
-  05:55 that every session is safe to clear.**
+- Pushed `71f8eea` (docs) at 05:52. **All three handoffs are pushed; the owner was told at
+  05:53 that every session is safe to clear.**
