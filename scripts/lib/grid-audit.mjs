@@ -23,7 +23,9 @@
 // column (0.25px at the 10px cell, 0.375px at the 15px cell), and its width within that or
 // 0.2 % of the width, whichever is more, because a bold run is a hundredth of a pixel a cell
 // off. Rows keep 0.05px: a row is `--lh` and does not depend on the font. With either font
-// the cell must be within a thousandth of 0.625em wide: 10px at 16px, 15px at 24px.
+// the cell must be within a thousandth of 0.625em wide: 10px at 16px, 15px at 24px. A gutter
+// of the page is one character or more: within a thousandth of a character with the web
+// font, and within a fortieth of a cell on a fallback font, as a box's column is (DL-39).
 
 export function installGridTools() {
   // Spec 1.7, and no others. Not audited: `.vh` and its descendants, the skip link until it
@@ -39,6 +41,8 @@ export function installGridTools() {
   const FALLBACK_COLUMN_CELLS = 1 / 40;
   const FALLBACK_WIDTH_RATE = 0.002;
   const CELL_TOLERANCE = 1 / 1000;
+  // With the web font a gutter may measure this part of a character under one (spec 1.7).
+  const GUTTER_TOLERANCE = 1 / 1000;
   const CELL_EM = 0.625;
   const ROW_EM = 1.375;
   // Spec 1.2: the sheet, its two columns and the two breakpoints that belong to it.
@@ -135,7 +139,8 @@ export function installGridTools() {
    * The checks of spec 1.7 that belong to the page as a whole (UL-28):
    *   sheet     146 columns from 1500px and the column of spec 1.2 below; the cell 15 x 33px
    *             from 2240px and 10 x 22px below; a gutter of at least one character each
-   *             side; no sideways scroll;
+   *             side, judged on a fallback font with the limit of a box's column; no
+   *             sideways scroll;
    *   columns   on the sheet every child of a post's article starts in column 0 and is at
    *             most 72 wide, or starts in column 74 and is exactly 72 wide; no two overlap;
    *   sections  on the sheet every h2 of a post after the first starts below everything
@@ -167,10 +172,16 @@ export function installGridTools() {
     if (Math.abs(cw - cell.width) > cell.width * CELL_TOLERANCE || Math.abs(lh - cell.height) >= TOLERANCE_PX) {
       problems.push(`sheet: the cell is ${round(cw)} x ${round(lh)} px, expected ${cell.width} x ${cell.height}`);
     }
-    const left = g.left / cw;
-    const right = (root.clientWidth - g.left - g.width) / cw;
-    if (left < 0.999 || right < 0.999) {
-      problems.push(`sheet: the gutters are ${left.toFixed(2)} and ${right.toFixed(2)} characters, each must be at least 1`);
+    // A gutter is at least one character. With the web font it may measure a thousandth of a
+    // character less. On a fallback font it has the limit of a box's column, a fortieth of a
+    // cell (spec 1.7 and 2.4, DL-39): the engine stores a margin in 64ths of a pixel, rounded
+    // down, so where a fallback's character is 9.996px wide (Consolas on Windows) a margin of
+    // one character is 9.984px, 0.9988 of one.
+    const left = g.left;
+    const right = root.clientWidth - g.left - g.width;
+    const short = options?.fallback ? columnPx : cw * GUTTER_TOLERANCE;
+    if (left < cw - short || right < cw - short) {
+      problems.push(`sheet: the gutters are ${(left / cw).toFixed(3)} and ${(right / cw).toFixed(3)} characters, each must be at least 1`);
     }
     if (root.scrollWidth > root.clientWidth) problems.push(`sheet: the page scrolls sideways (${root.scrollWidth} px in a viewport of ${root.clientWidth})`);
 
