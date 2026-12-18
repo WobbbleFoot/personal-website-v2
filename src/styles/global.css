@@ -577,8 +577,9 @@ figcaption { color: var(--dim); }
 .nav-demo { display: inline-block; }
 .nav-demo a { display: block; padding: 0 1ch; color: var(--fg); text-decoration: none; }
 .nav-demo a:hover, .nav-demo a.is-hover { background: var(--fg); color: var(--bg); }
-.nav-demo a.is-focus, .nav-demo a:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
 .nav-demo a.is-active { background: var(--dim); color: var(--bg); }
+/* after the forced states, so that a sample which has keyboard focus shows it (review, UL-21) */
+.nav-demo a.is-focus, .nav-demo a:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
 .nav-demo a[aria-current="page"] { padding: 0; font-weight: var(--w-bold); }
 .nav-demo a[aria-current="page"]::before { content: "["; color: var(--accent); font-weight: var(--w-regular); }
 .nav-demo a[aria-current="page"]::after { content: "]"; color: var(--accent); font-weight: var(--w-regular); }
