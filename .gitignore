@@ -10,6 +10,9 @@ dist/
 # output of the measurement scripts (npm run shots, npm run lighthouse)
 reports/
 
+# the cache of a Python tool, such as those in prototypes/tools/
+__pycache__/
+
 # logs
 npm-debug.log*
 
