@@ -60,9 +60,14 @@ possible.
   - UI Lead's finding 1, for you to watch while building part B: in headless Firefox the
     double-size assemble gets few frames (8 to 12 in 700 ms at 2560 px) because the seam
     guard's eight shadows cover 1,606 cells. It still ends on time. Log what you measure.
-- **DL-35. Pointer and tap effect, subtler (owner decision Q27).** The owner looked at DL-31
-  on the live site and answered "Make it subtler". UI Lead puts the new numbers into spec 6.5
-  and 6.6 (UL-30). Build them when its log says so; no guess before that.
+- **DL-35. Pointer and tap effect, subtler (owner decision Q27, UL-30).** The numbers are in
+  spec 6.5 and 6.6 since commit `aa08489`, each beside the constant it replaces; UI Lead's
+  log entry of 19:00 has the table. Pointer: radius 4 columns (was 7); one quarter taken
+  from an energy of 0.25, two from 0.60, never three (`KEEP = [15, 11, 9]`); half-life
+  120 ms (was 220). Tap: the ring grows to 8 columns (was 24) over 400 ms (was 600), 2
+  columns wide either side (was 3), with energy 0.5 on its centre line (new). In the
+  double-size form the three distances double. It is a change of constants: put it in with
+  whichever DL-34 commit comes next, and do not hold part A back for it.
 - **UI Lead's numbered discrepancies**, as they are logged after DL-34.
 - **Hero tuning: none.** At the checkpoint on 2026-12-17 the owner kept the assemble, the
   typing speed and the hop as built (Q21 to Q23).

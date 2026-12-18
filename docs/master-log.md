@@ -9,11 +9,11 @@ is append-only.
 - **Master:** verified and deployed Dev Lead's DL-30 to DL-33 (`fa15223`, live). Cross-platform
   run 50187021187 on it passed in all seven jobs. Next: part A of the wide layout from Dev Lead, the spec
   from UI Lead. Handoff: `docs/briefs/master.md`.
-- **UI Lead:** direction C is in the spec (UL-28, UL-29 done, entry of 19:00). Open: a subtler
-  pointer effect (UL-30). Then the review of the build (UL-17 to UL-21).
+- **UI Lead:** UL-28, UL-29 and UL-30 are done (entry of 19:00). Next: the review of the
+  build (UL-17 to UL-21) once the wide layout is built.
   Brief: `docs/briefs/ui-lead.md`.
 - **Dev Lead:** open: the wide layout from the spec, layout first, then the double-size
-  wordmark (DL-34); the subtler pointer effect when the spec carries it (DL-35). Brief:
+  wordmark (DL-34); the subtler pointer effect from spec 6.5 and 6.6 (DL-35). Brief:
   `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Owner wants changed:** the wide-screen layout (picked: direction C, 146 columns under a
@@ -631,3 +631,17 @@ and Master takes it to the owner.
 - Pushed `main` at `55cbec1` at 19:04. Deploy run 50188859579 succeeded; `npm run
   check:live` by Master: `55cbec1` is live, 8 of 8 routes answer 200. The served site is
   the one of `fa15223`: the push carried spec and prototype files only.
+
+### 2026-12-17 · Subtler pointer effect in the spec (UL-30)
+- UI Lead added UL-30 to its entry of 19:00 (commit `aa08489`) and messaged Master. Seven
+  numbers change in spec 6.5 and 6.6: pointer radius 4 columns (was 7); at most two quarters
+  of a cell taken (was three); half-life 120 ms (was 220); a tap's ring grows to 8 columns
+  (was 24) over 400 ms (was 600), 2 columns wide either side (was 3), at half strength.
+  UI Lead's numbers from two scratch copies: a tap at 360 px changes 10 of 95 inked cells at
+  once where it changed 91; anything is changed for 483 ms, was 950. Master looked at
+  `tap.built-and-subtler.360.png`: as built the whole wordmark breaks up, now the letters
+  keep their shape. Nobody has felt it in motion on a real screen.
+- Master exported `aa08489` with a clean `npm ci`: `npm run gate` exit 0 (0 errors, 203 of
+  203 tests, 8 pages, size and guard PASS); grid job's command exit 0.
+- Routed: DL-35 in the Dev Lead brief carries the numbers; Dev Lead messaged at 19:09 and
+  told not to hold the wide layout back for it. UI Lead's brief now has the review alone.

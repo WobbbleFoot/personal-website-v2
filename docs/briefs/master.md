@@ -78,7 +78,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 19:07)
+## Where things stand (2026-12-17 19:10)
 **Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `55cbec1`, the same site as at `fa15223`: the
 styled grid with the animated wordmark, the quarter-block pointer effect and "Under
 construction." stubs, still capped at 80 columns. Phase 2 is open.
@@ -98,8 +98,9 @@ construction." stubs, still capped at 80 columns. Phase 2 is open.
    the cell sentence ("and 15 x 33 px from a viewport of 2240 px") and the widths in the
    `npm run shots` line and in step 2 of "Each time a lead logs an entry" above. Re-run the
    cross-platform workflow.
-3. **UI Lead: UL-30**, a subtler pointer and tap effect (Q27). When logged: message Dev Lead
-   for DL-35; after it is live, ask the owner about the effect again.
+3. **Dev Lead: DL-35**, the subtler pointer and tap effect (Q27), numbers in spec 6.5 and
+   6.6 (UL-30, done). It comes with a DL-34 commit. After it is live, ask the owner about
+   the effect again; if too faint, UI Lead's first lever is the radius, to 5 columns.
 4. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once the wide
    layout is live. If the owner has Firefox on the 1920 px screen, add UI Lead's two points:
    does the double-size wordmark assemble smoothly, and are its top and bottom edges as
@@ -112,9 +113,9 @@ construction." stubs, still capped at 80 columns. Phase 2 is open.
 6. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
    against "Done when", every number measured by you.
 
-**Lead sessions.** Master messages them directly since 19:01. UI Lead logged UL-28 and
-UL-29 at 19:00 and has UL-30 open. Dev Lead was sent DL-34 at 19:01 and again at 19:04 with
-the spec, and has uncommitted work in `src/` and `scripts/` since.
+**Lead sessions.** Master messages them directly since 19:01. UI Lead has nothing open until
+the build lands; message it then for the review. Dev Lead has DL-34 and DL-35 and uncommitted
+work in `src/` and `scripts/`.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening

@@ -20,52 +20,18 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 19:00), in this order
-UL-23, UL-24, UL-25 and UL-27 are settled in the spec (your entry of 16:45) and routed to Dev
-Lead as DL-31 to DL-33. The live site has not changed since commit `e2dfd1f`.
+### Open now (updated 2026-12-17 19:10), in this order
+UL-28, UL-29 and UL-30 are done (your entry of 19:00, commits `9de9f59` and `aa08489`) and
+routed to Dev Lead as DL-34 and DL-35. Nothing is open for you until the build lands.
 
-- **UL-28. Wide screens: the owner picked C, Wide (Q25).** On a post, code, tables and images
-  stand in the right column, as you prototyped (Q26). The owner judged from your prototype and
-  the 1920 px screenshots, so the build must match `prototypes/wide/c-home.html` and
-  `c-post.html`, including the 15 x 33 px cell from 2240 px.
-  - **Write it into the spec** (1.2, 4.3, 6.1, 6.3, section 7 and wherever else it lands) and
-    move the C block of `prototypes/wide/wide.css` into `proto.css`. As in the rest of the
-    spec, every amendment is a number, a token or literal text: the breakpoints; the widths
-    the grid audit must cover; the third wordmark and its hop frame, and which file is the
-    original the guards compare against; the hero script's changes, literal where 6.3 is
-    literal; the pointer radius in the third form; the first-second budget at 1920 and
-    2560 px.
-  - **The inline-script cap.** 6.3 now says 3,000 B for UL-23. Say whether that also holds
-    C's third hop frame, or give the number that does.
-  - **Close what your entry of 16:35 left unverified, where this machine can:** the C pages
-    in Firefox; the seam test of 6.1 on `wordmark-xl` and at the 15 x 33 px cell, at the
-    fractional ratios of UL-13; what the contents block does while a post scrolls; a post
-    with no code, table or image, and one with several in a row. Give section 7 a rule for
-    each of those two posts. Name what stays unverified (WebKit); Master re-runs the
-    cross-platform workflow once it is built.
-  - The A and B pages have done their job. Keep them as evidence or remove them, your call.
-  - **Done when** your log entry is titled "wide-screen layout in the spec", lists the
-    sections changed, and `npm test` passes.
-- **UL-30. The pointer and tap effect: the owner wants it subtler (Q27).** The quarter-block
-  effect of 6.5 went live at `fa15223`. Asked on the live site whether to keep or adjust it,
-  the owner answered: "Make it subtler". They gave no more detail; how is yours to decide
-  (the area under the pointer, how much of a letter is taken away, the reach and length of
-  the ring on a tap, how fast it closes). On a phone a tap at present thins the whole
-  wordmark at once. Amend 6.5 and 6.6 with numbers Dev Lead can set in its named constants,
-  and say in your log what changed from what to what. It goes back to the owner once built.
-- **UL-29. Two spec questions from Dev Lead's entry of 18:47.** Answer both in the spec, in
-  the same entry as UL-28 if it is still open:
-  - Spec 5.7 counts its budget from first contentful paint. WebKit does not always report
-    one (missing in 11 of 18 loads of the cross-platform run). Motion mode then counts from
-    the start of the page's first animation, which Dev Lead measured 11 to 164 ms before the
-    paint and never after it. Confirm that stand-in in 5.7, or give another.
-  - Spec 2.4 lets a box sit within 0.25 px of its column on a fallback font. Say whether the
-    same 0.25 px holds for a box's width; the audit checks widths from DL-34.
-  The pointer and tap effect is built as 6.5 says (DL-31, 2,516 of 3,000 B);
-  `prototypes/pointer-test.html` can be held against it in the review.
-- **Then the review**, UL-17 to UL-21 below, once Dev Lead's log says the wide layout is
-  built (DL-34). Add 1920 and 2560 px to UL-18's widths. The review also covers the pointer
-  and tap effect as built from 6.5 (DL-31).
+- **The review**, UL-17 to UL-21 below, once Dev Lead's log says the wide layout is built
+  (DL-34). Add 1920 and 2560 px to UL-18's widths. The review also covers the pointer and
+  tap effect as built from 6.5 and 6.6 (DL-35); `prototypes/pointer-test.html` can be held
+  against it. Master messages you when the build is deployed.
+- **Your findings 1 and 2 of 19:00** (few frames for the double-size assemble in Firefox;
+  soft horizontal edges at the 15 x 33 px cell) go to the owner as two points to look at
+  once part B is live. If the assemble stutters there, measure the 2 px stroke in full and
+  bring it back as a spec change.
 - **Scroll reveals keep the 350-byte script** (owner decision Q20). Nothing to change.
 
 ### First: amend the spec
