@@ -6,18 +6,16 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** took the character's band to the owner (Q35 to Q38) and released the build.
-  Next: Dev Lead's build of her, UI Lead's final layout, deploy, the owner's look at the
-  live page. Handoff: `docs/briefs/master.md`.
-- **UI Lead:** UL-34 and UL-35 done (entries of 21:57 and 22:05): the band is final in the
-  spec. Next: the review of the build (UL-17 to UL-21).
-- **Dev Lead:** open: build the character (DL-36). It has the four declarations of UL-35
-  since 22:07. Brief: `docs/briefs/dev-lead.md`.
+- **Master:** verified and pushed the character's band (DL-36). Next: the owner's look at
+  the live page, the cross-platform run, UI Lead's review. Handoff: `docs/briefs/master.md`.
+- **UI Lead:** open: three points from Dev Lead's build (UL-36), then the review of the
+  build (UL-17 to UL-21), which can start: the wide layout and the character are live.
+- **Dev Lead:** DL-36 done and logged (22:52). Nothing open; next come UI Lead's numbered
+  discrepancies. Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
-- **Owner wants built:** the character (S7), all of it decided: her drawing in three sizes
-  and her own colours; a band under the wordmark; on bigger screens the quote at the left
-  and her at the right, facing it; on smaller screens her above and the quote below; v1's
-  wording; a footer credit naming the artist only.
+- **Built and waiting for the owner's look:** the character (S7) in her band under the
+  wordmark: from 750 px the quote at the left and her at the right, facing it; below that
+  her above the quote; a footer credit naming the artist only.
 - **Owner has kept:** the wide-screen layout as built (Q28), the subtler pointer and tap
   effect (Q29) and the wordmark with the narrower F-o gap (Q30). No part of the live site is known wrong.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
@@ -881,3 +879,32 @@ and Master takes it to the owner.
   left. Master looked at the 1440 px first screen and the whole page at 1920 px: the quote
   at the left, she at the right, facing it. Dev Lead messaged with the four declarations
   at 22:07.
+
+### 2026-12-17 · The character is built (DL-36), verified and pushed
+- Dev Lead logged DL-36 at 22:52 (commits `c9d3808`, `cce1408`, `7311333`, log `21c93ab`) and
+  messaged Master. Its numbers, machine quiet: gate exit 0 (265 tests, guard 6 checks);
+  audit in Chromium and Firefox, 104 pages each, 0 off the grid, 0 band checks failed in 20
+  windows, also on the fallback font; `check:browser` PASS; motion mode PASS in both
+  engines; Lighthouse home 100 and styleguide 100, accessibility 100, layout shift 0, the
+  same as the build without her; home page HTML gzipped 8,779 B before and 11,996 B after;
+  0 pixels differ from UI Lead's nine screenshots and from the prototype in 54 runs; seams
+  on the built page, 58 runs, darkest pixel inside her 154 or 155. It added `aria-hidden`
+  to her 27 layers, which spec 6.9 does not have (Chromium's accessibility tree otherwise
+  holds 244 to 568 nodes of block characters under the labelled image).
+- Master, on a clean export of `21c93ab`:
+  - `npm run gate`: exit 0. 0 errors; 265 of 265 tests; size 37.2% and 87.8% of its budgets;
+    guard PASS, 6 checks, the character among them.
+  - `npm run shots`, Chromium 160, twelve widths: PASS, and the character's band in its
+    place in 20 windows.
+  - Motion mode on the home page at 360, 1440 and 1920 px: PASS; wordmark at rest 585 to
+    668 ms after first contentful paint in seven loads; budget 800.
+  - `npm run check:browser`: PASS.
+  - Home page HTML: 11,996 B gzipped, measured on the build.
+  - Master looked at the built home page at 360 and 1920 px with the overlay: at 1920 px
+    the quote at the left, she in the right column facing it, standing on her rule, the
+    four sections two by two below, the credit `Drawing after a picture by the artist who
+    signs "vb.o".` in the footer; at 360 px she above the quote, the eyes as approved.
+  - Not run by Master: Firefox, the font-blocked audit, Lighthouse (Dev Lead's numbers
+    above); nothing in WebKit yet.
+- Routed: `CLAUDE.md` (the guard's and the audit's new checks, the `/tmp` quota note, the
+  colour exception); UI Lead gets Dev Lead's three points as UL-36 and the review.

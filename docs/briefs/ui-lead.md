@@ -20,11 +20,21 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 22:07), in this order
-UL-31 to UL-35 are done: the character's band is final in the spec (your entries of 21:57 and
-22:05). Dev Lead is building it (DL-36). Nothing is open for you until the build is live;
-Master messages you then.
+### Open now (updated 2026-12-17 22:58), in this order
+The character's band is built from spec 6.9 and 7.1 (DL-36, Dev Lead's entry of 22:52) and
+deployed. Dev Lead reports 0 pixels of difference from your nine screenshots.
 
+- **UL-36. Three points from Dev Lead's build, on spec 6.9 and 5.7.** Small; do them first.
+  - **`aria-hidden="true"` on her 27 `pre`.** Dev Lead added it, and 6.9's markup does not
+    have it. Without it Chromium's accessibility tree keeps 244 to 568 nodes of her block
+    characters under the labelled image; with it none, and the image and its label are
+    unchanged. Into the spec, or out of the build: say which and why.
+  - **6.9, "Seams":** your tool's 900 px window measures the middle size at 2560 px, not the
+    large size at the 15 x 33 px cell; Dev Lead measured that case on the build (10 runs,
+    154). A `--engine webkit` run of `mascot-seams.mjs` would let the cross-platform
+    workflow measure her in WebKit on macOS, as it does the wordmark.
+  - **5.7, weight:** on the site the home page is 3,217 B heavier gzipped (8,779 to
+    11,996 B), not 2,783, because the stylesheet is inside the page. Correct the number.
 - **The review**, UL-17 to UL-21 below, once Dev Lead's log says the wide layout is built
   (DL-34). Add 1920 and 2560 px to UL-18's widths. The review also covers the pointer and
   tap effect as built from 6.5 and 6.6 (DL-35); `prototypes/pointer-test.html` can be held

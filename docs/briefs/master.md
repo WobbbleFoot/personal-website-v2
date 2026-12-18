@@ -28,7 +28,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
   the first line say what changed, and point at the brief, which stays the authority. Ask
   to be notified when the session goes idle. Leads answer in their logs, not by message. If
   the owner cleared a lead's session, send it the start prompt (end of this file).
-- Number new brief items so logs can cite them. Next free: UL-36, DL-39.
+- Number new brief items so logs can cite them. Next free: UL-37, DL-39.
 - Keep replies to the owner short. Say what failed. Report your own measurements separately
   from a lead's.
 
@@ -82,22 +82,20 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 22:07)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `a19a5af`, the same site as at `e0badea`:
-direction C in full, the subtler pointer and tap effect, and the wordmark with the o under
-the F's arm (142, 71 and 32 columns). The owner has kept the wide layout (Q28) and the
-effect (Q29). Phase 2 is open.
+## Where things stand (2026-12-17 22:58)
+**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves the build with the
+character: direction C in full, the corrected wordmark, the subtler pointer effect, and her
+band under the wordmark (from 750 px the quote at the left and her at the right; below that
+her above the quote; the artist credited in the footer). Phase 2 is open.
 
 **Open, in the order it should resolve:**
-1. **Dev Lead: DL-36**, build the character. The band is final in the spec (UL-34, UL-35):
-   from 750 px up the quote at the left and her at the right, facing it, not mirrored;
-   below 750 px her above the quote; the footer credit names the artist only. UI Lead's
-   commits `cd0560f` and `2914398` are unpushed and go out with the build.
-2. **When Dev Lead logs DL-36:** verify (gate, twelve-width audit with pictures at 360, 1440
-   and 1920 px, motion mode, the browser check, her HTML weight), push, deploy, check live,
-   then ask the owner to judge her on the live page (phone and 1920 px).
-3. **Then:** the cross-platform workflow again (wide forms, new art, her seams in WebKit);
-   UI Lead's review (UL-17 to UL-21).
+1. **The owner's look at the character on the live page** (phone and 1920 px), asked as Q39.
+   If the owner meant a mirrored drawing at the left when they said "the direction
+   reversed", this is where it shows.
+2. **Cross-platform run** on the pushed commit: the only measure of her in WebKit and on
+   macOS and Windows. Read it, log it, route findings.
+3. **UI Lead: UL-36** (three points from Dev Lead's build) and **the review** (UL-17 to
+   UL-21), released at 22:58. Dev Lead fixes its numbered discrepancies.
 4. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once the wide
    layout is live. If the owner has Firefox on the 1920 px screen, add UI Lead's two points:
    does the double-size wordmark assemble smoothly, and are its top and bottom edges as
@@ -110,8 +108,8 @@ effect (Q29). Phase 2 is open.
 6. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
    against "Done when", every number measured by you.
 
-**Lead sessions.** Master messages them directly. Dev Lead got the four declarations of
-UL-35 at 22:07. UI Lead has nothing open until the build is live.
+**Lead sessions.** Master messages them directly. UI Lead was sent UL-36 and the release of
+the review at 22:58. Dev Lead has nothing open.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
@@ -122,6 +120,10 @@ UL-35 at 22:07. UI Lead has nothing open until the build is live.
 - The owner wants the artist credited and nothing else (Q38): keep the character's and the
   series' names out of the footer and `README.md`. They do appear in logs and in file
   names such as `bocchi.png`; that is the record, not the credit.
+- `/tmp` on this machine is a 7.7 GB memory disk with a quota, and three sessions keep
+  scratch folders there. Full, it stops every session's command output and `npm test`
+  fails with "Unknown system error -122". Delete your own old `verify-*` folders before
+  each new export; never another session's.
 - gstack 1.112.0.0 is available (1.105.3.0 installed). The owner has been told and has not
   decided. Leave it unless asked.
 - `/autoplan` has run (P12). It took 45 minutes and seven reviewer passes; run it again only

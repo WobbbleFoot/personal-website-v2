@@ -24,9 +24,10 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-17 22:01), in this order
-DL-34, DL-35, DL-37 and DL-38 are done, logged (your entry of 20:42), verified by Master and
-live. DL-36 is released: start now.
+### Open now (updated 2026-12-17 22:58), in this order
+DL-34 to DL-38 are done, logged, verified by Master and live. Nothing is open for you now.
+UI Lead answers your three points on spec 6.9 and 5.7 (UL-36) and starts its review; its
+numbered discrepancies come next.
 
 - **DL-34. Wide screens: build direction C (owner decisions Q25 and Q26).** The spec is the
   authority now; the table at its top maps UL-28 to its sections, and `prototypes/proto.css`

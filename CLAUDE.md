@@ -28,7 +28,9 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
 - One monospace family and one font size for all text. Hierarchy comes from weight, case, colour
   and box-drawing, so every character sits in exactly one cell.
 - The font size is set on `body`; the root stays at 16px, so `rem` does not move the rows.
-- The site has one theme, dark.
+- The site has one theme, dark. Colours are near-black, off-white and one accent, coral. The
+  one exception is the character on the home page, drawn in eight colours of her own that
+  nothing else may use.
 - A cell is `1ch` wide and one line-height tall: 10 x 22 px in JetBrains Mono at 16px, and
   15 x 33 px from a viewport of 2240 px. Widths are whole `ch`. Heights, margins and padding
   are whole line-heights.
@@ -58,7 +60,8 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
 - `npm run dev`: local dev server
 - `npm run check`: `astro check`
 - `npm test`: unit tests (`node --test`), including the source guard that compares the site's
-  fonts, art and border runs with `prototypes/`
+  fonts, art and border runs with `prototypes/`. If it fails with "Unknown system error
+  -122", `/tmp` is over its quota: run it with `TMPDIR=<a folder on another disk>`
 - `npm run build`: static build into `dist/` (`astro build --force`)
 - `npm run preview`: serve the built site at `http://localhost:4321/personal-website-v2/`
 - `npm run gate`: check, tests, build, size and guard; CI runs it before every deploy
@@ -73,11 +76,14 @@ Measurements run against a build and serve it themselves on a free port. Dev Lea
 1 a check failed, 2 wrong usage or no build, 3 could not measure.
 - `npm run size`: gzipped JavaScript on the home page; fails above 10,000 B in all, or above
   3,000 B without Astro's prefetch script
-- `npm run guard`: the build holds the prototype's fonts and art unchanged and no off-origin URL
+- `npm run guard`: the build holds the prototype's fonts and art unchanged and no off-origin
+  URL; on the home page, the character as one labelled image in her own colours, which no
+  other rule may use, her quote letter for letter, and the credit line
 - `npm run shots`: every route at 320, 360, 390, 412, 768, 1440, 1499, 1500, 1920, 2239, 2240
   and 2560 px with the grid overlay, plus the grid audit; fails if any box is off the grid,
   is not whole characters wide, or the page is not the column or the sheet; output in
-  `reports/screenshots/`.
+  `reports/screenshots/`. On the home page it also checks the character's band, and without
+  `--width` it audits the home page in eight more windows.
   Flags: `--browser firefox` (once: `npx playwright install firefox`), `--block-fonts`,
   `--motion`, `--no-screenshots`, `--width`, `--route`. `--block-fonts` allows a box 0.25 px
   from its column on the fallback font. `--motion` runs one warm-up load that is not judged.
