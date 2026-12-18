@@ -1490,3 +1490,125 @@ one. If UI Lead says the `aria-hidden` should go, take out the attribute and its
 5. **The owner's machine:** `/tmp/claude-1000` holds 5.6 GB, most of it in other sessions'
    folders, and the quota stops every session's command output when it is reached. I deleted
    only my own scratch folders.
+
+## 2026-12-18 00:32 · Phase 2 · DL-39 done and ready for Master: the styleguide's focus sample, the gutter check on a fallback font, her seams in WebKit
+
+**Done:** commits `044c08b` (the styleguide), `df3ead1` (the gutter check), `2d66f82` (the
+workflow). None is pushed. Three parts, in the brief's order.
+
+**1. Review discrepancy 1 (UL-21): the nav bar's "active" sample shows keyboard focus.**
+- `src/styles/global.css`: the rule for `.nav-demo a.is-focus, .nav-demo a:focus-visible` now
+  comes after the rule for `.nav-demo a.is-active`, with the comment of `prototypes/proto.css`.
+- **Measured on the styleguide with the Tab key**, Chromium and Firefox. Before: the five
+  samples take the accent fill when focused, except the active one, which kept `--dim`. Now
+  all five take the accent fill.
+- At rest nothing changed: the styleguide's whole page at 360, 1440 and 1920 px is pixel for
+  pixel the page before the change (0 pixels differ in all three).
+
+**2. The sheet's gutter check on a fallback font.**
+- **The check was wrong, not the site.** `scripts/lib/grid-audit.mjs` asked for a gutter of
+  0.999 characters or more with any font. **On a fallback font a gutter now has the limit a
+  box has from its column: one character, less a fortieth of a cell** (0.25px at the 10px
+  cell), which is what spec 1.7 says since UI Lead's `54456fd`. With the web font the limit
+  is unchanged. The line it prints gives three decimals, so it no longer reads "1.00 and
+  1.00 characters, each must be at least 1".
+- **Why it failed in run 50221144398**, read from the logs of three of its jobs. Where the
+  page is narrower than its column, the left margin is exactly one character
+  (`round(down, ..., 1ch)`). The engine stores a margin in 64ths of a pixel, rounded down.
+  With the web font one character is 10px and nothing is lost.
+  - Windows, Consolas: the cell is 9.996px. The margin is stored as 9.984375px (639/64),
+    which is 0.99884 of a character: under 0.999.
+  - macOS, Menlo: the audit prints the cell as 10 and the page at 320 px as 29.998 columns,
+    so one character is about 9.9993px, and the margin is again 639/64 px: 0.9984.
+  - It failed only where the gutter is one character: 320, 360, 390, 412 and 768 px on all
+    8 routes, and the home page's windows at 519, 520, 749 and 750 px. 8 x 5 + 4 = **44, the
+    Windows count.**
+  - **macOS has 52: the 8 more are the 2240 px pages**, where the gutter is one character
+    of the 15px cell. There the margin is 14.984375px: 0.99896 of a character on macOS,
+    which fails, and 0.99902 of Windows's 14.999px, which passes. The two counts differ by
+    exactly that.
+- **Why DejaVu here did not show it.** On this machine both engines give the fallback's
+  characters an advance of exactly 10px: I measured the cell over 1,000 characters at
+  10.00000px in Chromium and in Firefox. Chromium on Linux rounds every advance to a whole
+  pixel: with `size-adjust` multiplied by 0.93 the cell is 9.000px, not 9.3. So one
+  character is 10px here whatever the font's true advance is (DejaVu's is 9.9999px), the
+  margin loses nothing, and the gutter measures 1.00000. macOS and Windows keep the true
+  advance.
+- **Reproduced here**, by starting Chromium with subpixel text positions
+  (`--font-render-hinting=none --enable-font-subpixel-positioning`) and multiplying
+  `size-adjust` by 1.0006 in the page's CSS, which makes one character a hair under 10px
+  (9.9997px). The left margin is then 9.984375px, 0.99844 of a character, as in the run.
+  - **Before the change:** the old rule fails 39 of the audit's 104 pages in that state: the
+    44 of the Windows run less the five of `404.html`, which my rewrite of the CSS did not
+    reach. 0 boxes off the grid, as in the run.
+  - **After it:** 0 sheet checks, 0 boxes off the grid and 0 band checks failed on all 104.
+- **A real short gutter still fails, on both fonts.** Planted with
+  `body { margin-left: 0.5ch }` on 21 pages (three routes at seven widths), then with `0.9ch`:
+
+| Font | Engine | Gutter of 0.5 | Gutter of 0.9 |
+|---|---|---|---|
+| web font | Chromium, Firefox | 21 of 21 fail | 21 of 21 fail |
+| DejaVu Sans Mono, as it is here | Chromium, Firefox | 21 of 21 fail | 21 of 21 fail |
+| fallback, one character a hair under 10px | Chromium, subpixel text | 21 of 21 fail | 21 of 21 fail |
+| fallback, cell 9.991px | Chromium, subpixel text | 21 of 21 fail | 21 of 21 fail |
+
+  With nothing planted the same 21 pages pass in every row.
+- The smallest fault it still catches: a gutter a thousandth of a character short with the
+  web font, as before, and a fortieth of a cell short on a fallback font.
+- **A Linux run cannot see this fault as the tools stand**: the fallback's cell is exactly
+  10px here. Chromium's subpixel text mode can, and I used it only for the reproduction. I
+  did not add it to the audit: with the web font that mode puts 244 boxes off the grid on
+  three routes, so it is not a state the site is drawn in.
+
+**3. Her seams in WebKit, in the cross-platform workflow.**
+- `.github/workflows/cross-platform.yml`, the seam job on macOS: a new step runs
+  `node prototypes/tools/mascot-seams.mjs reports/cross-platform/mascot-seams --engine webkit`
+  after the Chromium and Firefox capture and before `mascot-seams.py`, which reads every
+  geometry file in the directory.
+- **Exit 3 is a warning** ("The character's seams in WebKit were not measured") and the job
+  goes on. Any other failure fails the step, and the measuring step still runs.
+- Tested here: the step's shell lines with a stand-in for the tool give 0 for exit 0, 0 and
+  the warning for exit 3, and 1 for exit 1. And the tool itself exits 3 on this machine with
+  `--engine webkit`, because Playwright's WebKit does not start here.
+- **Not run:** the workflow. Its WebKit path can only be seen on GitHub.
+
+**Checks**, on the build of `044c08b` with the tools of `df3ead1`
+- `npm run gate`: exit 0. `npm run check` 81 files, 0 errors, 0 warnings, 0 hints; 265 of 265
+  tests; build; size 2,635 B of 3,000; guard PASS, 6 checks.
+- `npm run shots`, all 8 routes at twelve widths and the home page in 8 more windows:
+  Chromium 104 pages, 6,510 boxes, 0 off the grid, 0 sheet checks and 0 band checks failed;
+  Firefox 104 pages, 6,462 boxes, the same. `--block-fonts` in both: PASS on DejaVu Sans Mono.
+- `npm run check:browser`: PASS; 16 of 16 pages pixel for pixel the same with JavaScript off.
+- Not run again: motion mode and Lighthouse. Nothing they measure changed: two rules of the
+  styleguide's samples changed places, and the stylesheet is the same size.
+
+**Not tested**
+- **The gutter check on Menlo and on Consolas themselves.** My reproduction has the same
+  margin (639/64 px against a cell read as 10px) and the same pages failing, on another font.
+  The next cross-platform run is the proof.
+- The new workflow step, and WebKit, macOS and Windows at all, until that run.
+
+**Decisions**
+- **Only the fallback font's limit changed.** I first gave the web font the box limit too
+  (0.05px), and took that back: the brief does not ask for it, and the web font passed on
+  every system with the limit it has.
+- **The limit is a part of the cell, not 0.25px**, so it holds at the 15px cell as the box
+  limits do (0.375px there). At the 10px cell it is the 0.25px of spec 1.7.
+- **Exit 3 only is a warning**, in the step's own shell lines. The wordmark's WebKit step
+  uses `continue-on-error`, which also lets a wrong size or a wrong flag pass; here those
+  fail the step.
+
+**State:** done and committed. `reports/dl39/` (git-ignored) has the logs of this block, the
+three job logs of the run, and the scratch scripts: `gutter.mjs` (the reproduction and the
+planted gutters), `focus.mjs`, `sg.mjs`.
+
+**Next:** when Master has run the cross-platform workflow again, read its five fallback
+grid jobs (they should end with 0 sheet checks failed) and the macOS seam job's new step.
+
+**Requests for Master:**
+1. **Push** `044c08b`, `df3ead1` and `2d66f82`, then **run the cross-platform workflow
+   again.**
+2. **UI Lead:** discrepancy 1 is answered by `044c08b`; re-check the active sample with the
+   Tab key.
+3. Nothing for `CLAUDE.md`: its line on `--block-fonts` names the box's limit, and the gutter
+   now has the same one.
