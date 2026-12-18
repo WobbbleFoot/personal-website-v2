@@ -1087,3 +1087,12 @@ a band of her own with the quote, in her own colours, credited to the artist.
   Dev Lead has removed the source guard and repointed the build guard (DL-40, messaged at
   05:12). `README.md`'s status line now says the first pass is finished.
 - Next, not started: the content pass (Sequence). It needs the owner's real text.
+- **Owner, 05:14:** "clear the space yourself. make handoffs for lead sessions".
+  - Space: the 3.4 GB folder in `/tmp` belonged to a session of another project, last
+    written at 03:21, with no process using it. Master deleted its five Rust build caches,
+    which a build makes again (2.2 GB), and left its logs, results and source copies
+    (1.2 GB). `/tmp` went from 4.4 GB used to 2.3 GB.
+  - Handoffs: both lead briefs are rewritten as resume documents (standing rules, where
+    things stand, what is open, what the content pass will need), and each lead was asked
+    for a "handoff" entry in its own log with what only it knows: setup, tools, traps,
+    what is unverified. The start prompts in Master's brief point at those entries.

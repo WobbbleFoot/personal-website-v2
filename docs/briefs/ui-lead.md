@@ -6,132 +6,90 @@ smooth, Apple-style motion.
 
 You own `docs/design/`, `prototypes/` and `docs/logs/ui-lead.md`.
 
+This file is your standing instructions and your handoff. A fresh session resumes from it.
+
+## Read first
+1. `CLAUDE.md`.
+2. This file.
+3. **Status** and **Closed decisions** in `docs/master-log.md`, and under **Answers from the
+   owner** every answer from Q25 on: they are the owner's design decisions in their own words.
+4. In `docs/logs/ui-lead.md`, the entry titled "handoff" (written on 2026-12-18 by the UI Lead
+   before you: its setup, its tools, its traps), then any entry after it.
+
 ## Fixed inputs
 The D, T and S items under **Closed decisions** in `docs/master-log.md` are settled with the
-owner. Design inside them. If one blocks a better design, keep working within it and log a request
-for Master with the reason.
+owner. Design inside them. If one blocks a better design, keep working within it and log a
+request for Master with the reason.
 
-## Done so far
-The spec and prototype are final for JetBrains Mono, coral and a single dark theme. Your log
-holds the detail.
+## How the team works
+- **Creative decisions are yours.** The owner's feedback reaches you through Master in the
+  owner's words, with a done-when line. Where the owner has to choose, give Master your
+  recommendation and screenshots at 360, 1440 and 1920 px (the owner judges on a 1920 px
+  screen); Master asks the owner. A guess at the owner's taste is not a decision.
+- **Master messages your session directly** when this brief changes. You answer in your log,
+  and may message Master that an entry is in. The owner talks to Master only.
+- **Every amendment to the spec is a number, a token or literal text.** Dev Lead builds from
+  `docs/design/spec.md` alone, so a design the owner has not approved stays out of it (as
+  `mascot.md` did).
+- **Claims are tested.** Every number in your log names the commit and the tool it came from,
+  and every entry ends with what is not verified.
+- **Keep out of the repo:** the owner's original picture, any absolute path under the home
+  directory, the owner's screenshots.
+- Number new items so logs can cite them. Master assigns the numbers; the next is UL-38.
 
-## Phase 2: open
-The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The review found
-gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
-log and for Master's map.
+## Where things stand (2026-12-18)
+**The first pass is finished and signed off by the owner** (Q40), and the owner's check in
+Safari on an iPhone and a Mac found nothing wrong (Q41). Your review of the build passed every
+component, every motion, the hero and the character's band; its one discrepancy is fixed.
 
-### Open now (updated 2026-12-18 00:21)
-Everything in this brief is done, UL-37 included (your entry of 00:19): the Windows reading
-was two of her colours mixed at an edge, not a seam. Nothing is open for you.
+What the owner decided on the way, all of it built and live:
+- JetBrains Mono, coral, one dark theme (Q6, Q7).
+- Wide screens: direction C, a sheet of 146 columns from 1500 px under a double-size wordmark,
+  the four home sections two by two, a post in two columns; the cell is 15 x 33 px from
+  2240 px (Q25, Q26, Q28).
+- The wordmark with the o under the F's arm: 142, 71 and 32 columns (Q29, Q30).
+- A subtle pointer and tap effect in quarter blocks (Q27, Q29).
+- The character in a band of her own under the wordmark, in eight colours of her own (the one
+  exception to D3): from 750 px the quote at the left and she at the right, facing it, not
+  mirrored; below that she above the quote; v1's wording of the quote; a footer credit naming
+  the artist only (Q31 to Q39).
+- "Under construction." on pages without content (Q18).
 
-Phase 3 follows: Master measures the live site against "Done when" and reports to the owner.
-After sign-off `prototypes/` is archived evidence (P13). If Dev Lead's DL-39 changes
-anything you specified, Master messages you.
+Where the design lives:
+- `docs/design/spec.md` is the authority for everything visual. The table at its top maps
+  every UL item to a section.
+- `docs/design/mascot.md` is the record of the character's proposal and its recognition test;
+  spec 6.9 and 7.1 are what was built.
+- `prototypes/` and `prototypes/tools/` are your reference pages and measuring tools;
+  `docs/design/screenshots/` is the evidence.
+- **The prototype freeze has ended (P13).** With Dev Lead's DL-40, `src/` is the authority for
+  the fonts and the art, and `prototypes/` is archived evidence: nothing compares the site
+  with it any more. A design change now goes into the spec. Prototype it first when that
+  helps you decide or show the owner, and say in your log when a prototype page has fallen
+  behind the site.
 
-### First: amend the spec
-Dev Lead is building tokens, components and tooling now and waits for these amendments before
-building the hero. Where a default is given, take it or replace it with a better answer and say
-why in your log. Every amendment is a number, a token or literal text, as in the rest of the spec.
+## Open now
+Nothing.
 
-- **UL-1. Fonts** (owner decision Q8). The site uses hand-written `@font-face` rules exactly as
-  spec 2.4 gives them; Astro's Fonts API is not used. Reword the last line of 2.4 to say so.
-- **UL-2. Who checks what cannot be tested here.** Replace the "check in Phase 2" lines of 2.3
-  and 2.4: the owner checks Safari on an iPhone or Mac (Q9); Menlo and Consolas are measured by
-  a cross-platform workflow on GitHub's macOS and Windows machines (Q10).
-- **UL-3. The first second has a budget.** Spec 5.2 takes 400 ms plus 40 ms a character:
-  1560 ms for the 29-character tagline. Default budget: the tagline fully readable within
-  1000 ms of first contentful paint. Retime the typewriter and the assemble to fit, or set a
-  different budget and justify it. State the budget as two measurable times after first
-  contentful paint: when `pre.art` is at opacity 1 with non-blank text, and when the tagline's
-  cover has fully left.
-- **UL-4. The wordmark never waits on a download.** Amend 6.2 and 6.3: the hero script is
-  inlined in the page and sets `data-live` before anything that can throw. If its first frame
-  comes late (default: more than 800 ms after navigation start) or after the CSS failsafe has
-  fired, it skips the intro and goes straight to rest. Shorten the failsafe (default 600 ms).
-  The late rule and the failsafe use one clock.
-- **UL-5. The intro plays once per session** (owner decision Q13). Mechanism: a small blocking
-  inline script in `<head>` reads `sessionStorage` inside try/catch and sets a class on
-  `<html>`; give the CSS that rests the typewriter, the cursor and the wordmark when the class
-  is present. Amend 6.2's "no inline script". Add a replay switch (default `?intro=1` on the
-  home URL, and always in `astro dev`).
-- **UL-6. The idle hop is capped**, so it does not recur without end (WCAG 2.2.2). Default: at
-  most three hops per page view.
-- **UL-7. Scroll reveals at rest.** At load, before any scrolling, nothing inside the viewport
-  is below full opacity or off its row, at any viewport height. A section that straddles the
-  fold must not sit half-revealed. Choose the mechanism and write it into 5.5.
-- **UL-8. The grid overlay toggle works without JavaScript.** Default: a real checkbox. Keep
-  one overlay rule with both selectors, `body.show-grid::after` and
-  `body:has(#grid:checked)::after`; the class is the hook the scripts use. State the fallback
-  where `:has()` is missing.
-- **UL-9. Empty and worst-case states.** Add to 7.1 and 7.3: zero posts, zero projects, many
-  posts (is the home list capped, and does it link to all posts). Add a worst-case block to
-  the styleguide wireframe: zero items, a 60-character title at 30 columns, a box title longer
-  than its box.
-- **UL-10. One line each** in the spec for: what shows in a `figure.media` whose image fails;
-  what signals that a table scrolls sideways; what `forced-colors` mode does to the seam
-  guard; the page `<title>` pattern; whether external links are marked; whether a scroll that
-  starts on the hero should fire the touch ripple; whether a project box holds a link, drawn;
-  which single element on the home page carries the accent at rest; what the nav does during a
-  page transition (default: no animation on `site-nav`); whether nav links get an invisible
-  larger hit area in the border rows.
-- **UL-11. Stub pages** say one plain line in the owner's voice. Default: "Nothing here yet."
-- **UL-12. Seam thresholds** in 6.1 cover every measured ratio: 0 at whole-number ratios, at
-  most 25 of 255 at fractional ones, with no seam visible in a screenshot at 100 %.
+**Next is the content pass**, which starts when the owner gives Master their real text. Do not
+start it unasked. What it is likely to ask of you:
+- the real tagline, about, projects and contact text set in layouts that were drawn around
+  placeholder lengths, at 360, 1440 and 1920 px;
+- typographic quotes and any other character outside the font's 401-character subset: a new
+  character means a rebuilt font, with Dev Lead;
+- a share card image;
+- two points nobody has seen on a real screen: in Firefox on a wide screen, whether the
+  double-size wordmark assembles smoothly, and whether its top and bottom edges are as sharp
+  as its sides at 2560 px.
 
-### Also first: the seam spike
-- **UL-13.** Before the hero is built, measure the seam guard on `prototypes/font-test.html`
-  at device pixel ratios 1.25 and 1.75 in Chromium and Firefox, and at 2.625, 2.75, 3 and 3.5
-  in Chromium (common phone ratios). Extend `prototypes/tools/font-test.mjs` for this.
-- **UL-14.** `prototypes/tools/analyze-joins.py` takes the thresholds of UL-12, exits 1 naming
-  the engine, ratio, art and value that failed, and exits 2 with a usage line and the install
-  command when its argument or Pillow is missing. Today it exits 0 whatever it measures. Add
-  `prototypes/tools/requirements.txt`.
-- **UL-15.** If the spike fails, prove spec 6.1's `canvas` fallback in the prototype before the
-  hero is built, and log it for Master.
-
-- **UL-22. Spec questions from Dev Lead** (routed 2026-12-17; its log entry of 14:46 has the
-  detail and says which reading it built). Answer each in the spec and name it in your log:
-  a. Blank rows above the narrow wordmark: wireframe 7.1 shows one, the reference CSS gives two.
-  b. Blank rows above the footer rule: wireframes 7.2, 7.3 and 7.5 show two, 7.1 and 7.4 one.
-  c. Footer: the © line directly under the rule (wireframes) or a blank row between (prototype).
-  d. A linked image, `[![alt](img)](url)`: the link inside the figure, or other markup.
-  e. Small and portrait images: 1.6 makes every image the full column wide, so a 300 x 400
-     image is drawn 800 x 1067 px. Intended?
-  f. The nav bar in the styleguide: still specimens of the three forms, or the live bar plus a
-     table. A second `.nav` would put `site-nav` on two elements and stop page transitions.
-  g. `--ease-out` and `--ease-in` are tokens in 1.4 but the reference writes the curves out.
-  h. The one-row button's disabled state has no rule in the reference CSS.
-  i. The table scroll region's `aria-label` wording.
-  j. From Master: the home page's About paragraph says "it is out of scope for the first
-     pass". Give it placeholder copy in the owner's voice, as UL-11 does for the stubs.
-
-**This first part is done** when your log entry is titled "spec amended for Phase 2", lists
-each UL item with its spec section, and gives the spike's numbers.
-
-### Standing rule
-- **UL-16.** Run `npm test` after any change under `prototypes/`. Until Phase 3 sign-off,
-  `prototypes/` is the authority and a guard compares the site's copies of the fonts, art and
-  border runs with it.
-
-### Then: review the running site
-- **UL-17.** Build into your own directory (`npx astro build --outDir <dir>`) and point the
-  scripts at it with `--dist`, so you never measure Dev Lead's half-written build. Every
-  discrepancy and number in your log cites the commit it was measured at.
-- **UL-18.** Review against the spec at 320, 360, 768 and 1440 px: with the grid overlay on;
-  with reduced motion on; with JavaScript off; and with motion on. Run `/design-review` as
-  part of this.
-- **UL-19. Motion on.** Give a verdict on each of spec 5.1 to 5.5 and 6.4 to 6.7: it matches
-  its trigger, duration and animated properties, obeys T2, T3 and T4, and meets the budget of
-  UL-3. A failure is a blocking discrepancy.
-- **UL-20. Seams on the built site.** Add a screenshot of the built home page's wordmark at
-  each ratio of UL-13. A seam is a spec problem, not a Dev Lead discrepancy: log it for
-  Master, with the `canvas` fallback as the remedy on the table.
-- **UL-21.** Log each discrepancy as a numbered item: spec section, page and element, what
-  differs, severity (blocks sign-off, or polish). Dev Lead fixes and answers by number; you
-  re-check.
-
-The review is done when every component in section 4, every motion type in section 5 and the
-hero each have a verdict in your log: pass, or a numbered discrepancy.
-
-If the build exposes a gap in the spec, fix the spec and note the change in your log so Dev Lead
-sees it.
+## Standing rules
+- Run `npm test` after any change under `prototypes/` and give the result in your log.
+- **When asked to review a build:** build into your own directory, never Dev Lead's `dist/`,
+  and cite the commit. Review at 320, 360, 768, 1440, 1920 and 2560 px with the grid overlay
+  on, with reduced motion on, with JavaScript off, and with motion on. Give every component of
+  spec section 4, every motion of section 5, the hero and the character's band a verdict:
+  pass, or a numbered discrepancy with its spec section, page and element, what differs, and
+  whether it blocks or is polish. Dev Lead answers by number; you re-check.
+- If a build exposes a gap in the spec, fix the spec and note the change in your log so Dev
+  Lead sees it.
+- End every work block with a log entry and a commit of your own paths (`CLAUDE.md`, Git).

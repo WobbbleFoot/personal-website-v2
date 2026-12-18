@@ -101,8 +101,11 @@ serves it; "Done when" is met by Master's measurements (master log, "Phase 3").
 3. **Housekeeping the owner may want:** both lead sessions have very long contexts and can
    be cleared; `/tmp` holds another session's 3.3 GB scratch folder; gstack has an update.
 
-**Lead sessions.** Master messages them directly. Dev Lead was sent DL-40 at 05:12 on
-2026-12-18. UI Lead has nothing open.
+**Lead sessions.** Master messages them directly. Both briefs were rewritten as resume
+documents at 05:25 on 2026-12-18, and both leads were asked for a "handoff" entry in their
+own log: UI Lead now, Dev Lead after DL-40. Once those entries are committed and pushed, tell
+the owner both sessions can be cleared; send the start prompt (end of this file) to a cleared
+session only when there is work for it.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
@@ -116,7 +119,10 @@ serves it; "Done when" is met by Master's measurements (master log, "Phase 3").
 - `/tmp` on this machine is a 7.7 GB memory disk with a quota, and three sessions keep
   scratch folders there. Full, it stops every session's command output and `npm test`
   fails with "Unknown system error -122". Delete your own old `verify-*` folders before
-  each new export; never another session's. Since 00:35 on 2026-12-18 Master's scratch
+  each new export; never another session's without the owner's word. On 2026-12-18 the
+  owner said "clear the space yourself": Master deleted five Rust build caches (2.2 GB)
+  from the scratch folder of a session of another project and left its logs, results and
+  source copies. Since 00:35 on 2026-12-18 Master's scratch
   work is on the home disk, in `~/.cache/pw2-master-scratch/` (with `TMPDIR` set to its
   `tmp/`), which can be deleted whole when the pass is signed off.
 - gstack 1.112.0.0 is available (1.105.3.0 installed). The owner has been told and has not
@@ -130,31 +136,30 @@ serves it; "Done when" is met by Master's measurements (master log, "Phase 3").
   entry. It is harmless. Start your own all the same.
 
 ## Start prompts for the leads
-Send these to a lead session that is new or was cleared. Replace the last paragraph
-with the lead's current first task.
+Both briefs are resume documents since 2026-12-18: standing rules, where things stand, what is
+open, and a pointer to the "handoff" entry in the lead's own log. When the owner says a lead's
+session was cleared, or a new one was opened, send it the prompt below as a message. Do not
+send one to a session that is working. If "Open now" in the brief is not what you want done
+first, change the brief before you send.
 
 **UI Lead**
 ```
 You are UI Lead on this project.
 
-Read, in this order: CLAUDE.md, docs/briefs/ui-lead.md, the Status and Closed decisions sections of docs/master-log.md, and the last entry of docs/logs/ui-lead.md.
+Read, in this order: CLAUDE.md, docs/briefs/ui-lead.md, the Status and Closed decisions sections of docs/master-log.md, and in docs/logs/ui-lead.md the entry titled "handoff" and anything after it.
 
-Phase 2 is open. Work through the "Open now" section of your brief in its order. The global new-project protocol is settled for this repo in item P2 of the master log; follow P2.
+Then do what "Open now" in your brief says. If nothing is open there, say so in one line and wait: Master messages you when there is work.
 
 Edit only the paths CLAUDE.md assigns to UI Lead. End every work block with a log entry in docs/logs/ui-lead.md and a commit of your own paths, using the commit command in CLAUDE.md. Run npm test after any change under prototypes/.
-
-Master watches the logs and messages you when your brief changes. You do not need to tell the owner when an item is ready.
 ```
 
 **Dev Lead**
 ```
 You are Dev Lead on this project.
 
-Read, in this order: CLAUDE.md, docs/briefs/dev-lead.md, the Status and Closed decisions sections of docs/master-log.md, and the last entry of docs/logs/dev-lead.md.
+Read, in this order: CLAUDE.md, docs/briefs/dev-lead.md, the Status and Closed decisions sections of docs/master-log.md, and in docs/logs/dev-lead.md the entry titled "handoff" and anything after it.
 
-Phase 2 is open. Work through the "Open now" section of your brief in its order. The global new-project protocol is settled for this repo in item P2 of the master log; follow P2.
+Then do what "Open now" in your brief says. If nothing is open there, say so in one line and wait: Master messages you when there is work.
 
 Edit only the paths CLAUDE.md assigns to Dev Lead. End every work block with a log entry in docs/logs/dev-lead.md and a commit of your own paths, using the commit command in CLAUDE.md. Push nothing and change nothing on GitHub.
-
-Master watches the logs and messages you when your brief changes. You do not need to tell the owner when an item is ready.
 ```
