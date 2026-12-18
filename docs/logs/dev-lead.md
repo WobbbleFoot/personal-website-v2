@@ -992,3 +992,79 @@ entry is still 16:45, so nothing is built for it. Then UI Lead's numbered discre
      0.25 px is meant for a box's width, which the audit will check from DL-34.
    - The pointer effect is built as spec 6.5 says; `prototypes/pointer-test.html` can be held
      against the built page in the review.
+
+## 2026-12-17 19:15 · Phase 2 · DL-34 part A ready for Master: the sheet of 146 columns is built and its audit passes at the new widths
+
+**Done:** commits `770ab36` (layout) and `1876651` (tooling). Built from the spec as UI Lead
+committed it in `9de9f59` (1.1, 1.2, 1.7, 2.4, 4.13, 7.1 to 7.5) and the last part of
+`prototypes/proto.css`. The spec had landed before I wrote any CSS, so there is nothing left
+to correct against it: the sheet starts at 1500 px.
+- **Layout** (`src/styles/global.css`, new part "1.2 Wide screens", in the reference's place
+  and order): the sheet of 146 columns from `93.75rem`; `main.cols` two by two; a post's
+  `article.flow` in two columns; the cell of 15 x 33 px from `140rem`.
+- `src/layouts/Base.astro` has a `cols` prop; the home page and the styleguide set it. The
+  styleguide's Hero section carries `across`.
+- **Contents block** (`src/pages/blog/[...id].astro`): the `nav.toc` of spec 4.13, first in
+  the article, one entry for each `h2` from the headings Astro's `render()` returns, left out
+  with fewer than two. The sample post has seven.
+- **One difference from the reference, until part B:** the two rules that swap the wordmark
+  on the sheet (`.art-xl`, `.art-wide`) are not in yet. The sheet shows the wide wordmark,
+  73 columns, at its left.
+- **Audit** (`scripts/lib/grid-audit.mjs`, `scripts/screenshots.mjs`): every box must be whole
+  columns wide; the four sheet checks of spec 1.7 run on every page at every width; the
+  fallback limits are parts of the cell (a fortieth for a column; that or 0.2 % for a width;
+  a thousandth for the cell), so they hold at both cells.
+- **Workflows:** the deploy workflow's grid job audits 320, 360, 768, 1440, 1920 and 2560 px.
+  Both seam jobs of the cross-platform workflow run `font-test.mjs ... --wide` before
+  `analyze-joins.py`.
+
+**State:** part A is complete and can be deployed. Part B (the double-size wordmark, the hero
+script, the guards, motion mode at 1920 and 2560 px) and DL-35 are in my working tree,
+uncommitted, and not part of this entry. To see part A: `npm run build && npm run preview` in
+a window 1500 px wide or more.
+
+**Checks:** at `1876651`, Node 24.18.1.
+- **`npm run gate`: exit 0.** `astro check` 0 errors, 0 warnings, 0 hints; 203 of 203 tests;
+  8 pages; size PASS (2,516 B of 3,000); guard PASS, 5 checks.
+- **`npm run shots`, twelve widths, Chromium 160.0.8195.19:** 96 pages, 5,762 boxes, 0 off
+  the grid, 0 sheet checks failed. **Firefox 162.0:** 96 pages, 5,714 boxes, 0 and 0.
+  **`--block-fonts`, both engines:** the same counts, 0 and 0, on `WF Fallback DejaVu` at
+  both cells.
+- **Below 1500 px nothing changed.** Every route at 320, 360, 390, 412, 768, 1440 and 1499 px,
+  full page, against a build of `src/` as it was at `fa15223`: 56 of 56 screenshots identical
+  byte for byte, in Chromium and in Firefox.
+- **The new checks catch what they are for.** The sample post broken twelve ways, one at a
+  time (sheet 145 wide, the larger cell missing, half a gutter, sideways scroll, a code block
+  left in the text, a figure 60 wide, an `h2` that does not clear, one with one row of
+  padding, the contents block hidden on the sheet, shown below it, sticky, and a box 71.5
+  columns wide): each was reported, and the unbroken page was not.
+- I looked at the home page and the sample post at 1920 px with the overlay: sections two by
+  two; the contents block on the title's row; the table, the code block and the figures in
+  the right column, each on the row where it comes in the text.
+- **Still running on this build as I write:** `npm run check:browser`, motion mode in both
+  engines, Lighthouse. Their results come in my next entry. Part A does not change the hero
+  or anything below 1500 px.
+
+**Not tested:** WebKit; macOS and Windows; Menlo and Consolas at either cell; a real screen
+of 1920 or 2560 px; neither workflow edit has run.
+
+**Decisions:**
+- **Motion mode's at-rest check leaves out 1499 and 2239 px** by default. It scrolls every
+  page at two heights, and those two widths show the layouts of 1440 and 1920 px.
+- **The audit screenshots every width it audits**, not 1920 and 2560 px alone: 96 files.
+- **A wide capture that fails in a seam job fails the job**, and the steps after it still
+  measure what was captured before.
+
+**Changed defaults, for `CLAUDE.md`:**
+- `npm run shots` audits 320, 360, 390, 412, 768, 1440, 1499, 1500, 1920, 2239, 2240 and
+  2560 px, checks widths as well as positions, and fails if a page is not the column or the
+  sheet of spec 1.2. No new flag.
+- The cell sentence, as UI Lead's request 5 gives it: 10 x 22 px, and 15 x 33 px from a
+  viewport of 2240 px.
+
+**Next:** part B and DL-35, then the full set of checks, one entry.
+
+**Requests for Master:**
+1. **Verify and push `770ab36` and `1876651`** so the owner can look at the wide layout. The
+   deploy workflow's grid job runs at six widths from this push on.
+2. `CLAUDE.md` as listed above.
