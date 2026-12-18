@@ -1,0 +1,55 @@
+SEAMS IN THE CHARACTER  the darkest pixel inside the figure (the page is about 14)
+in brackets: pixels inside under the limit (her darkest colour less 25), and how many of those have the page in them
+  engine                 window size  row  ratio               no guard         with the guard   her darkest colour
+  chromium            360 x 900    s  22px     1x      144 [0, 0]             133 [0, 0]          155
+  chromium            360 x 900    s  22px  1.25x       61 [1301, 1301]       142 [0, 0]          155
+  chromium            360 x 900    s  22px   1.5x      130 [0, 0]             131 [0, 0]          155
+  chromium            360 x 900    s  22px  1.75x      124 [1, 0]             140 [0, 0]          155
+  chromium            360 x 900    s  22px     2x      144 [0, 0]             133 [0, 0]          155
+  chromium            360 x 900    s  22px 2.625x      115 [58, 56]           129 [1, 0]          155
+  chromium            360 x 900    s  22px  2.75x      124 [1, 0]             140 [0, 0]          155
+  chromium            360 x 900    s  22px     3x      144 [0, 0]             133 [0, 0]          155
+  chromium            360 x 900    s  22px   3.5x      137 [0, 0]             155 [0, 0]          155
+  chromium            820 x 900    m  22px     1x      144 [0, 0]             133 [0, 0]          155
+  chromium            820 x 900    m  22px  1.25x       61 [2390, 2390]       141 [0, 0]          155
+  chromium            820 x 900    m  22px   1.5x      130 [0, 0]             131 [0, 0]          155
+  chromium            820 x 900    m  22px  1.75x      124 [1, 0]             140 [0, 0]          155
+  chromium            820 x 900    m  22px     2x      144 [0, 0]             133 [0, 0]          155
+  chromium            820 x 900    m  22px 2.625x      118 [43, 42]           141 [0, 0]          155
+  chromium            820 x 900    m  22px  2.75x      124 [1, 0]             140 [0, 0]          155
+  chromium            820 x 900    m  22px     3x      144 [0, 0]             133 [0, 0]          155
+  chromium            820 x 900    m  22px   3.5x      137 [0, 0]             155 [0, 0]          155
+  chromium           1920 x 900    l  22px     1x      144 [0, 0]             133 [0, 0]          155
+  chromium           1920 x 900    l  22px  1.25x       61 [8218, 8218]       144 [0, 0]          155
+  chromium           1920 x 900    l  22px   1.5x      130 [0, 0]             131 [0, 0]          155
+  chromium           1920 x 900    l  22px  1.75x      124 [2, 0]             142 [0, 0]          155
+  chromium           1920 x 900    l  22px     2x      144 [0, 0]             133 [0, 0]          155
+  chromium           2560 x 900    m  33px     1x      130 [0, 0]             131 [0, 0]          155
+  chromium           2560 x 900    m  33px  1.25x       78 [1419, 1419]       141 [0, 0]          155
+  chromium           2560 x 900    m  33px   1.5x       61 [4336, 4336]       132 [0, 0]          155
+  chromium           2560 x 900    m  33px  1.75x      115 [182, 40]          141 [0, 0]          155
+  chromium           2560 x 900    m  33px     2x      144 [0, 0]             133 [0, 0]          155
+  firefox             360 x 900    s  22px     1x      155 [0, 0]             155 [0, 0]          155
+  firefox             360 x 900    s  22px  1.25x       88 [1167, 1167]       154 [0, 0]          155
+  firefox             360 x 900    s  22px   1.5x      129 [4, 0]             154 [0, 0]          155
+  firefox             360 x 900    s  22px  1.75x      118 [120, 97]          154 [0, 0]          155
+  firefox             360 x 900    s  22px     2x      155 [0, 0]             155 [0, 0]          155
+  firefox             820 x 900    m  22px     1x      155 [0, 0]             155 [0, 0]          155
+  firefox             820 x 900    m  22px  1.25x       88 [2205, 2205]       154 [0, 0]          155
+  firefox             820 x 900    m  22px   1.5x      129 [2, 0]             154 [0, 0]          155
+  firefox             820 x 900    m  22px  1.75x      118 [235, 198]         154 [0, 0]          155
+  firefox             820 x 900    m  22px     2x      155 [0, 0]             155 [0, 0]          155
+  firefox            1920 x 900    l  22px     1x      155 [0, 0]             155 [0, 0]          155
+  firefox            1920 x 900    l  22px  1.25x       88 [7111, 7111]       154 [0, 0]          155
+  firefox            1920 x 900    l  22px   1.5x      129 [13, 0]            154 [0, 0]          155
+  firefox            1920 x 900    l  22px  1.75x      118 [832, 708]         154 [0, 0]          155
+  firefox            1920 x 900    l  22px     2x      155 [0, 0]             155 [0, 0]          155
+  firefox            2560 x 900    m  33px     1x      129 [2, 0]             154 [0, 0]          155
+  firefox            2560 x 900    m  33px  1.25x       95 [1966, 1966]       154 [0, 0]          155
+  firefox            2560 x 900    m  33px   1.5x       88 [3995, 3995]       154 [0, 0]          155
+  firefox            2560 x 900    m  33px  1.75x      130 [0, 0]             154 [0, 0]          155
+  firefox            2560 x 900    m  33px     2x      155 [0, 0]             155 [0, 0]          155
+
+note  chromium 360 x 900 at 2.625x: 1 pixels inside are under the limit of 130 (the darkest 129); each is a mix of her own colours at an edge between two of them, and none has the page in it
+
+PASS  48 runs with the guard, none with the page showing through inside the figure

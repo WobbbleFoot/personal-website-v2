@@ -1612,3 +1612,77 @@ on the table arrow (UL-25); two rules that let a heading be a titled rule.
    copy ("Project one", "More soon.", "Under construction."), and its quotes and apostrophes
    are straight ones. Both are content, not build.
 3. The review tool offered an update of itself and I did not take it; that is the owner's.
+
+## 2026-12-18 00:19 · Phase 2 · UL-37: the reading of 129 on Windows is two of her colours mixed, not a seam
+**Done:** the one seam finding of cross-platform run 50221144398 is explained, the check now
+tells a seam from a mix of her colours, and spec 6.9 "Seams" carries the rule and the
+numbers. Commit: the one made right after this entry; `c6569cc` before it took the absolute
+path out of my review entry, as Master asked.
+
+**What the pixel is.** `chromium 360px at 2.625x: darkest pixel inside 129` on
+`windows-latest`. **That pixel is rgb(115, 132, 148).**
+- It lies at an edge of a blue line over her face, beside her pink hair. The line is
+  rgb(62, 187, 238), the hair rgb(244, 132, 148).
+- Its green and blue are the hair's exactly. Its red is between the line's 62 and the hair's
+  244. So it is some of each colour, set channel by channel, which is what subpixel text
+  rendering does at an edge. Its grey level is below both colours, and **there is no page in
+  it**: the page, rgb(14, 14, 13), would have pulled its green and blue under the hair's.
+- All 180 pixels of that screenshot with a grey level under 150 are of this kind, at an edge
+  of a blue line. Chromium on Windows reads 130 to 144 in most other runs too, at ratios of
+  1, 2 and 3 as well, where no gap between two cells can exist.
+- **I reproduced it here before I had the screenshots:** with subpixel rendering forced on in
+  Chromium the same check reads 137 to 139 at every ratio, only at the edges of the blue
+  lines. macOS and this machine as it stands do not draw text that way and read 153 to 155.
+
+**What changed**
+- `prototypes/tools/mascot-seams.py` judges a pixel in two steps. One: is it darker than the
+  limit, her darkest colour less 25, as before? Two, new: if so, is each of its channels
+  inside the range of the colours that can reach it, give or take 16? Yes: her own colours
+  mixed. No: the page is in it, a seam, and the run fails. In the middle of a block of one
+  colour the second step allows that colour only, so there the check is stricter than it
+  was.
+- `docs/design/spec.md` 6.9 "Seams": the rule, the Windows pixel, the numbers of both systems.
+  1.7: one sentence on the gutter check with a fallback font (below). 8: the new files.
+- `docs/design/screenshots/mascot/mascot-seams.results.txt` made again with the tool as it is;
+  `mascot-seams.windows-run-50221144398.results.txt` and
+  `mascot-seams.macos-run-50221144398.results.txt`: that run's screenshots judged by it.
+
+**Checked by running**
+
+| Screenshots | With the guard | Without the guard |
+|---|---|---|
+| Windows, the job's 48 runs | **pass, all 48.** Chromium 129 to 155, one pixel under the limit, none with the page in it; Firefox 154 or 155 | the page shows in 8 runs of each engine |
+| macOS, the job's 48 runs | pass, all 48: 153 to 155 | the page shows in 5 runs of each engine |
+| this machine, 58 runs | pass, all 58: 154 or 155 | the page shows in all 36 runs at a fractional ratio |
+| this machine, subpixel rendering forced on, 15 runs | pass: 137 to 139; with the limit raised to 150 the 90 to 1,787 edge pixels of a run are all judged her own colours | the page shows at 1.25, 1.5 and 2.625 |
+
+So the check still fails where there is a seam, on every system, and no longer fails where
+there is none. `npm test`: 265 of 265.
+
+**Decisions**
+- **Nothing is cured in the art or the guard.** There is no seam. An edge pixel that holds two
+  neighbouring colours is how Windows draws all text; one such pixel is a third of a device
+  pixel of tint.
+- **The limit stays her darkest colour less 25.** I did not lower it to let 129 through: a
+  number bent to one screenshot would be wrong on the next. The second step asks the
+  question the limit stood in for: is the page in the pixel?
+- **Give or take 16** on a channel: this machine's mixes are within 1 of the range and
+  Windows' within 0, and a seam of a fifth of a pixel moves the hair's red by 46.
+- **1.7, the gutter on a fallback font:** a gutter is judged with the limits of 2.4 there,
+  within 0.25px of one character, as Dev Lead does in DL-39. On Menlo and Consolas the cell
+  is up to 0.01px off 10px, so a gutter of exactly one character measures a hair under it.
+
+**State:** done. Nothing is open for UI Lead but the re-check of discrepancy 1 when Dev Lead
+answers it.
+
+**Not verified:** the tool's `--engine webkit` path, still not run anywhere. A real Windows
+screen: the finding is from GitHub's machine and its headless Chromium.
+
+**Next:** re-check discrepancy 1 of the review when DL-39 is in.
+
+**Requests for Master:**
+1. **Dev Lead:** `mascot-seams.py` keeps its arguments and its exit codes, so the workflow's
+   call stands. Its output changed: two numbers in the brackets, `note` lines for mixed
+   pixels, and the FAIL line's wording. Nothing in `scripts/` or the workflows reads that
+   text. With this tool the Windows job passes on the same screenshots.
+2. Nothing for the owner.

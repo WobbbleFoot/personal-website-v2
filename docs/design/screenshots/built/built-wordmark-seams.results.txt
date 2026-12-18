@@ -3,55 +3,56 @@ Measured with tools/mascot-seams.py, which is why the lines below say "character
 here the one layer is the wordmark, in its narrow, wide and double-size (xl) form, at rest.
 "her darkest colour" is the wordmark's own colour as a grey level.
 
-SEAMS IN THE CHARACTER  darkest pixel inside the figure (the page is about 14); in brackets, pixels darker than her darkest colour less 25
-  engine                 window size  row  ratio         no guard     with the guard   her darkest colour
-  chromium            360 x 800 narrow  22px     1x      231 [0]           231 [0]            230
-  chromium            360 x 800 narrow  22px  1.25x       14 [343]         231 [0]            230
-  chromium            360 x 800 narrow  22px   1.5x      135 [77]          231 [0]            230
-  chromium            360 x 800 narrow  22px  1.75x      135 [382]         231 [0]            230
-  chromium            360 x 800 narrow  22px     2x      231 [0]           231 [0]            230
-  chromium            360 x 800 narrow  22px 2.625x       81 [508]         231 [0]            230
-  chromium            360 x 800 narrow  22px  2.75x      135 [659]         230 [0]            230
-  chromium            360 x 800 narrow  22px     3x      231 [0]           231 [0]            230
-  chromium            360 x 800 narrow  22px   3.5x      135 [217]         230 [0]            230
-  chromium           1440 x 900 wide  22px     1x      231 [0]             231 [0]            230
-  chromium           1440 x 900 wide  22px  1.25x       14 [1646]          231 [0]            230
-  chromium           1440 x 900 wide  22px   1.5x      135 [143]           231 [0]            230
-  chromium           1440 x 900 wide  22px  1.75x       81 [2402]          231 [0]            230
-  chromium           1440 x 900 wide  22px     2x      231 [0]             231 [0]            230
-  chromium           1440 x 900 wide  22px 2.625x       66 [2885]          231 [0]            230
-  chromium           1440 x 900 wide  22px  2.75x       82 [3932]          230 [0]            230
-  chromium           1440 x 900 wide  22px     3x      231 [0]             231 [0]            230
-  chromium           1440 x 900 wide  22px   3.5x      135 [363]           230 [0]            230
-  chromium          1920 x 1080   xl  22px     1x      231 [0]             231 [0]            230
-  chromium          1920 x 1080   xl  22px  1.25x       81 [7359]          231 [0]            230
-  chromium          1920 x 1080   xl  22px   1.5x      231 [0]             231 [0]            230
-  chromium          1920 x 1080   xl  22px  1.75x       81 [11080]         231 [0]            230
-  chromium          1920 x 1080   xl  22px     2x      231 [0]             231 [0]            230
-  chromium          2560 x 1440   xl  33px     1x      231 [0]             231 [0]            230
-  chromium          2560 x 1440   xl  33px  1.25x       65 [16043]         231 [0]            230
-  chromium          2560 x 1440   xl  33px   1.5x       82 [20940]         230 [0]            230
-  chromium          2560 x 1440   xl  33px  1.75x       66 [14166]         231 [0]            230
-  chromium          2560 x 1440   xl  33px     2x      231 [0]             231 [0]            230
-  firefox             360 x 800 narrow  22px     1x      231 [0]           231 [0]            230
-  firefox             360 x 800 narrow  22px  1.25x       33 [322]         231 [0]            230
-  firefox             360 x 800 narrow  22px   1.5x      153 [374]         231 [0]            230
-  firefox             360 x 800 narrow  22px  1.75x      133 [353]         231 [0]            230
-  firefox             360 x 800 narrow  22px     2x      231 [0]           231 [0]            230
-  firefox            1440 x 900 wide  22px     1x      231 [0]             231 [0]            230
-  firefox            1440 x 900 wide  22px  1.25x       33 [1646]          231 [0]            230
-  firefox            1440 x 900 wide  22px   1.5x      153 [1456]          231 [0]            230
-  firefox            1440 x 900 wide  22px  1.75x      117 [2395]          230 [0]            230
-  firefox            1440 x 900 wide  22px     2x      231 [0]             231 [0]            230
-  firefox           1920 x 1080   xl  22px     1x      231 [0]             231 [0]            230
-  firefox           1920 x 1080   xl  22px  1.25x      107 [10988]         231 [0]            230
-  firefox           1920 x 1080   xl  22px   1.5x      186 [6646]          231 [0]            230
-  firefox           1920 x 1080   xl  22px  1.75x      117 [16198]         231 [0]            230
-  firefox           1920 x 1080   xl  22px     2x      231 [0]             231 [0]            230
-  firefox           2560 x 1440   xl  33px     1x      186 [6646]          231 [0]            230
-  firefox           2560 x 1440   xl  33px  1.25x       74 [18538]         230 [0]            230
-  firefox           2560 x 1440   xl  33px   1.5x      107 [20356]         231 [0]            230
-  firefox           2560 x 1440   xl  33px  1.75x      143 [32260]         231 [0]            230
-  firefox           2560 x 1440   xl  33px     2x      231 [0]             231 [0]            230
+SEAMS IN THE CHARACTER  the darkest pixel inside the figure (the page is about 14)
+in brackets: pixels inside under the limit (her darkest colour less 25), and how many of those have the page in them
+  engine                 window size  row  ratio               no guard         with the guard   her darkest colour
+  chromium            360 x 800 narrow  22px     1x      231 [0, 0]             231 [0, 0]          230
+  chromium            360 x 800 narrow  22px  1.25x       14 [343, 343]         231 [0, 0]          230
+  chromium            360 x 800 narrow  22px   1.5x      135 [77, 77]           231 [0, 0]          230
+  chromium            360 x 800 narrow  22px  1.75x      135 [382, 382]         231 [0, 0]          230
+  chromium            360 x 800 narrow  22px     2x      231 [0, 0]             231 [0, 0]          230
+  chromium            360 x 800 narrow  22px 2.625x       81 [508, 508]         231 [0, 0]          230
+  chromium            360 x 800 narrow  22px  2.75x      135 [659, 659]         230 [0, 0]          230
+  chromium            360 x 800 narrow  22px     3x      231 [0, 0]             231 [0, 0]          230
+  chromium            360 x 800 narrow  22px   3.5x      135 [217, 217]         230 [0, 0]          230
+  chromium           1440 x 900 wide  22px     1x      231 [0, 0]             231 [0, 0]          230
+  chromium           1440 x 900 wide  22px  1.25x       14 [1646, 1646]       231 [0, 0]          230
+  chromium           1440 x 900 wide  22px   1.5x      135 [143, 143]         231 [0, 0]          230
+  chromium           1440 x 900 wide  22px  1.75x       81 [2402, 2402]       231 [0, 0]          230
+  chromium           1440 x 900 wide  22px     2x      231 [0, 0]             231 [0, 0]          230
+  chromium           1440 x 900 wide  22px 2.625x       66 [2885, 2885]       231 [0, 0]          230
+  chromium           1440 x 900 wide  22px  2.75x       82 [3932, 3932]       230 [0, 0]          230
+  chromium           1440 x 900 wide  22px     3x      231 [0, 0]             231 [0, 0]          230
+  chromium           1440 x 900 wide  22px   3.5x      135 [363, 363]         230 [0, 0]          230
+  chromium          1920 x 1080   xl  22px     1x      231 [0, 0]             231 [0, 0]          230
+  chromium          1920 x 1080   xl  22px  1.25x       81 [7359, 7359]       231 [0, 0]          230
+  chromium          1920 x 1080   xl  22px   1.5x      231 [0, 0]             231 [0, 0]          230
+  chromium          1920 x 1080   xl  22px  1.75x       81 [11080, 11080]     231 [0, 0]          230
+  chromium          1920 x 1080   xl  22px     2x      231 [0, 0]             231 [0, 0]          230
+  chromium          2560 x 1440   xl  33px     1x      231 [0, 0]             231 [0, 0]          230
+  chromium          2560 x 1440   xl  33px  1.25x       65 [16043, 16043]     231 [0, 0]          230
+  chromium          2560 x 1440   xl  33px   1.5x       82 [20940, 20940]     230 [0, 0]          230
+  chromium          2560 x 1440   xl  33px  1.75x       66 [14166, 14166]     231 [0, 0]          230
+  chromium          2560 x 1440   xl  33px     2x      231 [0, 0]             231 [0, 0]          230
+  firefox             360 x 800 narrow  22px     1x      231 [0, 0]             231 [0, 0]          230
+  firefox             360 x 800 narrow  22px  1.25x       33 [322, 322]         231 [0, 0]          230
+  firefox             360 x 800 narrow  22px   1.5x      153 [374, 374]         231 [0, 0]          230
+  firefox             360 x 800 narrow  22px  1.75x      133 [353, 353]         231 [0, 0]          230
+  firefox             360 x 800 narrow  22px     2x      231 [0, 0]             231 [0, 0]          230
+  firefox            1440 x 900 wide  22px     1x      231 [0, 0]             231 [0, 0]          230
+  firefox            1440 x 900 wide  22px  1.25x       33 [1646, 1646]       231 [0, 0]          230
+  firefox            1440 x 900 wide  22px   1.5x      153 [1456, 1456]       231 [0, 0]          230
+  firefox            1440 x 900 wide  22px  1.75x      117 [2395, 2395]       230 [0, 0]          230
+  firefox            1440 x 900 wide  22px     2x      231 [0, 0]             231 [0, 0]          230
+  firefox           1920 x 1080   xl  22px     1x      231 [0, 0]             231 [0, 0]          230
+  firefox           1920 x 1080   xl  22px  1.25x      107 [10988, 10988]     231 [0, 0]          230
+  firefox           1920 x 1080   xl  22px   1.5x      186 [6646, 6646]       231 [0, 0]          230
+  firefox           1920 x 1080   xl  22px  1.75x      117 [16198, 16198]     231 [0, 0]          230
+  firefox           1920 x 1080   xl  22px     2x      231 [0, 0]             231 [0, 0]          230
+  firefox           2560 x 1440   xl  33px     1x      186 [6646, 6646]       231 [0, 0]          230
+  firefox           2560 x 1440   xl  33px  1.25x       74 [18538, 18538]     230 [0, 0]          230
+  firefox           2560 x 1440   xl  33px   1.5x      107 [20356, 20356]     231 [0, 0]          230
+  firefox           2560 x 1440   xl  33px  1.75x      143 [32260, 32260]     231 [0, 0]          230
+  firefox           2560 x 1440   xl  33px     2x      231 [0, 0]             231 [0, 0]          230
 
 PASS  48 runs with the guard, none with the page showing through inside the figure

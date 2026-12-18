@@ -40,6 +40,7 @@ are unchanged. What changed, by item of the UI Lead brief:
 | UL-34 | the band as the owner decided it (Q35 to Q38): from 750px she and the quote stand side by side, below it the quote is under her; the credit names the artist only; her text for a screen reader names nobody | 1.2, 1.7, 4.1, 5.7, 6.9, 7.1, 8 |
 | UL-35 | the owner reversed the two sides so that she faces the quote: from 750px **the quote stands at the left and she at the right**. She is not mirrored | 1.2, 1.7, 6.9, 7.1, 8 |
 | UL-36 | three points from the build of the band: each of her 27 `pre` is `aria-hidden`; her seams are measured in every size at both cells; the weight of the band on the site | 5.7, 6.9, 8 |
+| UL-37 | what a seam in the character is, and is not: a reading of 129 on Windows was two of her colours mixed by subpixel rendering, with no page in it; the check now tells the two apart | 1.7, 6.9, 8 |
 | UL-17 to UL-21 | the review of the build: three lines of this spec now say what the build does or should do: the post list's grid track, `contain` on block art, and keyboard focus on the styleguide's state samples | 6.1, 7.1, 7.2, 8 |
 
 Also new since the first edition: standalone links (4.4), the one-row checkbox (4.5), and the
@@ -460,6 +461,11 @@ widths it also checks what `tools/wide-shots.mjs` checks on the prototype:
 | columns | from 1500px every child of a post's `article` starts in column 0 and is at most 72 wide, or starts in column 74 and is exactly 72 wide; no two of them overlap |
 | sections | from 1500px every `h2` of a post after the first starts below everything before it, with two rows of padding above its text |
 | contents | the contents block shows from 1500px and not below; scrolled 600px, it has moved 600px |
+
+On a fallback font (`--block-fonts`) a gutter is judged with the limits of 2.4, as columns and
+widths are: a gutter that measures within 0.25px of one character is one character. On Menlo
+and Consolas the cell is up to 0.01px off 10px, so a gutter of exactly one character can
+measure a hair under it (cross-platform run 50221144398; DL-39).
 
 Result for the five pages in `prototypes/wide/` at ten widths (320, 360, 768, 1440, 1499, 1500,
 1920, 2239, 2240, 2560px): **50 runs in Chromium and 50 in Firefox, 0 checks failed.**
@@ -2654,11 +2660,54 @@ cells, each in a window that shows it:
 | 2560 x 1440 | large | 15 x 33 | the same five | the same five |
 | 2560 x 900 | middle | 15 x 33 | the same five | the same five |
 
-58 runs. **With the guard the darkest pixel inside her is 154 or 155 of 255 in every run; her
-darkest colour is 155 and the page is 14.** Without the guard the page shows through in all
-36 runs at a fractional ratio (14 to 101), and at the 15 x 33 cell at a ratio of 1 as well
-(83 to 101): a quarter of that cell is 7.5 x 16.5px. The limit the tool applies: nothing
-inside her darker than her darkest colour less 25.
+58 runs on the machine these tools were written on. **With the guard the darkest pixel inside
+her is 154 or 155 of 255 in every run; her darkest colour is 155 and the page is 14.** Without
+the guard the page shows through in all 36 runs at a fractional ratio (down to 14), and at
+the 15 x 33 cell at a ratio of 1 as well (83 to 101): a quarter of that cell is 7.5 x 16.5px.
+
+**What a seam is, and what the check fails on (UL-37).** A seam is the page in a pixel that
+should be all figure. The page is rgb(14, 14, 13): it pulls all three channels of that pixel
+down, and it does so wherever two cells meet, between two cells of one colour too. A pixel
+inside her is judged in two steps:
+
+1. Is it darker than **the limit: the grey level of her darkest colour less 25**, which is
+   130? If not, it is fine.
+2. If so: is each of its three channels inside the range of the colours that can reach it,
+   give or take 16? The colours that can reach a pixel are those of the quarter cells within
+   one CSS pixel of it (the seam guard) and one and a half device pixels more (the renderer's
+   own filter). If yes, it is two of her own colours mixed. If no, the page is in it: a
+   seam, and the run fails.
+
+In the middle of a block of one colour step 2 allows that colour only, so there the check is
+stricter than a grey level alone was.
+
+- **Why step 2 exists: Windows, cross-platform run 50221144398.** Chromium on Windows read
+  129 inside her small size at a ratio of 2.625, one grey level under the limit, and 130 to
+  144 in most other runs, whole ratios included, where no gap between two cells can exist.
+  **That pixel is rgb(115, 132, 148).** It lies at an edge of a blue line over her face,
+  beside her pink hair. Its green and blue are the hair's exactly, 132 and 148; its red is
+  between the line's 62 and the hair's 244. Windows draws text with subpixel rendering,
+  which sets the three channels of an edge pixel one by one, so the pixel is some of each
+  colour; its grey level is below both, and there is no page in it. All 180 pixels of that
+  screenshot with a grey level under 150 are of this kind, at an edge of a blue line. In
+  other runs of the job a few lie at an edge of the blue hair cube, and read 146.
+- **The same on this machine:** with subpixel rendering forced on in Chromium the darkest
+  pixel inside her is 137 to 139 at every ratio, 1 and 2 included, again only at the edges of
+  the blue lines, each channel inside the range of the two colours. macOS and this machine
+  as it stands do not draw text that way, and read 153 to 155.
+- **The check still finds a seam.** Judged by the two steps, the same Windows job passes with
+  the guard in all 48 runs, and without the guard it fails in 8 runs of each engine (1,301
+  pixels with the page in them in the small size at 1.25, for one). On macOS, 5 runs of each
+  engine fail without the guard and none with it. Here all 36 runs at a fractional ratio
+  fail without the guard.
+- **Nothing is cured in the art or the guard, because nothing is wrong with them.** An edge
+  pixel that holds two neighbouring colours is how that system draws every piece of text.
+- The tool's arguments and exit codes are as they were. Its table now gives two numbers in
+  brackets for each run: the pixels under the limit, and how many of those have the page in
+  them. `--margin <n>` sets the 25 of step 1, for looking; the check uses 25.
+- Results: `screenshots/mascot/mascot-seams.results.txt` (here) and
+  `mascot-seams.{windows,macos}-run-50221144398.results.txt` (the two systems' screenshots
+  of that run, judged by the tool as it is now).
 
 - **Until UL-36 the large size was not measured at the 15 x 33 cell.** The tool's window was
   900px tall at every width, and at 2560px a window under 39 rows shows the middle size.
@@ -3692,6 +3741,7 @@ All in `docs/design/screenshots/`, made by the tools in `prototypes/tools/`.
 | `mascot.home.*.firefox.png` | the five first screens in Firefox | `mascot-shots.mjs --engine firefox` |
 | `mascot.figure.{360,1440,1920,2560}.png` | her alone, at the size each window draws | `mascot-shots.mjs` |
 | `mascot-seams.results.txt` | the 58 seam runs of 6.9: every size at both cells | `mascot-seams.mjs`, `mascot-seams.py` |
+| `mascot-seams.{windows,macos}-run-50221144398.results.txt` | the character's seams on GitHub's Windows and macOS machines, 48 runs each, judged by the tool as it is since UL-37 | `mascot-seams.py` on the artifacts `seams-windows-latest` and `seams-macos-latest` of that run |
 | `mascot.tried-under.{1440,1920}.full.png` | shown to the owner and not chosen (Q35): the quote under her at every width, as on the first site | by hand, from commit `a5fb5fa` |
 | `mascot.tried-either-side.1920.png` | shown to the owner and not chosen (Q35): on the sheet, half the sentence each side of her | by hand, from commit `b8751ca` |
 | `mascot.tried-her-left.{1440,1920}.png` | the owner's first choice (Q35), which the owner then reversed (UL-35): she at the left, looking away from the quote at her right | by hand, from commit `cd0560f` |
