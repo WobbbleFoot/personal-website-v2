@@ -1109,3 +1109,25 @@ a band of her own with the quote, in her own colours, credited to the artist.
   dont start new tasks until i clear yall. keep doing current tasks". UI Lead: safe since
   05:30, the owner told. Dev Lead: told at 05:31 to finish DL-40 and its handoff entry and
   start nothing else. Master's brief rewritten at 05:31 to stand on its own.
+
+### 2026-12-18 · DL-40 verified: the prototype freeze ends
+- Dev Lead committed DL-40 at 05:40 (`89f4a35`): the source guard is removed and the build
+  guard holds the build to `src/art/` and `public/fonts/`, without fixed counts; the deploy
+  and cross-platform workflows and `.gitattributes` follow. Its log entries came after.
+- Master, on a clean export of `89f4a35`, with the machine's load average at 35 to 45 (other
+  projects' builds and Dev Lead's own audits):
+  - `npm run gate`: **the first run failed, 229 of 230 tests**; the second passed, 230 of
+    230, with size and guard PASS (6 checks). The failing test is in the Markdown
+    highlighter, which DL-40 does not touch: `src/lib/markdown/markdown.test.mjs`,
+    "keywords are bold, operators and comments dim, strings plain". Run alone it failed 1
+    time in 3 on `89f4a35` and 3 times in 6 on the commit before it, `1919019`, so it
+    predates DL-40 and shows under load. Never seen in CI. Recorded as DL-41, not started:
+    the owner has said no new tasks before the sessions are cleared.
+  - Grid job's command: exit 0 at CI's six widths, the band in its place.
+  - **Nothing a reader sees changed:** `dist/` of `89f4a35` against `dist/` of `1919019`,
+    which has the live source: 20 files each, all the same but `version.json`.
+  - **The repointed guard still catches a change.** In a copy of the build, one byte added
+    to a font: `npm run guard` exit 1, naming the fonts. One glyph changed inside the
+    double-size wordmark: exit 1, naming `src/art/wordmark-xl.txt` and the row.
+- `CLAUDE.md`: `npm test` and `npm run guard` no longer speak of the prototypes; a line
+  under Grid rules says where the authority lies since the sign-off.

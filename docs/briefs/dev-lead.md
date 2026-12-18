@@ -87,6 +87,17 @@ cross-platform run 50233098283 green in all seven jobs.
   guards after DL-40, how to run things on this machine, the traps, what is not tested, and
   what the content pass will need from you.
 
+- **DL-41. A test that fails on a busy machine; found by Master while verifying DL-40, not
+  started.** `src/lib/markdown/markdown.test.mjs`, "keywords are bold, operators and
+  comments dim, strings plain" (line 161): `AssertionError: // note`, the comment is not
+  among the `tok-c` spans. With the machine's load average at 35 to 45 it failed once in
+  Master's first gate on `89f4a35`, once in three runs of the file alone there, and three
+  times in six on the commit before it (`1919019`), so DL-40 did not cause it; a second
+  gate on `89f4a35` passed, 230 of 230. It never failed in CI or on a quiet machine. Find
+  out whether the highlighter gives a different result under load, which would mean a
+  build can come out with unstyled code, or whether only the test is at fault; show the
+  failing case first, then the fix.
+
 **Next is the content pass**, which starts when the owner gives Master their real text. Do not
 start it unasked. What it is known to need from you:
 - a guard that fails on any character outside the font's 401-character subset, naming the

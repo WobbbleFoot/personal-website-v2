@@ -42,6 +42,9 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
 - Animate `transform` and `opacity` only. An element may leave the grid mid-animation and rests
   on it when the animation ends.
 - Exact metrics and tokens live in `docs/design/spec.md`.
+- The first pass was signed off on 2026-12-18. Since then `src/` and `public/fonts/` are the
+  authority for the art and the fonts, and `prototypes/` is archived evidence that nothing
+  compares the site with.
 
 ## Git
 - All three sessions share this working tree on `main`. Commit your own paths by name, so another
@@ -59,9 +62,8 @@ your log; Master routes it to the owner of that file. Subagents you spawn inheri
 ## Commands
 - `npm run dev`: local dev server
 - `npm run check`: `astro check`
-- `npm test`: unit tests (`node --test`), including the source guard that compares the site's
-  fonts, art and border runs with `prototypes/`. If it fails with "Unknown system error
-  -122", `/tmp` is over its quota: run it with `TMPDIR=<a folder on another disk>`
+- `npm test`: unit tests (`node --test`). If it fails with "Unknown system error -122",
+  `/tmp` is over its quota: run it with `TMPDIR=<a folder on another disk>`
 - `npm run build`: static build into `dist/` (`astro build --force`)
 - `npm run preview`: serve the built site at `http://localhost:4321/personal-website-v2/`
 - `npm run gate`: check, tests, build, size and guard; CI runs it before every deploy
@@ -76,8 +78,8 @@ Measurements run against a build and serve it themselves on a free port. Dev Lea
 1 a check failed, 2 wrong usage or no build, 3 could not measure.
 - `npm run size`: gzipped JavaScript on the home page; fails above 10,000 B in all, or above
   3,000 B without Astro's prefetch script
-- `npm run guard`: the build holds the prototype's fonts and art unchanged and no off-origin
-  URL; on the home page, the character as one labelled image in her own colours, which no
+- `npm run guard`: the build holds the fonts of `public/fonts/` and the art of `src/art/`
+  unchanged and no off-origin URL; on the home page, the character as one labelled image in her own colours, which no
   other rule may use, her quote letter for letter, and the credit line
 - `npm run shots`: every route at 320, 360, 390, 412, 768, 1440, 1499, 1500, 1920, 2239, 2240
   and 2560 px with the grid overlay, plus the grid audit; fails if any box is off the grid,
