@@ -24,7 +24,7 @@ const PAGES = {
 // The character (spec 6.9): three sizes, each nine layers, bottom to top, read from the art files.
 const TONES = ['shade', 'deep', 'suit', 'mouth', 'hair', 'pale', 'yellow', 'blue', 'line'];
 const figure = (form) => `<div class="mascot-${form}">\n${TONES.map((tone) => `<pre class="art m-${tone}">\n${art(`mascot-${form}-${tone}.txt`)}</pre>`).join('\n')}\n</div>`;
-const CREDIT = '\n<p><small>Hitori Gotoh of Bocchi the Rock!, after a picture signed "vb.o".</small></p>';
+const CREDIT = '\n<p><small>Drawing after a picture by the artist who signs "vb.o".</small></p>';
 const ART = {
   __ART_XL__: art('wordmark-xl.txt'),
   __ART_WIDE__: art('wordmark-wide.txt'),

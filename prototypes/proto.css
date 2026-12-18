@@ -493,11 +493,10 @@ figcaption { color: var(--dim); }
      s  30 x 13   below 520px (pages of 30 to 49 columns)
      m  44 x 16   from 520px, where the nav bar becomes one row
      l  72 x 31   on the sheet, in a window of 39 rows or more
-   The quote stands as near her face as the page has room for:
-     below 750px   under her: she from column 0, the rule, a blank row, the quote
-     from 750px    beside her: she at the right, the quote at the left, at the height of her face
-     the sheet     either side of her: she in the middle, the first half of the sentence at her
-                   left and the second at her right, at the height of her eyes */
+   Where she and the quote stand is the owner's decision (Q35):
+     below 750px   she above, the quote below: she from column 0, the rule, a blank row, the quote
+     from 750px    she at the left, the quote at the right, beside her face
+     the sheet     the same in the sheet's two columns: she in the left one, the quote in the right */
 .band { display: grid; grid-template-columns: minmax(0, 1fr); }
 .band::after { /* the rule she stands on: the row under her last row, across the page */
   content: var(--run-h); content: var(--run-h) / "";
@@ -523,7 +522,8 @@ figcaption { color: var(--dim); }
 @media (forced-colors: active) { .mascot > div { forced-color-adjust: none; background: var(--bg); } }
 
 /* The quote is the site's blockquote (4.1) with its words in bold --fg; who said it stays
-   --dim. Its rows are in the markup, four of them, so no engine wraps it another way. */
+   --dim. Its rows are in the markup, so no engine wraps it another way: four below the
+   sheet, two on it. */
 .quote { grid-row: 3; justify-self: start; margin-top: var(--lh); max-width: none; color: var(--fg); font-weight: var(--w-bold); }
 .quote > p + p { color: var(--dim); font-weight: var(--w-regular); }
 .quote span { display: block; white-space: nowrap; }
@@ -532,33 +532,25 @@ figcaption { color: var(--dim); }
   .mascot-s { display: none; }
   .mascot-m { display: block; width: 44ch; }
 }
-@media (min-width: 46.875rem) {           /* 750px: the page is 73 columns or more: 27 or more for the quote, 2, and 44 for her */
-  .band { grid-template-columns: minmax(0, 1fr) 44ch; column-gap: 2ch; }
-  .mascot { grid-column: 2; }
+@media (min-width: 46.875rem) {           /* 750px: she at the left, the quote at the right. The page is 73 columns or more: 44 for her, 2, and 27 or more for the quote */
+  .band { grid-template-columns: 44ch minmax(0, 1fr); column-gap: 2ch; }
+  .mascot { grid-column: 1; }
   /* the quote is 6 rows and she is 16: 5 rows above it and 5 below */
-  .quote { grid-row: 1; grid-column: 1; align-self: start; margin-top: calc(5 * var(--lh)); }
+  .quote { grid-row: 1; grid-column: 2; align-self: start; margin-top: calc(5 * var(--lh)); }
 }
-@media (min-width: 93.75rem) {            /* the sheet: she stands in the middle, the sentence either side of her */
-  .band, .quote, .quote > p:first-child { display: grid; grid-template-columns: minmax(0, 1fr) var(--fig) minmax(0, 1fr); column-gap: 2ch; }
-  .band { --fig: 44ch; --tuck: 4ch; }
-  /* The quote lies over the whole band, and its middle column is empty. The first half of the
-     sentence ends two columns before her box. The second half and the name start inside the
-     box's right edge, by --tuck, where the box is empty beside her eyes: so the words stand as
-     far from her at the right as at the left. No rule down the quote's left edge here. */
-  .quote { grid-column: 1 / -1; justify-self: stretch; margin-top: calc(9 * var(--lh)); padding-left: 0; overflow: visible; }
-  .quote::before { content: none; }
-  .quote > p:first-child { grid-column: 1 / -1; max-width: none; }
-  .quote > p:first-child > span:first-child { grid-column: 1; justify-self: end; }
-  .quote > p:first-child > span:last-child, .quote > p + p { grid-column: 3; margin-left: calc(-1 * var(--tuck)); }
+@media (min-width: 93.75rem) {            /* the sheet: its two columns. The quote is two rows here, 4 with its name: 6 rows above it and 6 below */
+  .band { grid-template-columns: 72ch 72ch; }
+  .quote { margin-top: calc(6 * var(--lh)); }
+  .quote span > span { display: inline; }
 }
 /* The large size shows on the sheet where the window is tall enough for her eyes and the quote
    to be on the first screen: 39 rows, which is 858px at the 10 x 22 cell and 1287px at the
-   15 x 33 cell. In a shorter window the sheet keeps the middle size. */
+   15 x 33 cell. In a shorter window the sheet keeps the middle size. Beside the large size
+   the quote has 14 rows above it and 13 below. */
 @media (min-width: 93.75rem) and (width < 140rem) and (min-height: 53.625rem), (min-width: 140rem) and (min-height: 80.4375rem) {
-  .band { --fig: 72ch; --tuck: 5ch; }
   .mascot-m { display: none; }
   .mascot-l { display: block; width: 72ch; }
-  .quote { margin-top: calc(15 * var(--lh)); }
+  .quote { margin-top: calc(14 * var(--lh)); }
 }
 
 /* ---------- Prototype-only controls ---------- */

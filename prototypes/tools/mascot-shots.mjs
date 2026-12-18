@@ -15,15 +15,12 @@
 //   layers   its nine layers have one box: the same column, row, width and height;
 //   rule     she stands on the band's rule: it is one row, it is the row under her last row,
 //            and it runs across the page;
-//   place    she starts at column 0 below 73 columns, stands at the right of the page from 73,
-//            and in the middle of the sheet;
-//   quote    its four rows are four rows. Below 73 columns it starts two rows under her last
-//            row, at column 0. From 73 columns it starts at column 0, five rows under her
-//            first row, and its text ends two columns or more before her. On the sheet its
-//            first half ends two columns before her box, and its second half starts three
-//            columns inside the box's right edge in the large size (two in the middle size);
-//            both start fifteen rows under her first row in the large size (nine in the
-//            middle), with the name one blank row under the second half;
+//   place    she starts at column 0 at every width;
+//   quote    below 73 columns it is under her: from column 0, two rows under her last row,
+//            four rows, a blank row and the name. From 73 columns it is at her right: from
+//            column 46, five rows under her first row, the same six rows. On the sheet it is
+//            in the right column: from column 74, two rows, a blank row and the name, 14
+//            rows under the first row of the large size and 6 under that of the middle size;
 //   band     the band starts one row under the tagline and the first section two rows under
 //            the band's rule; on the sheet the four sections stand two by two;
 //   fits     she lies inside the page's column and the page does not scroll sideways.
@@ -71,38 +68,29 @@ const audit = `(() => {
     // the rule she stands on: the band's own, one row, under her last row, across the page
     const band = document.querySelector('.band'), br = band.getBoundingClientRect(), rule = getComputedStyle(band, '::after');
     const quote = band.querySelector('.quote'), qr = quote.getBoundingClientRect();
-    const mode = columns >= 146 ? 'either side' : columns >= 73 ? 'beside' : 'under';
+    const mode = columns >= 146 ? 'right column' : columns >= 73 ? 'right' : 'under';
     if (rule.content === 'none' || Math.abs(parseFloat(rule.height) - lh) > 0.05 || Math.abs(parseFloat(rule.width) - br.width) > 0.05) bad.push('rule: the band has no rule of one row across the page (' + rule.height + ' x ' + rule.width + ')');
     const ruleTop = mode === 'under' ? qr.top - 2 * lh : br.bottom - lh;
     if (Math.abs(ruleTop - r.bottom) > 0.05) bad.push('rule: the rule is not the row under her last row (rule row ' + (ruleTop - o.top) / lh + ', her last row ends at ' + (fig.y + fig.h) + ')');
     if (Math.abs(br.width - o.width) > 0.05) bad.push('rule: the band is ' + br.width / cw + ' columns, the page ' + columns);
     if (mode === 'under' && Math.abs(br.bottom - qr.bottom) > 0.05) bad.push('rule: the band does not end with the quote');
-    // her place: column 0 below 73 columns, the right of the page from 73, the middle of the sheet
-    const place = mode === 'under' ? 0 : mode === 'beside' ? columns - fig.w : (columns - fig.w) / 2;
-    if (Math.abs(fig.x - place) > 0.01) bad.push('place: she starts at column ' + fig.x + ', expected ' + place);
-    // the quote
+    // her place: column 0, at every width
+    if (Math.abs(fig.x) > 0.01) bad.push('place: she starts at column ' + fig.x + ', expected 0');
+    // the quote: under her below 73 columns, at her right from 73, in the right column on the sheet
     const halves = [...quote.querySelectorAll('p:first-child > span')].map((e) => e.getBoundingClientRect()), who = quote.querySelector('p + p').getBoundingClientRect();
     const lines = [...quote.querySelectorAll('span > span')].map((e) => e.getBoundingClientRect());
     const col = (v) => (v - o.left) / cw, row = (v) => (v - o.top) / lh;
-    if (lines.some((l) => Math.abs(l.height - lh) > 0.05) || halves.some((h) => Math.abs(h.height - 2 * lh) > 0.05)) bad.push('quote: its four rows are not four rows');
-    if (mode === 'either side') {
-      const at = fig.h > 20 ? 15 : 9, tuck = fig.h > 20 ? 5 : 4;
-      if (Math.abs(halves[0].right - (r.left - 2 * cw)) > 0.05) bad.push('quote: the first half ends at column ' + col(halves[0].right) + ', two before her would be ' + (fig.x - 2));
-      if (Math.abs(halves[1].left - (r.right + (2 - tuck) * cw)) > 0.05 || Math.abs(who.left - (r.right + (2 - tuck) * cw)) > 0.05) bad.push('quote: the second half starts at column ' + col(halves[1].left) + ' and the name at ' + col(who.left) + ', expected ' + (fig.x + fig.w + 2 - tuck));
-      if (halves.some((h) => Math.abs(h.top - (r.top + at * lh)) > 0.05)) bad.push('quote: the halves start at rows ' + halves.map((h) => row(h.top)).join(' and ') + ', expected ' + (fig.y + at));
-      if (Math.abs(who.top - (halves[1].bottom + lh)) > 0.05) bad.push('quote: the name is not one blank row under the second half');
-      if (halves[0].left < o.left - 0.05 || halves[1].right > o.right + 0.05) bad.push('quote: a half runs past the sheet');
-      fig.quote = { y: row(halves[0].top), h: (who.bottom - halves[0].top) / lh, cols: col(halves[0].left) + ' to ' + (col(halves[0].right) - 1) + ' and ' + col(halves[1].left) + ' to ' + (col(halves[1].right) - 1) };
-    } else {
-      if (Math.abs(qr.height / lh - 6) > 0.01) bad.push('quote: ' + qr.height / lh + ' rows, expected 6');
-      if (Math.abs(qr.left - o.left) > 0.05) bad.push('quote: it starts at column ' + col(qr.left) + ', expected 0');
-      const text = Math.max(...lines.map((l) => l.right), who.right);
-      if (mode === 'beside') {
-        if (Math.abs(qr.top - (r.top + 5 * lh)) > 0.05) bad.push('quote: it starts at row ' + row(qr.top) + ', expected five rows under her top, ' + (fig.y + 5));
-        if (text > r.left - 2 * cw + 0.05) bad.push('quote: its text ends at column ' + col(text) + ', she starts at ' + fig.x);
-      } else if (text > o.right + 0.05) bad.push('quote: its text runs past the page');
-      fig.quote = { y: row(qr.top), h: qr.height / lh, cols: '0 to ' + (col(text) - 1) };
-    }
+    const rows = mode === 'right column' ? 4 : 6, at = mode === 'under' ? 0 : mode === 'right' ? 46 : 74;
+    const down = mode === 'under' ? fig.h + 2 : mode === 'right' ? 5 : fig.h > 20 ? 14 : 6;
+    // on the sheet a half of the sentence is one row and its two parts are inline; below it each part is a row
+    if ((rows === 6 && lines.some((l) => Math.abs(l.height - lh) > 0.05)) || halves.some((h) => Math.abs(h.height - (rows === 4 ? 1 : 2) * lh) > 0.05)) bad.push('quote: its rows are not ' + (rows - 2) + ' rows');
+    if (Math.abs(qr.height / lh - rows) > 0.01) bad.push('quote: ' + qr.height / lh + ' rows, expected ' + rows);
+    if (Math.abs(col(qr.left) - at) > 0.01) bad.push('quote: it starts at column ' + col(qr.left) + ', expected ' + at);
+    if (Math.abs(qr.top - (r.top + down * lh)) > 0.05) bad.push('quote: it starts at row ' + row(qr.top) + ', expected ' + (fig.y + down));
+    const text = Math.max(...lines.map((l) => l.right), who.right);
+    if (text > o.right + 0.05) bad.push('quote: its text runs past the page, to column ' + col(text));
+    if (mode !== 'under' && (qr.left < r.right + 2 * cw - 0.05 || qr.bottom > r.bottom + 0.05)) bad.push('quote: it is not beside her, two columns clear');
+    fig.quote = { y: row(qr.top), h: qr.height / lh, cols: at + ' to ' + (col(text) - 1) };
     fig.rule = row(ruleTop); fig.mode = mode;
     // the band's place: one row under the tagline, and the first section two rows under the rule
     const tag = document.querySelector('.hero > p').getBoundingClientRect(), secs = [...document.querySelectorAll('main > section:not(.hero)')].map((el) => el.getBoundingClientRect());
@@ -131,7 +119,7 @@ async function run(width, height, shoot, suffix = '', firstScreenOnly = false) {
   await p.waitForTimeout(100);
   const a = await p.evaluate(audit);
   const f = a.fig;
-  console.log(`mascot.home.${width}${suffix}${tag}: cell ${a.cell}, ${a.columns} columns, ${a.rows} rows, ${a.boxes} boxes; ` + (f ? `tagline row ${f.tag}; band rows ${f.band.y} to ${f.band.y + f.band.h - 1}; figure ${f.w} x ${f.h} at column ${f.x}, rows ${f.y} to ${f.y + f.h - 1}; rule row ${f.rule}; quote ${f.mode}, rows ${f.quote.y} to ${f.quote.y + f.quote.h - 1}, columns ${f.quote.cols}; first section row ${f.first}; ${(height / parseFloat(a.cell.split(' x ')[1])).toFixed(1)} rows on a screen of ${height} px; ` : '') + `${a.bad.length} failed`);
+  console.log(`mascot.home.${width}${suffix}${tag}: cell ${a.cell}, ${a.columns} columns, ${a.rows} rows, ${a.boxes} boxes; ` + (f ? `tagline row ${f.tag}; band rows ${f.band.y} to ${f.band.y + f.band.h - 1}; figure ${f.w} x ${f.h} at column ${f.x}, rows ${f.y} to ${f.y + f.h - 1}; rule row ${f.rule}; quote ${f.mode === 'under' ? 'under her' : 'at her ' + f.mode}, rows ${f.quote.y} to ${f.quote.y + f.quote.h - 1}, columns ${f.quote.cols}; first section row ${f.first}; ${(height / parseFloat(a.cell.split(' x ')[1])).toFixed(1)} rows on a screen of ${height} px; ` : '') + `${a.bad.length} failed`);
   for (const line of a.bad) console.log('   ' + line);
   failed += a.bad.length;
   if (shoot && !auditOnly) {

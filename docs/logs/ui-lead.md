@@ -1235,3 +1235,116 @@ that arrangement into spec 6.9 from commit `a5fb5fa`. Then the review, UL-17 to 
 4. **`README.md`** says the picture is "of Hitori Gotoh from the series"; the footer says
    "Hitori Gotoh of Bocchi the Rock!, after a picture signed "vb.o"". Both name the same
    three things. Say if they should read alike.
+
+## 2026-12-17 21:57 · Phase 2 · character band final in the spec
+**Done:** UL-34. The band is as the owner decided it (Q35 to Q38) and it is written into
+`docs/design/spec.md` 6.9 and 7.1 and into `prototypes/proto.css`. Commit: the one made right
+after this entry (see `git log -- docs/design prototypes`); it follows `b8751ca`, the spec
+Dev Lead was released on.
+- **Layout (Q35).** From 750px she stands at the left and the quote at her right. Below 750px
+  she is above and the quote below, as the phone layout already was.
+- **Credit (Q38).** `Drawing after a picture by the artist who signs "vb.o".` The artist's
+  mark and nothing else.
+- **Her text for a screen reader** names nobody now: "Block drawing of a girl with long pink
+  hair, wide-eyed and mortified."
+- Phone eyes (Q36) and the wording with "— Me" (Q37): approved as they were; nothing changed.
+- `docs/design/mascot.md`: the owner's decision added to section 4; what was not chosen.
+- Screenshots made again in `docs/design/screenshots/mascot/` and `screenshots/wide/`.
+
+**State:** final. No owner round is left before the build. To see it: open
+`prototypes/wide/c-home.html` at any width.
+
+| Window | Her size | She | The quote |
+|---|---|---|---|
+| below 520px | small, 30 x 13 | from column 0 | under her: her rule, a blank row, four rows, a blank row, "— Me" |
+| 520 to 749px | middle, 44 x 16 | from column 0 | the same |
+| 750 to 1499px | middle | columns 0 to 43 | at her right from column 46, five rows down: four rows, a blank row, "— Me" |
+| from 1500px, a window of 39 rows or more | large, 72 x 31 | the left column, 0 to 71 | in the right column from column 74, 14 rows down: two rows, a blank row, "— Me" |
+| from 1500px, a shorter window | middle | columns 0 to 43 | in the right column from column 74, 6 rows down |
+
+**For Dev Lead: exactly what changed in the spec since `b8751ca`**
+
+In 6.9:
+1. **Markup:** the `aria-label` of `.mascot`. New text above. Nothing else in the markup.
+2. **CSS, the block `@media (min-width: 46.875rem)`:** the two columns changed places. It is
+   now `.band { grid-template-columns: 44ch minmax(0, 1fr); column-gap: 2ch; }`,
+   `.mascot { grid-column: 1; }`,
+   `.quote { grid-row: 1; grid-column: 2; align-self: start; margin-top: calc(5 * var(--lh)); }`.
+3. **CSS, the block `@media (min-width: 93.75rem)`:** replaced whole. Gone: the nested grids,
+   `--fig`, `--tuck`, the quote in two halves, the rule that took its `│` away. It is now
+   three declarations: `.band { grid-template-columns: 72ch 72ch; }`,
+   `.quote { margin-top: calc(6 * var(--lh)); }`, `.quote span > span { display: inline; }`.
+4. **CSS, the last block (the window of 39 rows):** no `--fig` and `--tuck`; the quote's
+   `margin-top` is `calc(14 * var(--lh))`, was 15.
+5. **The table "Where she stands, and where the quote stands"** and the bullets under it.
+   The paragraph "If the owner wants the quote under her" is gone.
+
+In 7.1:
+6. **The credit line's text.** New text above; still one `p > small` under the copyright line.
+7. **The row table:** the quote is on page rows 34 to 37 at 1920 and 2560px (was 35 to 38)
+   and 26 to 29 at 1536 x 730 (was 29 to 32). Every other number is as it was.
+8. **The wireframes at 1440 and 1920px.** The 360px one changed in its footer only.
+
+Elsewhere:
+9. 1.7: the audit's rows "place" and "quote".
+10. 4.1: the home page's quote has its `│` at every width.
+11. 1.2: the wording of two rows of the breakpoint table. No breakpoint moved.
+12. 5.7: 2,783 B more gzipped HTML (was 2,800).
+
+**Not changed, so what Dev Lead has built on stands:** the 27 art files, the nine layers and
+their order, the colours (3.1), the rules outside the three media blocks named above (the
+band's grid, her rule, the stack of layers, forced colours, the quote's base rules), the
+520px block, the three sizes and where they change, the 39-row rule, everything below
+750px, and the guards.
+
+**Decisions**, inside the owner's:
+- **A bigger screen begins at 750px.** There the page is 73 columns: 44 for her, 2, and 27 for
+  the quote, which needs 26. It is the width where the wide wordmark comes in, so the page
+  changes once.
+- **Her sizes are as they were:** middle from 520px, large on the sheet in a window of 39
+  rows or more, middle on the sheet in a shorter one.
+- **The quote stands beside her face, with as many rows above it as below**: 5 and 5 beside
+  the middle size, 14 and 13 beside the large one, 6 and 6 on the sheet beside the middle
+  size. Every viewer of the earlier trials who saw it at the height of her face said her
+  face reads as the reaction to it.
+- **The quote starts where the right part of the page starts:** column 46 of the 80-column
+  page; column 74 of the sheet, the column where Projects and Contact start under it.
+- **She starts in column 0 at every width**, under the wordmark and the tagline.
+- **She stands on a rule of her own**, as wide as the page.
+- **The quote is four rows below the sheet and two on it**, and has its `│` everywhere: it is
+  one block again.
+- **The credit** follows `README.md`'s words. 55 characters: one row from 55 columns, two on
+  a phone.
+- **The screen-reader text names nobody.** I found no reason to keep the names: the page no
+  longer tells a sighted reader who she is, so it should not tell another reader more.
+- **She is not mirrored.** She faces left, so she now looks away from the quote. Mirrored,
+  her hair cubes would be on the wrong side, and the drawing is approved as it is.
+
+**Checked by running**, all on the final layout
+- `mascot-shots.mjs`: 20 window sizes, Chromium and Firefox, 0 checks failed.
+- `wide-shots.mjs`: five pages, ten widths, both engines, 0 failed.
+- `mascot-seams.py`: 48 runs. With the guard the darkest pixel inside her is 154 or 155; her
+  darkest colour is 155 and the page 14.
+- `axe-targets.mjs`: the home page at 360, 1440, 1920 and 2560px, 0 violations.
+- First second, three loads at each of four sizes: tagline readable 899 to 954ms after first
+  paint in Chromium (930 to 956 with the CPU slowed 4x), 883 to 924ms in Firefox. Budget
+  1000. Layout shift 0 in all 24 Chromium loads.
+- `npm test`: 245 of 245, in the shared tree with Dev Lead's work in progress.
+
+**Not verified**
+- **WebKit, any real screen, any phone.** Lighthouse, and the wordmark-at-rest time with her
+  in the page: there is no built page with her yet.
+- This layout was not shown to fresh viewers: the owner had decided it.
+- A window under 28 rows at the 15 x 33 cell: her eyes are below the first screen there.
+
+**Screenshots**, in `docs/design/screenshots/mascot/`: `mascot.home.{360,1440,1920}.png` and
+`.full.png`; also `2560`, `1536x730`, the `.grid` and `.firefox` forms, `mascot.figure.*`.
+Not chosen: `mascot.tried-quote-left.1440.png`, `mascot.tried-either-side.1920.png`,
+`mascot.tried-under.{1440,1920}.full.png`.
+
+**Next:** the review, UL-17 to UL-21, when Master says the wide layout is deployed; it now
+covers the band too.
+
+**Requests for Master:**
+1. **Dev Lead's brief:** the twelve points above. Points 2, 3 and 4 are the build's.
+2. `README.md` and the footer now credit in the same words; nothing to do.

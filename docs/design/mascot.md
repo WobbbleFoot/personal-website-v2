@@ -1,8 +1,9 @@
 # The character: the record of the tests (UL-31, UL-33)
 
 **The design is in `spec.md`, sections 6.9 and 7.1. This file is not a spec.** It is the
-evidence behind three decisions there: her colours, the eyes of her phone size, and where the
-quote stands. It also keeps what was tried and dropped.
+evidence that went to the owner for three decisions: her colours (Q32), the eyes of her
+phone size (Q36), and where the quote stands (Q35). It also keeps what was tried and not
+chosen.
 
 The owner asked for a picture to be worked into the site's design as block art, "instantly
 recognizable", the character alone. The picture is the owner's and is not in this repo: it
@@ -130,8 +131,9 @@ sad, neutral, odd, unsettling, frightening."
   six viewers called a stray white bar, is left out. On a phone she starts in column 0 and
   no longer touches the right edge, which three viewers had remarked on.
 - Every viewer named her, in every version.
+- **The owner, shown the final small size: "Yes, good now" (Q36).**
 
-## 4. Where the quote stands (UL-33, rounds 5 to 7)
+## 4. Where the quote stands (UL-33, rounds 5 to 7; decided by the owner, UL-34)
 
 The owner asked for "her own section under the WobbbleFoot banner but above the rest of the
 functional elements", with the quote of the first site under her (Q33). Seven viewers were
@@ -151,20 +153,23 @@ whether the page looks finished and deliberate, and what they would change first
 - **Every arrangement drew its own first objection.** Beside her on the sheet: the empty
   column above the quote. Under her on the sheet: the quote is below a 1080px screen, and
   hangs from an edge nobody can see. Either side of her: the two halves stood at unequal
-  distances from her.
-- **What is specified** (spec 6.9): under her below 750px, where the page has no room
-  beside her; beside her from 750px, with as many rows above the quote as below; either
-  side of her on the sheet.
-  - On the sheet her face stands between the set-up and the punchline. Both viewers read
-    the sentence in order, and both said the joke works.
-  - After viewer 35 the second half was moved 5 columns nearer to her, so that the clear
-    space is the same on both sides. That last version was not shown to a viewer.
-  - Viewer 36's objection stands: the words are one size and she is large. One font size is
-    the site's rule.
-- **Tried and dropped, with their screenshots** in `screenshots/mascot/`:
-  `mascot.tried-beside.{1440,1920}.png` (viewers 31 and 32) and
-  `mascot.tried-under.{1440,1920}.full.png` (viewers 33 and 34). "Under her at every width"
-  is the first site's own setup; if the owner prefers it, spec 6.9 says where its CSS is.
+  distances from her, and the words looked small beside so large a head.
+- **What went to the owner** was the arrangement of the last three rows: under her below
+  750px, at her left from 750px, either side of her on the sheet; and beside it "under her
+  at every width", the first site's own setup.
+- **The owner chose neither (Q35):** "The image to the left of the screen the quote to the
+  right of the screen for bigger screens and the image above and the quote below for smaller
+  screens". That is what spec 6.9 specifies: she starts in column 0 at every width; from
+  750px the quote stands at her right, beside her face; below 750px it is under her.
+  - It was not shown to viewers: the owner had decided.
+  - It keeps what the viewers liked in every version: the quote at the height of her face
+    (31, 32, 35, 36 and 37 all said her face reads as the reaction to it).
+  - She faces left in the picture, so she now looks away from the quote. The art was not
+    mirrored: her hair cubes would change sides, and the drawing is approved as it is.
+- **The arrangements not chosen, with their screenshots** in `screenshots/mascot/`:
+  `mascot.tried-quote-left.1440.png` and `mascot.tried-either-side.1920.png` (shown to the
+  owner; viewers 35 to 37), `mascot.tried-under.{1440,1920}.full.png` (shown to the owner;
+  viewers 33 and 34), `mascot.tried-beside.{1440,1920}.png` (never shown; viewers 31 and 32).
 - **What the desktop viewers said of the drawing itself**, which the owner has approved at
   these two sizes and which was not changed: the pale lower face reads as a mask (all
   seven); the highlight runs along the top of the hair only, and the thin strand at the
