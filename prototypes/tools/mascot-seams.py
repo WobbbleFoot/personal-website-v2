@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Look for seams in the owner's character (UL-31): hairlines of the page's colour where two
+"""Look for seams in the character (spec 6.9): hairlines of the page's colour where two
 cells, or two layers of different colours, meet inside the figure.
 
 usage: mascot-seams.py <dir with the output of mascot-seams.mjs>
 needs: Pillow  (python -m pip install -r prototypes/tools/requirements.txt)
 
-For each screenshot it builds the shape the figure should cover from the layers' own text (a
+Reads every mascot-seams.geometry*.json in the directory, so the runs of several engines, each
+written by its own call of mascot-seams.mjs, are judged together. For each screenshot it builds the shape the figure should cover from the layers' own text (a
 quarter of a cell is inked if any layer inks it), shrinks it by 2 device pixels on every side
 so that the outline and the eyes' rims do not count, and reports the darkest pixel inside and
 how many pixels inside are darker than every colour the figure uses. A seam is the page showing
@@ -20,7 +21,9 @@ exit 0 inside the limits, 1 a seam, 2 wrong usage or Pillow missing.
 import json, os, re, sys
 
 USAGE = "usage: mascot-seams.py <dir with the output of mascot-seams.mjs>\nneeds: Pillow  (python -m pip install -r prototypes/tools/requirements.txt)"
-if len(sys.argv) != 2 or not os.path.isfile(os.path.join(sys.argv[1], "mascot-seams.geometry.json")):
+import glob
+GEOMETRY = sorted(glob.glob(os.path.join(sys.argv[1], "mascot-seams.geometry*.json"))) if len(sys.argv) == 2 else []
+if not GEOMETRY:
     print(USAGE, file=sys.stderr); sys.exit(2)
 try:
     from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -29,7 +32,7 @@ except ImportError:
 
 Q = " ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█"
 d = sys.argv[1]
-runs = json.load(open(os.path.join(d, "mascot-seams.geometry.json"), encoding="utf-8"))
+runs = [r for g in GEOMETRY for r in json.load(open(g, encoding="utf-8"))]   # every engine's file: a WebKit run writes its own
 lum = lambda c: (299 * c[0] + 587 * c[1] + 114 * c[2]) // 1000
 failures, table = [], {}
 for r in runs:
@@ -53,17 +56,17 @@ for r in runs:
     inside = ImageChops.lighter(im, ImageChops.invert(mask))      # the page where the mask is clear becomes white
     lo = inside.getextrema()[0]
     below = sum(inside.histogram()[: max(darkest - 25, 0)])
-    key = (r["engine"], r["width"], r["form"].replace("mascot-", ""), r["dpr"])
+    key = (r["engine"], r["width"], r.get("height", 900), r["form"].replace("mascot-", ""), r["lh"], r["dpr"])
     table.setdefault(key, {})[r["variant"]] = (lo, below, darkest)
     if r["variant"] == "guard":
         limit = darkest - 25
         if lo < limit:
-            failures.append(f"{r['engine']} {r['width']}px at {s:g}x: darkest pixel inside {lo}, the figure's darkest colour is {darkest}, limit {limit}")
+            failures.append(f"{r['engine']} {r['width']} x {r.get('height', 900)} at {s:g}x: darkest pixel inside {lo}, the figure's darkest colour is {darkest}, limit {limit}")
 print("SEAMS IN THE CHARACTER  darkest pixel inside the figure (the page is about 14); in brackets, pixels darker than her darkest colour less 25")
-print(f"  {'engine':9s} {'window':>6s} {'size':>4s} {'ratio':>6s}   {'no guard':>14s}   {'with the guard':>16s}   her darkest colour")
+print(f"  {'engine':17s} {'window':>11s} {'size':>4s} {'row':>4s} {'ratio':>6s}   {'no guard':>14s}   {'with the guard':>16s}   her darkest colour")
 for key in sorted(table):
     p, g = table[key].get("plain", ("-", "-", 0)), table[key]["guard"]
-    print(f"  {key[0]:9s} {key[1]:6d} {key[2]:>4s} {key[3]:5g}x   {str(p[0]):>6s} [{p[1]}]".ljust(52) + f"{g[0]:>6d} [{g[1]}]".ljust(22) + f"{g[2]}")
+    print(f"  {key[0]:17s} {str(key[1]) + ' x ' + str(key[2]):>11s} {key[3]:>4s} {key[4]:3g}px {key[5]:5g}x   {str(p[0]):>6s} [{p[1]}]".ljust(72) + f"{g[0]:>6d} [{g[1]}]".ljust(22) + f"{g[2]}")
 print()
 if failures:
     print(f"FAIL  {len(failures)} over the limit")

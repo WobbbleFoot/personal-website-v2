@@ -1433,3 +1433,54 @@ trial screenshots are removed: they showed what is now the specified layout.
 **Requests for Master:**
 1. **Dev Lead:** the four declarations above.
 2. If the owner did mean a mirrored drawing, say so; I have not drawn one.
+
+## 2026-12-17 23:03 · Phase 2 · UL-36: three points from the build of the band
+**Done:** the three points of Dev Lead's entry of 22:52, in `docs/design/spec.md` 6.9, 5.7 and 8.
+Commit: the one made right after this entry; it follows `2914398`.
+
+1. **`aria-hidden="true"` on her 27 `pre`: into the spec.** Dev Lead's build keeps it.
+   - 6.9's markup has the attribute now, with a bullet that says why.
+   - I measured the prototype the way Dev Lead measured the build, Chromium's accessibility
+     tree over its debugging protocol. Without the attribute: 244 nodes under the labelled
+     image at 360px, 298 at 1440px, 568 at 1920px, none ignored; 56, 67 and 120 of them text
+     of block characters. With it: one node under the image, no block character anywhere,
+     the image and its label unchanged. Dev Lead's numbers exactly.
+   - `prototypes/wide/c-home.html` has it too (`tools/gen-wide.mjs`). axe: 0 violations at
+     four widths. Not tested: what a screen reader says in either case.
+2. **Seams: my tool did not measure the large size at the 15 x 33px cell, and my spec said it
+   did.** Dev Lead is right. Since UL-33 a window under 39 rows shows the middle size on the
+   sheet, and the tool's window was 900px tall at every width, so at 2560px it measured the
+   middle size. The 48 runs of UL-33, UL-34 and UL-35 were 12 of each of four windows; none
+   was the large size at the larger cell.
+   - `tools/mascot-seams.mjs` now has five windows: 360 x 800, 820 x 900, 1920 x 1080,
+     **2560 x 1440 (large, 15 x 33)** and 2560 x 900 (middle, 15 x 33). It stops if a window
+     does not show the size it is there to measure.
+   - **58 runs, Chromium and Firefox: with the guard the darkest pixel inside her is 154 or
+     155** (her darkest colour 155, the page 14). The large size at the larger cell: 10 runs,
+     154 or 155, which is what Dev Lead measured on the build. Without the guard the page
+     shows through at that cell even at a ratio of 1 (83 to 101).
+   - **`--engine <list>`** as in `font-test.mjs`: `--engine webkit` runs the five windows at
+     ratios 1, 2 and 3, records the engine as `playwright-webkit` and writes
+     `mascot-seams.geometry.webkit.json`. `tools/mascot-seams.py` reads every
+     `mascot-seams.geometry*.json` in the directory. **The WebKit path is not run:** WebKit
+     does not start here; the tool then exits 3 and says so. Without `--engine` the tool does
+     what the workflow already calls it for, and writes the same file name.
+3. **5.7, weight:** the spec now gives the site's number first: **3,217 B more gzipped, 8,779
+   to 11,996 B**, from Dev Lead's build, and says why the prototype shows less (2,787 B: its
+   stylesheet is a file). My 2,783 B was the prototype's and I had called it the weight on
+   the wire.
+
+**State:** done. `npm test` 265 of 265; the band audit at 20 window sizes in both engines, 0
+failed.
+
+**Decisions:** `aria-hidden` stays, because the role does not keep Chromium from exposing the
+layers, and one attribute settles it in every engine for 4 B gzipped.
+
+**Next:** the review, UL-17 to UL-21, on the live site.
+
+**Requests for Master:**
+1. **Dev Lead, the cross-platform workflow:** after its present call, on macOS,
+   `node prototypes/tools/mascot-seams.mjs <the same dir> --engine webkit` before
+   `mascot-seams.py`, and treat exit 3 as a warning, as for the wordmark. The first run will
+   be the first time that path runs anywhere.
+2. Nothing for the owner.

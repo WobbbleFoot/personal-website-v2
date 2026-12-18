@@ -39,6 +39,7 @@ are unchanged. What changed, by item of the UI Lead brief:
 | UL-31, UL-33 | the owner's character on the home page, in a band of her own with a quote (owner decisions Q31 to Q34): block art in three sizes and nine colours, eight of them hers alone; a credit line in the home page's footer | 1.2, 1.7, 1.8, 3.1, 3.3, 3.4, 4.1, 5.7, 6.9, 7, 7.1, 8 |
 | UL-34 | the band as the owner decided it (Q35 to Q38): from 750px she and the quote stand side by side, below it the quote is under her; the credit names the artist only; her text for a screen reader names nobody | 1.2, 1.7, 4.1, 5.7, 6.9, 7.1, 8 |
 | UL-35 | the owner reversed the two sides so that she faces the quote: from 750px **the quote stands at the left and she at the right**. She is not mirrored | 1.2, 1.7, 6.9, 7.1, 8 |
+| UL-36 | three points from the build of the band: each of her 27 `pre` is `aria-hidden`; her seams are measured in every size at both cells; the weight of the band on the site | 5.7, 6.9, 8 |
 
 Also new since the first edition: standalone links (4.4), the one-row checkbox (4.5), and the
 first statements of the hero script as literal code (6.3). Measurements for the amendments were
@@ -1804,10 +1805,15 @@ well as at its present widths.
 no script and no animation, and is in the first paint; nothing waits for her and she waits
 for nothing.
 
-- **Weight.** The prototype's home page is 8,681 B (2,087 B gzipped) without her band and the
-  credit line and 46,318 B (4,870 B gzipped) with them: **2,783 B more on the wire**, in the
-  one HTML response. All three sizes are in it, as the three wordmarks are. Her CSS is 1,851 B
-  with its comments and spaces taken out, 662 B gzipped. No image, no font, no request.
+- **Weight. On the site the home page is 3,217 B heavier gzipped with her: 8,779 B before and
+  11,996 B after** (40,697 and 80,340 B unpacked; Dev Lead's build of `c9d3808`). That is the
+  number that counts: the site's stylesheet travels inside every page, so her CSS is in it.
+  Her markup alone is 2,552 B gzipped, and her CSS adds 362 B gzipped to every other page.
+  All three sizes are in the HTML, as the three wordmarks are. No image, no font, no request.
+- The prototype's stylesheet is a file of its own, so its page shows less: 8,681 B (2,087 B
+  gzipped) without her band and the credit line, 46,831 B (4,874 B gzipped) with them,
+  2,787 B more. Earlier editions of this section gave that number, 2,783 B before the
+  layers were `aria-hidden`, as the weight on the wire. It was the prototype's.
 - **Measured on `prototypes/wide/c-home.html`**, which has the typewriter and no assemble:
   three loads each at 360 x 800, 1440 x 900, 1920 x 1080 and 2560 x 1440, with her and with
   the band cut out of a copy of the page. Measured with her at the left (UL-34); UL-35
@@ -2513,9 +2519,9 @@ them into the site unchanged and put them under both guards, as the wordmarks ar
 <div class="band">
 <div class="mascot" role="img" aria-label="Block drawing of a girl with long pink hair, wide-eyed and mortified.">
 <div class="mascot-l">
-<pre class="art m-shade">
+<pre class="art m-shade" aria-hidden="true">
 …the text of mascot-l-shade.txt…</pre>
-…eight more `pre`, in the order of the layers…
+…eight more `pre`, in the order of the layers, each `aria-hidden="true"`…
 </div>
 <div class="mascot-m">…nine `pre`…</div>
 <div class="mascot-s">…nine `pre`…</div>
@@ -2530,7 +2536,14 @@ them into the site unchanged and put them under both guards, as the wordmarks ar
 - **`role="img"` with a label** makes the 27 `pre` elements one image to a screen reader. T2
   asks for one `pre`, `aria-hidden`, with real text beside it, and was written for the
   animated wordmark. She is still, and she is nine colours: one `pre` for each colour of a
-  size, and still no element for a character. The label is her real text. **It says what
+  size, and still no element for a character.
+- **Each of the 27 `pre` is `aria-hidden="true"` (UL-36, from Dev Lead's build).** The role
+  alone is not enough in practice. Chromium's accessibility tree, read over its debugging
+  protocol, holds under the labelled image 244 nodes at 360px, 298 at 1440px and 568 at
+  1920px, none ignored, 56, 67 and 120 of them text of block characters. With the attribute
+  it holds one node under the image and no block character anywhere, and the image and its
+  label are as before. Measured on the prototype and on the build, the same numbers. The
+  wordmark's `pre` has carried the attribute since T2. The build guard requires it. The label is her real text. **It says what
   she is in plain words and names neither the character nor the series**, as the credit does
   not (Q38).
 - All three sizes are in the HTML, as the three wordmarks are, and CSS shows one. No script
@@ -2623,13 +2636,33 @@ at the left of her head.
   motion and with JavaScript off she is exactly the same.
 - **Home page only.**
 
-**Seams.** Measured by `tools/mascot-seams.mjs` and `mascot-seams.py`: each size in the window
-that shows it (360, 820, 1920 and 2560px), at device pixel ratios 1, 1.25, 1.5, 1.75 and 2 in
-Chromium and Firefox, and at 2.625, 2.75, 3 and 3.5 in Chromium for the two smaller sizes:
-48 runs. **With the guard the darkest pixel inside her is 154 or 155 of 255 in every run; her
+**Seams.** Measured by `tools/mascot-seams.mjs` and `mascot-seams.py`, every size at both
+cells, each in a window that shows it:
+
+| Window | Size | Cell | Ratios, Chromium | Ratios, Firefox |
+|---|---|---|---|---|
+| 360 x 800 | small | 10 x 22 | 1, 1.25, 1.5, 1.75, 2, 2.625, 2.75, 3, 3.5 | 1, 1.25, 1.5, 1.75, 2 |
+| 820 x 900 | middle | 10 x 22 | the same nine | the same five |
+| 1920 x 1080 | large | 10 x 22 | 1, 1.25, 1.5, 1.75, 2 | the same five |
+| 2560 x 1440 | large | 15 x 33 | the same five | the same five |
+| 2560 x 900 | middle | 15 x 33 | the same five | the same five |
+
+58 runs. **With the guard the darkest pixel inside her is 154 or 155 of 255 in every run; her
 darkest colour is 155 and the page is 14.** Without the guard the page shows through in all
-30 runs at a fractional ratio (14 to 101). The limit the tool applies: nothing inside her
-darker than her darkest colour less 25. Not measured in WebKit.
+36 runs at a fractional ratio (14 to 101), and at the 15 x 33 cell at a ratio of 1 as well
+(83 to 101): a quarter of that cell is 7.5 x 16.5px. The limit the tool applies: nothing
+inside her darker than her darkest colour less 25.
+
+- **Until UL-36 the large size was not measured at the 15 x 33 cell.** The tool's window was
+  900px tall at every width, and at 2560px a window under 39 rows shows the middle size.
+  Dev Lead found it and measured the case on the build (10 runs, 154); the tool now has the
+  two windows of the last two rows, and stops if a window does not show the size it is
+  there to measure.
+- **WebKit:** `mascot-seams.mjs --engine webkit` runs the five windows at ratios 1, 2 and 3 in
+  Playwright's WebKit and writes its own geometry file, recorded as `playwright-webkit`, as
+  `font-test.mjs` does; `mascot-seams.py` reads every geometry file in the directory. **Not
+  run: WebKit does not start on the machine these tools were written on.** The cross-platform
+  workflow can run it on macOS.
 
 **Who recognises her.** Shown one screenshot and nothing else, every one of the 26 fresh
 viewers who saw her in her own colours named her (two of them with the credit line in
@@ -3637,7 +3670,7 @@ All in `docs/design/screenshots/`, made by the tools in `prototypes/tools/`.
 | `mascot.home.1536x730.png` | the first screen of a short window on the sheet: the middle size | `mascot-shots.mjs` |
 | `mascot.home.*.firefox.png` | the five first screens in Firefox | `mascot-shots.mjs --engine firefox` |
 | `mascot.figure.{360,1440,1920,2560}.png` | her alone, at the size each window draws | `mascot-shots.mjs` |
-| `mascot-seams.results.txt` | the 48 seam runs of 6.9 | `mascot-seams.mjs`, `mascot-seams.py` |
+| `mascot-seams.results.txt` | the 58 seam runs of 6.9: every size at both cells | `mascot-seams.mjs`, `mascot-seams.py` |
 | `mascot.tried-under.{1440,1920}.full.png` | shown to the owner and not chosen (Q35): the quote under her at every width, as on the first site | by hand, from commit `a5fb5fa` |
 | `mascot.tried-either-side.1920.png` | shown to the owner and not chosen (Q35): on the sheet, half the sentence each side of her | by hand, from commit `b8751ca` |
 | `mascot.tried-her-left.{1440,1920}.png` | the owner's first choice (Q35), which the owner then reversed (UL-35): she at the left, looking away from the quote at her right | by hand, from commit `cd0560f` |

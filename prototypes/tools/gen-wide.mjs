@@ -22,8 +22,9 @@ const PAGES = {
   'c-post-stack': ['post-stack.html', 'A post with a lot to show', 'A post with several blocks in a row, one much taller than its text, and two wider than the column.'],
 };
 // The character (spec 6.9): three sizes, each nine layers, bottom to top, read from the art files.
+// Each layer is aria-hidden: the wrapper is the image and carries the label.
 const TONES = ['shade', 'deep', 'suit', 'mouth', 'hair', 'pale', 'yellow', 'blue', 'line'];
-const figure = (form) => `<div class="mascot-${form}">\n${TONES.map((tone) => `<pre class="art m-${tone}">\n${art(`mascot-${form}-${tone}.txt`)}</pre>`).join('\n')}\n</div>`;
+const figure = (form) => `<div class="mascot-${form}">\n${TONES.map((tone) => `<pre class="art m-${tone}" aria-hidden="true">\n${art(`mascot-${form}-${tone}.txt`)}</pre>`).join('\n')}\n</div>`;
 const CREDIT = '\n<p><small>Drawing after a picture by the artist who signs "vb.o".</small></p>';
 const ART = {
   __ART_XL__: art('wordmark-xl.txt'),
