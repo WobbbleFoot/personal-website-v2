@@ -540,21 +540,22 @@ figcaption { color: var(--dim); }
 }
 @media (min-width: 93.75rem) {            /* the sheet: she stands in the middle, the sentence either side of her */
   .band, .quote, .quote > p:first-child { display: grid; grid-template-columns: minmax(0, 1fr) var(--fig) minmax(0, 1fr); column-gap: 2ch; }
-  .band { --fig: 44ch; }
-  /* The quote lies over the whole band, and its middle column is empty: the two halves of the
-     sentence end and start two columns from her box. No rule down its left edge here. */
+  .band { --fig: 44ch; --tuck: 4ch; }
+  /* The quote lies over the whole band, and its middle column is empty. The first half of the
+     sentence ends two columns before her box. The second half and the name start inside the
+     box's right edge, by --tuck, where the box is empty beside her eyes: so the words stand as
+     far from her at the right as at the left. No rule down the quote's left edge here. */
   .quote { grid-column: 1 / -1; justify-self: stretch; margin-top: calc(9 * var(--lh)); padding-left: 0; overflow: visible; }
   .quote::before { content: none; }
   .quote > p:first-child { grid-column: 1 / -1; max-width: none; }
   .quote > p:first-child > span:first-child { grid-column: 1; justify-self: end; }
-  .quote > p:first-child > span:last-child { grid-column: 3; }
-  .quote > p + p { grid-column: 3; }
+  .quote > p:first-child > span:last-child, .quote > p + p { grid-column: 3; margin-left: calc(-1 * var(--tuck)); }
 }
 /* The large size shows on the sheet where the window is tall enough for her eyes and the quote
    to be on the first screen: 39 rows, which is 858px at the 10 x 22 cell and 1287px at the
    15 x 33 cell. In a shorter window the sheet keeps the middle size. */
-@media (min-width: 93.75rem) and (max-width: 139.99rem) and (min-height: 53.625rem), (min-width: 140rem) and (min-height: 80.4375rem) {
-  .band { --fig: 72ch; }
+@media (min-width: 93.75rem) and (width < 140rem) and (min-height: 53.625rem), (min-width: 140rem) and (min-height: 80.4375rem) {
+  .band { --fig: 72ch; --tuck: 5ch; }
   .mascot-m { display: none; }
   .mascot-l { display: block; width: 72ch; }
   .quote { margin-top: calc(15 * var(--lh)); }

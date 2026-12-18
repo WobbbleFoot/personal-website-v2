@@ -1,100 +1,37 @@
-# The owner's character on the home page (UL-31)
+# The character: the record of the tests (UL-31, UL-33)
 
-**WAITING FOR THE OWNER. Nothing in this file is to be built, and nothing in it is part of
-`spec.md`, until Master says the owner has approved it.** It is one recommended integration,
-with the evidence for it, and the amendments the spec would take.
+**The design is in `spec.md`, sections 6.9 and 7.1. This file is not a spec.** It is the
+evidence behind three decisions there: her colours, the eyes of her phone size, and where the
+quote stands. It also keeps what was tried and dropped.
 
-The owner asked for a picture to be worked into the site's design, as ASCII art if possible,
-"instantly recognizable", and then narrowed it: the character alone, not the picture. The
-picture is the owner's and is not in this repo: it is another artist's signed drawing of a
-character that belongs to someone else. What is in the repo is what was made from it.
+The owner asked for a picture to be worked into the site's design as block art, "instantly
+recognizable", the character alone. The picture is the owner's and is not in this repo: it
+is another artist's signed drawing of a character that belongs to someone else. What is in
+the repo is what was made from it.
 
-To see it: open `prototypes/mascot/home.html`. Add `?grid` for the overlay; `?tone=site`,
-`?tone=d3` or `?tone=grey` for the three other colourings that were tried.
+## 1. What a test is here, and what it is not
 
-## 1. The recommendation in one paragraph
+Each viewer was a fresh subagent given one screenshot and nothing else: no source, no name,
+no description. Each answered the same numbered questions for its round. 37 viewers in seven
+rounds.
 
-She is drawn in the wordmark's own language, block characters on the grid, cut out along her
-own outline so that the page shows through around her. She lives in the hero of the home
-page, at the right, under the name, and **she always stands on a rule**: her last row is the
-row above a rule the page already has, as the picture cuts her at its lower edge. She is in
-**her own colours**, eight of which the site's palette does not have. That last point is
-the one decision the owner has to take, and section 4 is the evidence for it: in the palette
-as it stands, fresh viewers did not recognise her.
+- **The viewers are instances of one AI model.** They are not people and not independent of
+  one another.
+- **Each was started in this repo, and saw something of it.** In rounds 1 to 3 the context
+  held file names such as `mascot-l-hair.txt` and `mascot-l-yellow.txt`. From round 4 the
+  files were committed first and the screenshots had neutral names; the context then held
+  commit subjects that speak of "the character", "her" and "the quote", in rounds 5 and 6
+  of "smaller eyes in the phone-size form", and in round 7 of the quote "either side of
+  her". Most viewers said so themselves. None was ever shown her name or the picture.
+- **Viewers 33 and 34 saw the whole page**, whose footer names her. They said they were
+  "fairly sure" from the drawing alone; they do not count as a recognition test.
+- A person who does not know the series cannot name her whatever the art does.
+- **The owner's own eyes on the screenshots are the real test.**
 
-## 2. Where she lives
+## 2. Her colours (UL-31, rounds 1 to 3)
 
-| Viewport | Page | Size shown | Where | The rule she stands on |
-|---|---|---|---|---|
-| 320 to 459px | 30 to 43 columns | small, 30 x 13 | after the tagline, one blank row under it, at the right of the column | About's titled rule |
-| 460 to 819px | 44 to 79 columns | middle, 44 x 16 | the same | About's titled rule |
-| 820 to 1499px | 80 columns | middle, 44 x 16 | columns 36 to 79, her first row the tagline's row; the About section stands to her left in 34 columns | the titled rule of the section after About |
-| 1500px and up | the sheet, 146 columns | large, 72 x 31 | the right column, from the row under the tagline; all four sections stand one under the other in the left column | the footer's rule |
-
-Measured on the prototype (`tools/mascot-shots.mjs`): at 360px she is in columns 4 to 33, rows
-20 to 32; at 1440px in columns 36 to 79, rows 14 to 29; at 1920 and 2560px in columns 74 to
-145, rows 19 to 49.
-
-- **What she is there for.** She is the site's figure, as the wordmark is its name: the two
-  make the hero. She is on the home page only.
-- **She stands on a rule, never in mid-air.** No blank row lies between her last row and the
-  rule. The rule is one the page has anyway; nothing is drawn for her.
-- **On the sheet this changes the home page.** The owner chose sections two by two there (Q25)
-  and kept it as built (Q28). With her, the four sections go one under the other in the left
-  column and she takes the right one. Today's sections are 28 rows and she is 31, so the two
-  columns end together and the page is 53 rows, 4 more than a 1080px screen shows. If the sections grow taller than she is, she keeps to the footer's rule and her top
-  comes down with it. **This needs the owner's yes as much as the colours do.** The post
-  pages, the styleguide and every other page keep the sheet as it is.
-- **At 80 columns** the About section narrows to 34 columns beside her, as on a phone, and
-  five rows stay empty under its button with today's text. Projects, Writing and Contact are
-  as they are now.
-- **She does not move.** No entrance, no hover, no idle motion: the hero has the wordmark's
-  motion, and a second moving thing beside it would fight it. With reduced motion and with
-  JavaScript off she is exactly the same.
-- **Not on other pages** in this proposal. The 404 page would suit her face; that is a
-  second request, not part of this one.
-
-## 3. How she is drawn
-
-- **Block characters only:** the sixteen quarter blocks, ` ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█`. All are in the
-  font subset already (the pointer effect uses them), so **no new glyph and no font rebuild**.
-- A cell is 2 x 2 sub-cells, 5 x 11px each. A sub-cell belongs to the figure when a third of
-  it does, and takes the colour that covers most of it. The eyes with their rims, the
-  brows, the vertical lines over the face and the thin strand at the left are placed by hand
-  from the picture's coordinates, with one plan for each size.
-- **Nine layers, one colour each**, stacked in one box: `shade`, `deep`, `suit`, `mouth`,
-  `hair`, `pale`, `yellow`, `blue`, `line`, bottom to top. Each layer is a `pre.art` with the
-  quarter-block character of every cell's sub-cells of that colour and spaces elsewhere. **No
-  quarter of a cell is inked by two layers** (checked on the files).
-- Each layer carries the seam guard of spec 6.1 in its own colour.
-- The rims of the eyes and the brows are not drawn: they are the page showing through.
-- **Two things are plainer than in the picture, on purpose.** The two hair cubes are whole
-  blocks in front of the pale strand that crosses them in the picture, and the gaps in the
-  fringe lose their tips where those would be one sub-cell wide. Both came out of the
-  recognition test (section 4): the cubes went from "easy to miss" to "the deciding feature".
-- The artist's mark is not in the art.
-- Files: `prototypes/art/mascot-{l,m,s}-{shade,deep,suit,mouth,hair,pale,yellow,blue,line}.txt`,
-  27 files, written by `prototypes/tools/gen-mascot.py` from the picture. Markup and CSS:
-  `prototypes/mascot/home.html` and `prototypes/mascot/mascot.css`.
-
-| Size | Characters | At the 10 x 22 cell | Cells inked | Art, nine files | Gzipped |
-|---|---|---|---|---|---|
-| large | 72 x 31 | 720 x 682px (1080 x 1023px at the 15 x 33 cell) | 1,630 | 24,133 B | 1,231 B |
-| middle | 44 x 16 | 440 x 352px | 516 | 7,712 B | 577 B |
-| small | 30 x 13 | 300 x 286px | 297 | 4,397 B | 445 B |
-
-The middle size is drawn 19 rows tall and its lowest three rows are left off: a rule cuts
-her in any case, and beside the About section 16 rows leave less space empty.
-
-**Weight in the page (T7).** All three sizes are in the HTML, as the three wordmarks are.
-Prototype home page: 8,986 B (2,210 gzipped) without her, 46,291 B (4,830 gzipped) with her:
-**2,620 B more on the wire.** No script, no image, no request. Not measured: Lighthouse and
-the first-second budget of 5.7 on a built page; the build's own tools measure those.
-
-## 4. Colour, and whether she is recognised
-
-The picture is pink. D3 gives the site near-black, off-white, two greys and one accent,
-coral, used sparingly. Four colourings of the same art were drawn and shown to viewers.
+The picture is pink. D3 gave the site near-black, off-white, two greys and one accent,
+coral. Four colourings of the same art were drawn. The owner chose her own colours (Q32).
 
 | Colouring | What it is | Against D3 |
 |---|---|---|
@@ -103,11 +40,8 @@ coral, used sparingly. Four colourings of the same art were drawn and shown to v
 | d3 | the palette as it stands: coral hair, greys for the rest, the lines as slits | no new colour; coral over a large area, against "sparingly" |
 | grey | the same without the accent | inside D3 entirely |
 
-**The test.** Each viewer was a fresh subagent given one screenshot and nothing else: no
-source, no name, no description. The same four questions each time: what is on the page; who
-is the figure and how sure; what did you go by; what is unclear. Twenty viewers in three
-rounds. Screenshots were the page as a reader first sees it, or the figure alone at the size
-the page draws it.
+The three that were not chosen are in the screenshots of commit `a701e0f`
+(`docs/design/screenshots/mascot/mascot.home.*.{site,d3,grey}.png`).
 
 | # | Shown | Colouring | Named her? | How sure, in their words |
 |---|---|---|---|---|
@@ -154,61 +88,89 @@ the page draws it.
   colour). Left as the picture has them: the eyes at different heights, the pale band of
   the lower face, which several read as a mask, and the highlight that runs along the top of
   the hair only.
-- **Beside the source.** Each size was laid beside the picture cut to the same box. Those
-  three sheets hold the picture, so they are not in the repo; Master has their paths in the
-  log.
 
-## 5. Measured
+## 3. The eyes of her phone size (UL-33, rounds 4 and 5)
 
-- **Grid** (`tools/mascot-shots.mjs`): at 14 widths from 320 to 2560px, in Chromium and in
-  Firefox, every box on the grid (54 boxes), exactly one size shown, the nine layers in one
-  box, and a rule under her last row across her width: 28 runs, 0 failed.
-- **Seams** (`tools/mascot-seams.mjs`, `mascot-seams.py`): the page showing through inside
-  the figure, where two cells or two colours meet. 48 runs: each size in the window that
-  shows it (360, 820, 1920 and 2560px, the last at the 15 x 33px cell), at ratios 1, 1.25,
-  1.5, 1.75 and 2 in Chromium and Firefox, and at 2.625, 2.75, 3 and 3.5 in Chromium for the
-  two small sizes. **With the guard the darkest pixel inside her is 154 or 155 in every run;
-  her darkest colour is 155 and the page is 14.** Without the guard the page shows through in
-  all 30 runs at a fractional ratio, down to 14. Results:
-  `screenshots/mascot/mascot-seams.results.txt`. The 96 screenshots behind them are not kept;
-  the tool makes them again.
-- **No new glyph**, no quarter inked twice, every row of a size the same width.
+The owner, of the 360px screenshot: "Due to the white sclera of the eyes the image looks
+horrifying. The rest are good" (Q31). At 30 columns each eye was a white block four
+sub-cells by two inside a rim: twice the height the picture gives it, in a face 300px wide.
 
-Not measured: anything in WebKit; a real screen or phone; Lighthouse; the first-second budget
-with her in the page; forced colours; printing.
+Round 4 showed three drawings of the eyes, each to one viewer of the phone's first screen
+and one of the figure alone. Round 5 showed the final art the same way to four more. New
+question in these rounds: "How does the face come across? Pick the closest of: cute, funny,
+sad, neutral, odd, unsettling, frightening."
 
-## 6. What the spec would take, if the owner says yes
+| # | Shown | Eyes | Named her? | How the face comes across, in their words |
+|---|---|---|---|---|
+| 21 | page, 360px | as first drawn: white, four sub-cells by two | yes, "fairly sure", at first glance | "Funny, bordering on odd ... the pupil-less eyes are a little eerie if you don't know the reference" |
+| 24 | figure | the same | yes, "fairly sure, close to certain" | "Funny, leaning odd ... the pupil-less eyes and grey skin would read as odd rather than cute" |
+| 22 | page, 360px | white, three by one, a lid over it, open below | yes, "fairly sure", "almost at first glance" | "Funny, bordering on odd ... the pupil-less eyes and white band look mask-like" |
+| 25 | figure | the same | yes, "fairly sure", at first glance | "Funny"; a viewer who does not know the convention "could find the pupil-less eyes and large white mouth odd or slightly unsettling" |
+| 23 | page, 360px | white, three by one, the rim all round | yes, "fairly sure, close to certain", at first glance | "Funny, leaning cute ... pin-prick eyes"; saw "black pupils sitting low" |
+| 26 | figure | the same | yes, "fairly sure", at first glance | "Funny ... an exaggerated gag face"; saw "a black pupil dropped to the bottom, looking down" |
+| 27 | page, 360px | final: the rim all round | yes, "fairly sure"; "not at first glance ... a second or two later" | "Odd. The mouthless white band reads like a mask or bandage and the eyes are lopsided ... Once recognised it turns funny." |
+| 28 | page, 360px | final | yes, "fairly sure" | "Odd ... the grey patch and white band read as a mask or bandage instead of a face"; saw "black pupils under heavy black brows" |
+| 29 | figure | final | yes, "fairly sure", at first glance | "Funny, leaning odd ... the eyes are small enough that the white band dominates" |
+| 30 | figure | final | yes, "fairly sure, close to certain", "almost at first glance" | "Funny ... It leans slightly odd because the face is grey and the eyes are blank" |
 
-None of this is in `spec.md` today.
+- **What read as eerie was a blank white eye with no pupil.** Both viewers of the first
+  eyes and both of the open-below eyes said "pupil-less". With the rim all round, three of
+  six viewers read the lower rim as a pupil, and none called the eyes eerie; one still called
+  them "blank".
+- **The eyes chosen are the picture's own, in proportion**: the white three sub-cells by
+  one, the rim round it, as in the two larger sizes. Nothing was invented for them.
+- **No viewer of any version chose "unsettling" or "frightening".** These viewers know the
+  convention of the drawing; the owner's reaction is the one that counts.
+- **What is left at this size is the pale lower face, and it is the picture's.** All ten
+  viewers found the white band under the eyes ambiguous: a mask, a bandage, teeth, a mouth.
+  With the eyes small it is the brightest thing in the face, and two of the four viewers of
+  the final art chose "odd" because of it. It is the pale face under the shaded brow that
+  the picture has, and it is in the two sizes the owner approved; it was not changed.
+- Also at this size: a sliver of face between two locks, one sub-cell wide, which five of
+  six viewers called a stray white bar, is left out. On a phone she starts in column 0 and
+  no longer touches the right edge, which three viewers had remarked on.
+- Every viewer named her, in every version.
 
-| Section | Amendment |
-|---|---|
-| D3, 3.1 | the palette gains "the figure's colours", eight values, used in her and nowhere else; the accent is still one, and still the cursor's on the home page |
-| T2 | a still figure may be a stack of `pre` elements, one for each colour; the rule against one element for each character stands |
-| 1.2 | two more breakpoints, `28.75rem` (the page reaches 44 columns) and `51.25rem` (it reaches 80): seven in all |
-| 1.7 | the audit checks of section 5 |
-| 6 (new 6.9) | the figure: the three sizes, the nine layers, the files, the originals for the guards |
-| 7.1 | the home page's wireframes at 360, 1440 and 1920px with her; on the sheet the sections one under the other, in place of two by two |
-| 5.7 | her weight: 2,620 B gzipped in the page |
+## 4. Where the quote stands (UL-33, rounds 5 to 7)
 
-## 7. What Dev Lead would build
+The owner asked for "her own section under the WobbbleFoot banner but above the rest of the
+functional elements", with the quote of the first site under her (Q33). Seven viewers were
+shown a desktop screen and asked what is on it, how the quote and the figure relate,
+whether the page looks finished and deliberate, and what they would change first.
 
-Nothing until the owner has seen it. Then:
+| # | Shown | Arrangement | What they said of it |
+|---|---|---|---|
+| 31 | 1920px, first screen | she in the right column, the whole quote at her left on her eye row | "sits at her eye height, so it reads as her line, or her reaction to it". First change: "Close the void: move the quote up or nearer to her" (the empty block between tagline and quote, "about 350 px tall") |
+| 32 | 1440px, first screen | the same, the quote seven rows down | "her face reads as the reaction to its punchline; that works ... The quote sits low and leaves a dead block above it". First change: "centre the quote on the figure's height" |
+| 33 | 1920px, whole page | she in the middle, the quote under her | "At 1080 px the first screen ends just short of the rule, so she appears distressed with no quote to explain it"; "The quote's indent floats with no visible anchor". First change: "Bring the quote into the first screen and anchor it" |
+| 34 | 1440px, whole page | the same | "under her is the right place. But a rule separates them and the quote's indent matches neither the page's left edge nor her centre"; "three alignments" |
+| 35 | 1920px, first screen | she in the middle, half the sentence each side of her | read it in order, "in a beat"; "the jump across her works as the comic pause. It makes sense."; "the left sits about half as far from her as the right" |
+| 36 | 1920px, first screen | the same | read it in order, though "the halves are about 760 px apart, so I had to look for the second half"; "her dread reads as the reaction to the punchline; the joke works. As layout it is weak: small text beside a head about 540 px wide looks like stray captions" |
+| 37 | 1440px, first screen | final: she at the right, the quote at her left, as many rows above it as below | "it reads as the line her dread-face reacts to; joke and expression match. Placement makes sense, though the quote floats in an otherwise empty left half"; "Mostly deliberate: one type size, consistent rules, and the crop on the rule looks intended" |
 
-1. Copy the 27 art files to `src/art/` and add them to both guards.
-2. A component that writes the three sizes, nine `pre.art` layers each, `aria-hidden`, from
-   the files. The home page places it after the hero section.
-3. The rules of `prototypes/mascot/mascot.css` in the site's stylesheet: the eight colours, the
-   stack, the three placements, the two breakpoints. The home page's `main` takes the layout
-   of that file in place of `cols`.
-4. The audit's checks, and the widths 459, 460, 819 and 820px.
-5. A credit, if the owner wants one (section 8).
+- **Every arrangement drew its own first objection.** Beside her on the sheet: the empty
+  column above the quote. Under her on the sheet: the quote is below a 1080px screen, and
+  hangs from an edge nobody can see. Either side of her: the two halves stood at unequal
+  distances from her.
+- **What is specified** (spec 6.9): under her below 750px, where the page has no room
+  beside her; beside her from 750px, with as many rows above the quote as below; either
+  side of her on the sheet.
+  - On the sheet her face stands between the set-up and the punchline. Both viewers read
+    the sentence in order, and both said the joke works.
+  - After viewer 35 the second half was moved 5 columns nearer to her, so that the clear
+    space is the same on both sides. That last version was not shown to a viewer.
+  - Viewer 36's objection stands: the words are one size and she is large. One font size is
+    the site's rule.
+- **Tried and dropped, with their screenshots** in `screenshots/mascot/`:
+  `mascot.tried-beside.{1440,1920}.png` (viewers 31 and 32) and
+  `mascot.tried-under.{1440,1920}.full.png` (viewers 33 and 34). "Under her at every width"
+  is the first site's own setup; if the owner prefers it, spec 6.9 says where its CSS is.
+- **What the desktop viewers said of the drawing itself**, which the owner has approved at
+  these two sizes and which was not changed: the pale lower face reads as a mask (all
+  seven); the highlight runs along the top of the hair only, and the thin strand at the
+  left reads as a stray line (six); the eyes are at different heights, as in the picture.
 
-## 8. For Master to put to the owner
+## 5. Beside the source
 
-1. **The colours:** her own, as recommended (a change to D3), or one of the other three.
-2. **The sheet's home page:** sections one under the other beside her, in place of two by two.
-3. **Credit and rights.** The art is made from a drawing signed "vb.o", of a character from a
-   published series. The repo and the site are public. A credit would be one `--dim` line in
-   the home page's footer or on the About page, naming the artist and the series; the owner
-   knows who the artist is and whether they may use the work, and I do not.
+Each size was laid beside the picture cut to the same box. Those sheets hold the picture, so
+they are not in the repo; the log entries of UL-31 and UL-33 give their paths.

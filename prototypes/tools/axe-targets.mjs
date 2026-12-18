@@ -20,7 +20,7 @@ catch { console.error('axe-core is not installed. Run `npm ci` in the repo root;
 // page, and the widths it is run at. The wide pages show their contents block from 1500 px.
 const RUNS = [
   ['index.html', [320, 360, 768, 1440, 1920, 2560]],
-  ['wide/c-home.html', [1920, 2560]],
+  ['wide/c-home.html', [360, 1440, 1920, 2560]],   // the home page, with the character's band (spec 6.9)
   ['wide/c-post.html', [1920, 2560]],
   ['wide/c-post-stack.html', [1920, 2560]],
 ];

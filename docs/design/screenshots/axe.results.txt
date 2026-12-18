@@ -10,6 +10,10 @@ index.html, width 1920px, axe-core 4.14.1: target-size passes 38, fails 0, needs
    other axe violations: none
 index.html, width 2560px, axe-core 4.14.1: target-size passes 38, fails 0, needs review 0
    other axe violations: none
+wide/c-home.html, width 360px, axe-core 4.14.1: target-size passes 8, fails 0, needs review 0
+   other axe violations: none
+wide/c-home.html, width 1440px, axe-core 4.14.1: target-size passes 8, fails 0, needs review 0
+   other axe violations: none
 wide/c-home.html, width 1920px, axe-core 4.14.1: target-size passes 8, fails 0, needs review 0
    other axe violations: none
 wide/c-home.html, width 2560px, axe-core 4.14.1: target-size passes 8, fails 0, needs review 0

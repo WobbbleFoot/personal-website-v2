@@ -20,9 +20,10 @@
 //   quote    its four rows are four rows. Below 73 columns it starts two rows under her last
 //            row, at column 0. From 73 columns it starts at column 0, five rows under her
 //            first row, and its text ends two columns or more before her. On the sheet its
-//            first half ends two columns before her box and its second half starts two
-//            columns after it, both on the fifteenth row of the large size (the ninth of the
-//            middle size), with the name one blank row under the second half;
+//            first half ends two columns before her box, and its second half starts three
+//            columns inside the box's right edge in the large size (two in the middle size);
+//            both start fifteen rows under her first row in the large size (nine in the
+//            middle), with the name one blank row under the second half;
 //   band     the band starts one row under the tagline and the first section two rows under
 //            the band's rule; on the sheet the four sections stand two by two;
 //   fits     she lies inside the page's column and the page does not scroll sideways.
@@ -85,9 +86,9 @@ const audit = `(() => {
     const col = (v) => (v - o.left) / cw, row = (v) => (v - o.top) / lh;
     if (lines.some((l) => Math.abs(l.height - lh) > 0.05) || halves.some((h) => Math.abs(h.height - 2 * lh) > 0.05)) bad.push('quote: its four rows are not four rows');
     if (mode === 'either side') {
-      const at = fig.h > 20 ? 15 : 9;
+      const at = fig.h > 20 ? 15 : 9, tuck = fig.h > 20 ? 5 : 4;
       if (Math.abs(halves[0].right - (r.left - 2 * cw)) > 0.05) bad.push('quote: the first half ends at column ' + col(halves[0].right) + ', two before her would be ' + (fig.x - 2));
-      if (Math.abs(halves[1].left - (r.right + 2 * cw)) > 0.05 || Math.abs(who.left - (r.right + 2 * cw)) > 0.05) bad.push('quote: the second half starts at column ' + col(halves[1].left) + ' and the name at ' + col(who.left) + ', two after her would be ' + (fig.x + fig.w + 2));
+      if (Math.abs(halves[1].left - (r.right + (2 - tuck) * cw)) > 0.05 || Math.abs(who.left - (r.right + (2 - tuck) * cw)) > 0.05) bad.push('quote: the second half starts at column ' + col(halves[1].left) + ' and the name at ' + col(who.left) + ', expected ' + (fig.x + fig.w + 2 - tuck));
       if (halves.some((h) => Math.abs(h.top - (r.top + at * lh)) > 0.05)) bad.push('quote: the halves start at rows ' + halves.map((h) => row(h.top)).join(' and ') + ', expected ' + (fig.y + at));
       if (Math.abs(who.top - (halves[1].bottom + lh)) > 0.05) bad.push('quote: the name is not one blank row under the second half');
       if (halves[0].left < o.left - 0.05 || halves[1].right > o.right + 0.05) bad.push('quote: a half runs past the sheet');

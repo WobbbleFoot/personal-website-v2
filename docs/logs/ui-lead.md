@@ -1069,3 +1069,169 @@ and say so in a log entry for Dev Lead. Then the review, UL-17 to UL-21.
    and the series. Whether the owner may use the work is theirs to know; I do not.
 3. **Dev Lead: nothing yet.** `mascot.md` section 7 lists what it would build.
 4. **`mascot.md` and the `mascot` name** are mine; say if the owner calls her something else.
+
+## 2026-12-17 21:41 · Phase 2 · character section ready for Master
+**Done:** UL-33. The character has a band of her own on the home page with the owner's quote,
+her phone-size eyes are redrawn, the footer has the credit, and all of it is in the spec.
+Commits `7137265`, `bb3a06b`, `a5fb5fa`, `a4eba35` and the one made right after this entry
+(see `git log -- docs/design prototypes`). None is pushed.
+- `docs/design/spec.md`: new **6.9 The character**; **7.1** has the band, the credit line, the
+  row counts and three new wireframes; also 1.2, 1.7, 1.8, 3.1, 3.3, 3.4, 4.1, 4.11, 5.7, 7,
+  8 and the header table. It says: build when Master says the owner has seen the band.
+- `prototypes/proto.css`: new last part, "6.9 The character". `prototypes/mascot/` is gone:
+  `mascot.css` moved into it and the trial page is no longer needed.
+- `prototypes/wide/c-home.html` (from `wide/src/home.html`, `foot.html`, `tools/gen-wide.mjs`):
+  **the home page prototype, at every width**, now with her band and the credit.
+- `prototypes/art/mascot-s-{hair,pale,shade}.txt`: the small size redrawn. The 18 files of the
+  two larger sizes are byte for byte what the owner approved (compared before and after).
+- `prototypes/tools/`: `gen-mascot.py` (the small size's eyes), `mascot-shots.mjs` (rewritten
+  for the band), `mascot-seams.mjs` (reads the home page), `axe-targets.mjs` (the home page at
+  360 and 1440px too).
+- `docs/design/mascot.md`: rewritten as the record of the tests, 37 viewers in seven rounds.
+- `docs/design/screenshots/mascot/`: a new set; the UL-31 set is in commit `a701e0f`.
+  `screenshots/wide/wide.c.home.*` and `axe.results.txt` made again.
+
+**State:** finished and measured in Chromium and Firefox. Waiting for the owner's look at
+three screenshots. To see it: open `prototypes/wide/c-home.html` at any width; `?grid` for the
+overlay.
+
+**The band, in short**
+
+| Window | Her size | She | The quote |
+|---|---|---|---|
+| below 520px | small, 30 x 13 | from column 0 | under her: her rule, a blank row, four rows, a blank row, "— Me" |
+| 520 to 749px | middle, 44 x 16 | from column 0 | the same |
+| 750 to 1499px | middle | in the last 44 columns | beside her at the left, five rows above it and five below |
+| from 1500px, a window of 39 rows or more | large, 72 x 31 | in the middle of the sheet | either side of her at the height of her eyes: "I chose to program / not because it was easy," then her, then "but because I thought / it was easy." and "— Me" |
+| from 1500px, a shorter window | middle | in the middle | the same |
+
+- She stands on a rule of her own, as wide as the page, at every width.
+- The four sections stay two by two on the sheet (Q28).
+- No new breakpoint: she changes at 520, 750 and 1500px, where the page already changes.
+- No script, no image, no motion, no new glyph. 2,800 B more gzipped HTML on the home page.
+
+**Screenshots**, in `docs/design/screenshots/mascot/`:
+- **For the owner:** `mascot.home.360.png`, `mascot.home.1440.png`, `mascot.home.1920.png`
+  (first screen), and `mascot.home.{360,1440,1920}.full.png` (whole page).
+- `mascot.home.2560.png`; `mascot.home.1536x730.png` (a short laptop window: the middle size);
+  the `.grid` forms; `mascot.home.*.firefox.png`; `mascot.figure.{360,1440,1920,2560}.png`.
+- Tried and dropped: `mascot.tried-under.{1440,1920}.full.png`,
+  `mascot.tried-beside.{1440,1920}.png`.
+- **Beside the source, not in the repo** because they hold the picture, remade with the new
+  small size: `/tmp/claude-1000/s/109608090903/scratchpad/beside/beside.s.png`,
+  `/tmp/claude-1000/s/109608090903/scratchpad/beside/beside.m.png`,
+  `/tmp/claude-1000/s/109608090903/scratchpad/beside/beside.l.png`. They do not outlast a reboot.
+
+**The phone size: what the viewers said.** Ten fresh subagents, one screenshot each; the table
+with their words is `mascot.md` section 3.
+
+| Eyes | Viewers | Named her | The face |
+|---|---|---|---|
+| as the owner saw them: white, four sub-cells by two | 2 | 2 | "funny, bordering on odd"; both: the "pupil-less eyes" are "a little eerie" or "odd" |
+| white, three by one, open below | 2 | 2 | "funny"; both still said "pupil-less" |
+| white, three by one, the rim all round | 2 | 2 | "funny, leaning cute" and "funny"; both saw a pupil |
+| the final art, the rim all round | 4 | 4 | "funny" twice, "odd" twice; none on account of the eyes |
+
+- Nobody chose "unsettling" or "frightening" for any version, the owner's included. These
+  viewers know the drawing's convention; **the owner's eyes are the test.**
+- **One thing remains at the phone size and I left it:** the pale lower face. All ten viewers
+  found the white band under the eyes ambiguous (a mask, a bandage, teeth), and the two who
+  said "odd" of the final art said it for that. It is the picture's own and it is in the two
+  sizes the owner approved.
+- The viewers are instances of one model, started in this repo. Their context held commit
+  subjects that say "the character", "her", "the quote", and later "smaller eyes" and "either
+  side of her"; never her name. Most said so.
+
+**Decisions**
+- **The small size's eyes are the picture's, in proportion.** They were four sub-cells by
+  two in a face of 30 columns, twice the height the picture gives them. Now the white is
+  three by one with the rim round it, the construction of the two larger sizes. Round 4
+  chose between that and an eye open below: the open one was still called "pupil-less".
+- **The quote is as near her face as the page has room for**: under her on a phone, beside her
+  from 750px, either side of her on the sheet. I built two simpler arrangements first and
+  dropped both on what fresh reviewers named first (`mascot.md` section 4):
+  - the whole quote at her left on the sheet: "the empty black block between tagline and
+    quote, about 350 px tall";
+  - the quote under her at every width, which is the first site's own setup: on the sheet
+    "she appears distressed with no quote to explain it", because the quote starts on page
+    row 53 and a 1080px window shows 49.
+  - Either side of her, both reviewers read the sentence in order and said the joke works.
+    One called the words "stray captions" beside so large a head; that stands.
+- **The wording is the first site's**, read from its page: "I chose to program not because it
+  was easy, but because I thought it was easy." The owner typed "it's easy" from memory.
+- **"— Me" has an em dash.** The first site wrote "- Me". The site's blockquote signs with
+  `—` (spec 4.1), and the glyph is in the font.
+- **The quote is the site's blockquote**, bold `--fg`, the name `--dim`. On the sheet it has
+  no rule down its left, because it stands as two halves.
+- **Her rule is her own**, not the next section's, so the band is a section of her own.
+- **She is the middle size on the sheet in a window under 39 rows.** At 1536 x 730, a common
+  laptop window, the large size showed the top of her hair and nothing else. It is the one
+  rule in the stylesheet that reads the window's height.
+- **On a phone she starts in column 0**, as everything else does. At the right she touched
+  the screen's edge, which three viewers remarked on.
+- **The credit line:** `Hitori Gotoh of Bocchi the Rock!, after a picture signed "vb.o".`
+  64 characters, `--dim`, under the copyright line, home page only, no link, no italics (an
+  italic would fetch the second font file).
+- **Her text for a screen reader:** "Block drawing of Hitori Gotoh from Bocchi the Rock!,
+  wide-eyed and mortified." on a `role="img"` wrapper.
+- **In forced colours she keeps her colours on a dark box of her own**, as an image would.
+  The first rule made her a blank white shape.
+- **The middle size stays 16 rows**, as the owner approved it.
+
+**Checked by running**
+- `mascot-shots.mjs`: 20 window sizes, Chromium and Firefox, 0 checks failed: grid, size,
+  layers, rule, place, quote, band. Every box on the grid, 65 boxes.
+- `wide-shots.mjs`: five pages, ten widths, both engines, 0 failed.
+- `mascot-seams.py`: 48 runs. With the guard the darkest pixel inside her is 154 or 155; her
+  darkest colour is 155 and the page 14. Without it, 14 to 101 in all 30 fractional runs.
+- `axe-targets.mjs`: the home page at 360, 1440, 1920 and 2560px, 0 violations.
+- First second, `c-home.html`, three loads at each of four sizes: tagline readable 922 to
+  949ms after first paint in Chromium (915 to 957 without her; 919 to 956 with the CPU
+  slowed 4x), 817 to 927ms in Firefox (874 to 930 without). Budget 1000. Layout shift 0 in
+  all 24 Chromium loads with her.
+- `npm test`: 217 of 217.
+- Rows: spec 7.1 has the table. The home page is 81 rows at 360px (was 57), 67 at 1440px
+  (was 48), 73 at 1920px (was 39). **It no longer fits a 1920 x 1080 screen whole.**
+
+**Not verified**
+- **WebKit, any real screen, any phone.**
+- Lighthouse and the wordmark-at-rest time with her in the page: there is no built page.
+- The final position of the second half on the sheet (5 columns nearer her) was not shown to
+  a viewer; the audit measures it.
+- Whether a person finds the phone face friendly now. Only the owner can say.
+- A window under 28 rows at the 15 x 33 cell (2560 x 1080 with browser bars): her eyes are
+  below the first screen there even at the middle size.
+
+**What Dev Lead builds, once the owner has seen it** (spec 6.9 and 7.1 are the whole of it)
+1. The 27 art files into `src/art/`, under both guards. The build guard counts 3 `pre.art` on
+   the home page; with her it is 30.
+2. A component for the band: the `role="img"` wrapper, three sizes of nine `pre.art` each from
+   the files, and the blockquote with its four `span`s. After the hero, before About.
+3. The CSS of spec 6.9, after the hero's and the wide-screen rules.
+4. The credit line in the home page's footer.
+5. The audit's checks of spec 1.7 and its extra window sizes.
+6. Lighthouse and the first-second check with her in the page.
+
+**A slip, corrected:** my first commit of this block took a Python cache file with it
+(`prototypes/tools/__pycache__/`). I took it out by amending that commit before anything was
+pushed; `7137265` is the amended one and the file is in no commit now.
+
+**Next:** wait for the owner. If the owner wants the quote under her at every width, write
+that arrangement into spec 6.9 from commit `a5fb5fa`. Then the review, UL-17 to UL-21.
+
+**Requests for Master:**
+1. **Show the owner** `mascot.home.360.png`, `mascot.home.1440.png` and `mascot.home.1920.png`,
+   with the three `.full` pages. Questions for the owner:
+   - Is the 360px face right now?
+   - **The quote stands beside her from 750px and either side of her on the sheet, not under
+     her as on the first site.** If the owner wants it under her everywhere,
+     `mascot.tried-under.{1440,1920}.full.png` shows that.
+   - The wording, taken from the first site, and "— Me" with an em dash.
+   - The credit line and the screen-reader text, both quoted above.
+2. **Dev Lead's brief (DL-36):** spec 6.9 and 7.1, the six points above, and "build when the
+   owner has seen the band".
+3. **Dev Lead, root config:** `__pycache__/` in `.gitignore`, so a Python tool's cache cannot
+   be committed again.
+4. **`README.md`** says the picture is "of Hitori Gotoh from the series"; the footer says
+   "Hitori Gotoh of Bocchi the Rock!, after a picture signed "vb.o"". Both name the same
+   three things. Say if they should read alike.

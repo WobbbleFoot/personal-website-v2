@@ -14,7 +14,7 @@ SEAMS IN THE CHARACTER  darkest pixel inside the figure (the page is about 14); 
   chromium     820    m   1.5x       85 [981]          154 [0]            155
   chromium     820    m  1.75x       54 [11180]        154 [0]            155
   chromium     820    m     2x      155 [0]            155 [0]            155
-  chromium     820    m 2.625x       27 [6933]         154 [0]            155
+  chromium     820    m 2.625x       29 [7131]         154 [0]            155
   chromium     820    m  2.75x       55 [17679]        154 [0]            155
   chromium     820    m     3x      155 [0]            155 [0]            155
   chromium     820    m   3.5x       85 [2309]         154 [0]            155
