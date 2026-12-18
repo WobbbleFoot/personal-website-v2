@@ -80,10 +80,8 @@ styled grid with the animated wordmark, the quarter-block pointer effect and "Un
 construction." stubs, still capped at 80 columns. Phase 2 is open.
 
 **Open, in the order it should resolve:**
-1. **Cross-platform run 50187021187** on `fa15223`, started 18:55. Read it when it finishes
-   (`gh run view 50187021187`): the WebKit motion step and its warm-up block, both
-   font-blocked steps (should now pass on Menlo and Consolas), WebKit seam numbers. Log the
-   findings and route them.
+1. **Cross-platform run 50187021187** on `fa15223`: all seven jobs passed (master log).
+   Run it again once the wide layout is built.
 2. **Dev Lead: DL-34 part A**, the wide layout built from the prototype, started on the
    owner's wish for speed. When logged: verify with `npm run shots` at the new widths, look
    at the pictures at 1920 and 2560 px, deploy, and ask the owner to look at the live site at

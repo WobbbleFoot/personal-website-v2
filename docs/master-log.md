@@ -7,7 +7,7 @@ is append-only.
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
 - **Master:** verified and deployed Dev Lead's DL-30 to DL-33 (`fa15223`, live). Cross-platform
-  run 50187021187 is in progress. Next: part A of the wide layout from Dev Lead, the spec
+  run 50187021187 on it passed in all seven jobs. Next: part A of the wide layout from Dev Lead, the spec
   from UI Lead. Handoff: `docs/briefs/master.md`.
 - **UI Lead:** open: direction C into the spec (UL-28), two spec questions from Dev Lead
   (UL-29), a subtler pointer effect (UL-30). Then the review of the build (UL-17 to UL-21).
@@ -237,7 +237,8 @@ and Master takes it to the owner.
 - **P14. Separate builds.** Dev Lead builds into `dist/`. UI Lead and Master build into their
   own directory, and every logged number cites the commit it was measured at.
 - **P15. Accepted, untested risks.** An Android phone the owner does not own; anything in
-  Safari beyond the owner's checklist; seams in WebKit as numbers (looked at, not measured).
+  Safari beyond the owner's checklist. Seams in WebKit are measured since run 50187021187
+  (Playwright's WebKit on macOS, not Safari itself).
   Windows scaling and the Consolas and Menlo fallbacks are measured since run 50157939412.
 
 ## Log
@@ -579,3 +580,21 @@ and Master takes it to the owner.
   and the hero script wait for the spec (part B).
 - Routed from Dev Lead's entry: `CLAUDE.md` Commands (3,000 B cap, warm-up load, fallback
   limit); DL-16 in its brief; two spec questions to UI Lead as UL-29.
+
+### 2026-12-17 · Cross-platform run 50187021187 (on `fa15223`): all seven jobs pass
+- Started by Master under Q17 at 18:55; finished by 19:00. The first run of this workflow
+  without a finding. It closes the three findings of run 50157939412.
+- **Grid audit with the web font:** WebKit 27.2 on macOS at 1x and 2x, Chromium 160 on Windows
+  at 1, 1.25 and 1.5, six widths each: every box on the grid.
+- **Fallback font (was finding 1):** the font-blocked audit now passes on both systems with
+  the limits of spec 2.4 (a box within 0.25 px of its column, the cell within 0.01 px).
+- **WebKit motion mode (was findings 2 and 3):** PASS. The unjudged warm-up load at 360 px
+  again rested late, 967 ms after first paint, and the script's note says frames were held
+  back while the page's own clock was on time. The judged loads rested at 716 and 728 ms;
+  budget 800. Two loads reported no first contentful paint and were counted from the first
+  animation's start (89 and 38 ms after navigation start), as DL-30 built it.
+- **Seams:** Windows, 14 runs inside the limits, worst treated value 0 (untreated 223).
+  macOS, 17 runs inside the limits, now with Playwright's WebKit at 1x, 2x and 3x: treated
+  0 at each, worst untreated value in the job 110.
+- Still open from this lane: UI Lead confirms the stand-in for a missing paint entry in spec
+  5.7 (UL-29).
