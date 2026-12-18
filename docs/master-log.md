@@ -849,3 +849,6 @@ and Master takes it to the owner.
   `README.md`'s credit now names the artist only.
 - Master exported `b8751ca` with a clean `npm ci`: `npm run gate` exit 0 (217 of 217 tests,
   size and guard PASS); grid job's command exit 0 at CI's six widths.
+- Pushed `main` at `a19a5af` at 21:50. Deploy run 50212381117 succeeded; `npm run check:live`:
+  `a19a5af` is live, 8 of 8 routes answer 200. The served site is still that of `e0badea`:
+  the character is in the spec and prototypes, not yet in `src/`.
