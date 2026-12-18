@@ -51,7 +51,13 @@ test('a sound build passes, and the summary says what was checked', () => {
       summary:
         'fonts/jetbrains-mono-wf.woff2, fonts/jetbrains-mono-italic-wf.woff2 and fonts/OFL-JetBrainsMono.txt equal fonts/ by sha256; no other woff2 file',
     },
-    { name: 'art', summary: '3 pre.art in index.html, 1 pre.art in 404.html; each has exactly the text of its file in art/' },
+    { name: 'art', summary: '30 pre.art in index.html, 1 pre.art in 404.html; each has exactly the text of its file in art/' },
+    {
+      name: 'character',
+      summary:
+        'her 27 pre.art in index.html are one image with a label, each aria-hidden, none with data-hero; 8 layers have their own colour there, and no other rule in the CSS of 4 pages names one; ' +
+        'the quote reads letter for letter, and the credit line is in that page\'s footer and in no other page',
+    },
     { name: 'media', summary: '1 figure.media, each --ar equal to its img width / height and --w to its width; 1 img in articles, none outside a figure.media' },
     {
       name: 'preload',
@@ -111,13 +117,13 @@ describe('fonts: exactly the two woff2 files and the licence of the originals', 
   });
 });
 
-describe('art: three pre.art on the home page, in their order, one on the 404 page, each with the text of its file', () => {
+describe('art: the three wordmarks and the character on the home page, in their order, one pre.art on the 404 page, each with the text of its file', () => {
   const home = (dist) => dist.read('index.html');
 
   test('a fourth pre.art on the home page', () => {
     assert.equal(
       oneLine((dist) => dist.write('index.html', home(dist).replace('</main>', `${artPre('▄▄', 'art-hop')}</main>`))),
-      'FAIL art: dist/index.html: expected exactly 3 pre.art; actual 4: pre.art.art-xl, pre.art.art-wide, pre.art.art-narrow, pre.art.art-hop. Likely cause: an extra ' +
+      'FAIL art: dist/index.html: expected exactly 30 pre.art; actual 31; not one of them: pre.art.art-hop. Likely cause: an extra ' +
         'piece of art is rendered as markup (hop frames belong in the hero script, not in the page), or the page shows art that is not its own.',
     );
   });
@@ -137,10 +143,56 @@ describe('art: three pre.art on the home page, in their order, one on the 404 pa
     );
   });
 
-  test('three pre.art, but not one of each kind', () => {
+  test('the right number of pre.art, but not one of each kind', () => {
     assert.match(
       oneLine((dist) => dist.write('index.html', home(dist).replace('art art-narrow', 'art art-small'))),
-      /^FAIL art: dist\/index\.html: expected one pre\.art\.art-narrow; actual 0; the page has pre\.art\.art-xl, pre\.art\.art-wide, pre\.art\.art-small\. Likely cause: the `art-narrow` class/,
+      /^FAIL art: dist\/index\.html: expected one pre\.art\.art-narrow; actual 0; the page has pre\.art\.art-small instead\. Likely cause: the `art-narrow` class was renamed or put on the wrong element\.$/,
+    );
+  });
+
+  test('a layer of the character dropped', () => {
+    // The last layer of the last size.
+    const dropped = (dist) => {
+      const layers = home(dist).match(/<pre class="art m-line"[^>]*>[^]*?<\/pre>\n/g);
+      return home(dist).replace(layers[2], '');
+    };
+    assert.equal(
+      oneLine((dist) => dist.write('index.html', dropped(dist))),
+      'FAIL art: dist/index.html: expected exactly 30 pre.art; actual 29; missing: .mascot-s pre.art.m-line. Likely cause: the art was dropped from the page, ' +
+        'or its element lost the `art` class.',
+    );
+  });
+
+  test('a layer of the character outside its size', () => {
+    // The last layer of the large size, moved in front of the element that holds that size.
+    const moved = (dist) => {
+      const [layer] = home(dist).match(/<pre class="art m-line"[^>]*>[^]*?<\/pre>\n/);
+      return home(dist).replace(layer, '').replace('<div class="mascot-l">', `${layer}<div class="mascot-l">`);
+    };
+    assert.equal(
+      oneLine((dist) => dist.write('index.html', moved(dist))),
+      'FAIL art: dist/index.html: expected one .mascot-l pre.art.m-line; actual 0; the page has pre.art.m-line instead. Likely cause: the `m-line` class was renamed ' +
+        'or put on the wrong element, or the element is no longer inside `.mascot-l`.',
+    );
+  });
+
+  test('two layers of the character the other way round', () => {
+    const swapped = (dist) => {
+      const [shade, deep] = home(dist).match(/<pre class="art m-(?:shade|deep)"[^>]*>[^]*?<\/pre>/g);
+      return home(dist).replace(shade, 'SHADE').replace(deep, shade).replace('SHADE', deep);
+    };
+    assert.equal(
+      oneLine((dist) => dist.write('index.html', swapped(dist))),
+      'FAIL art: dist/index.html: expected the pre.art in the order of spec 6.9, with .mascot-l pre.art.m-shade as number 4 of 30; actual .mascot-l pre.art.m-deep ' +
+        'in that place. Likely cause: the character comes after the wordmarks, a size after a size (l, m, s), and the layers of a size bottom to top: the first is ' +
+        'the one in the flow and the others lie on it.',
+    );
+  });
+
+  test('a layer of the character with the text of another size', () => {
+    assert.match(
+      oneLine((dist) => dist.write('index.html', home(dist).replace('<div class="mascot-m">\n<pre class="art m-shade" aria-hidden="true">\n▗▖  \n', '<div class="mascot-m">\n<pre class="art m-shade" aria-hidden="true">\n▗▗  \n'))),
+      /^FAIL art: dist\/index\.html: expected \.mascot-m pre\.art\.m-shade with the text of art\/mascot-m-shade\.txt, row 1 of 2: "▗▖ {2}" \(4 characters\); actual row 1 of 2: "▗▗ {2}" \(4 characters\)\. Likely cause: this is the text of mascot-l-shade\.txt: the page renders another art file\.$/,
     );
   });
 
@@ -200,6 +252,123 @@ describe('art: three pre.art on the home page, in their order, one on the 404 pa
   });
 });
 
+describe('character: one labelled image, never the hero script\'s, in her own colours and nothing else in them', () => {
+  const home = (dist) => dist.read('index.html');
+  const css = (dist) => dist.read('_astro/site.css');
+
+  test('the role lost', () => {
+    assert.equal(
+      oneLine((dist) => dist.write('index.html', home(dist).replace(' role="img"', ''))),
+      'FAIL character: dist/index.html: expected one .mascot with role="img" and an aria-label, holding all 27 of her pre.art; actual div.mascot. Likely cause: ' +
+        'without the role and the label a screen reader reads 27 blocks of quarter-block characters, one after another (spec 6.9).',
+    );
+  });
+
+  test('an empty label', () => {
+    assert.match(
+      oneLine((dist) => dist.write('index.html', home(dist).replace(/aria-label="[^"]*"/, 'aria-label=" "'))),
+      /^FAIL character: dist\/index\.html: expected one \.mascot with role="img" and an aria-label, holding all 27 of her pre\.art; actual div\.mascot role="img"\. Likely cause: /,
+    );
+  });
+
+  test('a size outside the image', () => {
+    const moved = (dist) => {
+      const [size] = home(dist).match(/<div class="mascot-s">[^]*?<\/div>\n/);
+      // After the image has closed, so the sizes keep their order in the page.
+      return home(dist).replace(size, '').replace('<blockquote', `${size}<blockquote`);
+    };
+    assert.match(
+      oneLine((dist) => dist.write('index.html', moved(dist))),
+      /^FAIL character: dist\/index\.html: expected one \.mascot with role="img" and an aria-label, holding all 27 of her pre\.art; actual div\.mascot role="img", with 9 of her pre\.art outside it\. Likely cause: /,
+    );
+  });
+
+  test('a layer a screen reader could read', () => {
+    assert.equal(
+      oneLine((dist) => dist.write('index.html', home(dist).replace('<pre class="art m-blue" aria-hidden="true">', '<pre class="art m-blue">'))),
+      'FAIL character: dist/index.html: expected all 27 of her pre.art with aria-hidden="true"; actual 1 without it: pre.art.m-blue. Likely cause: Chromium keeps the text of a pre ' +
+        'under an image in its accessibility tree, so without the attribute her block characters can be read out one by one (DL-36).',
+    );
+  });
+
+  test('a layer the hero script would take', () => {
+    assert.equal(
+      oneLine((dist) => dist.write('index.html', home(dist).replace('<pre class="art m-hair" aria-hidden="true">', '<pre class="art m-hair" aria-hidden="true" data-hero>'))),
+      'FAIL character: dist/index.html: expected none of her pre.art with data-hero; actual 1: pre.art.m-hair. Likely cause: the hero script takes every pre[data-hero] ' +
+        'as a form of the wordmark, by its place in the page (spec 6.3); she is still, and no script reads or writes her.',
+    );
+  });
+
+  test('a layer without its colour', () => {
+    assert.equal(
+      oneLine((dist) => dist.write('_astro/site.css', css(dist).replace('.m-hair{color:#f48494}', ''))),
+      'FAIL character: dist/index.html: expected the rule .m-hair{color:#f48494}, once; actual no rule for .m-hair. Likely cause: without its own rule the `hair` layer ' +
+        'takes the colour of .art, the page\'s text colour; the values are in spec 3.1.',
+    );
+  });
+
+  test('one of her colours in another rule, on any page', () => {
+    assert.equal(
+      oneLine((dist) => dist.write('_astro/site.css', `${css(dist)}@media (hover:hover){a:hover{color:#F48494;text-decoration:none}}`)),
+      'FAIL character: dist/404.html: expected #f48494 in the rule .m-hair{color:#f48494} and in no other; actual a:hover{color:#F48494;text-decoration:none} (and in 3 more files). ' +
+        'Likely cause: the colour is the character\'s own, of her `hair` layer (spec 3.1). D3 allows her colours in her and nowhere else: use a token of the palette.',
+    );
+  });
+
+  test('one of her colours in a style attribute', () => {
+    const about = (dist) => dist.read('about/index.html').replace('<p>One plain line.</p>', '<p style="color: #3ebbee">One plain line.</p>');
+    assert.match(
+      oneLine((dist) => dist.write('about/index.html', about(dist))),
+      /^FAIL character: dist\/about\/index\.html: expected #3ebbee in the rule \.m-line\{color:#3ebbee\} and in no other; actual p style="color: #3ebbee"\. Likely cause: /,
+    );
+  });
+
+  test('the credit line lost', () => {
+    assert.equal(
+      oneLine((dist) => dist.write('index.html', home(dist).replace(/<p><small>Drawing[^<]*<\/small><\/p>/, ''))),
+      'FAIL character: dist/index.html: expected one line in the footer that reads "Drawing after a picture by the artist who signs "vb.o"."; actual no such line. ' +
+        'Likely cause: the owner publishes the character with a credit (Q34), naming the artist\'s mark and nothing else (Q38); the text is in spec 7.1.',
+    );
+  });
+
+  test('the credit line reworded', () => {
+    assert.match(
+      oneLine((dist) => dist.write('index.html', home(dist).replace('Drawing after a picture by', 'Drawing of a character, after a picture by'))),
+      /^FAIL character: dist\/index\.html: expected one line in the footer that reads "Drawing after a picture by the artist who signs "vb\.o"\."; actual no such line\. /,
+    );
+  });
+
+  test('the credit line on a page without her', () => {
+    const about = (dist) => dist.read('about/index.html').replace('</small></p>', '</small></p><p><small>Drawing after a picture by the artist who signs &quot;vb.o&quot;.</small></p>');
+    assert.equal(
+      oneLine((dist) => dist.write('about/index.html', about(dist))),
+      'FAIL character: dist/about/index.html: expected no credit line for the character: she is on the home page only; actual "Drawing after a picture by the artist who signs "vb.o"."' +
+        '. Likely cause: the credit is given to every page by the layout, not by the home page alone (spec 7.1).',
+    );
+  });
+
+  test('a space lost between two rows of the quote', () => {
+    assert.equal(
+      oneLine((dist) => dist.write('index.html', home(dist).replace('program</span> <span>not', 'program</span><span>not'))),
+      'FAIL character: dist/index.html: expected one blockquote.quote of two paragraphs: "I chose to program not because it was easy, but because I thought it was easy." and "— Me"; ' +
+        'actual "I chose to programnot because it was easy, but because I thought it was easy." and "— Me". Likely cause: the words are the owner\'s, letter for letter (spec 6.9, Q37). ' +
+        'Each row is a span, with one space between two: on the sheet two rows stand on one line, and without the space their words run together.',
+    );
+  });
+
+  test('the quote reworded', () => {
+    assert.match(
+      oneLine((dist) => dist.write('index.html', home(dist).replace('not because it was easy,', "not because it's easy,"))),
+      /^FAIL character: dist\/index\.html: expected one blockquote\.quote of two paragraphs: .*; actual "I chose to program not because it's easy, but because I thought it was easy\." and "— Me"\. /,
+    );
+  });
+
+  test('a comment that names one of her colours is not a rule', () => {
+    const { lines } = guard((dist) => dist.write('_astro/site.css', `/* her hair is #f48494 */${css(dist)}`));
+    assert.deepEqual(lines, []);
+  });
+});
+
 describe('media: --ar equals the img width over height, and article images sit in a figure.media', () => {
   const write = (dist, body) => dist.write('blog/sample-post/index.html', post(body));
   const img = '<img src="/base/_astro/sample.png" width="640" height="370" alt="">';
@@ -214,7 +383,7 @@ describe('media: --ar equals the img width over height, and article images sit i
       ),
     );
     assert.deepEqual(lines, []);
-    assert.match(summaries[2].summary, /^3 figure\.media \(1 without an img, not compared\), .* 2 imgs in articles/);
+    assert.match(summaries[3].summary, /^3 figure\.media \(1 without an img, not compared\), .* 2 imgs in articles/);
   });
 
   test('--ar from another size', () => {

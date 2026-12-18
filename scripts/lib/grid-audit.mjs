@@ -7,7 +7,8 @@
 // The audit is UI Lead's, from prototypes/tools/shots.mjs: every block-level box must start on
 // a whole column and row, be a whole number of columns wide and a whole number of rows tall,
 // measured from the top left of <body> (the width since UL-28). `sheet` holds the four checks
-// of spec 1.7 that belong to the page as a whole, from prototypes/tools/wide-shots.mjs.
+// of spec 1.7 that belong to the page as a whole, from prototypes/tools/wide-shots.mjs, and
+// `band` the six of the character's band on the home page, from prototypes/tools/mascot-shots.mjs.
 // Three differences from those tools, none of them an exemption:
 //   - the row height falls back to a measured line when computed `line-height` is not in px;
 //   - an element with no box at all (`display: none`, its own or an ancestor's, or
@@ -45,6 +46,11 @@ export function installGridTools() {
   const COLUMN_MAX = 80;
   const MEASURE = 72;
   const RIGHT_COLUMN_AT = 74;
+  // Spec 6.9: where the character changes size, where the quote moves from under her to
+  // beside her, and the window her large size needs.
+  const MIDDLE_FROM_COLUMNS = 50;
+  const BESIDE_FROM_COLUMNS = 73;
+  const LARGE_FROM_ROWS = 39;
   const SHEET_QUERY = '(min-width: 93.75rem)';
   const LARGE_CELL_QUERY = '(min-width: 140rem)';
 
@@ -215,6 +221,140 @@ export function installGridTools() {
       problems.push(`contents: the contents block is ${contentsShown ? 'shown' : 'hidden'} at ${round(columns)} columns`);
     }
     return { columns: round(columns), expectedColumns, rightColumn, contentsShown, problems };
+  }
+
+  /**
+   * The character's band on the home page (spec 1.7, 6.9, 7.1; UL-33 to UL-35):
+   *   size     exactly one of her three sizes shows: the small one below 50 columns, the
+   *            middle one from 50, and on the sheet the large one in a window of 39 rows or
+   *            more and the middle one in a shorter window;
+   *   layers   the nine layers of that size have one box: the same column, row, width and
+   *            height;
+   *   rule     the band's rule is one row, the row under her last row, and as wide as the
+   *            page;
+   *   place    she starts in column 0 below 73 columns; from 73 columns she ends on the
+   *            page's last column (she starts in column 36 of the 80-column page; on the
+   *            sheet in column 74, or 102 for the middle size);
+   *   quote    it starts in column 0 at every width. Below 73 columns it is under her: two
+   *            rows under her last row; four rows, a blank row and the name. From 73 columns
+   *            it is at her left: five rows under her first row; the same six rows; its text
+   *            ends two columns or more before her. On the sheet it is in the left column:
+   *            two rows, a blank row and the name; 14 rows under the first row of the large
+   *            size, 6 under that of the middle size;
+   *   band     the band starts one row under the tagline and the first section two rows
+   *            under the band's rule; on the sheet the four sections stand two by two.
+   * @returns {null | { size: string, text: string, problems: string[] }}
+   *   null on a page without a band. `size` is the size that shows, `text` one line on where
+   *   she and the quote stand. Each of `problems` is one failed check, starting with the name
+   *   of its row above.
+   */
+  function band(options) {
+    const el = document.querySelector('.band');
+    if (el === null) return null;
+    const g = grid();
+    const cw = g.cell.width;
+    const lh = g.cell.height;
+    const problems = [];
+    const columnPx = columnLimit(options, cw);
+    const col = (px) => (px - g.left) / cw;
+    const row = (px) => (px - g.top) / lh;
+    const columns = Math.round(g.width / cw);
+    const windowRows = window.innerHeight / lh;
+
+    // size
+    const sizes = [...el.querySelectorAll('.mascot > div')];
+    const shown = sizes.filter((size) => !boxless(size));
+    const expected = columns >= SHEET_COLUMNS ? (windowRows >= LARGE_FROM_ROWS ? 'mascot-l' : 'mascot-m') : columns >= MIDDLE_FROM_COLUMNS ? 'mascot-m' : 'mascot-s';
+    if (sizes.length !== 3 || shown.length !== 1 || shown[0].className !== expected) {
+      problems.push(
+        `size: ${shown.length === 0 ? 'no size' : shown.map((size) => size.className).join(' and ')} shows at ${columns} columns in a window of ${round(windowRows)} rows, expected ${expected}`,
+      );
+    }
+    if (shown.length !== 1) return { size: 'none', text: 'the character does not show', problems };
+
+    const figure = shown[0];
+    const box = figure.getBoundingClientRect();
+    const fig = { x: col(box.left), y: row(box.top), width: box.width / cw, height: box.height / lh };
+    const large = figure.className === 'mascot-l';
+
+    // layers
+    const layers = [...figure.querySelectorAll('pre')];
+    if (layers.length !== 9) problems.push(`layers: the size that shows has ${layers.length} layers, expected 9`);
+    for (const layer of layers) {
+      const at = layer.getBoundingClientRect();
+      if ([at.left - box.left, at.top - box.top, at.width - box.width, at.height - box.height].some((d) => Math.abs(d) > TOLERANCE_PX)) {
+        problems.push(`layers: ${describe(layer)} does not share the box of the figure`);
+      }
+    }
+
+    // rule
+    const quote = el.querySelector('.quote');
+    const bandBox = el.getBoundingClientRect();
+    const quoteBox = quote.getBoundingClientRect();
+    const mode = columns >= SHEET_COLUMNS ? 'in the left column' : columns >= BESIDE_FROM_COLUMNS ? 'at her left' : 'under her';
+    const rule = getComputedStyle(el, '::after');
+    if (rule.content === 'none' || Math.abs(parseFloat(rule.height) - lh) > TOLERANCE_PX || Math.abs(parseFloat(rule.width) - bandBox.width) > widthLimit(options, cw, bandBox.width)) {
+      problems.push(`rule: the band has no rule of one row across the page (it is ${rule.width} x ${rule.height})`);
+    }
+    // The rule is the band's second row: the last one where the quote stands beside her, and
+    // two rows above the quote where the quote stands under her.
+    const ruleTop = mode === 'under her' ? quoteBox.top - 2 * lh : bandBox.bottom - lh;
+    if (Math.abs(ruleTop - box.bottom) > TOLERANCE_PX) problems.push(`rule: the rule is on row ${round(row(ruleTop))}, and her last row ends at ${round(fig.y + fig.height)}`);
+    if (Math.abs(bandBox.width - g.width) > widthLimit(options, cw, g.width)) problems.push(`rule: the band is ${round(bandBox.width / cw)} columns wide, the page ${columns}`);
+    if (mode === 'under her' && Math.abs(bandBox.bottom - quoteBox.bottom) > TOLERANCE_PX) problems.push('rule: the band does not end with the quote');
+
+    // place: column 0 where the quote is under her; where it is beside her she ends on the page's last column
+    const startColumn = mode === 'under her' ? 0 : columns - fig.width;
+    if (Math.abs(box.left - g.left - startColumn * cw) > columnPx) problems.push(`place: she starts in column ${round(fig.x)}, expected ${round(startColumn)}`);
+    if (fig.x < -0.01 || fig.x + fig.width > columns + 0.01) problems.push(`place: she runs from column ${round(fig.x)} to ${round(fig.x + fig.width)} of ${columns}`);
+
+    // quote
+    const halves = [...quote.querySelectorAll('p:first-child > span')].map((half) => half.getBoundingClientRect());
+    const parts = [...quote.querySelectorAll('span > span')].map((part) => part.getBoundingClientRect());
+    const name = quote.querySelector('p + p').getBoundingClientRect();
+    const onSheet = mode === 'in the left column';
+    const rows = onSheet ? 4 : 6;
+    const down = mode === 'under her' ? fig.height + 2 : onSheet ? (large ? 14 : 6) : 5;
+    // On the sheet a half of the sentence is one row and its two parts are inline; below it each part is a row.
+    if (halves.length !== 2 || parts.length !== 4 || halves.some((half) => Math.abs(half.height - (onSheet ? 1 : 2) * lh) > TOLERANCE_PX) || (!onSheet && parts.some((part) => Math.abs(part.height - lh) > TOLERANCE_PX))) {
+      problems.push(`quote: its sentence is not ${rows - 2} rows`);
+    }
+    if (Math.abs(quoteBox.height / lh - rows) > 0.01) problems.push(`quote: it is ${round(quoteBox.height / lh)} rows, expected ${rows}`);
+    if (Math.abs(name.top - (halves.at(-1)?.bottom ?? NaN) - lh) > TOLERANCE_PX) problems.push('quote: the name is not one blank row under the sentence');
+    if (Math.abs(quoteBox.left - g.left) > columnPx) problems.push(`quote: it starts in column ${round(col(quoteBox.left))}, expected 0`);
+    if (Math.abs(quoteBox.top - (box.top + down * lh)) > TOLERANCE_PX) problems.push(`quote: it starts on row ${round(row(quoteBox.top))}, expected ${round(fig.y + down)}`);
+    const textEnd = Math.max(...parts.map((part) => part.right), name.right);
+    if (textEnd > g.left + g.width + columnPx) problems.push(`quote: its text runs past the page, to column ${round(col(textEnd))}`);
+    if (mode !== 'under her' && (textEnd > box.left - 2 * cw + columnPx || quoteBox.bottom > box.bottom + TOLERANCE_PX)) {
+      problems.push(`quote: it is not beside her with two columns clear: its text ends in column ${round(col(textEnd) - 1)}, and she starts in column ${round(fig.x)}`);
+    }
+
+    // band
+    const tagline = document.querySelector('.hero > p')?.getBoundingClientRect();
+    const sections = [...document.querySelectorAll('main > section:not(.hero)')].map((section) => section.getBoundingClientRect());
+    if (!tagline || Math.abs(bandBox.top - tagline.bottom - lh) > TOLERANCE_PX) {
+      problems.push(`band: it starts ${tagline ? round((bandBox.top - tagline.bottom) / lh) : 'no tagline;'} rows under the tagline, expected 1`);
+    }
+    if (sections.length === 0 || Math.abs(sections[0].top - bandBox.bottom - 2 * lh) > TOLERANCE_PX) {
+      problems.push(`band: the first section starts ${sections.length === 0 ? 'nowhere:' : round((sections[0].top - bandBox.bottom) / lh)} rows under the band, expected 2`);
+    }
+    if (onSheet) {
+      const left = (section) => Math.abs(section.left - g.left) < columnPx;
+      const right = (section) => Math.abs(section.left - g.left - RIGHT_COLUMN_AT * cw) < columnPx;
+      // In source order: one in the left column, the next beside it in the right one. The home
+      // page has four today, and two when it has no projects and no posts (spec 7.1).
+      const twoByTwo = sections.every((section, i) => (i % 2 === 0 ? left(section) : right(section) && section.top === sections[i - 1].top));
+      if (!twoByTwo) problems.push(`band: the ${sections.length} sections do not stand two by two on the sheet`);
+    }
+
+    return {
+      size: figure.className,
+      text:
+        `her ${round(fig.width)} x ${round(fig.height)} from column ${round(fig.x)}, rows ${round(fig.y)} to ${round(fig.y + fig.height - 1)}; ` +
+        `quote ${mode}, from column ${round(col(quoteBox.left))}, rows ${round(row(quoteBox.top))} to ${round(row(quoteBox.bottom) - 1)}; ` +
+        `first section row ${sections.length > 0 ? round(row(sections[0].top)) : 'none'}`,
+      problems,
+    };
   }
 
   /**
@@ -447,5 +587,5 @@ export function installGridTools() {
     };
   }
 
-  window.__grid = { audit, sheet, contentsScroll, showGrid, skipLink, fonts, comeToRest, atRest };
+  window.__grid = { audit, sheet, band, contentsScroll, showGrid, skipLink, fonts, comeToRest, atRest };
 }

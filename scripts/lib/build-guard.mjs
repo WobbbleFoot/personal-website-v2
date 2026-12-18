@@ -22,7 +22,7 @@ import { ancestor, attr, describe, elements, hasWord, is, parseHtml, textContent
  * @property {string} artFrom    where the original art is, from `root`
  *
  * @typedef {object} Failure
- * @property {string} check     which check failed: fonts, art, media, preload or origin
+ * @property {string} check     which check failed: fonts, art, character, media, preload or origin
  * @property {string} file      the file in the build, as a path from `dist`
  * @property {string} expected
  * @property {string} actual
@@ -38,10 +38,30 @@ export const LICENCE = 'OFL-JetBrainsMono.txt';
 /** The family of the web font's `@font-face` rules (spec 2.4). */
 export const FONT_FAMILY = 'JetBrains Mono WF';
 
+/** The character's sizes, in the order they come in the page, and her layers, bottom to top (spec 6.9). */
+export const MASCOT_SIZES = ['l', 'm', 's'];
+export const MASCOT_LAYERS = ['shade', 'deep', 'suit', 'mouth', 'hair', 'pale', 'yellow', 'blue', 'line'];
+/**
+ * Her own colours, a layer each (spec 3.1, owner decision Q32). D3 has this one exception:
+ * they are used in her and nowhere else. The `pale` layer is `--fg` and is not one of them.
+ */
+export const MASCOT_COLOURS = {
+  shade: '#c1aea4',
+  deep: '#dd8792',
+  suit: '#f5b5b9',
+  mouth: '#e5b09f',
+  hair: '#f48494',
+  yellow: '#eed36c',
+  blue: '#a3d9e0',
+  line: '#3ebbee',
+};
+
 /**
  * The art each page shows, and the file it must equal. `className` picks the `pre.art` on a
- * page that has several. On the home page they must also come in this order: the hero script
- * takes the three forms of the wordmark by their place in the page (spec 6.1, 6.3).
+ * page that has several, and `within` the class of the element it must be inside. On the home
+ * page they must also come in this order: the hero script takes the three forms of the
+ * wordmark by their place in the page (spec 6.1, 6.3), and the character's layers lie on the
+ * first one of their size (spec 6.9).
  */
 export const ART = [
   {
@@ -50,10 +70,21 @@ export const ART = [
       { className: 'art-xl', file: 'wordmark-xl.txt' },
       { className: 'art-wide', file: 'wordmark-wide.txt' },
       { className: 'art-narrow', file: 'wordmark-narrow.txt' },
+      ...MASCOT_SIZES.flatMap((size) => MASCOT_LAYERS.map((layer) => ({ className: `m-${layer}`, within: `mascot-${size}`, file: `mascot-${size}-${layer}.txt` }))),
     ],
   },
   { page: '404.html', art: [{ className: null, file: '404.txt' }] },
 ];
+/** The page the character is on, and the class of the element that makes her one image. */
+export const MASCOT_PAGE = 'index.html';
+const MASCOT = 'mascot';
+/**
+ * The owner's words under her, from the first site, letter for letter (spec 6.9, Q37), and
+ * the credit the owner publishes her with (spec 7.1, Q34 and Q38): the artist's mark and
+ * nothing else.
+ */
+export const MASCOT_QUOTE = ['I chose to program not because it was easy, but because I thought it was easy.', '— Me'];
+export const MASCOT_CREDIT = 'Drawing after a picture by the artist who signs "vb.o".';
 
 /** GitHub Pages serves 404.html from every unknown URL, so its URLs are resolved from one. */
 const UNKNOWN_URL = 'no-such-directory/no-such-page/';
@@ -214,9 +245,19 @@ function artCause(build, piece, expected, actual) {
   return `src/art/${piece.file} is not ${build.artFrom}/${piece.file} (the source guard in \`npm test\` names the line), or the component changes the text`;
 }
 
+/** `pre.art.art-wide`, or `.mascot-l pre.art.m-shade` for a piece that has to be inside something. */
+function pieceName(piece) {
+  return `${piece.within ? `.${piece.within} ` : ''}pre.art${piece.className ? `.${piece.className}` : ''}`;
+}
+
+function isPiece(pre, piece) {
+  if (piece.className !== null && !hasWord(pre, 'class', piece.className)) return false;
+  return !piece.within || ancestor(pre, (el) => hasWord(el, 'class', piece.within)) !== null;
+}
+
 /**
- * `index.html` has exactly three `pre.art`, in the order of `ART`, and `404.html` exactly one,
- * and the `textContent` of each equals its art file with one trailing newline removed.
+ * Each page of `ART` has exactly its `pre.art`, in the order of `ART`, and the `textContent`
+ * of each equals its art file with one trailing newline removed.
  * @param {Build} build
  * @returns {Result}
  */
@@ -239,47 +280,201 @@ export function checkArt(build) {
       continue;
     }
     const pres = [...elements(parseHtml(readFileSync(pageFile, 'utf8')))].filter((el) => is(el, 'pre', 'art'));
+    // Which piece each `pre.art` is, by its place in `art`; -1 for one that is none of them.
+    const which = pres.map((pre) => art.findIndex((piece) => isPiece(pre, piece)));
+    const strangers = pres.filter((_, i) => which[i] === -1).map(describe);
     if (pres.length !== art.length) {
+      const missing = art.filter((_, i) => !which.includes(i)).map(pieceName);
       fail(
         page,
         `exactly ${art.length} pre.art`,
-        pres.length === 0 ? 'none' : `${pres.length}: ${pres.map(describe).join(', ')}`,
+        pres.length === 0
+          ? 'none'
+          : `${pres.length}${strangers.length > 0 ? `; not one of them: ${strangers.join(', ')}` : ''}${missing.length > 0 ? `; missing: ${missing.join(', ')}` : ''}`,
         pres.length > art.length
           ? 'an extra piece of art is rendered as markup (hop frames belong in the hero script, not in the page), or the page shows art that is not its own'
           : 'the art was dropped from the page, or its element lost the `art` class',
       );
     }
-    for (const piece of art) {
-      const name = piece.className ? `pre.art.${piece.className}` : 'pre.art';
+    art.forEach((piece, index) => {
+      const name = pieceName(piece);
       const from = `${build.artFrom}/${piece.file}`;
       const expected = original(build, from, readText);
-      const found = piece.className ? pres.filter((pre) => hasWord(pre, 'class', piece.className)) : pres;
+      const found = pres.filter((_, i) => which[i] === index);
       if (found.length !== 1) {
         // A wrong total is already reported above; this is the right total with the wrong classes.
         if (pres.length === art.length) {
-          fail(page, `one ${name}`, `${found.length}; the page has ${pres.map(describe).join(', ')}`, `the \`${piece.className}\` class was renamed or put on the wrong element`);
+          fail(
+            page,
+            `one ${name}`,
+            `${found.length}${strangers.length > 0 ? `; the page has ${strangers.join(', ')} instead` : ''}`,
+            `the \`${piece.className}\` class was renamed or put on the wrong element${piece.within ? `, or the element is no longer inside \`.${piece.within}\`` : ''}`,
+          );
         }
-        continue;
+        return;
       }
       const actual = textContent(found[0]);
       const where = firstDifference(expected, actual, 'row');
       if (where) fail(page, `${name} with the text of ${from}, ${where.expected}`, where.actual, artCause(build, piece, expected, actual));
-    }
+    });
     // The right pieces in the wrong order: each is found by its class above, so only this sees it.
-    const wanted = art.map((piece) => piece.className);
-    const got = pres.map((pre) => wanted.find((className) => className !== null && hasWord(pre, 'class', className)) ?? null);
-    if (wanted.length > 1 && got.length === wanted.length && wanted.every((className) => got.filter((each) => each === className).length === 1) && got.join() !== wanted.join()) {
-      fail(
-        page,
-        `the pre.art in the order ${wanted.join(', ')}`,
-        got.join(', '),
-        'the hero script takes the forms of the wordmark by their place in the page (spec 6.3), so in another order it would animate the wrong one',
-      );
+    const complete = which.length === art.length && art.every((_, i) => which.filter((each) => each === i).length === 1);
+    if (complete && which.some((each, i) => each !== i)) {
+      const loose = art.map((piece, i) => (piece.within ? null : i)).filter((i) => i !== null);
+      const looseGot = which.filter((each) => loose.includes(each));
+      if (looseGot.join() !== loose.join()) {
+        fail(
+          page,
+          `the pre.art in the order ${loose.map((i) => art[i].className).join(', ')}`,
+          looseGot.map((i) => art[i].className).join(', '),
+          'the hero script takes the forms of the wordmark by their place in the page (spec 6.3), so in another order it would animate the wrong one',
+        );
+      } else {
+        const at = which.findIndex((each, i) => each !== i);
+        fail(
+          page,
+          `the pre.art in the order of spec 6.9, with ${pieceName(art[at])} as number ${at + 1} of ${art.length}`,
+          `${pieceName(art[which[at]])} in that place`,
+          'the character comes after the wordmarks, a size after a size (l, m, s), and the layers of a size bottom to top: the first is the one in the flow and the others lie on it',
+        );
+      }
     }
   }
 
   const counted = ART.map(({ page, art }) => `${art.length} pre.art in ${page}`).join(', ');
   return { failures, summary: `${counted}; each has exactly the text of its file in ${build.artFrom}/` };
+}
+
+/** Rules of a stylesheet as `selector` and `declarations`, innermost blocks only; comments dropped. */
+function cssRules(css) {
+  return [...css.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' ').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, declarations]) => ({
+    selector: selector.trim().replace(/\s+/g, ' '),
+    declarations: declarations.trim().replace(/\s+/g, ' ').replace(/;$/, ''),
+  }));
+}
+
+/**
+ * The character of the home page (spec 6.9, 3.1; owner decision Q32):
+ *   image    her `pre.art` are all inside one element with `role="img"` and a label, and
+ *            each is `aria-hidden`, so a screen reader meets one image and none of her block
+ *            characters; none of them carries `data-hero`;
+ *   colours  the home page's CSS gives each of her layers its colour, and in the CSS of every
+ *            page no other rule names one of her eight colours (D3: used in her and nowhere
+ *            else). A `style` attribute may not name one either.
+ *   words    the quote beside her reads as the owner wrote it, and the home page's footer
+ *            has the credit line; no other page has that line.
+ * @param {Build} build
+ * @returns {Result}
+ */
+export function checkCharacter(build) {
+  /** @type {Failure[]} */
+  const failures = [];
+  const fail = (file, expected, actual, cause) => failures.push({ check: 'character', file, expected, actual, cause });
+  const layers = Object.keys(MASCOT_COLOURS).length;
+  const rule = (layer) => `.m-${layer}{color:${MASCOT_COLOURS[layer]}}`;
+  const layerOf = (text) => Object.keys(MASCOT_COLOURS).filter((layer) => text.toLowerCase().includes(MASCOT_COLOURS[layer]));
+  let pages = 0;
+
+  for (const { file, url, doc } of parsedPages(build)) {
+    pages++;
+    const all = [...elements(doc)];
+    const sheets = pageCss(build, doc, url);
+    const rules = sheets.flatMap((sheet) => cssRules(sheet.css));
+
+    for (const { selector, declarations } of rules) {
+      for (const layer of layerOf(declarations)) {
+        if (selector === `.m-${layer}` && declarations.toLowerCase().replace(/\s/g, '') === `color:${MASCOT_COLOURS[layer]}`) continue;
+        fail(
+          file,
+          `${MASCOT_COLOURS[layer]} in the rule ${rule(layer)} and in no other`,
+          `${selector}{${declarations}}`,
+          `the colour is the character's own, of her \`${layer}\` layer (spec 3.1). D3 allows her colours in her and nowhere else: use a token of the palette`,
+        );
+      }
+    }
+    for (const el of all) {
+      for (const layer of layerOf(attr(el, 'style') ?? '')) {
+        fail(file, `${MASCOT_COLOURS[layer]} in the rule ${rule(layer)} and in no other`, `${describe(el)} style="${attr(el, 'style')}"`, `the colour is the character's own, of her \`${layer}\` layer (spec 3.1). D3 allows her colours in her and nowhere else`);
+      }
+    }
+    const credits = all.filter((el) => el.tagName === 'small' && textContent(el).trim() === MASCOT_CREDIT);
+    if (file !== MASCOT_PAGE) {
+      if (credits.length > 0) fail(file, 'no credit line for the character: she is on the home page only', `"${MASCOT_CREDIT}"`, 'the credit is given to every page by the layout, not by the home page alone (spec 7.1)');
+      continue;
+    }
+
+    const inFooter = credits.filter((el) => ancestor(el, (parent) => parent.tagName === 'footer') !== null);
+    if (credits.length !== 1 || inFooter.length !== 1) {
+      fail(
+        file,
+        `one line in the footer that reads "${MASCOT_CREDIT}"`,
+        credits.length === 0 ? 'no such line' : `${credits.length}, ${inFooter.length} of them in the footer`,
+        'the owner publishes the character with a credit (Q34), naming the artist\'s mark and nothing else (Q38); the text is in spec 7.1',
+      );
+    }
+    const quotes = all.filter((el) => is(el, 'blockquote', 'quote'));
+    const said = quotes.length === 1 ? quotes[0].childNodes.filter((node) => node.tagName === 'p').map((node) => textContent(node)) : [];
+    if (said.length !== MASCOT_QUOTE.length || said.some((text, i) => text !== MASCOT_QUOTE[i])) {
+      fail(
+        file,
+        `one blockquote.quote of two paragraphs: "${MASCOT_QUOTE.join('" and "')}"`,
+        quotes.length === 1 ? `"${said.join('" and "')}"` : `${quotes.length} blockquote.quote`,
+        'the words are the owner\'s, letter for letter (spec 6.9, Q37). Each row is a span, with one space between two: on the sheet two rows stand on one line, and without the space their words run together',
+      );
+    }
+
+    for (const layer of Object.keys(MASCOT_COLOURS)) {
+      const own = rules.filter(({ selector }) => selector === `.m-${layer}`);
+      if (own.length === 1 && own[0].declarations.toLowerCase().replace(/\s/g, '') === `color:${MASCOT_COLOURS[layer]}`) continue;
+      fail(
+        file,
+        `the rule ${rule(layer)}, once`,
+        own.length === 0 ? `no rule for .m-${layer}` : own.map(({ selector, declarations }) => `${selector}{${declarations}}`).join(' '),
+        `without its own rule the \`${layer}\` layer takes the colour of .art, the page's text colour; the values are in spec 3.1`,
+      );
+    }
+    const pieces = (ART.find((entry) => entry.page === file)?.art ?? []).filter((piece) => piece.within);
+    const hers = all.filter((el) => is(el, 'pre', 'art') && pieces.some((piece) => isPiece(el, piece)));
+    const images = all.filter((el) => hasWord(el, 'class', MASCOT));
+    const labelled = images.filter((el) => attr(el, 'role') === 'img' && (attr(el, 'aria-label') ?? '').trim() !== '');
+    const outside = hers.filter((pre) => ancestor(pre, (el) => el === labelled[0]) === null);
+    if (images.length !== 1 || labelled.length !== 1 || outside.length > 0) {
+      fail(
+        file,
+        `one .${MASCOT} with role="img" and an aria-label, holding all ${hers.length} of her pre.art`,
+        images.length === 0
+          ? `no .${MASCOT}`
+          : `${images.map((el) => `${describe(el)}${attr(el, 'role') === null ? '' : ` role="${attr(el, 'role')}"`}${attr(el, 'aria-label') === null ? ', no aria-label' : ''}`).join(' and ')}` +
+              `${labelled.length === 1 && outside.length > 0 ? `, with ${outside.length} of her pre.art outside it` : ''}`,
+        'without the role and the label a screen reader reads 27 blocks of quarter-block characters, one after another (spec 6.9)',
+      );
+    }
+    const read = hers.filter((pre) => attr(pre, 'aria-hidden') !== 'true');
+    if (read.length > 0) {
+      fail(
+        file,
+        `all ${hers.length} of her pre.art with aria-hidden="true"`,
+        `${read.length} without it: ${[...new Set(read.map(describe))].join(', ')}`,
+        'Chromium keeps the text of a pre under an image in its accessibility tree, so without the attribute her block characters can be read out one by one (DL-36)',
+      );
+    }
+    const live = hers.filter((pre) => attr(pre, 'data-hero') !== null);
+    if (live.length > 0) {
+      fail(
+        file,
+        'none of her pre.art with data-hero',
+        `${live.length}: ${live.map(describe).join(', ')}`,
+        'the hero script takes every pre[data-hero] as a form of the wordmark, by its place in the page (spec 6.3); she is still, and no script reads or writes her',
+      );
+    }
+  }
+
+  return {
+    failures,
+    summary:
+      `her ${MASCOT_SIZES.length * MASCOT_LAYERS.length} pre.art in ${MASCOT_PAGE} are one image with a label, each aria-hidden, none with data-hero; ${layers} layers have their own colour there, ` +
+      `and no other rule in the CSS of ${plural(pages, 'page')} names one; the quote reads letter for letter, and the credit line is in that page's footer and in no other page`,
+  };
 }
 
 /** True, false, or null when `--ar` is neither `calc(W / H)` nor a plain number. */
@@ -575,6 +770,7 @@ export function checkOrigin(build) {
 export const CHECKS = [
   { name: 'fonts', run: checkFonts },
   { name: 'art', run: checkArt },
+  { name: 'character', run: checkCharacter },
   { name: 'media', run: checkMedia },
   { name: 'preload', run: checkFontPreload },
   { name: 'origin', run: checkOrigin },

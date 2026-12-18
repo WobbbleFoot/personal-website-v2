@@ -495,6 +495,79 @@ figcaption { color: var(--dim); }
    which are in rem, do not move. 2240px is the sheet (2190px), two gutters and 20px for a scrollbar. */
 @media (min-width: 140rem) { :root { --fs: 1.5rem; --lh: 2.0625rem; } }
 
+/* ---------- 6.9 The character ---------- */
+/* Her band on the home page (spec 6.9, 7.1): the figure, the rule she stands on, the quote.
+   The figure is block art in nine layers, one colour each, stacked in one box; no quarter of a
+   cell is inked by two layers. Each layer is a pre.art, so each carries the seam guard of
+   part 6 in its own colour. One of three sizes shows, and it changes where the page already
+   changes:
+     s  30 x 13   below 520px (pages of 30 to 49 columns)
+     m  44 x 16   from 520px, where the nav bar becomes one row
+     l  72 x 31   on the sheet, in a window of 39 rows or more
+   Where she and the quote stand is the owner's decision (Q35, reversed in UL-35 so that she
+   faces the quote; she is not mirrored):
+     below 750px   she above, the quote below: she from column 0, the rule, a blank row, the quote
+     from 750px    the quote at the left, she at the right, facing it; the quote beside her face
+     the sheet     the same in the sheet's two columns: the quote in the left one, she in the right
+   These rules come after part 6 and after "1.2 Wide screens", and must stay there. */
+.band { display: grid; grid-template-columns: minmax(0, 1fr); }
+.band::after { /* the rule she stands on: the row under her last row, across the page */
+  content: var(--run-h); content: var(--run-h) / "";
+  grid-row: 2; grid-column: 1 / -1; height: var(--lh); overflow: hidden; white-space: nowrap; color: var(--rule);
+}
+.mascot { grid-row: 1; justify-self: start; user-select: none; }
+.mascot > div { position: relative; }
+.mascot-m, .mascot-l { display: none; }                 /* one size shows */
+.mascot-s { width: 30ch; }
+.mascot pre + pre { position: absolute; inset: 0; }     /* the layers lie on the first */
+/* Her own colours (spec 3.1, owner decision Q32): used in her and nowhere else. They are not
+   tokens, and no other rule may name them; the build guard counts them. */
+.m-shade { color: #c1aea4; }    /* the shaded upper face */
+.m-deep { color: #dd8792; }     /* the hair's shadow, the neck */
+.m-suit { color: #f5b5b9; }     /* the tracksuit */
+.m-mouth { color: #e5b09f; }
+.m-hair { color: #f48494; }
+.m-yellow { color: #eed36c; }   /* the lower hair cube */
+.m-blue { color: #a3d9e0; }     /* the upper hair cube */
+.m-line { color: #3ebbee; }     /* the lines over the face */
+.m-pale { color: var(--fg); }   /* the lower face, the eyes, the highlight, the stripe */
+/* Forced colours: she is a picture, and keeps her colours on the page's own ground, as an image
+   would. (These colour rules come after the .art rule of part 6, so they hold there too.) */
+@media (forced-colors: active) { .mascot > div { forced-color-adjust: none; background: var(--bg); } }
+
+/* The quote is the site's blockquote (4.1) with its words in bold --fg; who said it stays
+   --dim. Its rows are in the markup, so no engine wraps it another way: four below the
+   sheet, two on it. */
+.quote { grid-row: 3; justify-self: start; margin-top: var(--lh); max-width: none; color: var(--fg); font-weight: var(--w-bold); }
+.quote > p + p { color: var(--dim); font-weight: var(--w-regular); }
+.quote span { display: block; white-space: nowrap; }
+
+@media (min-width: 32.5rem) {             /* 520px: the page is 50 columns or more */
+  .mascot-s { display: none; }
+  .mascot-m { display: block; width: 44ch; }
+}
+@media (min-width: 46.875rem) {           /* 750px: the quote at the left, she at the right. The page is 73 columns or more: 27 or more for the quote, 2, and 44 for her */
+  .band { grid-template-columns: minmax(0, 1fr) 44ch; column-gap: 2ch; }
+  .mascot { grid-column: 2; }
+  /* the quote is 6 rows and she is 16: 5 rows above it and 5 below */
+  .quote { grid-row: 1; grid-column: 1; align-self: start; margin-top: calc(5 * var(--lh)); }
+}
+@media (min-width: 93.75rem) {            /* the sheet: its two columns. The quote is two rows here, 4 with its name: 6 rows above it and 6 below */
+  .band { grid-template-columns: 72ch 72ch; }
+  .mascot { justify-self: end; }          /* the middle size, in a short window, ends on the sheet's last column */
+  .quote { margin-top: calc(6 * var(--lh)); }
+  .quote span > span { display: inline; }
+}
+/* The large size shows on the sheet where the window is tall enough for her eyes and the quote
+   to be on the first screen: 39 rows, which is 858px at the 10 x 22 cell and 1287px at the
+   15 x 33 cell. In a shorter window the sheet keeps the middle size. Beside the large size
+   the quote has 14 rows above it and 13 below. */
+@media (min-width: 93.75rem) and (width < 140rem) and (min-height: 53.625rem), (min-width: 140rem) and (min-height: 80.4375rem) {
+  .mascot-m { display: none; }
+  .mascot-l { display: block; width: 72ch; }
+  .quote { margin-top: calc(14 * var(--lh)); }
+}
+
 /* ---------- site: styleguide specimens (spec 7.2) ---------- */
 /* Each state is drawn at rest with an is-* class, beside the real pseudo-class above. */
 .worst { width: 30ch; max-width: 100%; } /* the 320px column, shown at every width */

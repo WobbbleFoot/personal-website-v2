@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { MASCOT_LAYERS, MASCOT_SIZES } from './lib/build-guard.mjs';
 import { COPIES, compareCopy } from './lib/source-guard.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -112,7 +113,7 @@ describe('what the guard prints when a copy differs', () => {
     assert.doesNotMatch(problem, /\bcp\b/);
   });
 
-  test('the list is the nine files DL-9 names and the two of the double-size wordmark, each compared the way it says', () => {
+  test('the list is the nine files DL-9 names, the two of the double-size wordmark and the 27 of the character, each compared the way it says', () => {
     assert.deepEqual(
       COPIES.map((copy) => `${copy.by} ${copy.site}`),
       [
@@ -126,9 +127,36 @@ describe('what the guard prints when a copy differs', () => {
         'text src/art/wordmark-xl.txt',
         'text src/art/wordmark-xl-hop.txt',
         'text src/art/404.txt',
+        ...['l', 'm', 's'].flatMap((size) =>
+          ['shade', 'deep', 'suit', 'mouth', 'hair', 'pale', 'yellow', 'blue', 'line'].map((layer) => `text src/art/mascot-${size}-${layer}.txt`),
+        ),
         'text src/styles/runs.css',
       ],
     );
+    assert.equal(COPIES.length, 38);
+  });
+
+  test('the character: a size is one box, and no quarter of a cell is inked by two layers (spec 6.9)', () => {
+    // A quarter block is four sub-cells, and its place in this row says which of them it inks.
+    const QUARTERS = ' ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█';
+    const boxes = { l: [72, 31], m: [44, 16], s: [30, 13] };
+    for (const size of MASCOT_SIZES) {
+      const [columns, rowCount] = boxes[size];
+      const inked = Array.from({ length: columns * rowCount }, () => 0);
+      for (const layer of MASCOT_LAYERS) {
+        const file = `src/art/mascot-${size}-${layer}.txt`;
+        const text = readFileSync(join(ROOT, file), 'utf8');
+        assert.ok(text.endsWith('\n') && !text.endsWith('\n\n'), `${file} ends with one newline`);
+        const rows = text.slice(0, -1).split('\n');
+        assert.deepEqual([rows.length, ...new Set(rows.map((row) => [...row].length))], [rowCount, columns], `${file} is ${columns} x ${rowCount}, trailing spaces included`);
+        [...rows.join('')].forEach((character, cell) => {
+          const quarters = QUARTERS.indexOf(character);
+          assert.notEqual(quarters, -1, `${file} holds "${character}", which is not a quarter block or a space`);
+          assert.equal(inked[cell] & quarters, 0, `${file} inks a quarter of cell ${cell % columns}, ${Math.floor(cell / columns)} that a layer under it inks too`);
+          inked[cell] |= quarters;
+        });
+      }
+    }
   });
 
   test('a real file that drifts is caught: a copy of the repo with one space removed', () => {

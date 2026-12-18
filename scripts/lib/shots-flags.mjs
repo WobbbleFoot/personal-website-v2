@@ -12,6 +12,32 @@ export const DEFAULT_WIDTHS = [320, 360, 390, 412, 768, 1440, 1499, 1500, 1920, 
  * widths that sit one pixel below a breakpoint: 1440 and 1920 px show the same layouts.
  */
 export const REST_WIDTHS = [320, 360, 390, 412, 768, 1440, 1500, 1920, 2240, 2560];
+/**
+ * Spec 1.7, the character's band: the home page is also audited one pixel below and at the
+ * two breakpoints where she and the quote change (520 and 750 px), and on the sheet in a
+ * window one pixel short of 39 rows and in one of 39 rows, at each cell (22 and 33 px rows).
+ * Each is `[width, height]` in px.
+ */
+export const BAND_WINDOWS = [[519, 900], [520, 900], [749, 900], [750, 900], [1920, 857], [1920, 858], [2560, 1286], [2560, 1287]];
+/** The route the band is on, without the base. */
+export const BAND_ROUTE = '/';
+/** The height of the window of every other audit, in px. */
+export const WINDOW_HEIGHT = 900;
+
+/**
+ * The windows a route is audited in: every width at the usual height, and for the band's
+ * route its own windows too, unless the widths were given with `--width`.
+ * @param {{ widths: number[], given: boolean, route: string }} audit   `route` without the base
+ * @returns {{ width: number, height: number, tag: string }[]}   `tag` names a window in the
+ *   output: its width, with its height when that is not the usual one, as `1920 x 857`
+ */
+export function auditWindows({ widths, given, route }) {
+  const windows = widths.map((width) => ({ width, height: WINDOW_HEIGHT, tag: String(width) }));
+  if (given || route !== BAND_ROUTE) return windows;
+  const extra = BAND_WINDOWS.filter(([width, height]) => height !== WINDOW_HEIGHT || !widths.includes(width));
+  return [...windows, ...extra.map(([width, height]) => ({ width, height, tag: height === WINDOW_HEIGHT ? String(width) : `${width} x ${height}` }))];
+}
+
 export const BROWSERS = ['chromium', 'firefox', 'webkit'];
 
 /** `--browser`, one engine. */

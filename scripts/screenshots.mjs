@@ -8,7 +8,10 @@
 // page must be the column or the sheet that spec 1.2 gives its width, and a post on the
 // sheet must keep to its two columns (the four sheet checks of spec 1.7); the skip link is
 // focused with Tab and must be on the grid too (spec 4.12); and a full-page screenshot is
-// saved.
+// saved. The home page must also have the character's band as spec 6.9 places it (the six
+// band checks of spec 1.7), and is audited in eight more windows for it: 519, 520, 749 and
+// 750 px wide, and 1920 x 857, 1920 x 858, 2560 x 1286 and 2560 x 1287 px, each side of the
+// 39 rows her large size needs. With --width, only the widths given are audited.
 //
 //   --block-fonts     the same, with every woff2 request aborted: the audit must pass on the
 //                     fallback font (DL-13), where a box may be a fortieth of a cell from its
@@ -38,7 +41,7 @@ import { listFlag, readFlags, unmeasured, usageError } from './lib/args.mjs';
 import { engineName, launch, newPage, Unmeasured, visit } from './lib/browser.mjs';
 import { installGridTools } from './lib/grid-audit.mjs';
 import { INTRO_WIDTHS, runMotion } from './lib/motion.mjs';
-import { list, parseBrowser, parseDpr, parseWidths, pickRoutes, REST_WIDTHS, variant } from './lib/shots-flags.mjs';
+import { auditWindows, BAND_ROUTE, list, parseBrowser, parseDpr, parseWidths, pickRoutes, REST_WIDTHS, variant } from './lib/shots-flags.mjs';
 import { BASE, listRoutes, requireBuild, ROOT, routeName, serveDist, setDist } from './lib/site.mjs';
 
 const USAGE = `usage: npm run shots -- [--browser chromium|firefox|webkit] [--width 320,360] [--route /,/about/]
@@ -100,10 +103,10 @@ async function focusSkipLink(page) {
 
 /** The audit, with reduced motion on. Returns its failed checks and summary lines. */
 async function runAudit(browser, origin) {
-  const failed = new Map(); // "route: what failed" -> the widths it failed at
-  const fail = (route, width, what) => {
+  const failed = new Map(); // "route: what failed" -> the windows it failed in
+  const fail = (route, tag, what) => {
     const key = `${label(route)}: ${what}`;
-    failed.set(key, [...(failed.get(key) ?? []), width]);
+    failed.set(key, [...(failed.get(key) ?? []), tag]);
   };
   const faces = new Set();
   const overlays = new Set();
@@ -112,11 +115,16 @@ async function runAudit(browser, origin) {
   let boxes = 0;
   let offGrid = 0;
   let sheetFailed = 0;
+  let bandFailed = 0;
+  let bandWindows = 0;
+  let extraWindows = 0;
   let partCell = false;
 
   for (const route of routes) {
-    for (const width of widths) {
-      const { context, page, blocked } = await newPage(browser, { width, dpr, blockFonts });
+    const windows = auditWindows({ widths, given: widthsGiven.length > 0, route: label(route) });
+    extraWindows += windows.length - widths.length;
+    for (const { width, height, tag } of windows) {
+      const { context, page, blocked } = await newPage(browser, { width, height, dpr, blockFonts });
       try {
         await visit(page, origin + route);
         await page.evaluate(() => document.fonts.ready);
@@ -126,7 +134,10 @@ async function runAudit(browser, origin) {
         const audit = await page.evaluate((options) => window.__grid.audit(options), { fallback: blockFonts });
         const fonts = await page.evaluate(() => window.__grid.fonts());
         const sheet = await page.evaluate((options) => window.__grid.sheet(options), { fallback: blockFonts });
-        const name = `${routeName(route)}.${width}`;
+        const band = await page.evaluate((options) => window.__grid.band(options), { fallback: blockFonts });
+        // The home page without its band is a failed check, not a page with nothing to check.
+        const bandProblems = band ? band.problems : label(route) === BAND_ROUTE ? ['band: the page has no .band (spec 6.9)'] : [];
+        const name = `${routeName(route)}.${tag.replace(' x ', 'x')}`;
         if (outDir) await page.screenshot({ path: join(outDir, `${name}.grid${suffix}.png`), fullPage: true });
         if (sheet.contentsShown) {
           // Spec 4.13: the contents block is not sticky. It scrolls away with the page.
@@ -140,6 +151,8 @@ async function runAudit(browser, origin) {
         boxes += audit.boxes;
         offGrid += audit.offGrid.length;
         sheetFailed += sheet.problems.length;
+        bandFailed += bandProblems.length;
+        if (band) bandWindows++;
         faces.add(fonts.rendered);
         overlays.add(overlay);
         for (const url of blocked) aborted.add(url);
@@ -155,16 +168,18 @@ async function runAudit(browser, origin) {
         );
         for (const line of audit.offGrid.slice(0, LIST_LIMIT)) console.log(`   ${line}`);
         if (audit.offGrid.length > LIST_LIMIT) console.log(`   ... and ${audit.offGrid.length - LIST_LIMIT} more`);
+        if (band) console.log(`   band: ${band.text}`);
         for (const line of sheet.problems) console.log(`   ${line}`);
+        for (const line of bandProblems) console.log(`   ${line}`);
         if (!skip.problem && !skip.onGrid) console.log(`   ${skip.text} (focused)`);
 
-        if (audit.offGrid.length > 0) fail(route, width, `${audit.offGrid.length} box${audit.offGrid.length === 1 ? '' : 'es'} off the grid`);
-        for (const line of sheet.problems) fail(route, width, line);
-        if (!audit.cellOk) fail(route, width, `the cell is ${audit.cellWidth} px wide, more than a thousandth from ${audit.cellExpected} px (0.625 em, spec 1.1 and 2.4)`);
-        if (overlay === 'script') fail(route, width, 'no overlay for body.show-grid (spec 1.7), so the script drew its own');
-        if (skip.problem) fail(route, width, `skip link: ${skip.problem}`);
-        else if (!skip.onGrid) fail(route, width, `the focused skip link is off the grid: ${skip.text}`);
-        if (blockFonts && fonts.webLoaded.length > 0) fail(route, width, `a web font loaded with woff2 blocked: ${fonts.webLoaded.join(', ')}`);
+        if (audit.offGrid.length > 0) fail(route, tag, `${audit.offGrid.length} box${audit.offGrid.length === 1 ? '' : 'es'} off the grid`);
+        for (const line of [...sheet.problems, ...bandProblems]) fail(route, tag, line);
+        if (!audit.cellOk) fail(route, tag, `the cell is ${audit.cellWidth} px wide, more than a thousandth from ${audit.cellExpected} px (0.625 em, spec 1.1 and 2.4)`);
+        if (overlay === 'script') fail(route, tag, 'no overlay for body.show-grid (spec 1.7), so the script drew its own');
+        if (skip.problem) fail(route, tag, `skip link: ${skip.problem}`);
+        else if (!skip.onGrid) fail(route, tag, `the focused skip link is off the grid: ${skip.text}`);
+        if (blockFonts && fonts.webLoaded.length > 0) fail(route, tag, `a web font loaded with woff2 blocked: ${fonts.webLoaded.join(', ')}`);
       } finally {
         await context.close();
       }
@@ -172,8 +187,10 @@ async function runAudit(browser, origin) {
   }
 
   const summary = [
-    `${pages} page${pages === 1 ? '' : 's'} audited (${routes.length} route${routes.length === 1 ? '' : 's'} x ${widths.length} width${widths.length === 1 ? '' : 's'}), ` +
-      `${boxes} boxes, ${offGrid} off grid, ${sheetFailed} sheet check${sheetFailed === 1 ? '' : 's'} failed${outDir ? `, screenshots in ${shownDir(outDir)}` : ', no screenshots'}`,
+    `${pages} page${pages === 1 ? '' : 's'} audited (${routes.length} route${routes.length === 1 ? '' : 's'} x ${widths.length} width${widths.length === 1 ? '' : 's'}` +
+      `${extraWindows > 0 ? `, and the home page in ${extraWindows} more windows for the character's band` : ''}), ` +
+      `${boxes} boxes, ${offGrid} off grid, ${sheetFailed} sheet check${sheetFailed === 1 ? '' : 's'} failed, ` +
+      `${bandFailed} band check${bandFailed === 1 ? '' : 's'} failed in ${bandWindows} window${bandWindows === 1 ? '' : 's'}${outDir ? `, screenshots in ${shownDir(outDir)}` : ', no screenshots'}`,
     `grid overlay drawn by: ${[...overlays].map((who) => (who === 'site' ? 'the site' : 'this script')).join(' and ')}`,
     `font: ${[...faces].join('; ')}`,
   ];
@@ -190,6 +207,7 @@ async function runAudit(browser, origin) {
     summary,
     passed:
       `every box and the focused skip link on the grid, every page on its column or sheet, at ${list(widths)} px` +
+      (bandWindows > 0 ? `; the character's band in its place in ${bandWindows} window${bandWindows === 1 ? '' : 's'}` : '') +
       (blockFonts ? ', on the fallback font (a box within a fortieth of a cell of its column, a width within that or 0.2 %, the cell within a thousandth; spec 2.4)' : ''),
   };
 }

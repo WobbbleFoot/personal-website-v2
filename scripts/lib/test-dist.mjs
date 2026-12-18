@@ -1,13 +1,15 @@
 // A small built site in a temp directory, for the tests of the build guard and the live
 // check. It holds what those look at and nothing more: the fonts and their licence, a home
-// page with the three wordmarks, an about page, a post with an image, the 404 page, one
-// stylesheet and the build stamp.
+// page with the three wordmarks and the character, an about page, a post with an image, the
+// 404 page, one stylesheet and the build stamp.
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { MASCOT_COLOURS, MASCOT_CREDIT, MASCOT_LAYERS, MASCOT_QUOTE, MASCOT_SIZES } from './build-guard.mjs';
 
 const FONT_FILES = ['jetbrains-mono-wf.woff2', 'jetbrains-mono-italic-wf.woff2', 'OFL-JetBrainsMono.txt'];
 
+const QUARTERS = ' ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█';
 /** Stand-in art with the hard cases of the real files: a blank first row, trailing spaces. */
 const STAND_IN_ART = {
   'wordmark-xl.txt': `${' '.repeat(8)}\n████  ██\n████████\n`,
@@ -17,6 +19,12 @@ const STAND_IN_ART = {
   'wordmark-narrow.txt': `▄   ▄ \n█ █ █ \n      \n▀▄▀▄▀ \n`,
   'wordmark-narrow-hop.txt': `▄   █ \n█ █ █ \n      \n▀▄▀▄▀ \n`,
   '404.txt': `██  ██\n██▄▄██\n    ██\n`,
+  // The character: 27 small files, no two alike, each with trailing spaces.
+  ...Object.fromEntries(
+    MASCOT_SIZES.flatMap((size, s) =>
+      MASCOT_LAYERS.map((layer, l) => [`mascot-${size}-${layer}.txt`, `${QUARTERS[l + 1]}${QUARTERS[s + 1]}  \n  ${QUARTERS[15 - l]} \n`]),
+    ),
+  ),
 };
 
 function escapeHtml(text) {
@@ -44,12 +52,23 @@ export function artPre(text, className = '') {
 }
 
 /**
+ * The character as the home page writes her (spec 6.9): one labelled image holding three
+ * sizes of nine layers each.
+ * @param {(name: string) => string} art   the text of an art file
+ */
+export function mascot(art) {
+  const size = (name) => `<div class="mascot-${name}">\n${MASCOT_LAYERS.map((layer) => artPre(art(`mascot-${name}-${layer}.txt`), `m-${layer}`)).join('\n')}\n</div>`;
+  return `<div class="mascot" role="img" aria-label="Block drawing of the character.">\n${MASCOT_SIZES.map(size).join('\n')}\n</div>`;
+}
+
+/**
  * A page as the base layout writes it: canonical link, favicon, font preload, stylesheet,
  * skip link and nav.
  * @param {{ base: string, origin: string }} site
  * @param {string} body
- * @param {{ head?: string, preload?: string, stylesheet?: string }} [parts]   `preload` and
- *   `stylesheet` replace the two default tags; pass `''` to leave one out
+ * @param {{ head?: string, preload?: string, stylesheet?: string, footer?: string }} [parts]   `preload` and
+ *   `stylesheet` replace the two default tags; pass `''` to leave one out. `footer` is a
+ *   second line of the footer, as the home page has
  */
 export function page(site, body, parts = {}) {
   const { base, origin } = site;
@@ -72,6 +91,7 @@ ${parts.head ?? ''}
 <main id="main">
 ${body}
 </main>
+<footer><hr><p><small>© 2026 WobbbleFoot</small></p>${parts.footer ? `<p><small>${escapeHtml(parts.footer)}</small></p>` : ''}</footer>
 </body>
 </html>
 `;
@@ -85,8 +105,16 @@ export function stylesheet(base) {
     `@font-face{font-family:WF Fallback Menlo;src:local("Menlo Regular"),local("Menlo");size-adjust:103.81%}`,
     `body{font:400 1rem/1.375rem "JetBrains Mono WF","WF Fallback Menlo",monospace}`,
     `.media{container-type:inline-size}`,
+    `.art{color:var(--fg)}`,
+    ...Object.entries(MASCOT_COLOURS).map(([layer, colour]) => `.m-${layer}{color:${colour}}`),
+    `.m-pale{color:var(--fg)}`,
   ].join('');
 }
+
+/** The quote as the home page writes it: a row a span, two rows to a half of the sentence, one space between two spans. */
+const QUOTE =
+  '<blockquote class="quote"><p><span><span>I chose to program</span> <span>not because it was easy,</span></span> ' +
+  `<span><span>but because I thought</span> <span>it was easy.</span></span></p><p>${MASCOT_QUOTE[1]}</p></blockquote>`;
 
 /**
  * Write the stand-in build.
@@ -120,7 +148,9 @@ export function makeDist(site, { sha = 'a'.repeat(40) } = {}) {
     'index.html',
     page(
       site,
-      `<h1 class="vh">WobbbleFoot</h1>\n${artPre(art('wordmark-xl.txt'), 'art-xl')}\n${artPre(art('wordmark-wide.txt'), 'art-wide')}\n${artPre(art('wordmark-narrow.txt'), 'art-narrow')}`,
+      `<h1 class="vh">WobbbleFoot</h1>\n${artPre(art('wordmark-xl.txt'), 'art-xl')}\n${artPre(art('wordmark-wide.txt'), 'art-wide')}\n${artPre(art('wordmark-narrow.txt'), 'art-narrow')}\n` +
+        `<div class="band">\n${mascot(art)}\n${QUOTE}\n</div>`,
+      { footer: MASCOT_CREDIT },
     ),
   );
   write('about/index.html', page(site, '<h1>About</h1>\n<p>One plain line.</p>'));

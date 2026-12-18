@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { makeDist } from './lib/test-dist.mjs';
@@ -16,6 +16,10 @@ const SITE = { base: BASE, origin: 'https://wobbblefoot.github.io', root: ROOT, 
 
 const dist = makeDist(SITE);
 after(() => dist.cleanup());
+// The build's directory as the guard prints it: from the repo root when the temp directory is
+// inside the repo (TMPDIR can point there), and in full otherwise.
+const inRepo = relative(ROOT, dist.dir);
+const shown = inRepo.startsWith('..') ? dist.dir : inRepo.split(sep).join('/');
 
 /** @returns {Promise<{ code: number, stdout: string, stderr: string }>} */
 function guard(...args) {
@@ -33,16 +37,18 @@ test('exit 0 on a sound build, with what was checked and where the fonts are', a
   assert.equal(
     stdout,
     [
-      `build guard: ${dist.dir}/ against prototypes/fonts/ and prototypes/art/`,
-      `fonts and licence text: ${dist.dir}/fonts/`,
+      `build guard: ${shown}/ against prototypes/fonts/ and prototypes/art/`,
+      `fonts and licence text: ${shown}/fonts/`,
       '',
-      'ok   fonts    fonts/jetbrains-mono-wf.woff2, fonts/jetbrains-mono-italic-wf.woff2 and fonts/OFL-JetBrainsMono.txt equal prototypes/fonts/ by sha256; no other woff2 file',
-      'ok   art      3 pre.art in index.html, 1 pre.art in 404.html; each has exactly the text of its file in prototypes/art/',
-      'ok   media    1 figure.media, each --ar equal to its img width / height and --w to its width; 1 img in articles, none outside a figure.media',
-      `ok   preload  4 pages, each with one font preload, ${BASE}/fonts/jetbrains-mono-wf.woff2, which is the URL of its upright @font-face rule and a file in the build`,
-      'ok   origin   4 HTML files and 1 CSS file, 19 fetched URLs, none off https://wobbblefoot.github.io',
+      'ok   fonts     fonts/jetbrains-mono-wf.woff2, fonts/jetbrains-mono-italic-wf.woff2 and fonts/OFL-JetBrainsMono.txt equal prototypes/fonts/ by sha256; no other woff2 file',
+      'ok   art       30 pre.art in index.html, 1 pre.art in 404.html; each has exactly the text of its file in prototypes/art/',
+      'ok   character her 27 pre.art in index.html are one image with a label, each aria-hidden, none with data-hero; 8 layers have their own colour there, and no other rule in the CSS of 4 pages names one; ' +
+        'the quote reads letter for letter, and the credit line is in that page\'s footer and in no other page',
+      'ok   media     1 figure.media, each --ar equal to its img width / height and --w to its width; 1 img in articles, none outside a figure.media',
+      `ok   preload   4 pages, each with one font preload, ${BASE}/fonts/jetbrains-mono-wf.woff2, which is the URL of its upright @font-face rule and a file in the build`,
+      'ok   origin    4 HTML files and 1 CSS file, 19 fetched URLs, none off https://wobbblefoot.github.io',
       '',
-      'PASS: 5 checks (fonts, art, media, preload, origin)',
+      'PASS: 6 checks (fonts, art, character, media, preload, origin)',
       '',
     ].join('\n'),
   );
@@ -63,11 +69,11 @@ test('exit 1 on a mismatch, with one line for each', async () => {
     assert.equal(lines.length, 2, stdout);
     assert.match(
       lines[0],
-      new RegExp(`^FAIL art: ${dist.dir}/index\\.html: expected pre\\.art\\.art-wide with the text of prototypes/art/wordmark-wide\\.txt, row 1 of 6: " {${wide}}" \\(${wide} characters\\); actual row 1 of 5: "██ ██ ██ .*" \\(${wide} characters\\)\\. Likely cause: only whitespace differs`),
+      new RegExp(`^FAIL art: ${shown}/index\\.html: expected pre\\.art\\.art-wide with the text of prototypes/art/wordmark-wide\\.txt, row 1 of 6: " {${wide}}" \\(${wide} characters\\); actual row 1 of 5: "██ ██ ██ .*" \\(${wide} characters\\)\\. Likely cause: only whitespace differs`),
     );
-    assert.match(lines[1], new RegExp(`^FAIL origin: ${dist.dir}/index\\.html: .*; actual <link href> is https://fonts\\.gstatic\\.com\\. Likely cause: `));
+    assert.match(lines[1], new RegExp(`^FAIL origin: ${shown}/index\\.html: .*; actual <link href> is https://fonts\\.gstatic\\.com\\. Likely cause: `));
     assert.match(stdout, /^ok {3}fonts /m);
-    assert.equal(stderr, '\nFAIL: 2 of 5 checks failed, 2 lines above\n');
+    assert.equal(stderr, '\nFAIL: 2 of 6 checks failed, 2 lines above\n');
   } finally {
     dist.write('index.html', home);
   }

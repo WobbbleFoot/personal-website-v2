@@ -1,6 +1,7 @@
 // Build guard (DL-10): the built site still holds the fonts and the art of prototypes/
-// unchanged, pads its images from their own size, preloads the font file it uses, and fetches
-// nothing from another origin.
+// unchanged, shows the character as one labelled image in her own colours and uses those
+// colours nowhere else, pads its images from their own size, preloads the font file it uses,
+// and fetches nothing from another origin.
 //
 //   npm run build && npm run guard [-- --dist <dir>]
 //
@@ -48,7 +49,7 @@ for (const { name, summary } of result.summaries) {
   if (failed.has(name)) {
     for (const failure of result.failures.filter((f) => f.check === name)) console.log(formatFailure(failure, distName));
   } else {
-    console.log(`ok   ${name.padEnd(8)} ${summary}`);
+    console.log(`ok   ${name.padEnd(9)} ${summary}`);
   }
 }
 

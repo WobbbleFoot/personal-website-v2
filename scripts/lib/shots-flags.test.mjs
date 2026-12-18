@@ -1,7 +1,7 @@
 // Run with `npm test`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_WIDTHS, list, parseBrowser, parseDpr, parseWidths, pickRoutes, variant } from './shots-flags.mjs';
+import { auditWindows, DEFAULT_WIDTHS, list, parseBrowser, parseDpr, parseWidths, pickRoutes, variant } from './shots-flags.mjs';
 
 test('the default widths are the six of DL-12', () => {
   assert.deepEqual(parseWidths([]), [320, 360, 390, 412, 768, 1440, 1499, 1500, 1920, 2239, 2240, 2560]);
@@ -55,4 +55,22 @@ test('lists read as a sentence', () => {
   assert.equal(list([320]), '320');
   assert.equal(list([320, 360]), '320 and 360');
   assert.equal(list([320, 360, 768]), '320, 360 and 768');
+});
+
+test('the home page is audited in eight more windows for the character\'s band, other pages are not', () => {
+  const home = auditWindows({ widths: DEFAULT_WIDTHS, given: false, route: '/' });
+  assert.deepEqual(home.slice(0, 12), DEFAULT_WIDTHS.map((width) => ({ width, height: 900, tag: String(width) })));
+  assert.deepEqual(
+    home.slice(12).map((window) => window.tag),
+    ['519', '520', '749', '750', '1920 x 857', '1920 x 858', '2560 x 1286', '2560 x 1287'],
+  );
+  assert.deepEqual(home.at(-1), { width: 2560, height: 1287, tag: '2560 x 1287' });
+  assert.equal(auditWindows({ widths: DEFAULT_WIDTHS, given: false, route: '/about/' }).length, 12);
+});
+
+test('with --width only the widths given are audited, on the home page too', () => {
+  assert.deepEqual(auditWindows({ widths: [360, 1920], given: true, route: '/' }), [
+    { width: 360, height: 900, tag: '360' },
+    { width: 1920, height: 900, tag: '1920' },
+  ]);
 });

@@ -5,7 +5,11 @@
 // Retire this file and its test at Phase 3 sign-off, in the change that repoints the build
 // guard from prototypes/ to src/.
 import { join } from 'node:path';
+import { MASCOT_LAYERS, MASCOT_SIZES } from './build-guard.mjs';
 import { firstDifference, readText, sha256File } from './compare.mjs';
+
+/** Her 27 art files: `mascot-l-shade.txt` and so on, a size after a size, a layer after a layer. */
+export const MASCOT_FILES = MASCOT_SIZES.flatMap((size) => MASCOT_LAYERS.map((layer) => `mascot-${size}-${layer}.txt`));
 
 /**
  * Every copy the site keeps of a prototype file. `by` is how the two are compared: `sha256`
@@ -24,6 +28,8 @@ export const COPIES = [
   { site: 'src/art/wordmark-xl.txt', original: 'prototypes/art/wordmark-xl.txt', by: 'text' },
   { site: 'src/art/wordmark-xl-hop.txt', original: 'prototypes/art/wordmark-xl-hop.txt', by: 'text' },
   { site: 'src/art/404.txt', original: 'prototypes/art/404.txt', by: 'text' },
+  // The character of the home page: three sizes, nine layers each (spec 6.9).
+  ...MASCOT_FILES.map((file) => /** @type {const} */ ({ site: `src/art/${file}`, original: `prototypes/art/${file}`, by: 'text' })),
   { site: 'src/styles/runs.css', original: 'prototypes/runs.css', by: 'text' },
 ];
 

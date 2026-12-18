@@ -1,0 +1,43 @@
+---
+// The character's band on the home page (spec 6.9, 7.1): the owner's character in block art,
+// the rule she stands on (drawn by the stylesheet) and the owner's quote.
+//
+// She is nine layers of one colour each, lying on one another in one box. All three sizes are
+// in the page and the stylesheet shows one. `role="img"` with a label makes the 27 `pre`
+// elements one image to a screen reader. No script reads or writes her: the hero script takes
+// `pre[data-hero]` only, and none of hers carries it.
+//
+// Each layer is also `aria-hidden`, which the markup of spec 6.9 does not have (DL-36).
+// Chromium keeps the text of a `pre` under an image in its accessibility tree: measured on
+// this page, 244 to 568 nodes of block characters under the image without the attribute, and
+// none with it. The image and its label are untouched.
+import { mascot } from '../lib/art';
+
+/** Her real text, for a screen reader. It says what she is and names nobody, as the credit does not (Q38). */
+const LABEL = 'Block drawing of a girl with long pink hair, wide-eyed and mortified.';
+// The owner's words, from the first site, letter for letter (Q37). The sentence is two halves
+// of two rows each, and the rows are set here so that no engine wraps it another way (the
+// longest is 24 characters). On the sheet the two rows of a half stand on one.
+const QUOTE = [
+  ['I chose to program', 'not because it was easy,'],
+  ['but because I thought', 'it was easy.'],
+];
+const SAID_BY = '— Me';
+---
+
+<div class="band">
+  <div class="mascot" role="img" aria-label={LABEL}>
+    {
+      mascot.map(({ size, layers }) => (
+        <div class={`mascot-${size}`}>
+          {/* An HTML parser drops one newline straight after <pre>, so the art starts with one of its own (DL-4). */}
+          {layers.map(({ layer, text }) => <pre class={`art m-${layer}`} aria-hidden="true">{`\n${text}`}</pre>)}
+        </div>
+      ))
+    }
+  </div>
+  <blockquote class="quote">
+    <p>{QUOTE.map((half, i) => <>{i > 0 && ' '}<span><span>{half[0]}</span>{' '}<span>{half[1]}</span></span></>)}</p>
+    <p>{SAID_BY}</p>
+  </blockquote>
+</div>

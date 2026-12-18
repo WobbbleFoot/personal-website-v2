@@ -3,9 +3,11 @@ import heroScript from 'virtual:hero-script';
 import Art from '../components/Art.astro';
 import Box from '../components/Box.astro';
 import Button from '../components/Button.astro';
+import Character from '../components/Character.astro';
 import PostList from '../components/PostList.astro';
 import RuleTitle from '../components/RuleTitle.astro';
 import Base from '../layouts/Base.astro';
+import { CHARACTER_CREDIT } from '../lib/copy';
 import { href } from '../lib/paths';
 import { getPosts } from '../lib/posts';
 import sessionScript from '../scripts/intro-session.js?raw';
@@ -32,7 +34,7 @@ const projects: Project[] = [
 const posts = await getPosts();
 ---
 
-<Base title="WobbbleFoot" description="WobbbleFoot's personal site." reveal cols>
+<Base title="WobbbleFoot" description="WobbbleFoot's personal site." reveal cols credit={CHARACTER_CREDIT}>
   {/* Once per session (spec 5.6). Left out in `astro dev`, so the intro replays while it is tuned. */}
   {!import.meta.env.DEV && <script is:inline slot="head" set:html={sessionScript} />}
 
@@ -48,6 +50,9 @@ const posts = await getPosts();
     {/* Classic and inline, the last child of the section: it runs before the first paint (spec 6.3). */}
     <script is:inline set:html={heroScript} />
   </section>
+
+  {/* Her band is not a section: on the sheet it spans both columns, as the hero does (spec 7.1). */}
+  <Character />
 
   <section class="flow reveal" aria-labelledby="about">
     <RuleTitle title="About" id="about" />
