@@ -989,3 +989,25 @@ and Master takes it to the owner.
   widths PASS with the band in 20 windows, and the same on the fallback font; `npm run
   check:browser` PASS. Motion mode and Lighthouse not run again on this commit: one CSS
   rule moved and tools changed.
+- Pushed `main` at `06c4f99` at 00:31. Deploy run 50232905090 succeeded; `npm run
+  check:live`: `06c4f99` is live, 8 of 8 routes answer 200.
+
+### 2026-12-18 · Cross-platform run 50233098283 (on `06c4f99`): all seven jobs pass
+- Started by Master under Q17 at 00:33, finished by 00:45. It closes both findings of run
+  50221144398 and measures the character in WebKit for the first time.
+- **Grid audit, five jobs** (WebKit 27.2 on macOS at 1x and 2x; Chromium 160 on Windows at
+  1, 1.25 and 1.5), twelve widths each, with the web font and on the fallback font (Menlo,
+  Consolas): every box on the grid, every page on its column or sheet, the character's band
+  in its place in 20 windows. The gutter check no longer fails on a fallback font (DL-39).
+- **Motion mode in WebKit:** PASS. The warm-up load again got few frames (26, the longest
+  wait 398 ms); the judged loads got 43 to 45. Four loads reported no first contentful
+  paint and were counted from the first animation's start.
+- **Seams.** The character: Windows 58 runs with the guard, none with the page showing
+  through, and the one pixel of 129 named as a mix of her colours (UL-37); macOS 73 runs,
+  15 of them in Playwright's WebKit at 1x, 2x and 3x in her three sizes and at both cells,
+  each reading 155 with the guard. The wordmark: Windows 42 runs and macOS 45 runs inside
+  the limits, WebKit included.
+- `/tmp` on this machine reached its quota during Master's own measurements and killed one
+  run with a write error (-122). Master deleted its own scratch files, moved its scratch
+  work to the home disk and started the measurements again. The largest folder there
+  belongs to a session outside this project; the owner was told.
