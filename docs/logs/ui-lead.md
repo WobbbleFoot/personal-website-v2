@@ -1348,3 +1348,88 @@ covers the band too.
 **Requests for Master:**
 1. **Dev Lead's brief:** the twelve points above. Points 2, 3 and 4 are the build's.
 2. `README.md` and the footer now credit in the same words; nothing to do.
+
+## 2026-12-17 22:05 · Phase 2 · character band: she faces the quote
+**Done:** UL-35. The owner reversed the two sides of the band: "I want the direction reversed so
+the image faces the quote." From 750px the quote now stands at the left and she at the
+right, facing it. Below 750px nothing changed. **She is not mirrored.** It is in
+`docs/design/spec.md` (6.9, 7.1, 1.7, 1.2, 8), `prototypes/proto.css` and the screenshots.
+Commit: the one made right after this entry; it follows `cd0560f`.
+
+**State:** final. To see it: open `prototypes/wide/c-home.html` at any width.
+
+| Window | Her size | She | The quote |
+|---|---|---|---|
+| below 750px | small below 520px, middle from 520px | from column 0 | under her, from column 0: no change |
+| 750 to 1499px | middle, 44 x 16 | the last 44 columns: 36 to 79 of the 80-column page | at her left from column 0, five rows down: four rows, a blank row, "— Me" |
+| from 1500px, a window of 39 rows or more | large, 72 x 31 | the right column, 74 to 145 | in the left column from column 0, 14 rows down: two rows, a blank row, "— Me" |
+| from 1500px, a shorter window | middle | the last 44 columns, 102 to 145 | in the left column from column 0, 6 rows down |
+
+**For Dev Lead: exactly which declarations changed since `cd0560f`.** Four, all in the CSS of
+6.9. Nothing in the markup, the art, the credit line or the screen-reader text.
+
+In the block `@media (min-width: 46.875rem)`:
+1. `.band { grid-template-columns: minmax(0, 1fr) 44ch; column-gap: 2ch; }`
+   was `grid-template-columns: 44ch minmax(0, 1fr)`. The gap is as it was.
+2. `.mascot { grid-column: 2; }` was `grid-column: 1`.
+3. `.quote { grid-row: 1; grid-column: 1; align-self: start; margin-top: calc(5 * var(--lh)); }`
+   was `grid-column: 2`. The other three declarations of the rule are as they were.
+
+In the block `@media (min-width: 93.75rem)`:
+4. **New:** `.mascot { justify-self: end; }`. On the sheet her middle size, in a window under
+   39 rows, then ends on the sheet's last column. The large size fills its column, so the
+   rule moves nothing there. The block's other three rules are as they were.
+
+The block for the window of 39 rows: **nothing changed.**
+
+What follows from those four, in the spec's text:
+- 6.9: the table "Where she stands, and where the quote stands" and the four bullets under
+  it. The quote's rows down (5, 14, 6) are as they were; only the columns changed.
+- 7.1: **no number in the row table changed.** The wireframes at 1440 and 1920px are new.
+- 1.7: the audit's rows "place" and "quote". She starts in column 0 below 73 columns and
+  ends on the page's last column from 73; the quote starts in column 0 at every width.
+- 1.2: the wording of two rows of the breakpoint table. 5.7: her CSS is 1,851 B, was 1,820.
+
+**Decisions**
+- **Swapped, not mirrored**, as Master read it. She looks to the left in the picture, so at
+  the right she faces the quote. A mirrored drawing would put her hair cubes on the other
+  side of her head, and the drawing is approved as it is.
+  - **One reason the owner could have meant a mirrored drawing:** the owner's first choice put
+    her at the left, and a mirrored drawing is the only way to keep her there and have her
+    face the quote. The words "the direction reversed" answer a report about sides, so I
+    read them as the sides. If the owner wanted her kept at the left, this is not it.
+- **From 750px she ends on the page's last column**, at every size: she stands at the right of
+  the screen, as the owner put it for the left.
+- **The quote starts in column 0**, under the tagline's first letter, and keeps its rows:
+  beside her face, as many rows above it as below.
+
+**Checked by running**, on this layout
+- `mascot-shots.mjs`: 20 window sizes, Chromium and Firefox, 0 checks failed.
+- **The quote and she still stand on the rule, and nothing else moved:** at 360, 1440, 1920
+  and 2560px her rows, her rule's row, the quote's rows, the first section's row and the
+  page's row count are the numbers of UL-34 (rule on row 31 at 1440px and 51 at 1920px; first
+  section on row 34 and 54; the page 67 and 73 rows). On the sheet the four sections stand
+  two by two.
+- `wide-shots.mjs`: five pages, ten widths, both engines, 0 failed.
+- `mascot-seams.py`: 48 runs. With the guard the darkest pixel inside her is 154 or 155; her
+  darkest colour is 155 and the page 14.
+- `axe-targets.mjs`: the home page at four widths, 0 violations.
+- `npm test`: 259 of 259, in the shared tree with Dev Lead's work in progress.
+
+**Not verified**
+- The first second was not timed again: the HTML is the same byte for byte, and four
+  declarations changed. UL-34's numbers were taken with her at the left.
+- WebKit, any real screen, any phone, Lighthouse.
+- Not shown to fresh viewers: the owner had decided.
+
+**Screenshots**, in `docs/design/screenshots/mascot/`: `mascot.home.{360,1440,1920}.png` and
+`.full.png`; also `2560`, `1536x730`, the `.grid` and `.firefox` forms. Not chosen:
+`mascot.tried-her-left.{1440,1920}.png` (UL-34, reversed by the owner),
+`mascot.tried-either-side.1920.png`, `mascot.tried-under.{1440,1920}.full.png`. Three older
+trial screenshots are removed: they showed what is now the specified layout.
+
+**Next:** the review, UL-17 to UL-21, when Master says the wide layout is deployed.
+
+**Requests for Master:**
+1. **Dev Lead:** the four declarations above.
+2. If the owner did mean a mirrored drawing, say so; I have not drawn one.

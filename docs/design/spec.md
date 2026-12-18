@@ -37,7 +37,8 @@ are unchanged. What changed, by item of the UI Lead brief:
 | UL-30 | the pointer and tap effect is subtler (owner decision Q27): a smaller radius, at most two quarters taken, a faster heal, a small ring on a tap | 6.3, 6.5, 6.6 |
 | UL-32 | the o stands under the arm of the F in all three wordmarks (owner decision Q29): the wide form is 71 columns and the double-size form 142; the sheet stays 146 | 0, 1.2, 5.7, 6.1, 6.4, 6.7, 7.1 |
 | UL-31, UL-33 | the owner's character on the home page, in a band of her own with a quote (owner decisions Q31 to Q34): block art in three sizes and nine colours, eight of them hers alone; a credit line in the home page's footer | 1.2, 1.7, 1.8, 3.1, 3.3, 3.4, 4.1, 5.7, 6.9, 7, 7.1, 8 |
-| UL-34 | the band as the owner decided it (Q35 to Q38): from 750px she stands at the left and the quote at the right, below it the quote is under her; the credit names the artist only; her text for a screen reader names nobody | 1.2, 1.7, 4.1, 5.7, 6.9, 7.1, 8 |
+| UL-34 | the band as the owner decided it (Q35 to Q38): from 750px she and the quote stand side by side, below it the quote is under her; the credit names the artist only; her text for a screen reader names nobody | 1.2, 1.7, 4.1, 5.7, 6.9, 7.1, 8 |
+| UL-35 | the owner reversed the two sides so that she faces the quote: from 750px **the quote stands at the left and she at the right**. She is not mirrored | 1.2, 1.7, 6.9, 7.1, 8 |
 
 Also new since the first edition: standalone links (4.4), the one-row checkbox (4.5), and the
 first statements of the hero script as literal code (6.3). Measurements for the amendments were
@@ -52,9 +53,10 @@ From 2240px the cell is larger; every other token is unchanged.
 colours (Q31, Q32), asked for a band of her own under the wordmark with a quote, as on the
 first site (Q33), and for a credit (Q34). The reference is `prototypes/wide/c-home.html` and
 the part "6.9 The character" of `prototypes/proto.css`. Everything about her is in 6.9 and
-7.1. **The band is final (UL-34).** The owner has seen it and decided where she and the quote
-stand (Q35), approved the small size's eyes (Q36) and the wording (Q37), and asked for a
-credit that names the artist only (Q38). The owner judges the next step live, on the site.
+7.1. **The band is final (UL-34, UL-35).** The owner has seen it and decided where she and
+the quote stand (Q35, then reversed so that she faces the quote), approved the small size's
+eyes (Q36) and the wording (Q37), and asked for a credit that names the artist only (Q38).
+The owner judges the next step live, on the site.
 
 ## 0. Direction
 
@@ -201,8 +203,8 @@ All ten rows were measured in the prototype.
 |---|---|---|---|
 | `(min-width: 22.5rem)` | 360px | 34 | nav links fit on one row (4.3); the narrow wordmark stops borrowing the gutters (6.1) |
 | `(min-width: 32.5rem)` | 520px | 50 | nav bar becomes a single row (4.3); the character's middle size (6.9) |
-| `(min-width: 46.875rem)` | 750px | 73 | hero uses the wide wordmark (6.1), which is 71 columns since UL-32; the breakpoint stays where it was; the character stands at the left and the quote at her right (6.9) |
-| `(min-width: 93.75rem)` | 1500px | 150 | the sheet: 146 columns; the double-size wordmark (6.1); sections two by two (7.1, 7.2); a post in two columns, with its contents block (4.13, 7.4); the character in the left column and the quote in the right (6.9) |
+| `(min-width: 46.875rem)` | 750px | 73 | hero uses the wide wordmark (6.1), which is 71 columns since UL-32; the breakpoint stays where it was; the quote stands at the left and the character at the right (6.9) |
+| `(min-width: 93.75rem)` | 1500px | 150 | the sheet: 146 columns; the double-size wordmark (6.1); sections two by two (7.1, 7.2); a post in two columns, with its contents block (4.13, 7.4); the quote in the left column and the character in the right (6.9) |
 | `(min-width: 140rem)` | 2240px | 224 of the old cell, 149 of the new | the cell becomes 15 x 33px (1.1) |
 
 - **The character brought no breakpoint (UL-33).** Her three sizes and the quote's place
@@ -470,8 +472,8 @@ Result for the five pages in `prototypes/wide/` at ten widths (320, 360, 768, 14
 | size | exactly one of her three sizes shows: the small one below 50 columns, the middle one from 50, and on the sheet the large one in a window of 39 rows or more and the middle one in a shorter window |
 | layers | the nine layers of that size have one box: the same column, row, width and height |
 | rule | the band's rule is one row, the row under her last row, and as wide as the page |
-| place | she starts in column 0, at every width |
-| quote | below 73 columns it is under her: from column 0, two rows under her last row; four rows, a blank row and the name. From 73 columns it is at her right: from column 46, five rows under her first row; the same six rows. On the sheet it is in the right column: from column 74; two rows, a blank row and the name; 14 rows under the first row of the large size, 6 under that of the middle size. Its text ends inside the page |
+| place | she starts in column 0 below 73 columns; from 73 columns she ends on the page's last column (she starts in column 36 of the 80-column page; on the sheet in column 74, or 102 for the middle size) |
+| quote | it starts in column 0 at every width. Below 73 columns it is under her: two rows under her last row; four rows, a blank row and the name. From 73 columns it is at her left: five rows under her first row; the same six rows; its text ends two columns or more before her. On the sheet it is in the left column: two rows, a blank row and the name; 14 rows under the first row of the large size, 6 under that of the middle size |
 | band | the band starts one row under the tagline and the first section two rows under the band's rule; on the sheet the four sections stand two by two |
 
 Result for `prototypes/wide/c-home.html` at 20 window sizes: **20 runs in Chromium and 20 in
@@ -1804,11 +1806,12 @@ for nothing.
 
 - **Weight.** The prototype's home page is 8,681 B (2,087 B gzipped) without her band and the
   credit line and 46,318 B (4,870 B gzipped) with them: **2,783 B more on the wire**, in the
-  one HTML response. All three sizes are in it, as the three wordmarks are. Her CSS is 1,820 B
-  with its comments and spaces taken out, 655 B gzipped. No image, no font, no request.
+  one HTML response. All three sizes are in it, as the three wordmarks are. Her CSS is 1,851 B
+  with its comments and spaces taken out, 662 B gzipped. No image, no font, no request.
 - **Measured on `prototypes/wide/c-home.html`**, which has the typewriter and no assemble:
   three loads each at 360 x 800, 1440 x 900, 1920 x 1080 and 2560 x 1440, with her and with
-  the band cut out of a copy of the page. Measured on the final layout (UL-34).
+  the band cut out of a copy of the page. Measured with her at the left (UL-34); UL-35
+  changed four declarations of the CSS and nothing in the HTML, and was not timed again.
 
 | | Chromium 160, with her | without | Firefox 162, with her | without |
 |---|---|---|---|---|
@@ -2470,7 +2473,7 @@ with no assemble; the cursor reaction, the touch ripple and the idle hops still 
 
 The owner's character stands on the home page in a band of her own, between the hero and the
 first section (7.1). She is block art in the wordmark's language, cut out along her own
-outline, so the page shows through around her. Under her, or at her right on a bigger
+outline, so the page shows through around her. Under her, or at her left on a bigger
 screen, stands a quote from the owner's first site. The owner approved the drawing and her
 colours (Q31, Q32), asked for the band, the quote and a credit (Q33, Q34), and decided where
 she and the quote stand (Q35).
@@ -2568,13 +2571,14 @@ them into the site unchanged and put them under both guards, as the wordmarks ar
   .mascot-s { display: none; }
   .mascot-m { display: block; width: 44ch; }
 }
-@media (min-width: 46.875rem) {                          /* 750px: she at the left, the quote at the right */
-  .band { grid-template-columns: 44ch minmax(0, 1fr); column-gap: 2ch; }
-  .mascot { grid-column: 1; }
-  .quote { grid-row: 1; grid-column: 2; align-self: start; margin-top: calc(5 * var(--lh)); }
+@media (min-width: 46.875rem) {                          /* 750px: the quote at the left, she at the right */
+  .band { grid-template-columns: minmax(0, 1fr) 44ch; column-gap: 2ch; }
+  .mascot { grid-column: 2; }
+  .quote { grid-row: 1; grid-column: 1; align-self: start; margin-top: calc(5 * var(--lh)); }
 }
 @media (min-width: 93.75rem) {                           /* the sheet: its two columns */
   .band { grid-template-columns: 72ch 72ch; }
+  .mascot { justify-self: end; }                         /* the middle size ends on the sheet's last column */
   .quote { margin-top: calc(6 * var(--lh)); }
   .quote span > span { display: inline; }
 }
@@ -2588,26 +2592,28 @@ them into the site unchanged and put them under both guards, as the wordmarks ar
 These rules come after part 6 (`.art`) and after "1.2 Wide screens" in the stylesheet. Each
 layer is `.art`, so each has the seam guard of 6.1 in its own colour.
 
-**Where she stands, and where the quote stands (owner decision Q35).** "The image to the left
-of the screen the quote to the right of the screen for bigger screens and the image above
-and the quote below for smaller screens." A bigger screen begins at 750px, where the page is
-73 columns and has room for both. She changes size where the page already changes (1.2).
+**Where she stands, and where the quote stands (owner decision Q35, reversed in UL-35).** On
+bigger screens the quote stands at the left and she at the right, so that she faces it; on
+smaller screens she is above and the quote below. A bigger screen begins at 750px, where the
+page is 73 columns and has room for both. She changes size where the page already changes
+(1.2). **She is not mirrored**: every size is the art as the files have it, her hair cubes
+at the left of her head.
 
 | Viewport | Page | Her size | She | The quote |
 |---|---|---|---|---|
 | below 520px | 30 to 49 columns | small | from column 0 | under her: her rule, one blank row, then the quote from column 0: four rows, a blank row and the name |
 | 520 to 749px | 50 to 72 | middle | from column 0 | the same |
-| 750 to 1499px | 73 to 80 | middle | columns 0 to 43 | at her right: from column 46, five rows under her first row, so that five rows lie above it and five below; four rows, a blank row and the name. Her rule closes the band |
-| the sheet, a window of 39 rows or more | 146 | large | the left column, 0 to 71 | in the right column: from column 74, 14 rows under her first row (13 lie below it); two rows, a blank row and the name |
-| the sheet, a shorter window | 146 | middle | columns 0 to 43 | in the right column: from column 74, 6 rows under her first row (6 below); the same four rows |
+| 750 to 1499px | 73 to 80 | middle | the last 44 columns: 36 to 79 of the 80-column page | at her left: from column 0, five rows under her first row, so that five rows lie above it and five below; four rows, a blank row and the name. Her rule closes the band |
+| the sheet, a window of 39 rows or more | 146 | large | the right column, 74 to 145 | in the left column: from column 0, 14 rows under her first row (13 lie below it); two rows, a blank row and the name |
+| the sheet, a shorter window | 146 | middle | the last 44 columns, 102 to 145 | in the left column: from column 0, 6 rows under her first row (6 below); the same four rows |
 
 - **She always stands on a rule.** It is the band's own: one row of `─` as wide as the page,
   the row under her last row. The picture cuts her at its lower edge; here the rule does.
-- **She starts in column 0 at every width**, as the wordmark and the tagline do.
-- **The quote stands beside her face**, with as many rows above it as below, or one more
-  above. Its `│` and its words start where the right part of the page starts: column 46 of
-  the 80-column page, and column 74 of the sheet, which is the column where Projects and
-  Contact start below it.
+- **From 750px she ends on the page's last column**; below it she starts in column 0.
+- **The quote starts in column 0 at every width**, as the tagline above it does, and stands
+  beside her face, with as many rows above it as below, or one more above.
+- **She faces the quote.** In the picture she looks to the left, and the quote is at her
+  left.
 - **Why 39 rows.** The hero is 19 rows and one blank row follows it. The large size has her
   eyes on her rows 15 to 18: page row 38. A window of 39 rows shows them: 858px at the
   10 x 22 cell, 1287px at the 15 x 33 cell. In a shorter window the large size would show
@@ -2720,7 +2726,7 @@ and the first section. One blank row lies above it and two below it.
 
 - **The home page no longer fits a 1920 x 1080 screen whole.** That screen now shows the nav,
   the wordmark, the tagline, and her down to the 29th of her 31 rows with the quote at her
-  right. The sections start five rows below it.
+  left. The sections start five rows below it.
 
 **On the sheet (UL-28): the hero spans it and the sections stand two by two.** The home page's
 `main` carries the class `cols`:
@@ -2768,37 +2774,37 @@ and the first section. One blank row lies above it and two below it.
 
 Personal site, set on a grid.█
 
-                          ▗▄▄▄▟███████████▙▄▄▄▖
-                      ▄▄█████████████████████████▄▄
-                   ▄▟███████████████████████████████▙▄
-                ▄▟█████████████████████████████████████▄
-              ▄██████████████████████████████████████████▖
-            ▗▟████████████████████████████████████████████▙
-           ▄███████████████████████████████████████████████▙
-          ▟█████████████████████████████████████████████████▙
-        ▗▞███████████████████████████████████████████████████▙
-       ▟▀▐████████████████████████████████████████████████████▌
-     ▗▛▘ ▟█████████████████████████████████████████████████████
-    ▟▀  ▗██████████████████████████████████████████████████████▌
- ▗▟▀   ▐███████████████████████████████████████████████████████▌
-▝▀     ▐███████████████████████████████████████████████████████▌
-       ██████████████████████████████████▛▀▀▀▀█████████████████▌          │ I chose to program not because it was easy,
-      ▄█████████████▛▀▀▗▄▟██████████████████▛▄▄▄▖▄█████████████▌          │ but because I thought it was easy.
-   ▄█▛▀▐██████████▄▄ ▀▜█████████████████████▞███▛▟█████████████▙          │
- ▗█▛▘  ▐███████████▚██▙▜█████████████████████▄▄▄▟███████████████          │ — Me
-▗█▘    ▐███████████▙▀▀▚█████████████████████████████████████████
-▟▘     ▝▀▀▛▀▜███████████████████████████████████████████████████▌
-▌           ▐███████████████████████████████████████████████████▙
-             ████████████████████████████████████████████████████
-             ████████████████████████████████████████████████████▌
-             █████████████████████████████████████████████████████
-             █████████████████████████████████████████████████████▙
-             ███████████████████████████████████████████████████████▄▖
-             ▐████████████████████████████████████████████████████████▖
-             ▐█████████████████████████████████████████████████████████
-             ▝█████████████████████████████████████████████████████████▌
-              █████████████████████████████████████████████████████████▘
-              ▐████████████████████████████████████████████████████████▙
+                                                                                                    ▗▄▄▄▟███████████▙▄▄▄▖
+                                                                                                ▄▄█████████████████████████▄▄
+                                                                                             ▄▟███████████████████████████████▙▄
+                                                                                          ▄▟█████████████████████████████████████▄
+                                                                                        ▄██████████████████████████████████████████▖
+                                                                                      ▗▟████████████████████████████████████████████▙
+                                                                                     ▄███████████████████████████████████████████████▙
+                                                                                    ▟█████████████████████████████████████████████████▙
+                                                                                  ▗▞███████████████████████████████████████████████████▙
+                                                                                 ▟▀▐████████████████████████████████████████████████████▌
+                                                                               ▗▛▘ ▟█████████████████████████████████████████████████████
+                                                                              ▟▀  ▗██████████████████████████████████████████████████████▌
+                                                                           ▗▟▀   ▐███████████████████████████████████████████████████████▌
+                                                                          ▝▀     ▐███████████████████████████████████████████████████████▌
+│ I chose to program not because it was easy,                                    ██████████████████████████████████▛▀▀▀▀█████████████████▌
+│ but because I thought it was easy.                                            ▄█████████████▛▀▀▗▄▟██████████████████▛▄▄▄▖▄█████████████▌
+│                                                                            ▄█▛▀▐██████████▄▄ ▀▜█████████████████████▞███▛▟█████████████▙
+│ — Me                                                                     ▗█▛▘  ▐███████████▚██▙▜█████████████████████▄▄▄▟███████████████
+                                                                          ▗█▘    ▐███████████▙▀▀▚█████████████████████████████████████████
+                                                                          ▟▘     ▝▀▀▛▀▜███████████████████████████████████████████████████▌
+                                                                          ▌           ▐███████████████████████████████████████████████████▙
+                                                                                       ████████████████████████████████████████████████████
+                                                                                       ████████████████████████████████████████████████████▌
+                                                                                       █████████████████████████████████████████████████████
+                                                                                       █████████████████████████████████████████████████████▙
+                                                                                       ███████████████████████████████████████████████████████▄▖
+                                                                                       ▐████████████████████████████████████████████████████████▖
+                                                                                       ▐█████████████████████████████████████████████████████████
+                                                                                       ▝█████████████████████████████████████████████████████████▌
+                                                                                        █████████████████████████████████████████████████████████▘
+                                                                                        ▐████████████████████████████████████████████████████████▙
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
@@ -2840,22 +2846,22 @@ Drawing after a picture by the artist who signs "vb.o".
 
 Personal site, set on a grid.█
 
-              ▗▄▄▟█████████▄▄▄
-           ▗▄███████████████████▄
-         ▄████████████████████████▄
-       ▗███████████████████████████▙▖
-      ▟██████████████████████████████▖
-    ▗▛████████████████████████████████        │ I chose to program
-   ▟▘▐████████████████████████████████▌       │ not because it was easy,
- ▄▛▘▗██████████████████████████████████       │ but because I thought
-▀   ▐████████████████████▀▀▀▜██████████       │ it was easy.
-   ▄▟██████▀▀▗▄▟██████████▛▄▄▄▗████████       │
- ▄▛▘▐██████▛▄▄▜███████████▙▀▀▀▟████████       │ — Me
-▟▘  ▐██████▙▀▀▟████████████████████████▖
-▘      ▝███████████████████████████████▌
-        ████████████████████████████████
-        ████████████████████████████████▌
-        █████████████████████████████████▄▖
+                                                  ▗▄▄▟█████████▄▄▄
+                                               ▗▄███████████████████▄
+                                             ▄████████████████████████▄
+                                           ▗███████████████████████████▙▖
+                                          ▟██████████████████████████████▖
+│ I chose to program                    ▗▛████████████████████████████████
+│ not because it was easy,             ▟▘▐████████████████████████████████▌
+│ but because I thought              ▄▛▘▗██████████████████████████████████
+│ it was easy.                      ▀   ▐████████████████████▀▀▀▜██████████
+│                                      ▄▟██████▀▀▗▄▟██████████▛▄▄▄▗████████
+│ — Me                               ▄▛▘▐██████▛▄▄▜███████████▙▀▀▀▟████████
+                                    ▟▘  ▐██████▙▀▀▟████████████████████████▖
+                                    ▘      ▝███████████████████████████████▌
+                                            ████████████████████████████████
+                                            ████████████████████████████████▌
+                                            █████████████████████████████████▄▖
 ────────────────────────────────────────────────────────────────────────────────
 
 
@@ -3633,8 +3639,8 @@ All in `docs/design/screenshots/`, made by the tools in `prototypes/tools/`.
 | `mascot.figure.{360,1440,1920,2560}.png` | her alone, at the size each window draws | `mascot-shots.mjs` |
 | `mascot-seams.results.txt` | the 48 seam runs of 6.9 | `mascot-seams.mjs`, `mascot-seams.py` |
 | `mascot.tried-under.{1440,1920}.full.png` | shown to the owner and not chosen (Q35): the quote under her at every width, as on the first site | by hand, from commit `a5fb5fa` |
-| `mascot.tried-quote-left.1440.png`, `mascot.tried-either-side.1920.png` | shown to the owner and not chosen (Q35): she at the right with the quote at her left; on the sheet, half the sentence each side of her | by hand, from commit `b8751ca` |
-| `mascot.tried-beside.{1440,1920}.png` | an earlier trial, never shown: she in the right column, the whole quote at her left | by hand, from commit `bb3a06b` |
+| `mascot.tried-either-side.1920.png` | shown to the owner and not chosen (Q35): on the sheet, half the sentence each side of her | by hand, from commit `b8751ca` |
+| `mascot.tried-her-left.{1440,1920}.png` | the owner's first choice (Q35), which the owner then reversed (UL-35): she at the left, looking away from the quote at her right | by hand, from commit `cd0560f` |
 | `wide/wide.c.home.{1920,2560}.png` and their `.grid` forms | the home page of the wide-screen layout, now with her band | `wide-shots.mjs` |
 
 Screenshots that set her beside the owner's picture are not in the repo, because they contain

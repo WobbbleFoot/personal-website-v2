@@ -493,10 +493,11 @@ figcaption { color: var(--dim); }
      s  30 x 13   below 520px (pages of 30 to 49 columns)
      m  44 x 16   from 520px, where the nav bar becomes one row
      l  72 x 31   on the sheet, in a window of 39 rows or more
-   Where she and the quote stand is the owner's decision (Q35):
+   Where she and the quote stand is the owner's decision (Q35, reversed in UL-35 so that she
+   faces the quote; she is not mirrored):
      below 750px   she above, the quote below: she from column 0, the rule, a blank row, the quote
-     from 750px    she at the left, the quote at the right, beside her face
-     the sheet     the same in the sheet's two columns: she in the left one, the quote in the right */
+     from 750px    the quote at the left, she at the right, facing it; the quote beside her face
+     the sheet     the same in the sheet's two columns: the quote in the left one, she in the right */
 .band { display: grid; grid-template-columns: minmax(0, 1fr); }
 .band::after { /* the rule she stands on: the row under her last row, across the page */
   content: var(--run-h); content: var(--run-h) / "";
@@ -532,14 +533,15 @@ figcaption { color: var(--dim); }
   .mascot-s { display: none; }
   .mascot-m { display: block; width: 44ch; }
 }
-@media (min-width: 46.875rem) {           /* 750px: she at the left, the quote at the right. The page is 73 columns or more: 44 for her, 2, and 27 or more for the quote */
-  .band { grid-template-columns: 44ch minmax(0, 1fr); column-gap: 2ch; }
-  .mascot { grid-column: 1; }
+@media (min-width: 46.875rem) {           /* 750px: the quote at the left, she at the right. The page is 73 columns or more: 27 or more for the quote, 2, and 44 for her */
+  .band { grid-template-columns: minmax(0, 1fr) 44ch; column-gap: 2ch; }
+  .mascot { grid-column: 2; }
   /* the quote is 6 rows and she is 16: 5 rows above it and 5 below */
-  .quote { grid-row: 1; grid-column: 2; align-self: start; margin-top: calc(5 * var(--lh)); }
+  .quote { grid-row: 1; grid-column: 1; align-self: start; margin-top: calc(5 * var(--lh)); }
 }
 @media (min-width: 93.75rem) {            /* the sheet: its two columns. The quote is two rows here, 4 with its name: 6 rows above it and 6 below */
   .band { grid-template-columns: 72ch 72ch; }
+  .mascot { justify-self: end; }          /* the middle size, in a short window, ends on the sheet's last column */
   .quote { margin-top: calc(6 * var(--lh)); }
   .quote span > span { display: inline; }
 }

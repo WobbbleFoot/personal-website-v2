@@ -159,17 +159,22 @@ whether the page looks finished and deliberate, and what they would change first
   at every width", the first site's own setup.
 - **The owner chose neither (Q35):** "The image to the left of the screen the quote to the
   right of the screen for bigger screens and the image above and the quote below for smaller
-  screens". That is what spec 6.9 specifies: she starts in column 0 at every width; from
-  750px the quote stands at her right, beside her face; below 750px it is under her.
-  - It was not shown to viewers: the owner had decided.
-  - It keeps what the viewers liked in every version: the quote at the height of her face
-    (31, 32, 35, 36 and 37 all said her face reads as the reaction to it).
-  - She faces left in the picture, so she now looks away from the quote. The art was not
-    mirrored: her hair cubes would change sides, and the drawing is approved as it is.
+  screens". That was built (UL-34). She faces left in the picture, so at the left she
+  looked away from the quote, and Master said so to the owner.
+- **The owner then reversed the sides (UL-35):** "I want the direction reversed so the image
+  faces the quote." That is what spec 6.9 specifies: from 750px the quote stands at the left
+  and she at the right, facing it; below 750px she is above and the quote below.
+  - She is not mirrored. Her hair cubes would change sides, and the drawing is approved as
+    it is.
+  - It was not shown to viewers: the owner had decided. It is, within a row, the first
+    arrangement tried (viewers 31, 32 and 37), with the quote now beside her face and as
+    many rows above it as below. Those viewers said her face reads as the reaction to the
+    quote; their objection was the empty space above it, which is now shared above and
+    below.
 - **The arrangements not chosen, with their screenshots** in `screenshots/mascot/`:
-  `mascot.tried-quote-left.1440.png` and `mascot.tried-either-side.1920.png` (shown to the
-  owner; viewers 35 to 37), `mascot.tried-under.{1440,1920}.full.png` (shown to the owner;
-  viewers 33 and 34), `mascot.tried-beside.{1440,1920}.png` (never shown; viewers 31 and 32).
+  `mascot.tried-her-left.{1440,1920}.png` (the owner's first choice, then reversed),
+  `mascot.tried-either-side.1920.png` and `mascot.tried-under.{1440,1920}.full.png` (shown
+  to the owner; viewers 33 to 36).
 - **What the desktop viewers said of the drawing itself**, which the owner has approved at
   these two sizes and which was not changed: the pale lower face reads as a mask (all
   seven); the highlight runs along the top of the hair only, and the thin strand at the
