@@ -8,11 +8,13 @@ is append-only.
 - **Phase:** the first pass is signed off (owner, 2026-12-18, Q40). Every line of "Done
   when" is met by Master's measurements (Log, "Phase 3") and the owner's Safari check found
   all seven points fine (Q41).
-- **Master:** closing the pass: Dev Lead ends the prototype freeze (DL-40); then verify,
-  push, deploy. Next, with the owner: the content pass. Handoff: `docs/briefs/master.md`.
+- **Master:** the pass is closed and every session is being cleared by the owner; all three
+  handoffs are pushed. Waiting for the owner's word on what comes next. One run to read:
+  cross-platform 50279781336. Handoff: `docs/briefs/master.md`.
 - **UI Lead:** UL-36, the review (UL-17 to UL-21) and UL-37 done. Nothing open.
-- **Dev Lead:** open: DL-40, remove the source guard and repoint the build guard to `src/`
-  (P13). Brief: `docs/briefs/dev-lead.md`.
+- **Dev Lead:** DL-40 done, verified and live; its handoff entry is in. Recorded and not
+  started: DL-42 (`npm test` hangs on a ragged wordmark file) and DL-41 (a highlighter test
+  that fails on a busy machine). Brief: `docs/briefs/dev-lead.md`.
 - **Owner has kept:** the wide-screen layout as built (Q28), the subtler pointer and tap
   effect (Q29), the wordmark with the narrower F-o gap (Q30) and the character in her band
   (Q39). No part of the live site is known wrong.
@@ -1134,3 +1136,15 @@ a band of her own with the quote, in her own colours, credited to the artist.
 - Pushed `main` at `d3ffd79` at 05:49. Deploy run 50279481056 succeeded (gate on Node 22,
   grid job, deploy); `npm run check:live`: `d3ffd79` is live, 8 of 8 routes answer 200.
   Started cross-platform run 50279781336 on it (Q17), the first since the guards changed.
+- Dev Lead logged DL-40 (05:53) and its handoff (05:55) in commit `71f8eea` and messaged
+  Master. Its numbers on `89f4a35`: gate exit 0, 230 of 230 tests; 19 of 20 files of `dist/`
+  with the same sha256 as before; the gate passes in a clean copy with no `prototypes/`
+  folder; a planted font byte and a planted art block each fail the guard; the twelve-width
+  audit passes in Chromium and Firefox with and without the web font; `check:browser`
+  passes. Beyond the brief: the audit now fails when the text is not set in the web font
+  (a font file the browser cannot read otherwise passed everything); `npm run check`
+  leaves `prototypes/` out; a push that changes only `prototypes/` starts no deploy. One
+  fault found and left alone on the owner's "no new tasks": `npm test` hangs on a wordmark
+  file with ragged rows. Recorded as DL-42 beside DL-41.
+- Pushed `71f8eea` (docs) at 05:54. **All three handoffs are pushed; the owner was told at
+  05:55 that every session is safe to clear.**

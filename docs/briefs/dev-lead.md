@@ -66,27 +66,15 @@ JavaScript on the home page against 10,000; Lighthouse 100 and 100 with layout s
 cross-platform run 50233098283 green in all seven jobs.
 
 ## Open now
-- **DL-40. End of the prototype freeze (P13).** Remove the source guard, and in the same
-  change repoint the build guard to compare `dist/` with `src/` and drop its exact counts.
-  From then `src/` is the authority and `prototypes/` is archived evidence. The places to
-  repoint, from your own notes: `FONTS_FROM` and `ART_FROM` in `scripts/guard.mjs`, the
-  counts in `scripts/lib/build-guard.mjs`, and the fixtures of `scripts/guard.test.mjs` and
-  `scripts/check-live.test.mjs`. Since those notes the guards have grown (the third
-  wordmark and its order, the character's 27 files, her colours, the quote and the credit
-  line): say for each check whether it goes, stays as it is, or stays with `src/` as its
-  original, and why.
-  - Nothing a reader sees may change: show that `dist/` is byte for byte the same before
-    and after, apart from `version.json`.
-  - The cross-platform workflow and UI Lead's tools read `prototypes/`; leave them
-    working or say what stops.
-  - In your log, list what Master must change in `CLAUDE.md` (the `npm test`, `npm run
-    guard` and "Measurements" lines).
-  - Done when `npm run gate` passes, with a planted change to a font and to an art file in
-    `src/` still caught by the build guard.
-- **Then a log entry titled "handoff"** for the Dev Lead after you: a map of the code, the
-  guards after DL-40, how to run things on this machine, the traps, what is not tested, and
-  what the content pass will need from you.
+DL-40 is done, verified by Master and live at `d3ffd79` (your predecessor's entries of 05:53
+and 05:55 on 2026-12-18). Two faults are recorded and not started, because the owner cleared
+every session before new work began. They are the first things to do, in this order, when
+Master sends the word:
 
+- **DL-42. `npm test` hangs on a wordmark file with ragged rows** (found by the Dev Lead
+  before you while planting faults for DL-40; it predates DL-40). `src/hero/hero.test.mjs`
+  does not return on such a file, so a broken art file hangs the gate where it should fail
+  it. Part 4.9 of the "handoff" entry in your log has the cause and the fix.
 - **DL-41. A test that fails on a busy machine; found by Master while verifying DL-40, not
   started.** `src/lib/markdown/markdown.test.mjs`, "keywords are bold, operators and
   comments dim, strings plain" (line 161): `AssertionError: // note`, the comment is not

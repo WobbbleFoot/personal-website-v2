@@ -71,6 +71,9 @@ Where the design lives:
   your log, for Dev Lead to copy into `src/art/`; keep a patch of what the scratch copy
   changed as evidence.
 - `prototypes/tools/review/` holds the scripts the review of the build was done with.
+- Since DL-40 `npm run check` leaves `prototypes/` out, so nothing type-checks your tools any
+  more, a push that changes only `prototypes/` starts no deploy, and the site's audit
+  (`npm run shots`) fails when the text is not set in the web font.
 
 ## Open now
 Nothing.

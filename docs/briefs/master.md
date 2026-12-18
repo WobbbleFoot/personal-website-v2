@@ -28,7 +28,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
   the first line say what changed, and point at the brief, which stays the authority. Ask
   to be notified when the session goes idle. Leads answer in their logs, not by message. If
   the owner cleared a lead's session, send it the start prompt (end of this file).
-- Number new brief items so logs can cite them. Next free: UL-38, DL-41.
+- Number new brief items so logs can cite them. Next free: UL-38, DL-43.
 - Keep replies to the owner short. Say what failed. Report your own measurements separately
   from a lead's.
 
@@ -94,45 +94,43 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Clears every session, Master's included, to free context, and expects the briefs and logs
   to carry the work across. Asks to be told the moment it is safe.
 
-## Where things stand (2026-12-18 05:53)
+## Where things stand (2026-12-18 05:55)
 **The first pass is signed off** (owner, Q40) and the owner's Safari check on iPhone and Mac
 found all seven points fine (Q41). Live: https://wobbblefoot.github.io/personal-website-v2/
 serves commit `d3ffd79`, which has DL-40 in it: the prototype freeze is over, `src/` and
 `public/fonts/` are the authority, and the built site is byte for byte what it was.
 
-**The owner is clearing every session, Master's included** (05:30: "dont start new tasks
-until i clear yall. keep doing current tasks"). So a fresh Master starts here.
+**The owner cleared every session, Master's included, on 2026-12-18** (05:30: "dont start new
+tasks until i clear yall. keep doing current tasks"). All three handoffs were pushed first:
+this file, and a "handoff" entry at the end of each lead's log with its brief pointing at
+it. A fresh Master starts here. **Start nothing until the owner says what they want next.**
 
 **Open, in the order it should resolve:**
-1. **Closing the pass, three small ends:**
-   - **Dev Lead's two log entries**, for DL-40 and its "handoff". At 05:53 they were drafted
-     and uncommitted while its last checks ran. If `docs/logs/dev-lead.md` ends with an
-     entry titled "handoff" and `git status` is clean, read both, route their requests,
-     and push them by commit id after the batch check (they are docs; no deploy). If the
-     file is changed but uncommitted, it is Dev Lead's: a Dev Lead session finishes it.
-   - **Cross-platform run 50279781336** on `d3ffd79`, started 05:51: the first run since
-     the guards changed. `gh run view 50279781336`. Expected green in all seven jobs, as
-     run 50233098283 was; log the result, route any finding.
-   - **DL-41**, in Dev Lead's brief and not started: a Markdown highlighter test that fails
-     on a busy machine (found while verifying DL-40; it predates it; never seen in CI).
-     It is the first task for the next Dev Lead session. Until it is settled, a red gate
-     on that one test is this fault: run the gate again before you call a commit bad.
-2. **The content pass, with the owner** (Sequence in the master log): real about, project
+1. **Cross-platform run 50279781336** on `d3ffd79`, started 05:51 on 2026-12-18: the first
+   run since the guards changed. Read it with `gh run view 50279781336`, log the result in
+   the master log, route any finding. Run 50233098283 before it was green in all seven
+   jobs.
+2. **Two faults for Dev Lead, recorded and not started** (its brief, "Open now"):
+   - **DL-42:** `npm test` hangs instead of failing on a wordmark file with ragged rows.
+   - **DL-41:** a Markdown highlighter test fails on a busy machine. Until it is settled, a
+     red gate on that one test is this fault: run the gate again before you call a commit
+     bad.
+   When the owner agrees to go on, send a Dev Lead session its start prompt for them.
+3. **The content pass, with the owner** (Sequence in the master log): real about, project
    and post content; the real tagline and contact line; `noindex` removed page by page; a
    guard for characters outside the font subset; then RSS feed, sitemap and share card.
    **Do not start it unasked.** When the owner asks: find out what they want to write
    first, as multiple-choice questions, and brief the leads from the answers.
-3. **Housekeeping, only if the owner asks:** gstack has an update; another project's session
+4. **Housekeeping, only if the owner asks:** gstack has an update; another project's session
    still holds 1.2 GB of logs and results in `/tmp`.
 
 **Lead sessions.** Master messages them directly; after a clear they have new names, so look
 them up in the session list. Both briefs are resume documents since 05:17 on 2026-12-18 and
 point at a "handoff" entry in the lead's own log.
 - **UI Lead:** its handoff entry is in and pushed (05:24, commit `1919019`). Nothing open.
-  Safe to clear since 05:30; the owner was told.
-- **Dev Lead:** DL-40 is committed, verified and live. Told at 05:31 to write its two log
-  entries, message Master the commit ids and start nothing else. Safe to clear once those
-  entries are committed.
+- **Dev Lead:** its DL-40 entry and its handoff entry are in and pushed (05:53 and 05:55,
+  commit `71f8eea`). DL-42 and DL-41 wait in its brief.
+- Both were safe to clear, and the owner was told, at 05:55.
 - A cleared session gets its start prompt (end of this file) only when there is work for it.
 
 **Loose ends that are in no log.**
