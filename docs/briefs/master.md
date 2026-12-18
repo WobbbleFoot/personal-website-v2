@@ -82,7 +82,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-18 00:11)
+## Where things stand (2026-12-18 00:21)
 **Live:** https://wobbblefoot.github.io/personal-website-v2/ serves the whole first pass:
 direction C, the corrected wordmark, the subtler pointer effect and the character in her
 band. The owner has kept each of them (Q28, Q29, Q30, Q39). UI Lead's review passes with one
@@ -90,8 +90,9 @@ polish item. Phase 2 is open until the three items below close.
 
 **Open, in the order it should resolve:**
 1. **Dev Lead: DL-39** (the review's polish item; the gutter check on a fallback font; her
-   seams in WebKit) and **UI Lead: UL-37** (one seam reading of 129 against a limit of 130
-   on Windows, her small form). When logged: verify, push, deploy, check live.
+   seams in WebKit). UL-37 is closed: the Windows reading of 129 was not a seam, and UI
+   Lead's commit `54456fd` (unpushed, tool and spec) goes out with DL-39. When Dev Lead
+   logs: verify, push, deploy, check live.
 2. **Cross-platform workflow again** on that commit. It should be green; if not, the findings
    go back by number.
 3. **Phase 3.** Measure the live build yourself against "Done when" (gate, shots in Chromium

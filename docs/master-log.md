@@ -9,8 +9,7 @@ is append-only.
 - **Master:** the character is live and kept by the owner (Q39); UI Lead's review is in with
   every verdict passing. Open before Phase 3: two findings of the cross-platform run and one
   polish item. Handoff: `docs/briefs/master.md`.
-- **UI Lead:** UL-36 and the review (UL-17 to UL-21) done. Open: one seam reading on Windows
-  in the character's small form (UL-37).
+- **UI Lead:** UL-36, the review (UL-17 to UL-21) and UL-37 done. Nothing open.
 - **Dev Lead:** open: DL-39 (the review's polish item, the gutter check on a fallback font,
   her seams in WebKit). Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
@@ -960,3 +959,14 @@ and Master takes it to the owner.
   `reports/run-50221144398/`. UI Lead's first result: with subpixel text rendering forced on
   here, Chromium reads 137 to 139 inside her at whole ratios too, at the edge between a
   blue line and her hair, with no page in the pixel.
+- **UL-37 closed (UI Lead, 00:19, commit `54456fd`): the 129 on Windows is not a seam.** The
+  pixel is rgb(115, 132, 148) at the edge of a blue line over her face beside her hair: its
+  green and blue are the hair's, its red lies between the two colours, and the page's
+  colour is not in it. Windows' Chromium draws text with subpixel rendering, which sets an
+  edge pixel channel by channel. Nothing changes in the art or the guard. `mascot-seams.py`
+  keeps its limit and now asks of a darker pixel whether each channel lies within her own
+  colours at that place; spec 6.9 has the rule and 1.7 the sentence on fallback gutters.
+- Master ran the committed tool itself on copies of the run's screenshots: Windows, exit 0,
+  48 runs with the guard pass, the one pixel named as a mix of her colours; without the
+  guard it still counts 1,301, 2,390 and 8,218 page pixels at 1.25x in her three sizes.
+  macOS, exit 0, 48 runs pass.

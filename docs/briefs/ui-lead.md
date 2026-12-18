@@ -20,28 +20,13 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-18 00:11), in this order
-UL-36 and the review (UL-17 to UL-21) are done (your entries of 23:03 and 23:25): every
-verdict passes and discrepancy 1 is with Dev Lead (DL-39). The owner looked at the live page
-and keeps the character as built (Q39): the quote at the left, she at the right, not
-mirrored.
+### Open now (updated 2026-12-18 00:21)
+Everything in this brief is done, UL-37 included (your entry of 00:19): the Windows reading
+was two of her colours mixed at an edge, not a seam. Nothing is open for you.
 
-- **UL-37. One seam finding on Windows, in her small form** (cross-platform run 50221144398
-  on the live commit, seam job on `windows-latest`): "FAIL 1 over the limit: chromium 360px
-  at 2.625x: darkest pixel inside 129, the figure's darkest colour is 155, limit 130". The
-  other runs of that job read 130 to 155 in Chromium and 154 or 155 in Firefox with the
-  guard; on macOS all 48 runs pass. Here every run reads 154 or 155.
-  - Say what the pixel is: the page (14) showing through, which is a seam, or Windows'
-    Chromium drawing an edge of one of her colours darker than this machine does. The
-    job's screenshots are in the run's artifacts; ask Master for them by name if you want
-    them downloaded.
-  - Then either cure it in the art or the guard, or set the limit from what a seam would
-    read on that system and say why 129 is not one. Spec 6.9 "Seams" carries the answer.
-  - With the web font everything else in that run passes on both systems: the grid audit
-    and her band in 20 windows in WebKit at 1x and 2x and in Chromium on Windows at 1, 1.25
-    and 1.5; motion mode in WebKit; the wordmark's seams, WebKit included.
-- **Nothing else is open.** Phase 3 follows: Master measures the live site against "Done
-  when" and reports to the owner. After sign-off `prototypes/` is archived evidence (P13).
+Phase 3 follows: Master measures the live site against "Done when" and reports to the owner.
+After sign-off `prototypes/` is archived evidence (P13). If Dev Lead's DL-39 changes
+anything you specified, Master messages you.
 
 ### First: amend the spec
 Dev Lead is building tokens, components and tooling now and waits for these amendments before
