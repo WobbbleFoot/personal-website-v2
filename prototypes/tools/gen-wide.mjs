@@ -15,49 +15,33 @@ const art = (file) => readFileSync(path.join(proto, 'art', file), 'utf8').replac
 
 // file name: [source, page title, what it shows]
 const PAGES = {
-  'c-home': ['home.html', 'WobbbleFoot', 'The home page: the double-size wordmark, then the sections two by two.'],
+  'c-home': ['home.html', 'WobbbleFoot', 'The home page: the double-size wordmark, the character with her quote, then the sections two by two.'],
   'c-post': ['post.html', 'Notes on a character grid', 'A post: prose at the left; the contents, code, a table and an image at the right.'],
   'c-post-plain': ['post-plain.html', 'A post with words only', 'A post with no code, table or image: the right column holds the contents and nothing else.'],
   'c-post-bare': ['post-bare.html', 'A short note', 'A post with one section and nothing to show: no contents block, an empty right column.'],
   'c-post-stack': ['post-stack.html', 'A post with a lot to show', 'A post with several blocks in a row, one much taller than its text, and two wider than the column.'],
 };
+// The character (spec 6.9): three sizes, each nine layers, bottom to top, read from the art files.
+const TONES = ['shade', 'deep', 'suit', 'mouth', 'hair', 'pale', 'yellow', 'blue', 'line'];
+const figure = (form) => `<div class="mascot-${form}">\n${TONES.map((tone) => `<pre class="art m-${tone}">\n${art(`mascot-${form}-${tone}.txt`)}</pre>`).join('\n')}\n</div>`;
+const CREDIT = '\n<p><small>Hitori Gotoh of Bocchi the Rock!, after a picture signed "vb.o".</small></p>';
 const ART = {
   __ART_XL__: art('wordmark-xl.txt'),
   __ART_WIDE__: art('wordmark-wide.txt'),
   __ART_NARROW__: art('wordmark-narrow.txt'),
+  __MASCOT__: ['l', 'm', 's'].map(figure).join('\n'),
 };
 
 for (const [name, [source, title]] of Object.entries(PAGES)) {
   let html = src('head.html') + src(source) + src('foot.html');
   html = html
     .replaceAll('__TITLE__', title)
-    .replaceAll('__BLOG_CURRENT__', name === 'c-home' ? '' : ' aria-current="page"');
+    .replaceAll('__BLOG_CURRENT__', name === 'c-home' ? '' : ' aria-current="page"')
+    .replaceAll('__CREDIT__', name === 'c-home' ? CREDIT : '');
   for (const [key, text] of Object.entries(ART)) html = html.replaceAll(key, text);
   if (/__[A-Z_]+__/.test(html)) throw new Error(`${name}: a placeholder was left in the page`);
   writeFileSync(path.join(proto, 'wide', `${name}.html`), html);
   console.log(`wide/${name}.html`);
-}
-
-// The home page with the owner's character on it (UL-31, waiting for the owner): the same
-// sources, the layout class of mascot/mascot.css in place of the sheet's, and the figure after
-// the hero. Each size is nine layers, bottom to top, read from the art files.
-{
-  const layer = (form, tone) => `<pre class="art m-${tone}">\n${art(`mascot-${form}-${tone}.txt`)}</pre>`;
-  const figure = (form) => `<div class="mascot-${form}">\n${['shade', 'deep', 'suit', 'mouth', 'hair', 'pale', 'yellow', 'blue', 'line'].map((tone) => layer(form, tone)).join('\n')}\n</div>`;
-  const mascot = `<div class="mascot" aria-hidden="true">\n${['l', 'm', 's'].map(figure).join('\n')}\n</div>\n`;
-  let html = src('head.html') + src('home.html') + src('foot.html');
-  html = html
-    .replaceAll('__TITLE__', 'WobbbleFoot, with the character')
-    .replaceAll('__BLOG_CURRENT__', '')
-    .replace('<link rel="stylesheet" href="../proto.css">', '<link rel="stylesheet" href="../proto.css">\n<link rel="stylesheet" href="mascot.css">')
-    .replace('<main class="flow cols" id="main">', '<main class="flow home" id="main">')
-    .replace('</script>\n</section>\n', `</script>\n</section>\n\n${mascot}`)
-    .replaceAll('href="c-home.html"', 'href="home.html"')
-    .replaceAll('href="c-post.html"', 'href="../wide/c-post.html"');
-  for (const [key, text] of Object.entries(ART)) html = html.replaceAll(key, text);
-  if (/__[A-Z_]+__/.test(html) || !html.includes('class="mascot"')) throw new Error('mascot/home.html: the page was not put together');
-  writeFileSync(path.join(proto, 'mascot', 'home.html'), html);
-  console.log('mascot/home.html');
 }
 
 // An index of the pages, for whoever opens the folder.

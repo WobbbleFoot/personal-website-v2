@@ -155,7 +155,5 @@
 </script>
 <!-- Prototype only: ?grid in the URL turns the grid overlay on. -->
 <script>if (/[?&]grid\b/.test(location.search)) document.body.classList.add("show-grid");</script>
-<!-- Prototype only, on the page with the character: ?tone=site, ?tone=d3 or ?tone=grey draws her in another colouring. -->
-<script>(function () { var t = /[?&]tone=(site|d3|grey)\b/.exec(location.search), m = document.querySelector(".mascot"); if (t && m) m.classList.add("tone-" + t[1]); })();</script>
 </body>
 </html>
