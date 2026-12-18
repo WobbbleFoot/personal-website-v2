@@ -24,9 +24,9 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-17 20:49), in this order
+### Open now (updated 2026-12-17 21:50), in this order
 DL-34, DL-35, DL-37 and DL-38 are done, logged (your entry of 20:42), verified by Master and
-live at `e0badea`. Nothing is open for you until DL-36 is released.
+live. DL-36 is released: start now.
 
 - **DL-34. Wide screens: build direction C (owner decisions Q25 and Q26).** The spec is the
   authority now; the table at its top maps UL-28 to its sections, and `prototypes/proto.css`
@@ -95,14 +95,27 @@ live at `e0badea`. Nothing is open for you until DL-36 is released.
   - Build it as soon as UI Lead's commit is in; Master pushes UI Lead's commit and yours
     together, never the first alone. Check anything that assumed the old widths (the art's
     `--w`, the hero script's widths, the audit's sheet checks, the styleguide) and log it.
-- **DL-36. The owner's character (owner decisions Q31 to Q34).** The owner approved the
-  drawing and her own colours, and wants her in a section of her own under the wordmark,
-  above the four sections, with a quote under her and a credit line in the footer. UI Lead
-  is redrawing the phone form and designing that section (UL-33). The owner sees it once
-  more; then Master messages you. Build nothing yet. To prepare, read
-  `docs/design/mascot.md` section 7 (what you would build): nine layers of block art in one
-  box, three sizes, 27 art files in `prototypes/art/`, no script, no new glyph; the guards
-  must cover the files, and the home page's HTML grows by about 2.6 KB gzipped.
+- **DL-36. The owner's character: build her now (owner decisions Q31 to Q38).** A section of
+  her own on the home page, directly under the tagline and above About: the character in
+  block art, a quote, and a credit in the footer. Spec 6.9 and 7.1 (commit `b8751ca`) and
+  the six points for you in UI Lead's log entry of 21:41.
+  - **Start now with what is settled:** the 27 art files from `prototypes/art/` and the
+    guards over them; nine one-colour layers in one box, her eight colours as tokens used
+    nowhere else (D3 has that one exception); the three sizes; the small form as drawn (the
+    owner approved its eyes); the layout for small screens, her above and the quote below;
+    the quote "I chose to program not because it was easy, but because I thought it was
+    easy." signed "— Me"; no script, no image, no motion, no new glyph. The build guard
+    counts 3 `pre.art` on the home page and must count what the spec now gives (UI Lead
+    says 30).
+  - **Two things are changing in the spec while you build (UL-34); take them from UI Lead's
+    entry "character band final in the spec" when it lands:** on bigger screens the owner
+    wants her at the left of the page and the quote at the right (6.9 at `b8751ca` has the
+    quote left of her from 750 px and either side of her on the sheet); and the credit line
+    names the artist only, not the character or the series.
+  - Also: `__pycache__/` into `.gitignore` (a Python tool's cache got into a local commit
+    of UI Lead's and was amended out).
+  - Log: the home page's gzipped HTML before and after, the first second (5.7) and
+    Lighthouse with her in the page, layout shift, and the audit at all twelve widths.
 - **UI Lead's numbered discrepancies**, as they are logged after DL-34.
 - **Hero tuning: none.** At the checkpoint on 2026-12-17 the owner kept the assemble, the
   typing speed and the hop as built (Q21 to Q23).

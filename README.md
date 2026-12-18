@@ -71,5 +71,5 @@ is `prototypes/fonts/OFL-JetBrainsMono.txt`.
 
 ## Credits
 
-The character on the home page is block art drawn after a picture signed "vb.o", of Hitori
-Gotoh from the series *Bocchi the Rock!*. The original picture is not in this repository.
+The character on the home page is block art drawn after a picture by the artist who signs
+"vb.o". The original picture is not in this repository.

@@ -17,7 +17,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - **Owner decisions are multiple-choice questions.** Ask with the question tool, up to four
   questions a dialog. Each question stands on its own: the owner may see only the dialog.
   Record the question, its options and the answer in the master log under Answers. Next free
-  number: Q35.
+  number: Q39.
 - **Creative decisions belong to UI Lead.** When the owner gives design feedback, write it into
   UI Lead's brief in the owner's words with a done-when line; bring options back to the owner
   with screenshots. Do not pick a layout yourself.
@@ -28,7 +28,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
   the first line say what changed, and point at the brief, which stays the authority. Ask
   to be notified when the session goes idle. Leads answer in their logs, not by message. If
   the owner cleared a lead's session, send it the start prompt (end of this file).
-- Number new brief items so logs can cite them. Next free: UL-34, DL-39.
+- Number new brief items so logs can cite them. Next free: UL-35, DL-39.
 - Keep replies to the owner short. Say what failed. Report your own measurements separately
   from a lead's.
 
@@ -82,23 +82,22 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 20:50)
+## Where things stand (2026-12-17 21:50)
 **Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `3ec05f3`, the same site as at `e0badea`:
 direction C in full, the subtler pointer and tap effect, and the wordmark with the o under
 the F's arm (142, 71 and 32 columns). The owner has kept the wide layout (Q28) and the
 effect (Q29). Phase 2 is open.
 
 **Open, in the order it should resolve:**
-1. **UI Lead: UL-33**, the character's second round. The owner approved the drawing at 1440
-   and 1920 px and her own colours (D3 has an exception), found the phone form's eyes
-   "horrifying", and wants her in a section of her own under the wordmark, above the four
-   sections, with the quote from v1 under her and a credit in the footer. When its entry
-   "character section ready for Master" lands: look at the three first screens and the
-   whole pages yourself, above all the phone form at its real size; confirm the quote's
-   wording with the owner (v1 says "it was easy", the owner typed "it's easy"); show the
-   owner; then message Dev Lead for DL-36.
-2. **Dev Lead: DL-36**, build her, after the owner's yes. Then verify (her HTML weight, the
-   first second and Lighthouse with her in the page), deploy, show the owner live.
+1. **Dev Lead: DL-36**, build the character, released at 21:50 for everything settled.
+   **UI Lead: UL-34**, the band's final layout (on bigger screens her at the left and the
+   quote at the right; on smaller screens her above the quote) and a footer credit naming
+   the artist only, written straight into the spec. The owner is not asked again before the
+   build. When UI Lead's entry "character band final in the spec" lands: verify, push,
+   message Dev Lead that the two open points are in.
+2. **When Dev Lead logs DL-36:** verify (gate, twelve-width audit with pictures at 360, 1440
+   and 1920 px, motion mode, the browser check, her HTML weight), push, deploy, check live,
+   then ask the owner to judge her on the live page (phone and 1920 px).
 3. **Then:** the cross-platform workflow again (wide forms, new art, her seams in WebKit);
    UI Lead's review (UL-17 to UL-21).
 4. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once the wide
@@ -113,8 +112,8 @@ effect (Q29). Phase 2 is open.
 6. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
    against "Done when", every number measured by you.
 
-**Lead sessions.** Master messages them directly. UI Lead was sent UL-33 at 20:49. Dev Lead
-has nothing open until DL-36 is released.
+**Lead sessions.** Master messages them directly. Both were messaged at 21:50: UI Lead with
+UL-34, Dev Lead with the release of DL-36.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
@@ -122,9 +121,9 @@ has nothing open until DL-36 is released.
 - The 15 x 33 px cell from 2240 px is part of C as prototyped. The owner's screen is 1920 px,
   so they chose without seeing that step on their own screen; UI Lead says it can be dropped.
 - A push that touches `prototypes/**` starts a deploy even when `src/` is unchanged.
-- `README.md` credits the character as Hitori Gotoh from *Bocchi the Rock!*, after a picture
-  signed "vb.o". Master took the name from the file name and the series from the owner's
-  words; the owner has been told and can correct it.
+- The owner wants the artist credited and nothing else (Q38): keep the character's and the
+  series' names out of the footer and `README.md`. They do appear in logs and in file
+  names such as `bocchi.png`; that is the record, not the credit.
 - gstack 1.112.0.0 is available (1.105.3.0 installed). The owner has been told and has not
   decided. Leave it unless asked.
 - `/autoplan` has run (P12). It took 45 minutes and seven reviewer passes; run it again only

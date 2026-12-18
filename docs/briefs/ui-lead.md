@@ -20,52 +20,34 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 20:49), in this order
-UL-31 and UL-32 are done. The owner has seen the character (Q31 to Q34) and keeps the wordmark
-(Q30). What the owner said about her, in full, is below; UL-33 is the whole of your work now.
+### Open now (updated 2026-12-17 21:50), in this order
+UL-33 is done (your entry of 21:41). The owner has seen the band (Q35 to Q38). The phone form
+and the wording are approved; the layout on bigger screens and the credit line change.
 
-- **UL-33. The character, second round (owner, 2026-12-17 20:47, on your screenshots).**
-  - **The drawing at 1920 and 1440 px: approved.** "Everything looks good ... The rest are
-    good".
-  - **The phone size is not:** "can you do something about the 360 version? Due to the white
-    sclera of the eyes the image looks horrifying." At 30 x 13 each eye is a white block
-    with a dark rim. How to cure it is yours (the eyes drawn another way at that size, a
-    larger phone form, another crop); she must stay herself. Look at it at the phone's real
-    size before you call it done, and show it to fresh viewers again.
-  - **Colours: her own** (Q32). D3 has an exception from today: the eight colours of the
-    character, used in her and nowhere else. The coral cursor stays the page's one accent.
-  - **Her place is not the one you drew.** The owner declined both the stack beside her and
-    another place within two by two, and said: "I was honestly thinking giving her her own
-    section under the WobbbleFoot banner but above the rest of the functional elements of
-    the website. My original v1 website had a quote that went \"I chose to program not
-    because it's easy, but because I thought it was easy\" -Me, that was under a Ryo image
-    from bocchi the rock, Refer to v1 if you want to refer what i am talking about. I would
-    like a similar setup for v2 with the ascii image".
-    - So: a section of her own, directly under the wordmark and tagline and above About,
-      Projects, Writing and Contact, with that quote and its "- Me" under her. The four
-      sections stay two by two on the sheet, as the owner kept them (Q28).
-    - **What v1 did** (https://wobbblefoot.github.io/personal-website-v1/, repo
-      `WobbbleFoot/personal-website-v1`, public): under the hero came a centred block: a
-      picture of a character from the same series, then the heading "Hey There" and two
-      lines of introduction. The quote stood centred further down, large, with "- Me" under
-      it in smaller type. v1's own wording is "I chose to program not because it was easy,
-      but because I thought it was easy." The owner typed "it's easy" from memory: use
-      v1's wording and say so in your log, so Master can confirm it.
-    - Yours to decide inside that: her size at each width now that she has a band of her
-      own, whether she is centred or sits with the quote beside her on the sheet, how the
-      quote is set in a design with one font size (weight, case, colour, box-drawing), and
-      what the band stands on. "A similar setup", not a copy: v1 was a centred Bootstrap
-      page and this site is a grid.
-    - The home page's first second (5.7) and its one-screen fit at 1920 x 1080 change with
-      a new band: give the row counts.
-  - **Credit (Q34: "Publish with a credit").** One dim line in the home page's footer, as
-    you proposed, naming the artist's mark and the series. Write the exact line. Master has
-    put the same credit into `README.md`.
-  - **Deliver in one pass, so Dev Lead can start at once after the owner's yes:** the
-    prototype page and screenshots at 360, 1440 and 1920 px (first screen and whole page);
-    the phone form's recognition results; and the amendments in the spec, `mascot.css` in
-    `proto.css`. The owner looks at the three screenshots before Dev Lead builds.
-  - **Done when** your log entry is titled "character section ready for Master".
+- **UL-34. The band, as the owner wants it (owner, 2026-12-17 21:47).**
+  - **Layout (Q35).** Shown the quote either side of her face and the quote under her, the
+    owner chose neither and said: "The image to the left of the screen the quote to the
+    right of the screen for bigger screens and the image above and the quote below for
+    smaller screens". So on bigger screens she stands at the left of the page and the quote
+    at the right; on smaller screens she is above and the quote below, as your phone layout
+    already is. Yours to decide: the width where "bigger" begins, her size in each layout,
+    how high the quote sits beside her, and what the band stands on. Your 750 px layout had
+    them the other way round (quote left, her right).
+  - **Phone eyes (Q36): "Yes, good now".** The small form is approved as drawn.
+  - **Wording (Q37):** v1's, as in your screenshots: "I chose to program not because it was
+    easy, but because I thought it was easy." signed "— Me".
+  - **Credit (Q38): "Just credit the artist".** The footer line names the artist's mark and
+    nothing else: no character, no series. Write the line; `README.md` now reads "after a
+    picture by the artist who signs "vb.o"". The screen-reader text for her may still say
+    what she is, in plain words; keep the series' and character's names out of it too
+    unless you see a reason, and say which you did.
+  - **Write it straight into spec 6.9 and 7.1 and `proto.css`**, with screenshots at 360,
+    1440 and 1920 px. The owner is not asked again before the build: Dev Lead builds from
+    your entry and the owner judges it live. Dev Lead has already been released on
+    everything that does not depend on the bigger-screen layout (the art, the layers, the
+    colours, the phone layout, the guards), so tell it in your entry exactly which rules
+    of 6.9 and 7.1 changed.
+  - **Done when** your log entry is titled "character band final in the spec".
 - **The review**, UL-17 to UL-21 below, once Dev Lead's log says the wide layout is built
   (DL-34). Add 1920 and 2560 px to UL-18's widths. The review also covers the pointer and
   tap effect as built from 6.5 and 6.6 (DL-35); `prototypes/pointer-test.html` can be held

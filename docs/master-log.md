@@ -6,17 +6,18 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** took UI Lead's character design to the owner (Q31 to Q34) and routed the
-  answers. Next: UI Lead's second round, the owner's look, then the build. Handoff:
-  `docs/briefs/master.md`.
-- **UI Lead:** open: the character's second round (UL-33): the phone form's eyes, a section
-  of her own with the quote, the credit line. Then the review of the build (UL-17 to UL-21).
-- **Dev Lead:** DL-34, DL-35, DL-37 and DL-38 are done, logged (20:42) and live. Waiting:
-  the character (DL-36), after the owner's next look. Brief: `docs/briefs/dev-lead.md`.
+- **Master:** took the character's band to the owner (Q35 to Q38) and released the build.
+  Next: Dev Lead's build of her, UI Lead's final layout, deploy, the owner's look at the
+  live page. Handoff: `docs/briefs/master.md`.
+- **UI Lead:** open: the band's final layout and the artist-only credit (UL-34). Then the
+  review of the build (UL-17 to UL-21).
+- **Dev Lead:** open: build the character (DL-36), the settled parts now, the bigger-screen
+  layout and the credit line when UL-34 lands. Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
-- **Owner wants changed:** the character (S7): approved as drawn at 1440 and 1920 px and in
-  her own colours; the phone form's eyes to be cured; her place to be a section of her own
-  under the wordmark with a quote (UL-33).
+- **Owner wants built:** the character (S7), all of it decided: her drawing in three sizes
+  and her own colours; a band under the wordmark; on bigger screens her at the left and the
+  quote at the right, on smaller screens her above and the quote below; v1's wording; a
+  footer credit naming the artist only.
 - **Owner has kept:** the wide-screen layout as built (Q28), the subtler pointer and tap
   effect (Q29) and the wordmark with the narrower F-o gap (Q30). No part of the live site is known wrong.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
@@ -47,6 +48,15 @@ None.
   the figure alone, cut from its black rectangle.
 
 ## Answers from the owner
+- **Q35 to Q38, 2026-12-17 21:47 (the character's band, on UI Lead's screenshots).**
+  - Q35, the quote on wide screens (beside her face, either side; under her as on v1;
+    something else)? Answer: "The image to the left of the screen the quote to the right of
+    the screen for bigger screens and the image above and the quote below for smaller
+    screens".
+  - Q36, the phone-size eyes, redrawn (good now; still off)? Answer: "Yes, good now".
+  - Q37, the quote's wording (v1's "it was easy"; "it's easy")? Answer: v1's.
+  - Q38, the credit line naming character, series and artist (as written; change it)?
+    Answer: "Just credit the artist". `README.md` corrected; the footer line is UL-34.
 - **Q31 to Q34, 2026-12-17 20:47 (the character, on UI Lead's screenshots).**
   - Q31, is this the integration you want (yes, build it; right idea, adjust; wrong place or
     style)? Answer: "Everything looks good but can you do something about the 360 version?
@@ -819,3 +829,23 @@ and Master takes it to the owner.
   `3ec05f3` at 20:50 with the credit in `README.md`. Deploy run 50204448349 succeeded;
   `npm run check:live`: `3ec05f3` is live, 8 of 8 routes answer 200. The served site is
   that of `e0badea`: the character is in the prototypes only.
+
+### 2026-12-17 · The character's band: second round, the owner's answers, build released
+- UI Lead logged "character section ready for Master" at 21:41 (commits `7137265` to
+  `b8751ca`) and messaged Master: a band of her own under the tagline, standing on a rule;
+  the quote under her on phones, at her left from 750 px, either side of her face on the
+  sheet; the phone form's eyes redrawn in the picture's proportion; spec 6.9 and 7.1
+  written. Its numbers: band audit at 20 window sizes in Chromium and Firefox, 0 failed;
+  seams 48 runs clean; axe 0 violations; tagline readable 922 to 949 ms after first paint
+  with her; 2,800 B more gzipped HTML; ten fresh viewers all named the phone form. The home
+  page is 73 rows at 1920 px (was 39) and no longer fits one screen.
+- Master looked at the whole pages at 360 and 1920 px, the first screen at 1440 px, the phone
+  figure close up and the quote-under-her alternative at 1920 px.
+- Asked Q35 to Q38 (under Answers). The owner set the layout in their own words (her left
+  and the quote right on bigger screens; her above the quote on smaller ones), approved the
+  phone eyes and v1's wording, and wants the credit to name the artist only.
+- Routed: UL-34 (final layout and credit, straight into the spec, no further owner round
+  before the build); DL-36 released for everything settled. Both leads messaged at 21:50.
+  `README.md`'s credit now names the artist only.
+- Master exported `b8751ca` with a clean `npm ci`: `npm run gate` exit 0 (217 of 217 tests,
+  size and guard PASS); grid job's command exit 0 at CI's six widths.
