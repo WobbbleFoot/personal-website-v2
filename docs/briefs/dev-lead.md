@@ -24,107 +24,32 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-17 22:58), in this order
-DL-34 to DL-38 are done, logged, verified by Master and live. Nothing is open for you now.
-UI Lead answers your three points on spec 6.9 and 5.7 (UL-36) and starts its review; its
-numbered discrepancies come next.
+### Open now (updated 2026-12-18 00:11), in this order
+DL-30 to DL-38 are done, logged, verified by Master and live. The owner keeps the character as
+built (Q39). UI Lead's review is in (its entry of 23:25): every verdict passes, one polish
+item. Cross-platform run 50221144398 on the live commit passed with the web font everywhere
+and failed on two checks, one of them yours.
 
-- **DL-34. Wide screens: build direction C (owner decisions Q25 and Q26).** The spec is the
-  authority now; the table at its top maps UL-28 to its sections, and `prototypes/proto.css`
-  (last part, "1.2 Wide screens") with `prototypes/wide/c-home.html`, `c-post.html` and the
-  three `c-post-*.html` pages is the reference. From 1500 px (`93.75rem`, not the 1480 px of
-  the first prototype) a sheet of 146 columns under a double-size wordmark; home sections
-  two by two; on a post, prose in the left column and the contents, code, tables and images
-  in the right; from 2240 px a cell of 15 x 33 px. Below 1500 px nothing may change.
-  - **Part A, the layout:** spec 1.1, 1.2, 4.3, 4.13 (the contents block), 7.1 to 7.5.
-    Request 1 of UI Lead's entry lists what moved since the first prototype: `cols` on
-    `main`, `.across`, `article.flow`, `h2 ~ h2` clearing, `<nav class="toc flow">`, the
-    `@supports` around `round()`.
-  - **Part A, tooling (request 3):** the audit covers 1499, 1500, 1920, 2239, 2240 and
-    2560 px with the four sheet checks of spec 1.7 and checks widths; the fallback limits of
-    2.4 (a width within 0.25 px or 0.2 %, all three limits half again as large at the 15 px
-    cell); the deploy workflow's grid job gains 1920 and 2560 px; both seam jobs of the
-    cross-platform workflow gain `node prototypes/tools/font-test.mjs prototypes <dir>
-    --wide` before `analyze-joins.py`.
-  - **Part B, the third wordmark (request 2):** spec 6.1 to 6.7. Art from
-    `prototypes/art/wordmark-xl.txt` and `wordmark-xl-hop.txt`; the source guard's list
-    gains both and the build guard expects three `pre.art` on the home page; the hero
-    script's first statements as 6.3 writes them; distances in columns, doubled in the third
-    form; the inline-script cap stays 3,000 B (UI Lead's scratch copy measured 2,602 B);
-    motion mode measures 5.7 at 1920 x 1080 and 2560 x 1440.
-  - **Log part A as soon as it passes `npm run gate` and the audit at the new widths**, so
-    Master can deploy it for the owner to look at, then go on to part B. If A and B are
-    quicker built together, one entry is fine. In your log, list the changed defaults and
-    flags so Master can correct `CLAUDE.md`.
-  - UI Lead's finding 1, for you to watch while building part B: in headless Firefox the
-    double-size assemble gets few frames (8 to 12 in 700 ms at 2560 px) because the seam
-    guard's eight shadows cover 1,606 cells. It still ends on time. Log what you measure.
-- **DL-35. Pointer and tap effect, subtler (owner decision Q27, UL-30).** The numbers are in
-  spec 6.5 and 6.6 since commit `aa08489`, each beside the constant it replaces; UI Lead's
-  log entry of 19:00 has the table. Pointer: radius 4 columns (was 7); one quarter taken
-  from an energy of 0.25, two from 0.60, never three (`KEEP = [15, 11, 9]`); half-life
-  120 ms (was 220). Tap: the ring grows to 8 columns (was 24) over 400 ms (was 600), 2
-  columns wide either side (was 3), with energy 0.5 on its centre line (new). In the
-  double-size form the three distances double. It is a change of constants: put it in with
-  whichever DL-34 commit comes next, and do not hold part A back for it.
-- **DL-37. `npm run check:browser` failed in two of Master's three runs on `e7865f2`, each
-  time on a different line** (clean export, Chromium 160, machine load average about 14
-  while both leads were also running browsers):
-  - run 1: "FAIL 1920 px tap: the cell under the finger never changed, so the ring did not
-    start where the tap was" (the same line passed in runs 2 and 3: 123 cells, furthest
-    178.0 px);
-  - run 2: all pass;
-  - run 3: "FAIL 1440 px idle: 4 hops in the time for 6, expected exactly 3 (15 writes)".
-  Say for each whether the site or the check is wrong, with evidence. A fourth hop would
-  break the cap of spec 6.7, so rule that out in the script itself, not only in the check.
-  If it is the check under load, make it hold under load. The build is live; nothing else
-  failed (gate, twelve-width audit in Chromium and Firefox, font-blocked audit, motion
-  mode).
-- **DL-38. The wordmark's F and o (owner, 2026-12-17).** The owner finds the gap between
-  F and o in the double-size wordmark a little too wide. UI Lead corrects the art and spec
-  6.1 (UL-32) and announced at 19:55 what is coming, about ten minutes ahead of its commit:
-  - "oot" moves 2 pixels left under the F's arm and the F's middle bar loses 1 pixel, in
-    the one pixel map both bold forms are made from. The double-size wordmark becomes 142
-    columns (was 146), the 73-column form 71; the narrow form changes by 1 column and stays
-    32 wide. The sheet stays 146, so the wordmark ends 4 columns short of its right edge.
-  - Six files change in `prototypes/art`: `wordmark-wide`, `wordmark-wide-hop`,
-    `wordmark-narrow`, `wordmark-narrow-hop`, `wordmark-xl`, `wordmark-xl-hop`. The b's do
-    not move, so the hop columns of 6.7 stand.
-  - **`npm test` and the gate are red in the shared tree from UI Lead's write until you
-    copy the art into `src/art`.** That is expected. The source guard's own test expects a
-    first row of 73 spaces in the wide form and will need 71.
-  - Build it as soon as UI Lead's commit is in; Master pushes UI Lead's commit and yours
-    together, never the first alone. Check anything that assumed the old widths (the art's
-    `--w`, the hero script's widths, the audit's sheet checks, the styleguide) and log it.
-- **DL-36. The owner's character: build her now (owner decisions Q31 to Q38).** A section of
-  her own on the home page, directly under the tagline and above About: the character in
-  block art, a quote, and a credit in the footer. Spec 6.9 and 7.1 (commit `b8751ca`) and
-  the six points for you in UI Lead's log entry of 21:41.
-  - **Start now with what is settled:** the 27 art files from `prototypes/art/` and the
-    guards over them; nine one-colour layers in one box, her eight colours as tokens used
-    nowhere else (D3 has that one exception); the three sizes; the small form as drawn (the
-    owner approved its eyes); the layout for small screens, her above and the quote below;
-    the quote "I chose to program not because it was easy, but because I thought it was
-    easy." signed "— Me"; no script, no image, no motion, no new glyph. The build guard
-    counts 3 `pre.art` on the home page and must count what the spec now gives (UI Lead
-    says 30).
-  - **The layout from 750 px up, final (owner, 22:00): she stands at the right and the
-    quote at the left, so she faces the quote.** The owner first asked for her at the left
-    (UL-34, commit `cd0560f`) and reversed it: "Oops, I want the direction reversed so the
-    image faces the quote. Do this with no mistakes go go go". She is not mirrored and the
-    art does not change. Take the three media blocks of 6.9 (46.875rem, 93.75rem, the
-    39-row block) from UI Lead's entry "character band: she faces the quote" (UL-35); do
-    not commit the layout with her at the left, and do not guess the blocks.
-  - **Settled in `cd0560f`:** the credit line, `Drawing after a picture by the artist who
-    signs "vb.o".`, naming the artist only; the aria-label, "Block drawing of a girl with
-    long pink hair, wide-eyed and mortified."
-  - **No mistakes:** before you log, run the full set (gate, the twelve-width audit,
-    `check:browser`, motion mode, Lighthouse) and look at the page at 360, 1440 and 1920 px
-    yourself.
-  - Also: `__pycache__/` into `.gitignore` (a Python tool's cache got into a local commit
-    of UI Lead's and was amended out).
-  - Log: the home page's gzipped HTML before and after, the first second (5.7) and
-    Lighthouse with her in the page, layout shift, and the audit at all twelve widths.
+- **DL-39. Three small things; one entry.**
+  - **Review discrepancy 1 (polish):** on the styleguide the nav bar's "active" sample shows
+    no keyboard focus. In `src/styles/global.css` the rule for `.nav-demo a.is-focus,
+    .nav-demo a:focus-visible` must come after the rule for `.nav-demo a.is-active`
+    (spec 7.2 and `proto.css` are corrected).
+  - **The sheet's gutter check fails on a fallback font, in all five grid jobs of run
+    50221144398** (Menlo in WebKit on macOS, Consolas in Chromium on Windows): "sheet: the
+    gutters are 1.00 and 1.00 characters, each must be at least 1", 52 sheet checks on
+    macOS and 44 on Windows, at widths from 320 px up, on every route. With the web font
+    the same jobs pass (0 sheet checks, 0 band checks in 20 windows), and on the fallback
+    0 boxes are off the grid and 0 band checks fail. The gutter is a hair under one
+    character because the fallback cell is 9.996 or 9.998 px. Give the gutter check the
+    fallback limits of spec 2.4, as the box checks have, and show with a planted case that
+    a real half-gutter still fails on both fonts. DejaVu here did not show it; say why.
+  - **Her seams in WebKit:** `prototypes/tools/mascot-seams.mjs` now takes `--engine`
+    (UL-36). In the macOS seam job add `node prototypes/tools/mascot-seams.mjs <same dir>
+    --engine webkit` before `mascot-seams.py`, treating exit 3 as a warning.
+  The Windows seam job also failed, on her small form (darkest pixel 129, limit 130, in
+  Chromium at 2.625x). That one is UI Lead's tool and limit (UL-37); nothing for you unless
+  its answer changes the build.
 - **UI Lead's numbered discrepancies**, as they are logged after DL-34.
 - **Hero tuning: none.** At the checkpoint on 2026-12-17 the owner kept the assemble, the
   typing speed and the hop as built (Q21 to Q23).

@@ -6,18 +6,17 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** verified and pushed the character's band (DL-36). Next: the owner's look at
-  the live page, the cross-platform run, UI Lead's review. Handoff: `docs/briefs/master.md`.
-- **UI Lead:** open: three points from Dev Lead's build (UL-36), then the review of the
-  build (UL-17 to UL-21), which can start: the wide layout and the character are live.
-- **Dev Lead:** DL-36 done and logged (22:52). Nothing open; next come UI Lead's numbered
-  discrepancies. Brief: `docs/briefs/dev-lead.md`.
+- **Master:** the character is live and kept by the owner (Q39); UI Lead's review is in with
+  every verdict passing. Open before Phase 3: two findings of the cross-platform run and one
+  polish item. Handoff: `docs/briefs/master.md`.
+- **UI Lead:** UL-36 and the review (UL-17 to UL-21) done. Open: one seam reading on Windows
+  in the character's small form (UL-37).
+- **Dev Lead:** open: DL-39 (the review's polish item, the gutter check on a fallback font,
+  her seams in WebKit). Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
-- **Built and waiting for the owner's look:** the character (S7) in her band under the
-  wordmark: from 750 px the quote at the left and her at the right, facing it; below that
-  her above the quote; a footer credit naming the artist only.
 - **Owner has kept:** the wide-screen layout as built (Q28), the subtler pointer and tap
-  effect (Q29) and the wordmark with the narrower F-o gap (Q30). No part of the live site is known wrong.
+  effect (Q29), the wordmark with the narrower F-o gap (Q30) and the character in her band
+  (Q39). No part of the live site is known wrong.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
@@ -51,6 +50,10 @@ None.
   mirrored. Routed as UL-35 and into DL-36.
 
 ## Answers from the owner
+- **Q39, 2026-12-17 23:00 (on the live site at `06cb2c8`).** The character as built: the
+  quote at the left and she at the right, facing it, not mirrored; on a phone she above the
+  quote; the artist credited in the footer. Options: keep as built; I meant her mirrored;
+  adjust something; not looked yet. Answer: keep as built.
 - **Q35 to Q38, 2026-12-17 21:47 (the character's band, on UI Lead's screenshots).**
   - Q35, the quote on wide screens (beside her face, either side; under her as on v1;
     something else)? Answer: "The image to the left of the screen the quote to the right of
@@ -908,3 +911,43 @@ and Master takes it to the owner.
     above); nothing in WebKit yet.
 - Routed: `CLAUDE.md` (the guard's and the audit's new checks, the `/tmp` quota note, the
   colour exception); UI Lead gets Dev Lead's three points as UL-36 and the review.
+- Pushed `main` at `06cb2c8` at 22:58. Deploy run 50220965279 succeeded; `npm run
+  check:live`: `06cb2c8` is live, 8 of 8 routes answer 200. The live home page, downloaded,
+  is the same as Master's build: her 27 layers, the quote, the credit and the label are in
+  it.
+
+### 2026-12-18 · The owner keeps the character; the review passes; cross-platform run 50221144398
+- **Q39:** the owner looked at the live page and keeps the character as built.
+- **UI Lead, 23:03 (commit `203b05a`), UL-36:** `aria-hidden` on her layers goes into the
+  spec and stays in the build; `mascot-seams.mjs` now measures the large size at the 15 x
+  33 px cell and takes `--engine`; spec 5.7 gives the site's weight, 3,217 B more gzipped.
+- **UI Lead, 23:25 (commit `468e98a`), the review of the build, UL-17 to UL-21:** every
+  component of section 4, every motion of section 5, the hero and the character's band
+  pass; nothing blocks sign-off; one polish discrepancy (the styleguide's "active" nav
+  sample shows no keyboard focus). Its numbers on its own build of the live source: the
+  site's checks all exit 0 in Chromium and Firefox; Lighthouse 100, 100 and 0 layout shift
+  on home and styleguide; axe 0 violations on 15 page-and-width pairs; wordmark at rest 556
+  to 689 ms and tagline 880 to 956 ms after first paint; the built wordmark's seams none in
+  48 runs; `/design-review`: design A-, AI slop A. Still unverified by it: WebKit, a real
+  phone, a screen reader. For the content pass: placeholder copy and straight quotes.
+- **Cross-platform run 50221144398 on `06cb2c8`** (started by Master at 22:59 under Q17):
+  six of seven jobs red, from two findings.
+  - **Passes, with the web font:** the grid audit and the character's band in 20 windows in
+    WebKit 27.2 on macOS at 1x and 2x and in Chromium 160 on Windows at 1, 1.25 and 1.5
+    (104 pages each, 0 off the grid, 0 sheet checks, 0 band checks failed); motion mode in
+    WebKit; the wordmark's seams on macOS (45 runs, Playwright's WebKit at 1x, 2x and 3x
+    included) and on Windows (42 runs); the character's seams on macOS (48 runs).
+  - **Finding 1, all five grid jobs, fallback font only:** the sheet's gutter check, new
+    with DL-34, reads a gutter a hair under one character on Menlo and Consolas and fails
+    (52 sheet checks on macOS, 44 on Windows); 0 boxes off the grid and 0 band checks
+    failed in the same runs. A check without the fallback limits of spec 2.4, not a fault
+    a reader sees. Routed as DL-39.
+  - **Finding 2, the Windows seam job:** the character's small form in Chromium at 2.625x:
+    darkest pixel 129, limit 130, her darkest colour 155. One run of 43. Routed to UI Lead
+    as UL-37: a seam or an edge drawn darker.
+  - Not measured: her seams in WebKit (the step comes with DL-39).
+- Routed: DL-39 (the review's polish item, the gutter check, the WebKit seam step) and
+  UL-37, by message at 00:11.
+- Master exported `468e98a` with a clean `npm ci`: `npm run gate` exit 0 (265 of 265 tests,
+  size and guard PASS); grid job's command exit 0 at CI's six widths with the band in
+  its place.

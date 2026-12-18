@@ -17,7 +17,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - **Owner decisions are multiple-choice questions.** Ask with the question tool, up to four
   questions a dialog. Each question stands on its own: the owner may see only the dialog.
   Record the question, its options and the answer in the master log under Answers. Next free
-  number: Q39.
+  number: Q40.
 - **Creative decisions belong to UI Lead.** When the owner gives design feedback, write it into
   UI Lead's brief in the owner's words with a done-when line; bring options back to the owner
   with screenshots. Do not pick a layout yourself.
@@ -28,7 +28,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
   the first line say what changed, and point at the brief, which stays the authority. Ask
   to be notified when the session goes idle. Leads answer in their logs, not by message. If
   the owner cleared a lead's session, send it the start prompt (end of this file).
-- Number new brief items so logs can cite them. Next free: UL-37, DL-39.
+- Number new brief items so logs can cite them. Next free: UL-38, DL-40.
 - Keep replies to the owner short. Say what failed. Report your own measurements separately
   from a lead's.
 
@@ -82,20 +82,23 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 22:58)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves the build with the
-character: direction C in full, the corrected wordmark, the subtler pointer effect, and her
-band under the wordmark (from 750 px the quote at the left and her at the right; below that
-her above the quote; the artist credited in the footer). Phase 2 is open.
+## Where things stand (2026-12-18 00:11)
+**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves the whole first pass:
+direction C, the corrected wordmark, the subtler pointer effect and the character in her
+band. The owner has kept each of them (Q28, Q29, Q30, Q39). UI Lead's review passes with one
+polish item. Phase 2 is open until the three items below close.
 
 **Open, in the order it should resolve:**
-1. **The owner's look at the character on the live page** (phone and 1920 px), asked as Q39.
-   If the owner meant a mirrored drawing at the left when they said "the direction
-   reversed", this is where it shows.
-2. **Cross-platform run** on the pushed commit: the only measure of her in WebKit and on
-   macOS and Windows. Read it, log it, route findings.
-3. **UI Lead: UL-36** (three points from Dev Lead's build) and **the review** (UL-17 to
-   UL-21), released at 22:58. Dev Lead fixes its numbered discrepancies.
+1. **Dev Lead: DL-39** (the review's polish item; the gutter check on a fallback font; her
+   seams in WebKit) and **UI Lead: UL-37** (one seam reading of 129 against a limit of 130
+   on Windows, her small form). When logged: verify, push, deploy, check live.
+2. **Cross-platform workflow again** on that commit. It should be green; if not, the findings
+   go back by number.
+3. **Phase 3.** Measure the live build yourself against "Done when" (gate, shots in Chromium
+   and Firefox, font-blocked, motion, `check:browser`, Lighthouse, size, `check:live`, the
+   cross-platform run), write the numbers into the master log, and report to the owner.
+   Then tell Dev Lead to retire the source guard and repoint the build guard (its brief,
+   "Later"; P13), and update `README.md`'s status line.
 4. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once the wide
    layout is live. If the owner has Firefox on the 1920 px screen, add UI Lead's two points:
    does the double-size wordmark assemble smoothly, and are its top and bottom edges as
@@ -108,8 +111,8 @@ her above the quote; the artist credited in the footer). Phase 2 is open.
 6. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
    against "Done when", every number measured by you.
 
-**Lead sessions.** Master messages them directly. UI Lead was sent UL-36 and the release of
-the review at 22:58. Dev Lead has nothing open.
+**Lead sessions.** Master messages them directly. Both were messaged at 00:11 on 2026-12-18:
+Dev Lead with DL-39, UI Lead with UL-37. The owner was last heard from at 23:00 (Q39).
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
