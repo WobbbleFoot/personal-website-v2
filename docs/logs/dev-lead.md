@@ -1132,8 +1132,9 @@ its centre line. All doubled in the double-size form.
      with the first frame after they were asked for, as the assemble does. New unit test.
 2. **Master's run 3: "1440 px idle: 4 hops ... (15 writes)". The check was wrong.** 15 writes
    are three hops of five writes. The check called a gap of more than 110 ms between writes a
-   new hop, and inside one hop the writes are 100 to 110 ms apart on an idle machine
-   (measured in 8 runs), so one late frame split a hop in two.
+   new hop, and inside one hop the widest gap between two writes measured 100 to 110 ms in
+   seven page views (CPU as it is and slowed up to 20 times), so one late frame split a hop
+   in two.
 3. **Master's run 1: "1920 px tap: the cell under the finger never changed". The check asked
    for what the site did not promise; the site now does.** The ring was timed from the lifted
    finger and leaves the tapped cell after 17 ms, so that cell changed only when a frame came
@@ -1193,8 +1194,8 @@ half-done.
   648 ms; Firefox 631, 629, 564, 644 ms; at rest 433 stops, 15,847 and 15,845 elements, 0
   failed).
 - **Firefox gives the double-size assemble few frames**, as UI Lead found: 14 and 12 frames
-  at `e7865f2`, 26 and 24 at `87fca30`, against 36 to 41 for the smaller forms, the longest
-  wait 100 ms. It ends on time. Headless, on a busy machine.
+  at `e7865f2`, 26 and 24 at `87fca30`, against 31 to 41 for the smaller forms, the longest
+  wait up to 100 ms. It ends on time. Headless, on a busy machine.
 - **Lighthouse could not be judged on this machine today.** At `87fca30`: home 99 (97, 99,
   100) and styleguide 98 (82, 98, 100) in one run of the script; home 100 and styleguide
   **94 (92, 92, 94, 96, 98), a FAIL**, in a run of five. Back to back with a build of
