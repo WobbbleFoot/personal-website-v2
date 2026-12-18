@@ -627,3 +627,6 @@ and Master takes it to the owner.
 - Routed: the Dev Lead brief's DL-34 now builds from the spec (1500 px, the layout, the
   tooling, the third wordmark); Dev Lead messaged. `CLAUDE.md`'s cell sentence and widths
   change when the build lands.
+- Pushed `main` at `55cbec1` at 19:13. Deploy run 50188859579 succeeded; `npm run
+  check:live` by Master: `55cbec1` is live, 8 of 8 routes answer 200. The served site is
+  the one of `fa15223`: the push carried spec and prototype files only.

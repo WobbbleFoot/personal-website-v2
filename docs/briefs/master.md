@@ -79,7 +79,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
 ## Where things stand (2026-12-17 19:12)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `fa15223`: the
+**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `55cbec1`, the same site as at `fa15223`: the
 styled grid with the animated wordmark, the quarter-block pointer effect and "Under
 construction." stubs, still capped at 80 columns. Phase 2 is open.
 
