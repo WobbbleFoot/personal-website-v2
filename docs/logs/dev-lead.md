@@ -1612,3 +1612,365 @@ grid jobs (they should end with 0 sheet checks failed) and the macOS seam job's 
    Tab key.
 3. Nothing for `CLAUDE.md`: its line on `--block-fonts` names the box's limit, and the gutter
    now has the same one.
+
+## 2026-12-18 05:53 · Phase 3 · DL-40 done and ready for Master: the prototype freeze has ended; the source guard is gone and the build guard holds the build to src/art and public/fonts
+
+**Done:** commit `89f4a35`, one change as the brief asks. Not pushed.
+- Removed: `scripts/lib/source-guard.mjs`, `scripts/source-guard.test.mjs`.
+- `scripts/guard.mjs`: the build is compared with `public/fonts` and `src/art`.
+- `scripts/lib/build-guard.mjs`: the `fonts` and `art` checks rewritten, without fixed counts.
+- New tests: `src/lib/art.test.mjs`, `src/styles/runs.test.mjs`.
+- `scripts/screenshots.mjs`: the audit fails when the text is not set in the web font.
+- `.github/workflows/deploy.yml`: `prototypes/**` joins `paths-ignore`. `tsconfig.json`:
+  `prototypes` is left out of `npm run check`.
+- Comments and one message brought in step: `scripts/lib/compare.mjs`,
+  `scripts/lib/test-dist.mjs`, `.gitattributes`, `.github/workflows/cross-platform.yml`,
+  `scripts/check-live.mjs` (its note on which pushes do not deploy now names `prototypes/`).
+- Fixtures repointed: `scripts/guard.test.mjs`, `scripts/check-live.test.mjs`,
+  `scripts/lib/build-guard.test.mjs`.
+
+**Each check: goes, stays as it is, or stays with `src/` as its original**
+
+| Check | Verdict | What it was, what it is, and why |
+|---|---|---|
+| Source guard, in `npm test` | **goes** | It compared 38 site files with `prototypes/`: two fonts, the favicon, 34 art files, `runs.css`. With `src/` as the authority there is no second copy to compare with. |
+| its test of the character's layers | **stays**, moved | It never read `prototypes/`. Now `src/lib/art.test.mjs`, and widened to every art file: a rectangle of quarter blocks and spaces, one trailing newline, no carriage return; her three sizes of nine layers; no quarter of a cell inked by two layers. |
+| Build guard `fonts` | **stays, original `public/fonts`** | Was: the two named woff2 files and the licence equal `prototypes/fonts`, and exactly two woff2 files in the build. Now: every file of `public/fonts` is in `dist/fonts` byte for byte; the licence text must be among them; every woff2 file anywhere in the build must be one of them. No count: a font added to `public/fonts` is held without a list to edit. |
+| Build guard `art` | **stays, original `src/art`** | Was: exactly 30 `pre.art` on the home page and 1 on the 404 page, each equal to its file in `prototypes/art`. Now: every `pre.art` of every page has exactly the text of a file in `src/art` (35 in 3 pages: the styleguide's are held for the first time), and never a hop frame; the home page's named pieces are each there once, with their own file's text, in their order; `404.html` exists and has the digits of `404.txt`. Gone: the totals. |
+| in `art`: the third wordmark and the order of the three | **stays** | The hero script takes the forms by their place in the page. That is how the script works, not a rule of the freeze. |
+| in `art`: her 27 files by size and layer | **stays, original `src/art`** | A layer's class gives it its colour, so its text has to be its own file's; the first layer of a size is the one in the flow. |
+| Build guard `character`: one labelled image, `aria-hidden`, no `data-hero` | **stays as it is** | It never had an original. |
+| `character`: her eight colours in her rules only | **stays as it is** | D3's one exception (Q32). The values are spec 3.1's, held in the guard. |
+| `character`: the quote and the credit line | **stays as it is** | The owner's wording (Q37) and the credit the owner publishes her with (Q34, Q38). |
+| Build guard `media`, `preload`, `origin` | **stay as they are** | They compare the build with itself and with `site`. |
+| `src/scripts/scripts.test.mjs` | **stays as it is** | It holds the two small inline scripts to the script blocks of `docs/design/spec.md`. The spec is still the authority for what is visual; this was never part of the freeze. |
+
+Two things are new, because the source guard was the only thing that did their job:
+- **`src/styles/runs.test.mjs`**: each border run is its one character, longer than the
+  sheet is wide. Nothing else would notice a damaged `runs.css`.
+- **The audit's web-font check.** A font file the browser cannot read used to pass
+  `npm run shots`: the page falls back to a font with the same metrics, and every box is on
+  the grid. Only the sha256 against `prototypes/` noticed. Now the audit fails with "the text
+  is set in ..., not in the web font". The deploy's grid job runs the audit, so such a file
+  cannot deploy.
+
+**What the build guard does and does not do now.** It holds the build to the sources. It
+does not judge the sources: a font or an art file that is changed and built again passes
+it. That is what "`src/` is the authority" means. A source damaged by accident meets:
+- an art file: `npm test` (`art.test.mjs`: a trimmed row, CRLF, a stray character, a layer of
+  another size), and `hero.test.mjs` for the wordmarks;
+- `runs.css`: `npm test`;
+- a font the browser cannot read: `npm run shots`, and so the deploy;
+- **nothing**: a valid font that lacks a character the page uses, and art redrawn on purpose.
+  The first is the content pass's guard (handoff, 6.1).
+
+**The planted changes**, in a clean copy of the site's files that has no `prototypes/`
+folder (`src`, `public`, `scripts`, root config and `docs/design/spec.md`, with
+`node_modules` linked in):
+1. **`npm run gate` there: exit 0.** 71 files checked, 230 of 230 tests, guard 6 checks. No
+   part of the gate reads `prototypes/`.
+2. **One byte added to `public/fonts/jetbrains-mono-wf.woff2` and one block changed in
+   `src/art/404.txt`, the build not made again: `npm run guard` exits 1 with three lines.**
+   `fonts`: the build's file is not the source's, both sha256 values. `art`: `404.html` row 1
+   is `██  ██ ▄█▀▀█▄ ██  ██` where the file has `██  ██ ▄█▀▀█▄ ██  █▄`; and the styleguide,
+   which shows the same digits, has "the text of no file". Each line ends "or the build is
+   older than the file: run `npm run build`".
+3. The same two changes, built again: the gate exits 0, as it must (above).
+4. The audit on that build: **exit 1**, "the text is set in WF Fallback DejaVu ..., not in
+   the web font". Also with the font's bytes mangled as a CRLF checkout would mangle them:
+   fails in Chromium and Firefox, with 0 boxes off the grid.
+5. `src/art/wordmark-wide.txt` with its trailing spaces trimmed, as an editor does on save:
+   `src/lib/art.test.mjs` fails at once: "every row ... has the same number of characters,
+   trailing spaces included; found 0 and 53 and 69 and 71".
+   - **A fault found here and not fixed: `npm test` as a whole did not return on that
+     file.** I stopped it after ten minutes. `src/hero/hero.test.mjs` does not return on a
+     wordmark whose rows differ in length (run alone with a limit of 30 s: no test
+     finished). It was so before DL-40 too; the source guard's line would have been printed
+     and the run would still have hung. The owner has said no new tasks, so it is in the
+     handoff (4.9) with the fix.
+
+**Nothing a reader sees changed.** `dist/` built at `3a548bd` before the change and built
+after it: 20 files, the same list; **sha256 of 19 equal, and `version.json` differs**, which
+holds the commit.
+
+**What reads `prototypes/`, and what stops**
+- The cross-platform workflow and UI Lead's tools work as before. They read `prototypes/`
+  and `node_modules`; nothing of mine that they use was removed.
+- **What is different for them:** no guard keeps the art and fonts of `prototypes/` equal to
+  the site's any more. If the site's art or font changes, the seam jobs go on measuring the
+  prototype's copy; the grid jobs measure the built site. The workflow's header says so.
+- `npm run check` no longer reads `prototypes/`. Archived files should not be able to fail
+  the site's gate, and today two hints came from UI Lead's untracked
+  `prototypes/tools/review/`. The check now covers 71 files, the site's own. UI Lead's tools
+  are not type-checked by anything.
+- A push that changes only `prototypes/` (or `docs/`, or root Markdown) starts no deploy.
+
+**For `CLAUDE.md`, Master**
+- `npm test`, replace "including the source guard that compares the site's fonts, art and
+  border runs with `prototypes/`" with: "including tests that read the art files and the
+  border runs for what they must be (rectangles of block characters, trailing spaces kept)".
+  Keep the sentence about "Unknown system error -122".
+- `npm run guard`, replace "the build holds the prototype's fonts and art unchanged" with:
+  "the build holds the fonts of `public/fonts` and the art of `src/art` unchanged (every
+  `pre.art` has the text of an art file; the home page's wordmarks and the character's
+  layers each once, in order)". The rest of the line stands.
+- Measurements, `npm run shots`: add "fails too if the text is not set in the web font
+  (not with `--block-fonts`)".
+- File ownership or Git, one line: "`prototypes/` is archived evidence since DL-40: no guard
+  or test reads it, `npm run check` leaves it out, and a push that changes only it does not
+  deploy. The cross-platform workflow still runs its tools."
+- The clean-export line, if there is one: the export needs `docs/design/spec.md`
+  (`src/scripts/scripts.test.mjs` reads it); it does not need `prototypes/`.
+
+**Checks**, at `89f4a35`
+- `npm run gate`: exit 0. `npm run check` 71 files, 0 errors, 0 warnings, 0 hints; 230 of 230
+  tests (265 before: 47 of the source guard's are gone, 12 are new); build; size 2,635 B of
+  3,000; guard PASS, 6 checks.
+- `npm run shots`, all 8 routes at twelve widths and the home page in 8 more windows, with
+  the new font check: Chromium 104 pages, 6,510 boxes, 0 off the grid, 0 sheet checks and 0
+  band checks failed, the text in the web font on every page; Firefox 104 pages, 6,462
+  boxes, the same. `--block-fonts` in both: PASS on DejaVu Sans Mono (the font check does
+  not apply there).
+- `npm run check:browser`: PASS; 16 of 16 pages pixel for pixel the same with JavaScript off.
+
+**Not tested**
+- The two workflows on GitHub: the new `paths-ignore` line, and that the cross-platform run
+  is as green as run 50233098283. Its jobs run commands I did not change.
+- The font check in WebKit and on Windows. The run's logs show those audits already print
+  "font: JetBrains Mono WF (web font)" with the web font, which is what the check asks for.
+- Motion mode and Lighthouse were not run again: `dist/` is byte for byte the build they
+  passed on.
+
+**Decisions**
+- **"Drop the exact counts" kept the named pieces.** The totals per page are gone. That each
+  of the home page's 30 pieces is there once is kept: a missing layer is a broken picture and
+  a doubled wordmark breaks the hero. Art added to a page later needs no edit of the guard.
+- **Every `pre.art` of every page is held to a file**, in place of the total. Without it,
+  dropping the count would have left art added later unchecked.
+- **A hop frame is never art in a page**, as a rule of its own: the count used to forbid it.
+- **The licence stays a named requirement.** It is the one file the guard asks `public/fonts`
+  to have.
+- **No pinned checksum of the fonts.** It would catch any change to a font, and it would be
+  a second authority beside `src/`. The owner can ask for one; it is a list of two lines.
+- **`prototypes/` out of the type check**, above.
+
+**Requests for Master:**
+1. Push `89f4a35` and this log.
+2. The `CLAUDE.md` lines above.
+3. **UI Lead should know:** their tools are no longer type-checked by `npm run check`, and
+   the seam jobs measure the prototype's art, which nothing now ties to the site's.
+4. For the Dev Lead after me: the hang of `hero.test.mjs` on a ragged wordmark (handoff 4.9)
+   is the first thing I would fix.
+
+## 2026-12-18 05:55 · Phase 3 · handoff: what a fresh Dev Lead needs to maintain and extend this site
+
+Written at the end of the first pass, after DL-40. Nothing is open. This entry holds what the
+code and the earlier entries do not say in one place. Read `docs/briefs/dev-lead.md` first.
+
+### 1. A map of the code
+
+**`src/`**
+- `layouts/Base.astro`: the page shell. Head (title, description, canonical, font preload,
+  icons, Open Graph without an image), skip link, nav, `main`, footer. Props: `noindex`,
+  `reveal` (adds the reveal script), `cols` (sections two by two on the sheet), `credit` (a
+  second footer line, the home page's). `layouts/Stub.astro`: a page that says one line.
+- `components/`: `Nav`, `Box`, `Button`, `RuleTitle`, `CodeBlock`, `PostList`, `Scramble`
+  (the hover effect on a label), `Art` (one `pre.art` from `src/art`), `Character` (her band:
+  27 `pre.art`, the quote).
+- `pages/`: `index.astro` (hero, band, four sections), `about`, `projects`, `contact` (stubs),
+  `blog/index.astro`, `blog/[...id].astro` (a post, with its contents block), `styleguide`,
+  `404`, and `version.json.ts` (the build stamp: `GITHUB_SHA`, or `git rev-parse HEAD`).
+- `hero/`: the wordmark's script, in four files.
+  - `core.ts`: pure. Time and input go in, the frame's text comes out. All constants are at
+    its top (assemble 700 ms, pointer radius 4 columns, half-life 120 ms, the tap's ring).
+  - `shell.ts`: the DOM side. Picks the form by two media queries, measures the cell,
+    listens, draws on `requestAnimationFrame`, sets `data-live` and the two marks.
+  - `patch.ts`: where the letters are in each form (`LETTERS`: x, pitch, width, rows, scale).
+    **It must agree with the art files.** If a wordmark is redrawn, change it too.
+  - `plugin.mjs`: bundles the three into one classic script with rolldown and offers it as
+    `virtual:hero-script`; `index.astro` inlines it. `hero.test.mjs` tests the core.
+- `art/`: 34 text files. Three wordmarks and their hop frames, the 404 digits, her 27 layers.
+  Trailing spaces and blank first rows are part of them. `lib/art.ts` reads them.
+- `styles/global.css`: one stylesheet, inlined in every page. Its parts carry the spec's
+  section numbers and stand in the order of `prototypes/proto.css`; a comment starting
+  "site:" marks each place where it differs. `styles/runs.css`: the border runs.
+- `scripts/`: the two small inline scripts, `intro-session.js` (the intro plays once per
+  session) and `reveal.js`. `scripts.test.mjs` holds them to the script blocks of the spec.
+- `lib/`: `copy.ts` (lines used in more than one place), `nav.ts`, `paths.ts` and `href.ts`
+  (every internal link goes through `href()`, which adds the base path), `posts.ts`,
+  `markdown/` (build-time shaping: images become padded figures, tables get a scroll
+  region, code is highlighted into three classes).
+- `content/blog/`: the posts, Markdown with images beside them; schema in `content.config.ts`.
+
+**`scripts/`**, each with a header that says what it checks. Exit codes are the same in
+all: 0 passed, 1 a check failed, 2 wrong usage or no build, 3 could not measure.
+
+| Command | File | Checks |
+|---|---|---|
+| `npm run guard` | `guard.mjs`, `lib/build-guard.mjs` | the build against the site's own files: section 2 |
+| `npm run size` | `js-size.mjs`, `lib/page-js.mjs` | gzipped JavaScript of the home page: 10,000 B in all, 3,000 B without Astro's prefetch script |
+| `npm run shots` | `screenshots.mjs`, `lib/grid-audit.mjs`, `lib/shots-flags.mjs`, `lib/browser.mjs` | the grid audit: every box on the grid, the page its column or sheet, a post's two columns, her band, the skip link, the web font in use |
+| `npm run shots -- --block-fonts` | the same | the audit on the fallback font, with the limits of spec 2.4 |
+| `npm run shots -- --motion` | `lib/motion.mjs`, `lib/motion-budget.mjs` | the first second against its budgets, and every page at rest on the grid after scrolling |
+| `npm run check:browser` | `browser-check.mjs` | page transitions, every page the same with JavaScript off, the table arrow, the hero in all its states |
+| `npm run lighthouse` | `lighthouse.mjs` | mobile performance and accessibility of home and styleguide at 95 or more, layout shift 0 |
+| `npm run check:live -- <url>` | `check-live.mjs`, `lib/live.mjs` | the deployed site is the built commit, every route answers, the 404 page works |
+
+`lib/site.mjs` finds the build, lists its routes and serves it under the base path.
+`lib/test-dist.mjs` writes a small stand-in build for the guard's and the live check's tests.
+
+**`.github/workflows/`**
+- `deploy.yml`, on every push to `main` that touches more than `docs/`, `prototypes/` or
+  root Markdown: job `build` runs `npm run gate` on Node 22 and packs `dist/`; job `grid`
+  builds again and runs the audit in Chromium at six widths, then the home page in all
+  twenty windows; job `deploy` needs both.
+- `cross-platform.yml`, started by hand: `grid` on macOS in WebKit (1x, 2x) and on Windows
+  in Chromium (1, 1.25, 1.5), each with the web font and with the fallback font, and motion
+  mode in WebKit; `seams` on macOS and Windows with UI Lead's tools from `prototypes/tools/`.
+  It is the only place WebKit, Menlo and Consolas are measured.
+
+**Which file to open first**
+
+| To change | Open | And then |
+|---|---|---|
+| a colour, a space, a token | `src/styles/global.css`, part "1 and 3. Tokens" | the spec section of the same number |
+| how a component looks | the part of `global.css` with its spec number | the component in `src/components/` |
+| a line of copy | `src/lib/copy.ts`, or the page | the tagline must fit 29 characters (`index.astro` stops the build otherwise) |
+| the quote, the credit, her label | `src/components/Character.astro`, `src/lib/copy.ts` | `MASCOT_QUOTE` and `MASCOT_CREDIT` in `scripts/lib/build-guard.mjs`: the guard holds the wording |
+| a wordmark or the 404 digits | `src/art/` | for a wordmark: its hop frame and `src/hero/patch.ts` |
+| how the wordmark moves | `src/hero/core.ts` | `hero.test.mjs`, `npm run size`, `npm run check:browser` |
+| a new page | `src/pages/`, with `Base` or `Stub` | `src/lib/nav.ts`; `noindex` if it is a stub |
+| a post | `src/content/blog/<name>.md` | section 6 below, before the first real one |
+| what the audit asks | `scripts/lib/grid-audit.mjs` | it runs inside the page, so it cannot import; plant a fault to show the new check fails |
+| what the guard asks | `scripts/lib/build-guard.mjs` | a test in `build-guard.test.mjs` that breaks the stand-in build |
+
+### 2. The guards after DL-40
+
+`prototypes/` is archived evidence. No guard reads it. `src/` and `public/` are the originals.
+
+| Check | Protects | Its original now |
+|---|---|---|
+| guard `fonts` | every file of `public/fonts` is in the build byte for byte; the licence text is there; the bundler emitted no other woff2 | `public/fonts` |
+| guard `art` | every `pre.art` of every page has exactly the text of an art file (no row trimmed, no blank row lost, no hop frame in a page); the home page has the three wordmarks in the order the hero script takes them and her 27 layers, each with its own file's text; `404.html` exists and has its digits | `src/art` |
+| guard `character` | she is one labelled image, her layers `aria-hidden` and without `data-hero`; her eight colours are in her nine rules and nowhere else; the quote and the credit read letter for letter; the credit is on the home page only | constants in the guard, from spec 3.1 and 6.9 and the owner's decisions Q32, Q34, Q37, Q38 |
+| guard `media` | every figure's padding comes from its image's own size; no image in a post outside a figure | the build itself |
+| guard `preload` | each page preloads the font file its upright `@font-face` rule names | the build itself |
+| guard `origin` | nothing is fetched from another origin | `site` in `astro.config.mjs` |
+| `src/lib/art.test.mjs` | every art file is a rectangle of quarter blocks and spaces ending in one newline; her three sizes; no quarter of a cell inked by two layers | the files themselves |
+| `src/styles/runs.test.mjs` | each border run is its one character, longer than the sheet is wide | the file itself |
+| `src/scripts/scripts.test.mjs` | the two small inline scripts are the script blocks of the spec | `docs/design/spec.md` |
+| `src/hero/hero.test.mjs` | the wordmarks are rectangles, a hop frame differs only in the b columns, and the core behaves as spec 6.4 to 6.7 | the art and the spec's numbers |
+| the audit, web font | the text is set in the web font, so a font file the browser cannot read fails | the browser |
+
+**The build guard holds the build to the sources. It does not judge the sources.** A font or
+an art file that is changed and built again passes it; that is what "`src/` is the authority"
+means. A source damaged by accident meets the unit tests (art, runs) or the audit (font).
+
+### 3. How to run things here
+
+- `npm run gate` is `check`, `test`, `build`, `size`, `guard`. It needs no browser. Everything
+  else needs a build first and serves it itself on a free port.
+- **You build into `dist/`.** Master and UI Lead build elsewhere with `--outDir` and pass
+  `--dist`. `astro build --outDir` onto `/tmp` fails (a rename across disks): build into
+  `dist/` and copy.
+- `npm run dev` holds a lock, so one session runs it at a time. `npm run preview` on a build
+  is the usual way to look. Both detach; stop yours with `npx astro dev stop` or
+  `npx astro preview stop`.
+- **This machine has Node 24.18.1; CI has Node 22** (`.nvmrc`, `engines` 22.23.4 or later).
+  No difference has shown. Earlier entries rehearsed CI under Node 22.24.0 from the official
+  tarball.
+- **Playwright:** Chromium and Firefox work. **WebKit is installed and does not start here**:
+  `--browser webkit` exits 3. WebKit is measured by the cross-platform workflow only.
+  Lighthouse uses the installed Chrome, or Playwright's Chromium.
+- **To prove a commit stands alone**, as Master does before pushing: copy the tracked files
+  of `src`, `public`, `scripts`, the root config and `docs/design/spec.md` into an empty
+  folder, link `node_modules` into it, run `npm run gate` there. `spec.md` is needed: one
+  test reads it. Do not run `npm ci` under `/tmp`.
+- **Commit your own paths by name**: `git add <paths> && git commit -m "..." -- <paths>`.
+  The three sessions share the working tree and the index. Never push.
+- The repo is public: no path under the home directory in a committed file.
+- Scratch files and logs of a block go in `reports/<name>/`. `reports/` is git-ignored and
+  left out of the type check.
+
+### 4. Traps, each of which cost time
+
+1. **`/tmp` has a quota for the user and other sessions fill it.** While it is full, a shell
+   command still runs and its output is lost, and `npm test` fails with "Unknown system error
+   -122". Send output to a file under `reports/` and read the file; run with
+   `TMPDIR=<folder under reports/>`.
+2. **Astro drops whitespace between elements.** A space that matters between two inline
+   elements is written `{' '}` (the quote in `Character.astro`). An HTML parser also drops
+   one newline straight after `<pre>`, so art is written with a newline of its own in front.
+3. **The CSS minifier folds `animation-timeline` into the `animation` shorthand**, which
+   breaks the table's arrow in Chromium. The `!important` on that timeline in `global.css`
+   stops it. Keep it; any new `animation` plus `animation-timeline` pair needs the same.
+4. **Timed checks on a busy machine.** With other sessions running browsers, Lighthouse
+   scored 94 on a build that scores 100 alone, and motion budgets moved. Run Lighthouse,
+   motion mode and `check:browser` one at a time with nothing else of yours running, note
+   the load average, and compare two builds in turn, not on different occasions.
+   `check:browser -- --cpu <n>` slows the CPU on purpose.
+5. **A margin is stored in 64ths of a pixel, rounded down.** With a fallback font whose
+   character is 9.996px, a margin of one character measures 0.9988 of one. A check that
+   compares a measured length with a multiple of the cell needs the fallback limits of spec
+   2.4 (`columnLimit` and `widthLimit` in `grid-audit.mjs`).
+6. **Linux cannot show a fallback-font fault of that kind.** Here Chromium and Firefox round
+   the fallback's advance to 10px exactly. Chromium started with
+   `--font-render-hinting=none --enable-font-subpixel-positioning` does not, and reproduces
+   it (`reports/dl39/gutter.mjs`).
+7. **Measure the cell from the text, not from the element.** A `pre` is as wide as its
+   column; the hero once took its width for the art's and drew the pointer effect seven
+   columns off. Use a `Range` over the contents.
+8. **One clock.** A timer's `performance.now()` and a frame's timestamp are not the same
+   clock: a hop timed by one and drawn by the other was sometimes never drawn. In the hero
+   core, things start at the first frame after they are asked for.
+9. **`hero.test.mjs` does not return on a wordmark whose rows differ in length**, so
+   `npm test` hangs where it should fail. `src/lib/art.test.mjs` names the file at once when
+   run alone. Found in DL-40 and not fixed. The fix is small: make the test, or the core,
+   refuse art that is not a rectangle before it loops; or give `node --test` a timeout.
+10. **`astro check` reads every `.mjs` under the repo** that `tsconfig.json` does not exclude.
+    A scratch script with an unused import is a hint in the gate's output.
+11. **A new check can be wrong while its page is right.** Twice a red check was the check's
+    fault (the hop count, the gutter). Find out which before changing the site, and plant a
+    real fault to show the corrected check still fails.
+
+### 5. What is not tested
+
+- A screen reader, on any system.
+- Real devices by any tool: the owner looked in Safari on an iPhone and a Mac (Q41); a real
+  Android phone, a real Windows machine and a real wide screen were not.
+- WebKit, macOS and Windows anywhere but the cross-platform workflow, which runs by hand.
+  After a change to layout, art or fonts, ask Master to run it.
+- Seams in the site's own art, if it ever differs from the prototype's: the seam jobs draw
+  `prototypes/` pages.
+- A font that loads and lacks a character the page uses. Nothing checks the page's text
+  against the font's subset.
+- Lighthouse on a throttled real network; it runs against a local server.
+- The pages with real content: every page but the sample post holds placeholder copy.
+- Print, and zoom above 100 %.
+
+### 6. What the content pass will need, in the order I would do it
+
+1. **A guard for characters outside the font's subset** (in the brief since Phase 2). The
+   web font holds 401 characters. A character outside it is drawn in a fallback font that
+   may be wider than a cell, and the grid breaks only where that character stands. Read
+   the built pages' text and fail on any character the font file does not hold, naming the
+   file and the character. It belongs in the gate, before the first real post.
+2. **`noindex`.** The four stubs, the 404 page, the styleguide and the sample post carry it
+   (`noindex` on `Base`; `noindex: true` in a post's frontmatter). Take it off each stub as
+   it gets real content, and decide with the owner whether the styleguide stays out.
+3. **The sample post.** `src/content/blog/sample-post.md` exercises every Markdown element
+   and is the only post. Keep it as a `noindex` fixture or move it out of the collection
+   when a real post exists: the audit, the guard's `media` check and `check:browser` use it.
+4. **A sitemap** (`@astrojs/sitemap` is the usual way; check the Astro 7 docs), leaving out
+   what carries `noindex`. `site` and `base` are already set.
+5. **RSS** for the blog (`@astrojs/rss`), with a `<link rel="alternate">` in `Base`.
+6. **A share card.** `Base` writes Open Graph title, description and URL, and no
+   `og:image`. A card in the site's own type needs an image made at build time; T6 allows
+   no third-party request, so it is a file of the site.
+7. **Long titles and long words in real copy.** The styleguide's worst-case block covers a
+   60-character title; real content will find others. Run the audit at 320 px on every new
+   page.
+8. **`projects`** on the home page is a list in `index.astro`. When there are real projects
+   it wants a collection like the blog's.
+9. Not built and not asked for: a contact form, comments, analytics (out of scope in the
+   master log).
