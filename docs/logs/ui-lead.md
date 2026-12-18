@@ -1575,7 +1575,7 @@ each ratio and the table: `docs/design/screenshots/built/`. No `canvas` fallback
 - Its three findings: placeholder copy on the live page (medium, content); discrepancy 1
   below (polish); straight quotes and apostrophes throughout, where the font has curly ones
   (polish, content). The report is outside the repo:
-  `/home/wobbblefoot/.gstack/projects/personal-website-v2/designs/design-audit-20261217/design-audit-localhost.md`.
+  `~/.gstack/projects/personal-website-v2/designs/design-audit-20261217/design-audit-localhost.md`.
 
 **Discrepancies for Dev Lead (UL-21)**
 1. **Polish. Spec 7.2, styleguide, the nav bar's state samples.** The sample that shows the
