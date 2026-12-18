@@ -486,16 +486,18 @@ figcaption { color: var(--dim); }
 @media (min-width: 140rem) { :root { --fs: 1.5rem; --lh: 2.0625rem; } }
 
 /* ---------- 6.9 The character ---------- */
-/* Her band on the home page (spec 6.9, 7.1): the figure, the rule she stands on, and under it
-   the quote, at every width.
+/* Her band on the home page (spec 6.9, 7.1): the figure, the rule she stands on, the quote.
    The figure is block art in nine layers, one colour each, stacked in one box; no quarter of a
    cell is inked by two layers. Each layer is a pre.art, so each carries the seam guard of 6.1
    in its own colour. One of three sizes shows, and it changes where the page already changes:
      s  30 x 13   below 520px (pages of 30 to 49 columns)
      m  44 x 16   from 520px, where the nav bar becomes one row
      l  72 x 31   on the sheet, in a window of 39 rows or more
-   She stands under the wordmark: from column 0 under the narrow one, in the middle of the page
-   under the wide and the double-size one. The quote hangs from her left edge. */
+   The quote stands as near her face as the page has room for:
+     below 750px   under her: she from column 0, the rule, a blank row, the quote
+     from 750px    beside her: she at the right, the quote at the left, at the height of her face
+     the sheet     either side of her: she in the middle, the first half of the sentence at her
+                   left and the second at her right, at the height of her eyes */
 .band { display: grid; grid-template-columns: minmax(0, 1fr); }
 .band::after { /* the rule she stands on: the row under her last row, across the page */
   content: var(--run-h); content: var(--run-h) / "";
@@ -521,8 +523,7 @@ figcaption { color: var(--dim); }
 @media (forced-colors: active) { .mascot > div { forced-color-adjust: none; background: var(--bg); } }
 
 /* The quote is the site's blockquote (4.1) with its words in bold --fg; who said it stays
-   --dim. Four rows below 520px, two from there: the breaks are in the markup, so no engine
-   wraps it another way. */
+   --dim. Its rows are in the markup, four of them, so no engine wraps it another way. */
 .quote { grid-row: 3; justify-self: start; margin-top: var(--lh); max-width: none; color: var(--fg); font-weight: var(--w-bold); }
 .quote > p + p { color: var(--dim); font-weight: var(--w-regular); }
 .quote span { display: block; white-space: nowrap; }
@@ -530,23 +531,33 @@ figcaption { color: var(--dim); }
 @media (min-width: 32.5rem) {             /* 520px: the page is 50 columns or more */
   .mascot-s { display: none; }
   .mascot-m { display: block; width: 44ch; }
-  .quote span > span { display: inline; }
 }
-@media (min-width: 46.875rem) {           /* 750px: the wide wordmark; she stands in the middle */
-  .band { --fig: 44ch; grid-template-columns: 1fr var(--fig) 1fr; }      /* fallback: may start on half a column */
-  @supports (width: round(down, 1px, 1px)) {
-    .band { grid-template-columns: round(down, calc((100% - var(--fig)) / 2), 1ch) var(--fig) minmax(0, 1fr); }
-  }
+@media (min-width: 46.875rem) {           /* 750px: the page is 73 columns or more: 27 or more for the quote, 2, and 44 for her */
+  .band { grid-template-columns: minmax(0, 1fr) 44ch; column-gap: 2ch; }
   .mascot { grid-column: 2; }
-  .quote { grid-column: 2 / -1; }
+  /* the quote is 6 rows and she is 16: 5 rows above it and 5 below */
+  .quote { grid-row: 1; grid-column: 1; align-self: start; margin-top: calc(5 * var(--lh)); }
 }
-/* The large size shows on the sheet where the window is tall enough for her eyes to be on the
-   first screen: 39 rows, which is 858px at the 10 x 22 cell and 1287px at the 15 x 33 cell.
-   In a shorter window the sheet keeps the middle size. */
+@media (min-width: 93.75rem) {            /* the sheet: she stands in the middle, the sentence either side of her */
+  .band, .quote, .quote > p:first-child { display: grid; grid-template-columns: minmax(0, 1fr) var(--fig) minmax(0, 1fr); column-gap: 2ch; }
+  .band { --fig: 44ch; }
+  /* The quote lies over the whole band, and its middle column is empty: the two halves of the
+     sentence end and start two columns from her box. No rule down its left edge here. */
+  .quote { grid-column: 1 / -1; justify-self: stretch; margin-top: calc(9 * var(--lh)); padding-left: 0; overflow: visible; }
+  .quote::before { content: none; }
+  .quote > p:first-child { grid-column: 1 / -1; max-width: none; }
+  .quote > p:first-child > span:first-child { grid-column: 1; justify-self: end; }
+  .quote > p:first-child > span:last-child { grid-column: 3; }
+  .quote > p + p { grid-column: 3; }
+}
+/* The large size shows on the sheet where the window is tall enough for her eyes and the quote
+   to be on the first screen: 39 rows, which is 858px at the 10 x 22 cell and 1287px at the
+   15 x 33 cell. In a shorter window the sheet keeps the middle size. */
 @media (min-width: 93.75rem) and (max-width: 139.99rem) and (min-height: 53.625rem), (min-width: 140rem) and (min-height: 80.4375rem) {
   .band { --fig: 72ch; }
   .mascot-m { display: none; }
   .mascot-l { display: block; width: 72ch; }
+  .quote { margin-top: calc(15 * var(--lh)); }
 }
 
 /* ---------- Prototype-only controls ---------- */

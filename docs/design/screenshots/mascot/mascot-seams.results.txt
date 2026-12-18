@@ -14,19 +14,19 @@ SEAMS IN THE CHARACTER  darkest pixel inside the figure (the page is about 14); 
   chromium     820    m   1.5x       85 [981]          154 [0]            155
   chromium     820    m  1.75x       54 [11180]        154 [0]            155
   chromium     820    m     2x      155 [0]            155 [0]            155
-  chromium     820    m 2.625x       29 [7131]         154 [0]            155
+  chromium     820    m 2.625x       27 [6933]         154 [0]            155
   chromium     820    m  2.75x       55 [17679]        154 [0]            155
   chromium     820    m     3x      155 [0]            155 [0]            155
   chromium     820    m   3.5x       85 [2309]         154 [0]            155
   chromium    1920    l     1x      155 [0]            155 [0]            155
-  chromium    1920    l  1.25x       14 [26847]        154 [0]            155
+  chromium    1920    l  1.25x       14 [26823]        154 [0]            155
   chromium    1920    l   1.5x       83 [2861]         154 [0]            155
-  chromium    1920    l  1.75x       53 [37372]        154 [0]            155
+  chromium    1920    l  1.75x       53 [38151]        154 [0]            155
   chromium    1920    l     2x      155 [0]            155 [0]            155
   chromium    2560    m     1x       85 [981]          154 [0]            155
-  chromium    2560    m  1.25x       45 [3428]         154 [0]            155
-  chromium    2560    m   1.5x       14 [13801]        154 [0]            155
-  chromium    2560    m  1.75x       29 [6851]         154 [0]            155
+  chromium    2560    m  1.25x       44 [3613]         154 [0]            155
+  chromium    2560    m   1.5x       14 [13996]        154 [0]            155
+  chromium    2560    m  1.75x       27 [6934]         154 [0]            155
   chromium    2560    m     2x      155 [0]            155 [0]            155
   firefox      360    s     1x      155 [0]            155 [0]            155
   firefox      360    s  1.25x       23 [3792]         154 [0]            155
