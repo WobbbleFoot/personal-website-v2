@@ -2,7 +2,7 @@
 // originals, so the flags, the exit codes and the printed text are the ones `npm run guard` has.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -51,15 +51,19 @@ test('exit 0 on a sound build, with what was checked and where the fonts are', a
 test('exit 1 on a mismatch, with one line for each', async () => {
   const home = dist.read('index.html');
   try {
-    // The real wide wordmark starts with a row of 73 spaces; a formatter that trims it is the classic break.
-    dist.write('index.html', home.replace(`\n${' '.repeat(73)}\n`, '\n').replace('</head>', '<link rel="preconnect" href="https://fonts.gstatic.com"></head>'));
+    // The real wide wordmark starts with a row of spaces as wide as the art; a formatter that
+    // trims it is the classic break. The width is read from the art, which the owner may
+    // have redrawn (71 columns since DL-38, 73 before).
+    const wide = readFileSync(join(ROOT, 'prototypes/art/wordmark-wide.txt'), 'utf8').split('\n')[0].length;
+    assert.ok(home.includes(`\n${' '.repeat(wide)}\n`), 'the fixture holds the wide wordmark with its blank first row');
+    dist.write('index.html', home.replace(`\n${' '.repeat(wide)}\n`, '\n').replace('</head>', '<link rel="preconnect" href="https://fonts.gstatic.com"></head>'));
     const { code, stdout, stderr } = await guard('--dist', dist.dir);
     assert.equal(code, 1);
     const lines = stdout.split('\n').filter((line) => line.startsWith('FAIL '));
     assert.equal(lines.length, 2, stdout);
     assert.match(
       lines[0],
-      new RegExp(`^FAIL art: ${dist.dir}/index\\.html: expected pre\\.art\\.art-wide with the text of prototypes/art/wordmark-wide\\.txt, row 1 of 6: " {73}" \\(73 characters\\); actual row 1 of 5: "██ ██ ██ .*" \\(73 characters\\)\\. Likely cause: only whitespace differs`),
+      new RegExp(`^FAIL art: ${dist.dir}/index\\.html: expected pre\\.art\\.art-wide with the text of prototypes/art/wordmark-wide\\.txt, row 1 of 6: " {${wide}}" \\(${wide} characters\\); actual row 1 of 5: "██ ██ ██ .*" \\(${wide} characters\\)\\. Likely cause: only whitespace differs`),
     );
     assert.match(lines[1], new RegExp(`^FAIL origin: ${dist.dir}/index\\.html: .*; actual <link href> is https://fonts\\.gstatic\\.com\\. Likely cause: `));
     assert.match(stdout, /^ok {3}fonts /m);

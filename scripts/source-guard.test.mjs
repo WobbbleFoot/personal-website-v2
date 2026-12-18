@@ -5,7 +5,7 @@
 // the one safe repair. Retire this file with scripts/lib/source-guard.mjs at Phase 3 sign-off.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, describe, test } from 'node:test';
@@ -142,10 +142,12 @@ describe('what the guard prints when a copy differs', () => {
       }
       const wide = /** @type {typeof COPIES[number]} */ (COPIES.find((copy) => copy.site === 'src/art/wordmark-wide.txt'));
       assert.equal(compareCopy(wide, copyRoot), null);
-      writeFileSync(join(copyRoot, wide.site), `${' '.repeat(72)}\n`);
+      // One space short of the art's blank first row, whatever its width is (71 since DL-38).
+      const columns = readFileSync(join(ROOT, wide.original), 'utf8').split('\n')[0].length;
+      writeFileSync(join(copyRoot, wide.site), `${' '.repeat(columns - 1)}\n`);
       const problem = compareCopy(wide, copyRoot) ?? '';
-      assert.match(problem, /expected line 1 of 6: " {73}" \(73 characters\)/);
-      assert.match(problem, /actual {3}line 1 of 1: " {72}" \(72 characters\)/);
+      assert.match(problem, new RegExp(`expected line 1 of 6: " {${columns}}" \\(${columns} characters\\)`));
+      assert.match(problem, new RegExp(`actual {3}line 1 of 1: " {${columns - 1}}" \\(${columns - 1} characters\\)`));
     } finally {
       rmSync(copyRoot, { recursive: true, force: true });
     }
