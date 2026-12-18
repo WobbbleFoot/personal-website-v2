@@ -32,7 +32,7 @@ const projects: Project[] = [
 const posts = await getPosts();
 ---
 
-<Base title="WobbbleFoot" description="WobbbleFoot's personal site." reveal>
+<Base title="WobbbleFoot" description="WobbbleFoot's personal site." reveal cols>
   {/* Once per session (spec 5.6). Left out in `astro dev`, so the intro replays while it is tuned. */}
   {!import.meta.env.DEV && <script is:inline slot="head" set:html={sessionScript} />}
 

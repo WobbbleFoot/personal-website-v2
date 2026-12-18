@@ -13,11 +13,13 @@ interface Props {
   noindex?: boolean;
   /** The page has `.reveal` sections: add the script that starts their reveal (spec 5.5). */
   reveal?: boolean;
+  /** On the sheet the page's sections stand two by two (spec 7.1, 7.2): the home page and the styleguide. */
+  cols?: boolean;
 }
 
 const SITE_NAME = 'WobbbleFoot';
 
-const { title, description, noindex = false, reveal = false } = Astro.props;
+const { title, description, noindex = false, reveal = false, cols = false } = Astro.props;
 const pageTitle = title === SITE_NAME ? SITE_NAME : `${title} · ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // The same URL the @font-face rule in global.css resolves to (spec 2.4, DL-5).
@@ -54,7 +56,7 @@ const year = new Date().getFullYear();
     <header>
       <Nav />
     </header>
-    <main class="flow" id="main">
+    <main class:list={['flow', { cols }]} id="main">
       <slot />
     </main>
     <footer>

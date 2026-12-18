@@ -21,7 +21,7 @@ const diagram = `┌────────┐    ┌────────�
 └────────┘    └────────┘    └────────┘    └────────┘    └────────┘    └────────┘`;
 ---
 
-<Base title="Styleguide" description="Every component of the design system, on the grid." noindex reveal>
+<Base title="Styleguide" description="Every component of the design system, on the grid." noindex reveal cols>
   <h1>Styleguide</h1>
   <p>
     <label class="check needs-has"><input class="vh" type="checkbox" id="grid" /><span>grid overlay</span></label>
@@ -243,7 +243,8 @@ const diagram = `┌────────┐    ┌────────�
     <p><small>With reduced motion none of these run: every element is in its end state from the first paint.</small></p>
   </section>
 
-  <section class="flow reveal" aria-labelledby="sg-hero">
+  {/* `across`: on the sheet this section spans both columns, as the hero does (spec 7.2). */}
+  <section class="flow reveal across" aria-labelledby="sg-hero">
     <RuleTitle title="Hero" id="sg-hero" />
     <Art name="wordmark-wide" class="art-wide" />
     <Art name="wordmark-narrow" class="art-narrow" />

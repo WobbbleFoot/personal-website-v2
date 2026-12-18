@@ -15,12 +15,32 @@ interface Props {
 
 const { post } = Astro.props;
 const { title, description, pubDate, updatedDate, noindex } = post.data;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const minutes = minutesToRead(post.body ?? '');
+// The contents block (spec 4.13): one entry for each h2, in order. A post with fewer than two
+// has none.
+const sections = headings.filter((heading) => heading.depth === 2);
 ---
 
 <Base title={title} description={description} noindex={noindex}>
   <article class="flow">
+    {/* First in the article, so that on the sheet its first row is the row of the title. */}
+    {
+      sections.length >= 2 && (
+        <nav class="toc flow" aria-label="On this page">
+          <p class="rule-title">Contents</p>
+          <ul>
+            {sections.map((section) => (
+              <li>
+                <a class="solo" href={`#${section.slug}`}>
+                  {section.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
     <header>
       <h1>{title}</h1>
       <p>
