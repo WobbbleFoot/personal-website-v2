@@ -9,10 +9,10 @@ is append-only.
 - **Master:** took the character's band to the owner (Q35 to Q38) and released the build.
   Next: Dev Lead's build of her, UI Lead's final layout, deploy, the owner's look at the
   live page. Handoff: `docs/briefs/master.md`.
-- **UI Lead:** UL-34 done (21:57). Open: the sides reversed so she faces the quote (UL-35).
-  Then the review of the build (UL-17 to UL-21).
-- **Dev Lead:** open: build the character (DL-36); the layout from 750 px up comes from
-  UL-35. Brief: `docs/briefs/dev-lead.md`.
+- **UI Lead:** UL-34 and UL-35 done (entries of 21:57 and 22:05): the band is final in the
+  spec. Next: the review of the build (UL-17 to UL-21).
+- **Dev Lead:** open: build the character (DL-36). It has the four declarations of UL-35
+  since 22:07. Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Owner wants built:** the character (S7), all of it decided: her drawing in three sizes
   and her own colours; a band under the wordmark; on bigger screens the quote at the left
@@ -871,3 +871,13 @@ and Master takes it to the owner.
   UL-35 for UI Lead; Dev Lead not to commit the left-hand layout and to take the three
   media blocks from UI Lead's next entry.
 - `cd0560f` is not pushed; it goes out with UL-35 and the build.
+- UI Lead logged "character band: she faces the quote" at 22:05 (commit `2914398`) and
+  messaged Master: four declarations of spec 6.9 changed since `cd0560f`; from 750 px the
+  quote stands at the left from column 0 and she in the last 44 columns, on the sheet in
+  the right column (74 to 145); not mirrored; nothing else on the page moved (its row
+  counts at 360, 1440, 1920 and 2560 px are UL-34's). Its checks: band audit at 20 window
+  sizes in two engines, 0 failed; seams 48 runs clean; axe 0 violations. It named the one
+  reason the owner could have meant a mirrored drawing: their first choice put her at the
+  left. Master looked at the 1440 px first screen and the whole page at 1920 px: the quote
+  at the left, she at the right, facing it. Dev Lead messaged with the four declarations
+  at 22:07.

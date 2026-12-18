@@ -20,24 +20,11 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 22:01), in this order
-UL-34 is done (your entry of 21:57). One change from the owner on top of it; Dev Lead is
-building, so it is urgent.
+### Open now (updated 2026-12-17 22:07), in this order
+UL-31 to UL-35 are done: the character's band is final in the spec (your entries of 21:57 and
+22:05). Dev Lead is building it (DL-36). Nothing is open for you until the build is live;
+Master messages you then.
 
-- **UL-35. She faces the quote (owner, 2026-12-17 22:00).** Told that at the left she looks
-  away from the quote, the owner said: "Oops, I want the direction reversed so the image
-  faces the quote. Do this with no mistakes go go go".
-  - Master's reading: the two sides change places. From 750 px up she stands at the right
-    and the quote at her left, at the height of her face. She is not mirrored: her hair
-    cubes stay where the picture has them. Below 750 px nothing changes. If you see a
-    reason the owner could have meant a mirrored drawing, say so in your log; do not draw
-    one.
-  - Change the three media blocks of 6.9 (46.875rem, 93.75rem, the 39-row block), the row
-    table and wireframes of 7.1, the audit's "place" and "quote" rows of 1.7, `proto.css`,
-    and the screenshots at 360, 1440 and 1920 px with the whole pages. Check that nothing
-    else on the page moved.
-  - **Done when** your log entry is titled "character band: she faces the quote" and lists
-    for Dev Lead exactly which declarations changed since `cd0560f`.
 - **The review**, UL-17 to UL-21 below, once Dev Lead's log says the wide layout is built
   (DL-34). Add 1920 and 2560 px to UL-18's widths. The review also covers the pointer and
   tap effect as built from 6.5 and 6.6 (DL-35); `prototypes/pointer-test.html` can be held
