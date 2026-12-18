@@ -945,3 +945,127 @@ test. Then the review, UL-17 to UL-21.
    edge and now ends 40px before it. If that matters more than one-word spacing, the
    alternative is in the Decisions above.
 3. **Push this commit together with DL-38**, as you said: alone it fails the source guard.
+
+## 2026-12-17 20:38 · Phase 2 · owner's picture ready for Master
+**Done:** UL-31. One recommended integration of the owner's character, as prototype pages
+with screenshots, a recognition test, and the amendments the spec would take, all marked as
+waiting for the owner. Nothing in `docs/design/spec.md` changed but one pointer row and one
+note in section 8. Commit: made right after this entry; see `git log -- docs/design prototypes`.
+- **`docs/design/mascot.md`: the proposal.** Read this first. Where she lives, how she is
+  drawn, the colour question, the test, what the spec would take, what Dev Lead would build.
+- `prototypes/mascot/home.html` and `mascot.css`: the home page with her. `?grid` for the
+  overlay; `?tone=site`, `?tone=d3`, `?tone=grey` for the three other colourings.
+- `prototypes/art/mascot-{l,m,s}-{shade,deep,suit,mouth,hair,pale,yellow,blue,line}.txt`: the
+  art, 27 files.
+- `prototypes/tools/`: `gen-mascot.py` (draws her from the picture; needs
+  `requirements-mascot.txt`), `mascot-shots.mjs` (screenshots and audit), `mascot-seams.mjs`
+  and `mascot-seams.py` (seams); `gen-wide.mjs` builds her page too.
+- The picture itself is not in the repo, and its path is in no committed file.
+
+**State:** ready for the owner to look at. Nothing is to be built before that.
+
+**The integration, in short**
+- **Block art in the wordmark's language**, quarter blocks on the grid, cut out along her own
+  outline. No frame, no black field, no artist's mark.
+- **She lives in the hero of the home page, at the right, under the name, and always stands
+  on a rule**, as the picture cuts her at its lower edge.
+
+| Width | Size | Where | The rule she stands on |
+|---|---|---|---|
+| 360px | 30 x 13 | under the tagline, columns 4 to 33 | About's |
+| 1440px | 44 x 16 | columns 36 to 79, About to her left in 34 columns | Projects' |
+| 1920px | 72 x 31 | the sheet's right column; the four sections one under the other at the left | the footer's |
+
+- Nine layers, one colour each, stacked in one box; no quarter of a cell inked twice. No new
+  glyph: the sixteen quarter blocks are in the font already. No script, no image, no motion.
+- **2,620 B more gzipped HTML** on the home page (2,210 B to 4,830 B in the prototype).
+
+**Screenshots**, in `docs/design/screenshots/mascot/`. `<w>` is 360, 1440, 1920 or 2560.
+- `mascot.home.<w>.png`: the page as a reader first sees it. **These four are the ones to
+  show the owner.** `mascot.home.<w>.full.png`: the whole page. `mascot.home.<w>.grid.png`:
+  with the overlay. `mascot.figure.<w>.png`: her alone.
+- `mascot.home.<w>.site.png`, `.d3.png`, `.grey.png`: the same first screen in the three other
+  colourings. `mascot.home.1920*.firefox.png`: Firefox.
+- `mascot-seams.results.txt`.
+- **Beside the source, not in the repo** because they hold the picture:
+  `/tmp/claude-1000/s/109608090903/scratchpad/beside/beside.l.png`, `beside.m.png` and
+  `beside.s.png` in the same folder. The picture's figure at the left, the art at the right,
+  the same size. That folder does not outlast a reboot.
+
+**Recognition results.** Twenty fresh subagents, each given one screenshot and nothing else,
+in three rounds. The table of all twenty with their own words is in `mascot.md`, section 4.
+
+| Colouring | Viewers | Result |
+|---|---|---|
+| the palette as it stands, coral hair and greys | 6 | 5 named her only when pressed, "a guess"; 1 "fairly sure" |
+| greys only | 2 | 1 "a guess at best, close to no idea"; 1 did not name her |
+| the site's coral for her hair, her cubes and lines in their own colours | 3 | all named her, "fairly sure"; 1 at first glance; all 3 said the coral worked against it |
+| her own colours | 5 | all named her, "fairly sure"; 4 at or almost at first glance |
+| her own colours, the hair cubes redrawn as whole blocks | 4 | all named her, "fairly sure"; 3 at first glance, 1 "quickly" |
+
+- **The phone size is recognised as well as the large one** in her own colours: both phone
+  viewers of the last round knew her on the first look.
+- **Nobody said "certain".** Nothing on the page names her.
+- **What this test is and is not:** the viewers are instances of one AI model, not people, and
+  not independent of each other. Each started in this repo, so its context held file names
+  such as `mascot-l-yellow.txt`, though never her name or the picture; two said so
+  themselves. A person who does not know the series cannot name her at all. The owner's own
+  eyes are the real test.
+
+**Decisions**
+- **Her own colours, which D3 does not have.** I started inside the palette, coral hair and
+  greys, and thought it the right answer: it used the site's accent and nothing new. The
+  first round said otherwise. What identifies her is the blue and yellow cubes and the pink
+  tracksuit, and no shade of coral and grey shows those. So the recommendation goes beyond
+  D3: eight colours used in her and nowhere else. The accent itself is not used in her, so
+  the cursor is still the home page's one accent.
+- **The hair cubes are whole blocks**, where the picture hides half of each behind a strand.
+  Viewers of round two called them "easy to miss" and "the weakest-rendered" feature; after
+  the redraw three of four called them the deciding one. It is the one place the art departs
+  from the picture on purpose, with the fringe's needle tips.
+- **On the sheet the sections go one under the other beside her.** It overturns the two by two
+  the owner chose (Q25) and kept (Q28), for the home page only. Kept as it was, she would
+  stand under Contact with 72 empty columns beside her for 31 rows; stacked, the two columns
+  are 28 and 31 rows and end together, and she is on the first screen.
+- **She stands on a rule.** The picture cuts her at its edge; on the page a rule the design
+  already has does it, so she is cut by the design and not by a box.
+- **The middle size is 16 rows, three short of its full height**, so that five rows and not
+  eight stay empty under About at 1440px.
+- **No motion.** D5's list is closed, and the hero already moves.
+- **Home page only.** The 404 page would suit her; that is a second request.
+- **A separate file, not the spec.** Dev Lead builds from `spec.md` alone, so an unapproved
+  design does not go into it.
+
+**Checked by running**
+- Grid, `mascot-shots.mjs`: 14 widths from 320 to 2560px in Chromium and Firefox, 28 runs, 0
+  failed: every box on the grid, one size shown, nine layers in one box, a rule under her last
+  row across her width.
+- Seams, `mascot-seams.py`: 48 runs at ratios 1 to 3.5, both engines, all four windows. With
+  the guard the darkest pixel inside her is 154 or 155, where her darkest colour is 155 and
+  the page 14. Without it the page shows through in all 30 runs at a fractional ratio.
+- `npm test`: 217 of 217 in the shared tree. The mascot files are in neither guard.
+
+**Not verified**
+- **WebKit, any real screen, any phone.** Every picture is from a headless browser.
+- Lighthouse and the first-second budget with her in the page: there is no built page.
+- Forced colours: her layers take `forced-color-adjust: none` from `.art` and one system colour
+  between them, so she would be a silhouette. Not looked at.
+- How she looks when the left column grows past her on the sheet.
+- The recognition test with people.
+
+**Next:** wait for the owner's answer on the colours and on the sheet. If yes: move
+`mascot.css` into `proto.css`, write the amendments of `mascot.md` section 6 into the spec,
+and say so in a log entry for Dev Lead. Then the review, UL-17 to UL-21.
+
+**Requests for Master:**
+1. **Take it to the owner** with `mascot.home.1920.png`, `mascot.home.1440.png` and
+   `mascot.home.360.png`. Two questions, both in `mascot.md` section 8: **her colours** (a
+   change to D3; the three other colourings are in the `.site`, `.d3` and `.grey`
+   screenshots) and **the sheet's home page** (sections one under the other beside her, in
+   place of two by two).
+2. **Credit and rights, for the owner.** The art is made from a drawing signed "vb.o" of a
+   character from a published series, and the repo and the site are public. If the owner
+   wants a credit, I would put one `--dim` line in the home page's footer naming the artist
+   and the series. Whether the owner may use the work is theirs to know; I do not.
+3. **Dev Lead: nothing yet.** `mascot.md` section 7 lists what it would build.
+4. **`mascot.md` and the `mascot` name** are mine; say if the owner calls her something else.

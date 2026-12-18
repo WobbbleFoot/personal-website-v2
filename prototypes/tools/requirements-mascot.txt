@@ -1,0 +1,4 @@
+# Python packages for gen-mascot.py, which draws the character from the owner's picture.
+# install: python -m pip install -r prototypes/tools/requirements-mascot.txt
+Pillow>=10
+numpy>=1.26

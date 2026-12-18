@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>WobbbleFoot, with the character · WobbbleFoot prototype</title>
+<link rel="icon" href="../art/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../runs.css">
+<link rel="stylesheet" href="../proto.css">
+<link rel="stylesheet" href="mascot.css">
+</head>
+<body class="flow">
+<a class="skip-link" href="#main">Skip to content</a>
+<header>
+<nav class="nav" aria-label="Site">
+  <a class="nav-home" href="home.html"><span class="scramble" data-a="tooFelbbboW" data-b="leFootWobbb"><span>WobbbleFoot</span></span></a>
+  <ul class="nav-links">
+    <li><a href="#"><span class="scramble" data-a="tuoba" data-b="outab"><span>about</span></span></a></li>
+    <li><a href="#"><span class="scramble" data-a="stcejorp" data-b="ectsproj"><span>projects</span></span></a></li>
+    <li><a href="../wide/c-post.html"><span class="scramble" data-a="golb" data-b="ogbl"><span>blog</span></span></a></li>
+    <li><a href="#"><span class="scramble" data-a="tcatnoc" data-b="tactcon"><span>contact</span></span></a></li>
+  </ul>
+</nav>
+</header>
+<main class="flow home" id="main">
+
+<section class="hero flow" id="hero">
+<pre class="art art-xl" data-hero aria-hidden="true">
+                                                                                                                                              
+████  ████  ████                ████          ████          ████          ████                ████████████                                    
+████  ████  ████                ████          ████          ████          ████                ████                                            
+████  ████  ████                ████          ████          ████          ████                ████                                    ████    
+████  ████  ████                ████          ████          ████          ████                ████                                    ████    
+████  ████  ████    ████████    ██████████    ██████████    ██████████    ████    ████████    ████████    ████████      ████████    ██████████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████      ████    ████  ████    ████    ████    
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████      ████    ████  ████    ████    ████    
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████      ████    ████  ████    ████    ████    
+████████████████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████      ████    ████  ████    ████    ████    
+  ████    ████      ████████    ██████████    ██████████    ██████████    ████    ████████    ████        ████████      ████████        ██████</pre>
+<pre class="art art-wide" data-hero aria-hidden="true">
+                                                                       
+██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀                  
+██ ██ ██        ██     ██     ██     ██        ██                  ██  
+██ ██ ██ ▄█▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██ ▄█▀▀█▄ ██▀▀ ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
+██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██   ██  ██ ██  ██  ██  
+▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██   ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄</pre>
+<pre class="art art-narrow" data-hero aria-hidden="true">
+▄   ▄      ▄    ▄    ▄    ▄     
+█   █  ▄▄  █▄▄  █▄▄  █▄▄  █  ▄▄ 
+█ █ █ █  █ █  █ █  █ █  █ █ █▄▄█
+▀▄▀▄▀ ▀▄▄▀ █▄▄▀ █▄▄▀ █▄▄▀ █ ▀▄▄▄
+                                
+▄▄▄▄                            
+█    ▄▄   ▄▄  ▄█▄               
+█▀▀ █  █ █  █  █                
+█   ▀▄▄▀ ▀▄▄▀  █▄               </pre>
+<h1 class="vh">WobbbleFoot</h1>
+<p style="--n: 29"><span class="typewriter">Personal site, set on a grid.</span><span class="cursor" aria-hidden="true">█</span></p>
+<script>
+// The first statements of the hero script, exactly as spec 6.3 gives them.
+(function () {
+  var doc = document, root = doc.documentElement, pres = doc.querySelectorAll("pre[data-hero]"),
+      pre = pres[matchMedia("(min-width: 93.75rem)").matches ? 0 : matchMedia("(min-width: 46.875rem)").matches ? 1 : 2],
+      late = false, i, path;
+  try { late = pre.getAnimations().some(function (a) { return a.currentTime >= 600; }); } catch (e) {}
+  path = !matchMedia("(prefers-reduced-motion: no-preference)").matches ? "reduced"
+       : root.classList.contains("no-intro") ? "session" : late ? "late" : "intro";
+  for (i = 0; i < pres.length; i++) pres[i].setAttribute("data-live", path);
+  performance.mark("hero:live");
+  // The site's script goes on from here: frame 0 and the assemble when path is "intro", rest otherwise.
+  // The prototype has no assemble, so it is at rest at once.
+  performance.mark("hero:rest");
+})();
+</script>
+</section>
+
+<div class="mascot" aria-hidden="true">
+<div class="mascot-l">
+<pre class="art m-shade">
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                    ▗▖                                  
+                        ▗▖          ▐▌   █   ▗▖                         
+                        ▝▙          █▘   █▖  ▐▙                         
+                     ▄   █▌        ▗█   ▗▛▘  ▝█                         
+                     ▀▘▗▖▟█▖       ▐█   ▐▛▌ ▞                           
+                  ▄▄ ▀▜▙ ▌█▌      ▟▐█  ▗█▌█▝▖    ▖                      
+                  █▘   ▜█▌█▌▙    ▐█▐█ ▗▐█▌█ ▟▄▄▖ ▐▌                     
+                  ▜▙  ▗██▌███▌ ▄███▟█▟█▟███████▙▟█▌                     
+                   ██████████▙▀▀▀▀▀▀▀▀▀▀▀▀▀▜██████▘                     
+                    ▝▀▀▀▀▀                                              
+                                                                        
+                                                                        
+                                                                        
+                      ▄▄█▀                                              
+                      ▀                                                 
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        </pre>
+<pre class="art m-deep">
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                           ▟▌           
+                                                           ██           
+                                                           ██▌          
+                                                  ▖        ███▖         
+                      ▄                       ▄▄██▌        ▝▀▜▙         
+                      ▀▀ ▄▄▄▄▄▄           ▗▄▟█████▌                     
+                      ▄██▀▜█████████▙▖▄███████████▌                     
+                      █▀   ▝██████████████████████▘                     
+                             ▀████████████████████                      
+                               ▀███████████████▀▀                       
+                                 ▝▀████████▀▀▘                          
+                                                                       ▙</pre>
+<pre class="art m-suit">
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                           ▘▗▖          
+                                                           ▙▄▖▝▀ ▄      
+                         ▄▖                               ▗████▙▄▖▝▀▗▖  
+                       ▄███▙                              ▐████████▙▄▝  
+                      ███████▄                            ▟██████████▙  
+                      █████████▄               ▄▄█        ████████████▌ 
+               ▗▌     ███████████▙▄        ▄▄▟███▌   ▌   ▐████████████▌ 
+               ▐█▖    ███████████████████████████▘  ▟█  ▗█████████████▌ </pre>
+<pre class="art m-mouth">
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                          ▗▄▄▟██▄                       
+                                ▄▄▄▄▄▄▟███████▀▀                        
+                               ▐██████████▛▀▘                           
+                                    ▝▜▀                                 
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        </pre>
+<pre class="art m-hair">
+                                                                        
+                          ▄▄▄▟██████████████▙▄▄▖                        
+                     ▗▄▟█████████████████████████▙▄                     
+                  ▗▄████████████████████████████████▙▖                  
+                ▗▟████████████████████████████████████▙▖                
+               ▟████████████████████████████████████████▙               
+             ▗████████████████████████████████████████████▖             
+            ▗██████████████████████████████████████████████▄            
+           ▗████████████████████████████████████████████████▙           
+           ▟█████████████████████████████████████████████████▖          
+          ▐███████████████████████████████████████████████████          
+          ▟█████████████████████████▛▜████████████████████████▌         
+          ██████████████▛▜██████████▌▐███ ███▛▜████████████████         
+         ▐██████████████▙▝██████████ ▐███ ▜██▌▝████████████████▖        
+          ▐██████████▀███ ▐████▜███▝ ▐█▐▛ ▝▀▀▘ ████████████████▌        
+      ▄▖  ▐█████████▛ ▝ ▗  ▘█▜█▐█▐█  ▐█▐▌ ▐█▘    ▄█████████████▌        
+   ▄█▛▀   ▝███████     ▝█   █▐█▐█▐▘  ▐█▝   ▙     ▐█████████▀███▙        
+ ▗█▛▘      ███████          ▝▟█▐█    ▐▛    █▘  ▗▟▌▐████████ ▐███        
+▗█▘        ▐██████▖          ▐█▝               ▝▘ ▐████████ ▟███        
+▟▘          ▜██████          ▝                    ▐████████ ▐███▌       
+▌           ▐██████▙                              ▐████████  ███▙       
+             ███████▖                             ▐████████  ▐███       
+             ███████▌                             ▐████████   ▜██▌      
+             ████████▙                            ▐████████   ▝███      
+             █████████                            ▐████████     ▀▀▙     
+             █████████                            ▐███████▛             
+             ▐████████                            ▟███████▌             
+             ▐████████                            ████████▘             
+             ▝████████                            ████████              
+              █▛▐█████                           ▐███▐███▌              
+              ▐▌ ▜████                           ▟██▘ ██▛               </pre>
+<pre class="art m-pale">
+                          ▗▄▄▄▟███████████▙▄▄▄▖                         
+                      ▄▄██▀▀▀▘              ▝▀▀▜█▄▄                     
+                   ▄▟▛▀▘                         ▝▀█▙▄                  
+                ▄▟▛▀                                ▝▜█▄                
+              ▄█▛▘                                    ▝▜█▖              
+            ▗▟█▘                                        ▝█▙             
+           ▄█▛                                            ▜▙            
+          ▟█▛                                              ▀▙           
+        ▗▞█▛                                                ▝▙          
+       ▟▀▐█▘                                                 ▜▌         
+     ▗▛▘ ▟▌                                                   █         
+    ▟▀  ▗█▘                                                   ▐▌        
+ ▗▟▀                                                           ▌        
+▝▀                                                             ▘        
+                                                                        
+                                             ▄▄▄▖                       
+                                            ▝███▛          ▄            
+                   ▗██▙                                    █▌           
+                    ▀▀▘                                    █▘           
+          ▖                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▖      ▖        ▘            
+                   ▝▙▄▄▄▄▄████████████████████████▌                     
+                    ▜█████████████████████████████▌                     
+                    ▐█████████████████████▛▀▀▘  ▀█▘                     
+                     ▝▀█████████▀▀▀▀▀▀▘                    ▄▖           
+                          ▀▀▀▀▀▌                           ▝▀▜▙▄▄       
+                                                               ▝▀▜▙▄▖   
+                                                                   ▝▀▙▖ 
+                                                                     ▝█ 
+                                                                      ▐▌
+                                                                      ▐▘
+                                                                      ▐ </pre>
+<pre class="art m-yellow">
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+       ▗▄▄▖                                                             
+       ▐██▙                                                             
+       ▐███                                                             
+       ▐███▌                                                            
+       ▝▀▀▀▀                                                            
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        </pre>
+<pre class="art m-blue">
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+       ▐██                                                              
+       ▐█▌                                                              
+       ███▌                                                             
+       ▀▀▀▘                                                             
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        </pre>
+<pre class="art m-line">
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                     ▖                                  
+                               ▖   ▌ ▌ ▌                                
+                           ▐ ▖ ▌ ▌ ▌ ▌ ▌ ▗                              
+                         ▐ ▐ ▌ ▌ ▌ ▌ ▌ ▌ ▐                              
+                         ▐ ▐ ▘ ▌ ▌ ▌ ▌ ▌ ▐                              
+                         ▐     ▘   ▘ ▘ ▘                                
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        </pre>
+</div>
+<div class="mascot-m">
+<pre class="art m-shade">
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+               █      ▛  ▀                  
+             ▗▄▟▙    ▐▌ ▗▜▝                 
+           ▛  ▜▖█▖  ▗█▌ █▐▖   ▄             
+           ▚  ▟▙██▗▟██▙██████▟█             
+            ▀▀▀▀▀                           
+                                            
+                                            
+             ▝▀                             </pre>
+<pre class="art m-deep">
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                    ▗       
+                                    █▖      
+                                    █▙      
+             ▗▄            ▗▄▟█     ▀▀▘     
+             ▗▄▛█████▙▄▗▄▟█████             </pre>
+<pre class="art m-suit">
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                      ▖     
+               ▗                    ██▄▄▝ ▖ </pre>
+<pre class="art m-mouth">
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                           ▄▄▖              
+                   ▗▄▄▄▟███▛▀▘              
+                     ▝▀▛▀▘                  </pre>
+<pre class="art m-hair">
+                  ▄▄▄▄▄▄▄▄▄                 
+             ▄▄██████████████▙▄▖            
+          ▗▟████████████████████▙▖          
+         ▟████████████████████████▙▖        
+       ▗████████████████████████████▖       
+       ██████████████████████████████▖      
+      ▐███████████████████████████████      
+      ████████████████████████████████▌     
+      █████████ ██████ ██ ▀▀▜█████████▙     
+   ▄▖ ▐████▀▀   ▝▛██▐▌ █▛ ▌   ▗████████     
+ ▄▛▘  ▐████    ▘ ▘██▝  █  ▚   ▝█████▝██     
+▟▘     ▜███▖      ▛▘         ▘ █████ ██▖    
+▘      ▝████                   █████ ▜█▌    
+        ████▌                  █████ ▝██    
+        █████▖                 █████  ▐█▌   
+        █████▌                 █████        </pre>
+<pre class="art m-pale">
+              ▗▄▄▟▀▀▀▀▀▀▀▀▀▄▄▄              
+           ▗▄▀▀              ▝▀▜▄           
+         ▄▛▘                    ▝▜▄         
+       ▗█▘                        ▝▚▖       
+      ▟▛                            ▜▖      
+    ▗▛█                              ▜      
+   ▟▘▐▌                               ▌     
+ ▄▛▘ ▀                                ▐     
+▀                                     ▝     
+                           ▄▄▄              
+            ▄▄             ▀▀▀      ▙       
+            ▀▀                      ▛       
+            ▄▄▄▄▄██████████████             
+            ▐██████████████▀▀▜█             
+             ▀▀████▛▀▀▀▘            ▄▄      
+                                      ▀▀▙▄  </pre>
+<pre class="art m-yellow">
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+    ▗▄▖                                     
+    ▐█▌                                     
+    ▐██▖                                    
+                                            
+                                            
+                                            
+                                            </pre>
+<pre class="art m-blue">
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+    ▗▄                                      
+    ▐█                                      
+    ▝▀▘                                     
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            </pre>
+<pre class="art m-line">
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                      ▗                     
+                 ▗  ▌ ▐  ▖                  
+               ▐ ▐  ▌ ▐  ▌                  
+               ▝      ▝                     
+                                            
+                                            
+                                            
+                                            </pre>
+</div>
+<div class="mascot-s">
+<pre class="art m-shade">
+                              
+                              
+                              
+                              
+                              
+                              
+          ▗▖  ▗ ▗▛            
+          ▐█▖▄█▗▟▙  ▗         
+          ▀▀▘     ▀▀▀         
+                              
+         ▝▘                   
+                              
+                              </pre>
+<pre class="art m-deep">
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                        ▐▖    
+                    ▄   ▐█    
+         ▙▞▙▄▄▄▖▄▄▟██         
+         ▘  ▜███████▛         
+              ▀▀▀▀▀          ▗</pre>
+<pre class="art m-suit">
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+          ▗             ▐▄▄ ▗ 
+         ▟██▖           ▟███▙ 
+      ▐  █████▄▄▄▄▄█▌ ▖▗█████▌</pre>
+<pre class="art m-mouth">
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                ▄▄▄▄          
+             ▀▀▜▀▀▘           
+                              
+                              </pre>
+<pre class="art m-hair">
+          ▗▄▄▄▄▄▄▄▄▄          
+       ▗▟████████████▙▖       
+     ▗▟████████████████▙▖     
+     ████████████████████▖    
+    ▐████████████████████▙    
+    ███████████▜█▀▀▜██████▌   
+ ▗▄ ▜███▘ ▖▜▜▌▛▐▛    ▟████▌   
+ ▀  ▝██▌    ▐▘ ▝▘    ███▌█▙   
+     ▜██▖            ███▌▜█   
+     ▐██▙            ███▌ █▌  
+     ▐███            ███▌  ▀  
+     ▐███           ▗███▘     
+     ▝▌██           ▐█▜▛      </pre>
+<pre class="art m-pale">
+         ▄▖▀▀▀▀▀▀▀▀▘▄▖        
+      ▄▞▘            ▝▜▖      
+    ▗▞▘                ▝▚     
+   ▄█                    ▚    
+ ▗▞▚▌                    ▝▖   
+▟▀                            
+                  ▄▄▖         
+        ██        ▀▀▘   ▐     
+        ▗▄▄▄▟█████▄▄▄         
+        ▝███████▀▀▀▀▀         
+           ▝▀            ▀▀▄▖ 
+                            ▝▌
+                              </pre>
+<pre class="art m-yellow">
+                              
+                              
+                              
+                              
+                              
+                              
+   ▄▖                         
+   █▙                         
+    ▘                         
+                              
+                              
+                              
+                              </pre>
+<pre class="art m-blue">
+                              
+                              
+                              
+                              
+                              
+   █                          
+   ▀                          
+                              
+                              
+                              
+                              
+                              
+                              </pre>
+<pre class="art m-line">
+                              
+                              
+                              
+                              
+                              
+               ▖              
+            ▖▐ ▌              
+            ▘▝ ▌              
+                              
+                              
+                              
+                              
+                              </pre>
+</div>
+</div>
+
+<section class="flow reveal" aria-labelledby="about">
+<p class="rule-title" id="about">About</p>
+<p>Hello. This is where my projects and notes will live. More soon.</p>
+<p><a class="btn" href="#">More about me</a></p>
+</section>
+
+<section class="flow reveal" aria-labelledby="projects">
+<p class="rule-title" id="projects">Projects</p>
+<div class="box">
+  <div class="box-title">Project one</div>
+  <div class="box-in"><p>One line on what it is and why it exists.</p></div>
+</div>
+<div class="box">
+  <div class="box-title">Project two</div>
+  <div class="box-in"><p>One line on what it is and why it exists.</p></div>
+</div>
+</section>
+
+<section class="flow reveal" aria-labelledby="writing">
+<p class="rule-title" id="writing">Writing</p>
+<ul class="posts">
+  <li><time datetime="2026-12-16">2026-12-16</time><a href="../wide/c-post.html">Notes on a character grid</a></li>
+</ul>
+</section>
+
+<section class="flow reveal" aria-labelledby="contact">
+<p class="rule-title" id="contact">Contact</p>
+<p>Ways to reach me are coming soon.</p>
+</section>
+
+</main>
+<footer>
+<hr>
+<p><small>© 2026 WobbbleFoot</small></p>
+</footer>
+<script>
+(function () {
+  if (!("IntersectionObserver" in window) || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+  var first = true, io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var c = e.target.classList;
+      if (e.isIntersecting) { if (c.contains("is-waiting")) { c.remove("is-waiting"); c.add("is-in"); } io.unobserve(e.target); }
+      else if (first && e.boundingClientRect.top > 0) c.add("is-waiting");
+      else if (first) io.unobserve(e.target);
+    });
+    first = false;
+  });
+  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+})();
+</script>
+<!-- Prototype only: ?grid in the URL turns the grid overlay on. -->
+<script>if (/[?&]grid\b/.test(location.search)) document.body.classList.add("show-grid");</script>
+<!-- Prototype only, on the page with the character: ?tone=site, ?tone=d3 or ?tone=grey draws her in another colouring. -->
+<script>(function () { var t = /[?&]tone=(site|d3|grey)\b/.exec(location.search), m = document.querySelector(".mascot"); if (t && m) m.classList.add("tone-" + t[1]); })();</script>
+</body>
+</html>

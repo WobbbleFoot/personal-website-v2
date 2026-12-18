@@ -38,6 +38,28 @@ for (const [name, [source, title]] of Object.entries(PAGES)) {
   console.log(`wide/${name}.html`);
 }
 
+// The home page with the owner's character on it (UL-31, waiting for the owner): the same
+// sources, the layout class of mascot/mascot.css in place of the sheet's, and the figure after
+// the hero. Each size is nine layers, bottom to top, read from the art files.
+{
+  const layer = (form, tone) => `<pre class="art m-${tone}">\n${art(`mascot-${form}-${tone}.txt`)}</pre>`;
+  const figure = (form) => `<div class="mascot-${form}">\n${['shade', 'deep', 'suit', 'mouth', 'hair', 'pale', 'yellow', 'blue', 'line'].map((tone) => layer(form, tone)).join('\n')}\n</div>`;
+  const mascot = `<div class="mascot" aria-hidden="true">\n${['l', 'm', 's'].map(figure).join('\n')}\n</div>\n`;
+  let html = src('head.html') + src('home.html') + src('foot.html');
+  html = html
+    .replaceAll('__TITLE__', 'WobbbleFoot, with the character')
+    .replaceAll('__BLOG_CURRENT__', '')
+    .replace('<link rel="stylesheet" href="../proto.css">', '<link rel="stylesheet" href="../proto.css">\n<link rel="stylesheet" href="mascot.css">')
+    .replace('<main class="flow cols" id="main">', '<main class="flow home" id="main">')
+    .replace('</script>\n</section>\n', `</script>\n</section>\n\n${mascot}`)
+    .replaceAll('href="c-home.html"', 'href="home.html"')
+    .replaceAll('href="c-post.html"', 'href="../wide/c-post.html"');
+  for (const [key, text] of Object.entries(ART)) html = html.replaceAll(key, text);
+  if (/__[A-Z_]+__/.test(html) || !html.includes('class="mascot"')) throw new Error('mascot/home.html: the page was not put together');
+  writeFileSync(path.join(proto, 'mascot', 'home.html'), html);
+  console.log('mascot/home.html');
+}
+
 // An index of the pages, for whoever opens the folder.
 const rows = Object.entries(PAGES).map(([name, [, title, shows]]) => `  <li><a class="solo" href="${name}.html">${title}</a><br>${shows}</li>`).join('\n');
 writeFileSync(path.join(proto, 'wide', 'index.html'), `<!doctype html>

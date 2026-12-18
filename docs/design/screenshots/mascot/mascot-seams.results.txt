@@ -1,0 +1,52 @@
+SEAMS IN THE CHARACTER  darkest pixel inside the figure (the page is about 14); in brackets, pixels darker than her darkest colour less 25
+  engine    window size  ratio         no guard     with the guard   her darkest colour
+  chromium     360    s     1x      155 [0]            155 [0]            155
+  chromium     360    s  1.25x       14 [4324]         154 [0]            155
+  chromium     360    s   1.5x       83 [879]          154 [0]            155
+  chromium     360    s  1.75x       54 [6177]         154 [0]            155
+  chromium     360    s     2x      155 [0]            155 [0]            155
+  chromium     360    s 2.625x       29 [4133]         154 [0]            155
+  chromium     360    s  2.75x       55 [9764]         154 [0]            155
+  chromium     360    s     3x      155 [0]            155 [0]            155
+  chromium     360    s   3.5x       83 [2069]         154 [0]            155
+  chromium     820    m     1x      155 [0]            155 [0]            155
+  chromium     820    m  1.25x       14 [7878]         154 [0]            155
+  chromium     820    m   1.5x       85 [981]          154 [0]            155
+  chromium     820    m  1.75x       56 [10829]        154 [0]            155
+  chromium     820    m     2x      155 [0]            155 [0]            155
+  chromium     820    m 2.625x       29 [6931]         154 [0]            155
+  chromium     820    m  2.75x       57 [17125]        154 [0]            155
+  chromium     820    m     3x      155 [0]            155 [0]            155
+  chromium     820    m   3.5x       85 [2309]         154 [0]            155
+  chromium    1920    l     1x      155 [0]            155 [0]            155
+  chromium    1920    l  1.25x       14 [27062]        154 [0]            155
+  chromium    1920    l   1.5x       83 [2861]         154 [0]            155
+  chromium    1920    l  1.75x       53 [36841]        154 [0]            155
+  chromium    1920    l     2x      155 [0]            155 [0]            155
+  chromium    2560    l     1x       83 [2861]         154 [0]            155
+  chromium    2560    l  1.25x       40 [14937]        154 [0]            155
+  chromium    2560    l   1.5x       14 [48768]        154 [0]            155
+  chromium    2560    l  1.75x       27 [24411]        154 [0]            155
+  chromium    2560    l     2x      155 [0]            155 [0]            155
+  firefox      360    s     1x      155 [0]            155 [0]            155
+  firefox      360    s  1.25x       23 [3752]         154 [0]            155
+  firefox      360    s   1.5x       99 [866]          154 [0]            155
+  firefox      360    s  1.75x       72 [5199]         154 [0]            155
+  firefox      360    s     2x      155 [0]            155 [0]            155
+  firefox      820    m     1x      155 [0]            155 [0]            155
+  firefox      820    m  1.25x       23 [6995]         154 [0]            155
+  firefox      820    m   1.5x      101 [1027]         154 [0]            155
+  firefox      820    m  1.75x       77 [9945]         154 [0]            155
+  firefox      820    m     2x      155 [0]            155 [0]            155
+  firefox     1920    l     1x      155 [0]            155 [0]            155
+  firefox     1920    l  1.25x       24 [22509]        154 [0]            155
+  firefox     1920    l   1.5x       99 [2934]         154 [0]            155
+  firefox     1920    l  1.75x       73 [33361]        154 [0]            155
+  firefox     1920    l     2x      155 [0]            155 [0]            155
+  firefox     2560    l     1x       99 [2934]         154 [0]            155
+  firefox     2560    l  1.25x       47 [19154]        154 [0]            155
+  firefox     2560    l   1.5x       24 [41221]        154 [0]            155
+  firefox     2560    l  1.75x       99 [34533]        154 [0]            155
+  firefox     2560    l     2x      155 [0]            155 [0]            155
+
+PASS  48 runs with the guard, none with the page showing through inside the figure

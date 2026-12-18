@@ -36,6 +36,7 @@ are unchanged. What changed, by item of the UI Lead brief:
 | UL-29 | what the first second is counted from when a browser reports no first contentful paint; the fallback font's limit for a box's width | 2.4, 5.7 |
 | UL-30 | the pointer and tap effect is subtler (owner decision Q27): a smaller radius, at most two quarters taken, a faster heal, a small ring on a tap | 6.3, 6.5, 6.6 |
 | UL-32 | the o stands under the arm of the F in all three wordmarks (owner decision Q29): the wide form is 71 columns and the double-size form 142; the sheet stays 146 | 0, 1.2, 5.7, 6.1, 6.4, 6.7, 7.1 |
+| UL-31 | the owner's character on the home page: **waiting for the owner, not part of this spec and not to be built** | `docs/design/mascot.md` |
 
 Also new since the first edition: standalone links (4.4), the one-row checkbox (4.5), and the
 first statements of the hero script as literal code (6.3). Measurements for the amendments were
@@ -3260,6 +3261,10 @@ All in `docs/design/screenshots/`, made by the tools in `prototypes/tools/`.
 | `wide/wide.c.post.1920.q25.png`, `wide/wide.c.post.1920.q25.full.png` | the post as the owner judged it (Q25, Q26), before the contents links were set a blank row apart and a later `h2` cleared the right column: kept to lay beside `wide.c.post.1920.png` | the `wide-shots.mjs` of commit `aa72577` |
 | `wide/scratch-copy.36ac2ee.patch` | what the scratch copy of the site changed in the hero script, its art and the home page, against commit `36ac2ee`; with the wide rules of `proto.css` added to its stylesheet it gave the bytes of 6.3 and the times of 5.7 and 6.4. A measurement rig, not the build | by hand |
 | `wide/wide.{a,b}.{home,post}.{1920,2560}.png` and their `.grid` and `.full` forms | the two directions the owner did not pick (Q25): the record of the checkpoint. Their pages are in commit `aa72577` | the `wide-shots.mjs` of that commit |
+
+**Waiting for the owner (UL-31), not evidence for this spec:** `screenshots/mascot/`, the pages in
+`prototypes/mascot/`, the 27 files `prototypes/art/mascot-*.txt` and the tools `gen-mascot.py`,
+`mascot-shots.mjs`, `mascot-seams.mjs` and `mascot-seams.py`. `docs/design/mascot.md` lists them.
 
 The tools that check something exit 1 when it fails: `analyze-joins.py`, `shots.mjs`,
 `axe-targets.mjs`, `intro-test.mjs`, `rest-test.mjs`, `pointer-ink.py`, `wide-shots.mjs`; and
