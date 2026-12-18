@@ -1,0 +1,226 @@
+diff -ru a/src/hero/core.ts b/src/hero/core.ts
+--- a/src/hero/core.ts
++++ b/src/hero/core.ts
+@@ -7,8 +7,8 @@
+ export const ASSEMBLE_MS = 700;
+ /** What an unresolved cell shows while the wordmark assembles. */
+ export const GLYPHS = '░▒▓█▀▄';
+-/** How far from the pointer a cell still reacts (7 columns, about 3 rows). */
+-export const POINTER_RADIUS_PX = 70;
++/** How far from the pointer a cell still reacts, in columns of the form (spec 6.5). */
++export const POINTER_RADIUS_COLS = 7;
+ /** A cell's energy halves in this time, so a trail heals in about 700 ms. */
+ export const HALF_LIFE_MS = 220;
+ /** The wait before the three b's hop, and before each hop after that. */
+@@ -17,6 +17,9 @@
+ export const HOP_CAP = 3;
+ 
+ // ---------- the rest of the spec's numbers ----------
++/** Quarter blocks by their four bits, and the quarters each energy level keeps (spec 6.5). */
++const QUARTERS = ' ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█';
++const KEEP = [15, 11, 9, 8];
+ /** 30 frames a second. */
+ export const FRAME_MS = 33;
+ /** A cell resolves at RESOLVE_FIRST + RESOLVE_SWEEP * easeOut(column) + up to RESOLVE_JITTER. */
+@@ -30,9 +33,9 @@
+ /** Below this a cell is at rest; when every cell is, the loop stops. */
+ const ENERGY_FLOOR = 0.02;
+ /** The touch ripple: a ring that grows to RIPPLE_PX over RIPPLE_MS, RIPPLE_WIDTH_PX either side. */
+-const RIPPLE_PX = 240;
++const RIPPLE_COLS = 24;
+ const RIPPLE_MS = 600;
+-const RIPPLE_WIDTH_PX = 30;
++const RIPPLE_WIDTH_COLS = 3;
+ /** A hop: letter k is up from k * HOP_STAGGER_MS for HOP_UP_MS; 360 ms in all. */
+ const HOP_STAGGER_MS = 90;
+ const HOP_UP_MS = 180;
+@@ -103,7 +106,7 @@
+  *               `session` and `reduced` start at rest.
+  * @param seed   any whole number; it picks the noise and each cell's resolve time
+  */
+-export function create(rest: string, patch: Patch, path: string, seed: number): Hero {
++export function create(rest: string, patch: Patch, path: string, seed: number, scale: number): Hero {
+   const lines = rest.split('\n');
+   const cols = lines[0].length;
+   /** The resting text without its newlines: one character per cell. */
+@@ -169,15 +172,17 @@
+       const tick = (t / REROLL_MS) | 0;
+       const out: string[] = [];
+       let busy = hopT >= 0 || taps.length > 0;
++      /** One unit of distance: a column, or two in the double-size form (spec 6.5). */
++      const unit = hero.cw * scale;
+ 
+       for (let i = 0; i < cells.length; i++) {
+         const x = ((i % cols) + 0.5) * hero.cw;
+         const y = (((i / cols) | 0) + 0.5) * hero.ch;
+         let e = energy[i] * keep;
+-        if (point) e = Math.max(e, 1 - Math.hypot(x - point[0], y - point[1]) / POINTER_RADIUS_PX);
++        if (point) e = Math.max(e, 1 - Math.hypot(x - point[0], y - point[1]) / (POINTER_RADIUS_COLS * unit));
+         for (const ring of taps) {
+-          const radius = RIPPLE_PX * easeOut((now - ring[2]) / RIPPLE_MS);
+-          e = Math.max(e, 1 - Math.abs(Math.hypot(x - ring[0], y - ring[1]) - radius) / RIPPLE_WIDTH_PX);
++          const radius = RIPPLE_COLS * unit * easeOut((now - ring[2]) / RIPPLE_MS);
++          e = Math.max(e, 1 - Math.abs(Math.hypot(x - ring[0], y - ring[1]) - radius) / (RIPPLE_WIDTH_COLS * unit));
+         }
+         energy[i] = e;
+         if (e >= ENERGY_FLOOR) busy = true;
+@@ -188,7 +193,7 @@
+           const roll = noise(i + tick * 977, seed);
+           out[i] = filled ? GLYPHS[(roll * GLYPHS.length) | 0] : roll < EMPTY_NOISE ? '░' : ' ';
+         } else {
+-          out[i] = !filled || e < 0.1 ? cells[i] : e < 0.33 ? '▓' : e < 0.66 ? '▒' : '░';
++          out[i] = !filled || e < 0.1 ? cells[i] : QUARTERS[QUARTERS.indexOf(cells[i]) & KEEP[e < 0.33 ? 1 : e < 0.66 ? 2 : 3]];
+         }
+       }
+       point = null;
+diff -ru a/src/hero/patch.ts b/src/hero/patch.ts
+--- a/src/hero/patch.ts
++++ b/src/hero/patch.ts
+@@ -6,6 +6,7 @@
+ 
+ /** Where the three b's are, from spec 6.7: first column, columns from one b to the next, width, rows. */
+ export const LETTERS = {
++  xl: { x: 32, pitch: 14, width: 12, rows: 11 },
+   wide: { x: 16, pitch: 7, width: 6, rows: 6 },
+   narrow: { x: 11, pitch: 5, width: 4, rows: 4 },
+ } as const;
+diff -ru a/src/hero/plugin.mjs b/src/hero/plugin.mjs
+--- a/src/hero/plugin.mjs
++++ b/src/hero/plugin.mjs
+@@ -8,7 +8,7 @@
+ 
+ const ID = 'virtual:hero-script';
+ const here = (path) => fileURLToPath(new URL(path, import.meta.url));
+-const SOURCES = ['./shell.ts', './core.ts', './patch.ts', '../art/wordmark-wide-hop.txt', '../art/wordmark-narrow-hop.txt'].map(here);
++const SOURCES = ['./shell.ts', './core.ts', './patch.ts', '../art/wordmark-xl-hop.txt', '../art/wordmark-wide-hop.txt', '../art/wordmark-narrow-hop.txt'].map(here);
+ 
+ /** The hero script as one string: an immediately invoked function, no imports, no exports. */
+ export async function buildHeroScript() {
+@@ -18,6 +18,7 @@
+     logLevel: 'warn',
+     transform: {
+       define: {
++        __HOP_XL__: JSON.stringify(hopPatch('xl', hopArt('xl'))),
+         __HOP_WIDE__: JSON.stringify(hopPatch('wide', hopArt('wide'))),
+         __HOP_NARROW__: JSON.stringify(hopPatch('narrow', hopArt('narrow'))),
+       },
+diff -ru a/src/hero/shell.ts b/src/hero/shell.ts
+--- a/src/hero/shell.ts
++++ b/src/hero/shell.ts
+@@ -4,6 +4,7 @@
+ // paint. The two hop frames arrive as build-time constants.
+ import { create, FRAME_MS, type Hero, HOP_CAP, HOP_INTERVAL_MS, type Patch } from './core.ts';
+ 
++declare const __HOP_XL__: Patch;
+ declare const __HOP_WIDE__: Patch;
+ declare const __HOP_NARROW__: Patch;
+ 
+@@ -13,8 +14,9 @@
+   const perf = performance;
+   const root = doc.documentElement;
+   const pres = doc.querySelectorAll<HTMLElement>('pre[data-hero]');
++  const xl = matchMedia('(min-width: 93.75rem)');
+   const wide = matchMedia('(min-width: 46.875rem)');
+-  let pre = pres[wide.matches ? 0 : 1];
++  let pre = pres[xl.matches ? 0 : wide.matches ? 1 : 2];
+   let late = false;
+   try {
+     // The only animation the wordmark can have is the failsafe of spec 6.2. Past 600 ms it has
+@@ -28,7 +30,7 @@
+   // From here on the wordmark is visible whatever happens.
+ 
+   // ---------- everything else ----------
+-  const rest = [pres[0].textContent || '', pres[1].textContent || ''];
++  const rest = [pres[0].textContent || '', pres[1].textContent || '', pres[2].textContent || ''];
+   let hero!: Hero;
+   let shown: string;
+   let raf = 0;
+@@ -50,8 +52,7 @@
+       dead = true;
+       cancelAnimationFrame(raf);
+       clearTimeout(timer);
+-      pres[0].textContent = rest[0];
+-      pres[1].textContent = rest[1];
++      for (let i = 0; i < 3; i++) pres[i].textContent = rest[i];
+       atRest();
+     }
+   };
+@@ -115,12 +116,12 @@
+   const setup = (intro?: boolean) => {
+     cancelAnimationFrame(raf);
+     raf = 0;
+-    const index = wide.matches ? 0 : 1;
++    const index = xl.matches ? 0 : wide.matches ? 1 : 2;
+     const hops = hero ? hero.hops : 0;
+     if (hero) write(hero.rest);
+     pre = pres[index];
+     shown = rest[index];
+-    hero = create(rest[index], index ? __HOP_NARROW__ : __HOP_WIDE__, intro && !doc.hidden ? path : '', (Math.random() * 1e9) | 0);
++    hero = create(rest[index], [__HOP_XL__, __HOP_WIDE__, __HOP_NARROW__][index], intro && !doc.hidden ? path : '', (Math.random() * 1e9) | 0, index ? 1 : 2);
+     hero.hops = hops;
+     measured = false;
+     if (hero.busy) {
+@@ -168,6 +169,7 @@
+     }).observe(section);
+     doc.addEventListener('visibilitychange', check);
+     motion.addEventListener('change', check);
++    xl.addEventListener('change', () => guard(setup));
+     wide.addEventListener('change', () => guard(setup));
+     addEventListener('resize', () => (measured = false));
+   });
+--- a/src/lib/art.ts
++++ b/src/lib/art.ts
+@@ -3,10 +3,12 @@
+ import notFound from '../art/404.txt?raw';
+ import narrow from '../art/wordmark-narrow.txt?raw';
+ import wide from '../art/wordmark-wide.txt?raw';
++import xl from '../art/wordmark-xl.txt?raw';
+ 
+ const rows = (file: string) => file.replace(/\n$/, '');
+ 
+ export const art = {
++  'wordmark-xl': rows(xl),
+   'wordmark-wide': rows(wide),
+   'wordmark-narrow': rows(narrow),
+   '404': rows(notFound),
+--- a/src/pages/index.astro
++++ b/src/pages/index.astro
+@@ -32,11 +32,12 @@
+ const posts = await getPosts();
+ ---
+ 
+-<Base title="WobbbleFoot" description="WobbbleFoot's personal site." reveal>
++<Base title="WobbbleFoot" description="WobbbleFoot's personal site." reveal cols>
+   {/* Once per session (spec 5.6). Left out in `astro dev`, so the intro replays while it is tuned. */}
+   {!import.meta.env.DEV && <script is:inline slot="head" set:html={sessionScript} />}
+ 
+   <section class="hero flow" id="hero">
++    <Art name="wordmark-xl" class="art-xl" hero />
+     <Art name="wordmark-wide" class="art-wide" hero />
+     <Art name="wordmark-narrow" class="art-narrow" hero />
+     <h1 class="vh">WobbbleFoot</h1>
+--- a/src/layouts/Base.astro
++++ b/src/layouts/Base.astro
+@@ -13,11 +13,12 @@
+   noindex?: boolean;
+   /** The page has `.reveal` sections: add the script that starts their reveal (spec 5.5). */
+   reveal?: boolean;
++  cols?: boolean;
+ }
+ 
+ const SITE_NAME = 'WobbbleFoot';
+ 
+-const { title, description, noindex = false, reveal = false } = Astro.props;
++const { title, description, noindex = false, reveal = false, cols = false } = Astro.props;
+ const pageTitle = title === SITE_NAME ? SITE_NAME : `${title} · ${SITE_NAME}`;
+ const canonical = new URL(Astro.url.pathname, Astro.site);
+ // The same URL the @font-face rule in global.css resolves to (spec 2.4, DL-5).
+@@ -54,7 +55,7 @@
+     <header>
+       <Nav />
+     </header>
+-    <main class="flow" id="main">
++    <main class:list={['flow', { cols }]} id="main">
+       <slot />
+     </main>
+     <footer>

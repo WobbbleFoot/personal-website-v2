@@ -4,38 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Wide-screen directions · WobbbleFoot prototype</title>
+<title>Wide-screen layout · WobbbleFoot prototype</title>
 <link rel="stylesheet" href="../runs.css">
 <link rel="stylesheet" href="../proto.css">
 </head>
 <body class="flow">
 <main class="flow">
-<h1>Wide-screen directions</h1>
-<p>Three ways the site could use a screen wider than its 80-column sheet. Open each page in a window at least 1920 px wide. Below 82 columns all six are the site as it is now. Add <code>?grid</code> to a page's address for the grid overlay.</p>
-<section class="flow">
-<p class="rule-title">A. Magnify</p>
-<p>The 80-column sheet stays as it is and the cell grows: 15 x 33 px from 1600 px, 20 x 44 px from 2400 px.</p>
-<ul>
-  <li><a class="solo" href="a-home.html">Home page</a></li>
-  <li><a class="solo" href="a-post.html">Blog post</a></li>
+<h1>Wide-screen layout</h1>
+<p>The site on a screen of 1500 px or more (spec 1.2): a sheet of 146 characters under a double-size wordmark, and from 2240 px the same sheet at a cell of 15 x 33 px. Open each page in a window at least 1920 px wide. Below 1500 px every page is the site as it was. Add <code>?grid</code> to a page's address for the grid overlay.</p>
+<ul class="posts">
+  <li><a class="solo" href="c-home.html">WobbbleFoot</a><br>The home page: the double-size wordmark, then the sections two by two.</li>
+  <li><a class="solo" href="c-post.html">Notes on a character grid</a><br>A post: prose at the left; the contents, code, a table and an image at the right.</li>
+  <li><a class="solo" href="c-post-plain.html">A post with words only</a><br>A post with no code, table or image: the right column holds the contents and nothing else.</li>
+  <li><a class="solo" href="c-post-bare.html">A short note</a><br>A post with one section and nothing to show: no contents block, an empty right column.</li>
+  <li><a class="solo" href="c-post-stack.html">A post with a lot to show</a><br>A post with several blocks in a row, one much taller than its text, and two wider than the column.</li>
 </ul>
-</section>
-<section class="flow">
-<p class="rule-title">B. Rail</p>
-<p>From 1200 px the phone header and the narrow wordmark stand as a rail beside the 80-column column.</p>
-<ul>
-  <li><a class="solo" href="b-home.html">Home page</a></li>
-  <li><a class="solo" href="b-post.html">Blog post</a></li>
-</ul>
-</section>
-<section class="flow">
-<p class="rule-title">C. Wide</p>
-<p>From 1480 px the sheet is 146 columns: a double-size wordmark across it and two columns of 72 below.</p>
-<ul>
-  <li><a class="solo" href="c-home.html">Home page</a></li>
-  <li><a class="solo" href="c-post.html">Blog post</a></li>
-</ul>
-</section>
+<p>The owner chose this direction from three (Q25). The other two, Magnify and Rail, are in the screenshots <code>docs/design/screenshots/wide/wide.{a,b}.*.png</code> and in commit <code>aa72577</code>.</p>
 </main>
 </body>
 </html>

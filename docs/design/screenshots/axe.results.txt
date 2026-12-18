@@ -1,8 +1,24 @@
-width 320px, axe-core 4.14.1: target-size passes 38, fails 0, needs review 0
+index.html, width 320px, axe-core 4.14.1: target-size passes 38, fails 0, needs review 0
    other axe violations: none
-width 360px, axe-core 4.14.1: target-size passes 38, fails 0, needs review 0
+index.html, width 360px, axe-core 4.14.1: target-size passes 38, fails 0, needs review 0
    other axe violations: none
-width 768px, axe-core 4.14.1: target-size passes 38, fails 0, needs review 0
+index.html, width 768px, axe-core 4.14.1: target-size passes 38, fails 0, needs review 0
    other axe violations: none
-width 1440px, axe-core 4.14.1: target-size passes 38, fails 0, needs review 0
+index.html, width 1440px, axe-core 4.14.1: target-size passes 38, fails 0, needs review 0
+   other axe violations: none
+index.html, width 1920px, axe-core 4.14.1: target-size passes 38, fails 0, needs review 0
+   other axe violations: none
+index.html, width 2560px, axe-core 4.14.1: target-size passes 38, fails 0, needs review 0
+   other axe violations: none
+wide/c-home.html, width 1920px, axe-core 4.14.1: target-size passes 8, fails 0, needs review 0
+   other axe violations: none
+wide/c-home.html, width 2560px, axe-core 4.14.1: target-size passes 8, fails 0, needs review 0
+   other axe violations: none
+wide/c-post.html, width 1920px, axe-core 4.14.1: target-size passes 11, fails 0, needs review 0
+   other axe violations: none
+wide/c-post.html, width 2560px, axe-core 4.14.1: target-size passes 11, fails 0, needs review 0
+   other axe violations: none
+wide/c-post-stack.html, width 1920px, axe-core 4.14.1: target-size passes 13, fails 0, needs review 0
+   other axe violations: none
+wide/c-post-stack.html, width 2560px, axe-core 4.14.1: target-size passes 13, fails 0, needs review 0
    other axe violations: none

@@ -5,6 +5,12 @@ chromium: scroll reveals
    1440 x 500   at load: 0 in view, all at rest; 6 waiting below.  29 scroll stops, reveals seen running 6, 0 left waiting
    1440 x 900   at load: 1 in view, all at rest; 5 waiting below.  16 scroll stops, reveals seen running 5, 0 left waiting
    1440 x 1400  at load: 1 in view, all at rest; 5 waiting below.  11 scroll stops, reveals seen running 5, 0 left waiting
+   1920 x 500   at load: 1 in view, all at rest; 5 waiting below.  25 scroll stops, reveals seen running 5, 0 left waiting
+   1920 x 900   at load: 1 in view, all at rest; 5 waiting below.  14 scroll stops, reveals seen running 5, 0 left waiting
+   1920 x 1400  at load: 3 in view, all at rest; 3 waiting below.  9 scroll stops, reveals seen running 3, 0 left waiting
+   2560 x 500   at load: 0 in view, all at rest; 6 waiting below.  35 scroll stops, reveals seen running 6, 0 left waiting
+   2560 x 900   at load: 1 in view, all at rest; 5 waiting below.  19 scroll stops, reveals seen running 5, 0 left waiting
+   2560 x 1400  at load: 1 in view, all at rest; 5 waiting below.  13 scroll stops, reveals seen running 5, 0 left waiting
 chromium: table arrow
     320px  scroll() timelines yes; table overflows by 120px; arrow opacity at start 1, part way 1, at the end 0
     360px  scroll() timelines yes; table overflows by 80px; arrow opacity at start 1, part way 1, at the end 0
@@ -20,6 +26,12 @@ firefox: scroll reveals
    1440 x 500   at load: 0 in view, all at rest; 6 waiting below.  29 scroll stops, reveals seen running 6, 0 left waiting
    1440 x 900   at load: 1 in view, all at rest; 5 waiting below.  16 scroll stops, reveals seen running 5, 0 left waiting
    1440 x 1400  at load: 1 in view, all at rest; 5 waiting below.  11 scroll stops, reveals seen running 5, 0 left waiting
+   1920 x 500   at load: 1 in view, all at rest; 5 waiting below.  25 scroll stops, reveals seen running 5, 0 left waiting
+   1920 x 900   at load: 1 in view, all at rest; 5 waiting below.  14 scroll stops, reveals seen running 5, 0 left waiting
+   1920 x 1400  at load: 3 in view, all at rest; 3 waiting below.  9 scroll stops, reveals seen running 3, 0 left waiting
+   2560 x 500   at load: 0 in view, all at rest; 6 waiting below.  35 scroll stops, reveals seen running 6, 0 left waiting
+   2560 x 900   at load: 1 in view, all at rest; 5 waiting below.  19 scroll stops, reveals seen running 5, 0 left waiting
+   2560 x 1400  at load: 1 in view, all at rest; 5 waiting below.  13 scroll stops, reveals seen running 5, 0 left waiting
 firefox: table arrow
     320px  scroll() timelines yes; table overflows by 120px; arrow opacity at start 1, part way 1, at the end 0
     360px  scroll() timelines yes; table overflows by 80px; arrow opacity at start 1, part way 1, at the end 0

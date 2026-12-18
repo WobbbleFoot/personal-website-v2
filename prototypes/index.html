@@ -30,9 +30,20 @@ try {
 </nav>
 </header>
 
-<main class="flow" id="main">
+<main class="flow cols" id="main">
 
 <section class="hero flow" id="hero">
+<pre class="art art-xl" data-hero aria-hidden="true">                                                                                                                                                  
+████  ████  ████                ████          ████          ████          ████                ████████████                                        
+████  ████  ████                ████          ████          ████          ████                ████                                                
+████  ████  ████                ████          ████          ████          ████                ████                                        ████    
+████  ████  ████                ████          ████          ████          ████                ████                                        ████    
+████  ████  ████    ████████    ██████████    ██████████    ██████████    ████    ████████    ██████████      ████████      ████████    ██████████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████    
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████          ████    ████  ████    ████    ████    
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████          ████    ████  ████    ████    ████    
+████████████████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████    
+  ████    ████      ████████    ██████████    ██████████    ██████████    ████    ████████    ████            ████████      ████████        ██████</pre>
 <pre class="art art-wide" data-hero aria-hidden="true">                                                                         
 ██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀                    
 ██ ██ ██        ██     ██     ██     ██        ██                    ██  
@@ -54,7 +65,8 @@ try {
 // The first statements of the hero script, exactly as spec 6.3 gives them.
 (function () {
   var doc = document, root = doc.documentElement, pres = doc.querySelectorAll("pre[data-hero]"),
-      pre = pres[matchMedia("(min-width: 46.875rem)").matches ? 0 : 1], late = false, i, path;
+      pre = pres[matchMedia("(min-width: 93.75rem)").matches ? 0 : matchMedia("(min-width: 46.875rem)").matches ? 1 : 2],
+      late = false, i, path;
   try { late = pre.getAnimations().some(function (a) { return a.currentTime >= 600; }); } catch (e) {}
   path = !matchMedia("(prefers-reduced-motion: no-preference)").matches ? "reduced"
        : root.classList.contains("no-intro") ? "session" : late ? "late" : "intro";
@@ -210,7 +222,7 @@ try {
 </div>
 </section>
 
-<section class="flow reveal" id="blog">
+<section class="flow reveal across" id="blog">
 <p class="rule-title">404 art</p>
 <pre class="art" aria-hidden="true">██  ██ ▄█▀▀█▄ ██  ██
 ██  ██ ██  ██ ██  ██

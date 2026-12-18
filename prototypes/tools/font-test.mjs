@@ -1,8 +1,13 @@
 // Screenshot prototypes/font-test.html at a list of device pixel ratios and record where each
 // test block sits, for tools/analyze-joins.py.
-// usage: node font-test.mjs <prototypes dir> <output dir> [--forced-colors | --engine <list>]
+// usage: node font-test.mjs <prototypes dir> <output dir> [--forced-colors | --engine <list> | --wide]
 //        (needs playwright: run `npm ci` in the repo root, then `npx playwright install chromium firefox`)
 // With no option: Chromium and Firefox, into font-test.geometry.json.
+// --wide: prototypes/font-test-wide.html, the art a screen of 1500px or more shows (the
+//   double-size wordmark, the 404 digits, a solid block and the lattice), in Chromium and Firefox
+//   at both cells of spec 1.1: in a window 1500px wide (cell 10 x 22 px) and one 2240px wide
+//   (cell 15 x 33 px). Into font-test.geometry.wide.json and font-test-wide.<engine>.<cell>px.<ratio>x.png.
+//   A run is labelled with its ratio and the cell's width, as in "1.25x 15px".
 // --engine <list>: only these engines, a comma-separated list of chromium, firefox and webkit
 //   (for webkit: `npx playwright install webkit`). Each engine named this way writes its own
 //   font-test.geometry.<engine>.json, so a run adds to a directory without replacing the others.
@@ -24,22 +29,25 @@ const RATIOS = {
 };
 const TYPES = { chromium, firefox, webkit };
 const RECORDED_AS = { chromium: 'chromium', firefox: 'firefox', webkit: 'playwright-webkit' };
-const USAGE = 'usage: node font-test.mjs <prototypes dir> <output dir> [--forced-colors | --engine <list>]\n' +
+const USAGE = 'usage: node font-test.mjs <prototypes dir> <output dir> [--forced-colors | --engine <list> | --wide]\n' +
   '       <list>: chromium, firefox, webkit, separated by commas';
 const FORCED_RATIOS = [1, 1.25, 1.5, 1.75, 2];
 
 const args = process.argv.slice(2);
 const forced = args.includes('--forced-colors');
+const wide = args.includes('--wide');
+// [window width, the cell's width there]: the two cells of spec 1.1
+const WIDE_WINDOWS = [[1500, 10], [2240, 15]];
 let engines = null;
 const at = args.indexOf('--engine');
 if (at >= 0) engines = (args.splice(at, 2)[1] || '').split(',').filter(Boolean);
 const [protoDir, outDir] = args.filter(a => !a.startsWith('--'));
-if (!protoDir || !outDir || args.some(a => a.startsWith('--') && a !== '--forced-colors') ||
-    (engines && (forced || !engines.length || engines.some(e => !TYPES[e])))) {
+if (!protoDir || !outDir || args.some(a => a.startsWith('--') && a !== '--forced-colors' && a !== '--wide') ||
+    (engines && (forced || wide || !engines.length || engines.some(e => !TYPES[e]))) || (forced && wide)) {
   console.error(USAGE);
   process.exit(2);
 }
-const url = pathToFileURL(path.resolve(protoDir, 'font-test.html')).href;
+const url = pathToFileURL(path.resolve(protoDir, wide ? 'font-test-wide.html' : 'font-test.html')).href;
 const collect = `(() => {
   const probe = document.createElement('span'); probe.textContent = '0'.repeat(20); probe.style.cssText = 'position:absolute;visibility:hidden';
   document.body.append(probe); const cw = probe.getBoundingClientRect().width / 20; probe.remove();
@@ -58,23 +66,26 @@ for (const [name, ratios] of Object.entries(plan)) {
   let browser;
   try { browser = await TYPES[name].launch(); }
   catch { console.error(`${name} did not start. Install it with \`npx playwright install ${name}\`; on Linux it may also need system libraries (\`npx playwright install-deps ${name}\`).`); process.exit(3); }
-  for (const dpr of ratios) {
-    const ctx = await browser.newContext({ viewport: { width: 820, height: 900 }, deviceScaleFactor: dpr, ...(forced ? { forcedColors: 'active' } : {}) });
+  for (const [width, cell] of wide ? WIDE_WINDOWS : [[820, 10]]) for (const dpr of ratios) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: dpr, ...(forced ? { forcedColors: 'active' } : {}) });
     const page = await ctx.newPage();
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
-    const png = path.join(outDir, `font-test.${name}${forced ? '.forced' : ''}.${dpr}x.png`);
+    const png = path.join(outDir, wide ? `font-test-wide.${name}.${cell}px.${dpr}x.png` : `font-test.${name}${forced ? '.forced' : ''}.${dpr}x.png`);
     await page.screenshot({ path: png, fullPage: true });
     for (const r of await page.evaluate(collect)) {
       if (Math.abs(r.measuredDpr - dpr) > 0.001) { console.error(`${name}: asked for ratio ${dpr}, the page reports ${r.measuredDpr}`); process.exit(3); }
-      results.push({ ...r, engine: RECORDED_AS[name] + (forced ? '-forced' : ''), version: browser.version(), dpr, scale: dpr, png: path.basename(png) });
+      if (Math.abs(r.cw - cell) > 0.01) { console.error(`${name}: a window ${width}px wide should give a cell ${cell}px wide, the page reports ${r.cw}`); process.exit(3); }
+      results.push({ ...r, engine: RECORDED_AS[name] + (forced ? '-forced' : ''), version: browser.version(), dpr, scale: dpr, png: path.basename(png),
+                     ...(wide ? { label: `${dpr}x ${cell}px` } : {}) });
     }
     await ctx.close();
   }
   await browser.close();
 }
 const write = (file, rows) => fs.writeFileSync(path.join(outDir, file), JSON.stringify(rows, null, 1));
-if (forced) write('font-test.geometry.forced.json', results);
+if (wide) write('font-test.geometry.wide.json', results);
+else if (forced) write('font-test.geometry.forced.json', results);
 else if (!engines) write('font-test.geometry.json', results);
 else for (const e of engines) write(`font-test.geometry.${RECORDED_AS[e]}.json`, results.filter(r => r.engine === RECORDED_AS[e]));
 console.log(`${results.length} test blocks recorded`);

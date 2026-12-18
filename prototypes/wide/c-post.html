@@ -1,14 +1,13 @@
 <!doctype html>
-<html lang="en" data-dir="c">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Notes on a character grid · wide-screen direction C, Wide</title>
+<title>Notes on a character grid · WobbbleFoot prototype</title>
 <link rel="icon" href="../art/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../runs.css">
 <link rel="stylesheet" href="../proto.css">
-<link rel="stylesheet" href="wide.css">
 </head>
 <body class="flow">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -25,7 +24,7 @@
 </header>
 <main class="flow" id="main">
 <article class="flow">
-<aside class="toc" aria-label="On this page">
+<nav class="toc flow" aria-label="On this page">
 <p class="rule-title">Contents</p>
 <ul>
   <li><a class="solo" href="#cell">The cell</a></li>
@@ -33,7 +32,7 @@
   <li><a class="solo" href="#tables">Tables</a></li>
   <li><a class="solo" href="#images">Images</a></li>
 </ul>
-</aside>
+</nav>
 <header>
 <h1>Notes on a character grid</h1>
 <p><small><time datetime="2026-12-16">2026-12-16</time> · 4 min read</small></p>
@@ -68,7 +67,7 @@
 
 <h2 id="tables">Tables</h2>
 <p>A table keeps the same rules as a box: a heavy rule above and below, a light rule under the head row, and cells that end on whole characters.</p>
-<div class="scroll-x" tabindex="0" role="region" aria-label="Table: components and their borders">
+<div class="scroll-x" tabindex="0" role="region" aria-label="Table: Component, Border, Rows">
 <table>
   <thead><tr><th>Component</th><th>Border</th><th class="num">Rows</th></tr></thead>
   <tbody>
@@ -95,6 +94,21 @@
 <hr>
 <p><small>© 2026 WobbbleFoot</small></p>
 </footer>
+<script>
+(function () {
+  if (!("IntersectionObserver" in window) || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+  var first = true, io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var c = e.target.classList;
+      if (e.isIntersecting) { if (c.contains("is-waiting")) { c.remove("is-waiting"); c.add("is-in"); } io.unobserve(e.target); }
+      else if (first && e.boundingClientRect.top > 0) c.add("is-waiting");
+      else if (first) io.unobserve(e.target);
+    });
+    first = false;
+  });
+  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+})();
+</script>
 <!-- Prototype only: ?grid in the URL turns the grid overlay on. -->
 <script>if (/[?&]grid\b/.test(location.search)) document.body.classList.add("show-grid");</script>
 </body>

@@ -19,6 +19,17 @@ try {
 <main class="flow" id="main">
 <p>Test page for docs/design/spec.md 5.2, 5.6, 6.2 and 6.3, measured by tools/intro-test.mjs. It has the home page's hero and the first statements of the hero script. Hooks: <code>?hold=900</code> runs those statements 900ms late; <code>?nohero=1</code> never runs them; <code>?intro=1</code> replays the intro. <a href="index.html">Back to the prototype</a>.</p>
 <section class="hero flow" id="hero">
+<pre class="art art-xl" data-hero aria-hidden="true">                                                                                                                                                  
+████  ████  ████                ████          ████          ████          ████                ████████████                                        
+████  ████  ████                ████          ████          ████          ████                ████                                                
+████  ████  ████                ████          ████          ████          ████                ████                                        ████    
+████  ████  ████                ████          ████          ████          ████                ████                                        ████    
+████  ████  ████    ████████    ██████████    ██████████    ██████████    ████    ████████    ██████████      ████████      ████████    ██████████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████    
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████          ████    ████  ████    ████    ████    
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████          ████    ████  ████    ████    ████    
+████████████████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████    
+  ████    ████      ████████    ██████████    ██████████    ██████████    ████    ████████    ████            ████████      ████████        ██████</pre>
 <pre class="art art-wide" data-hero aria-hidden="true">                                                                         
 ██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀                    
 ██ ██ ██        ██     ██     ██     ██        ██                    ██  
@@ -42,7 +53,8 @@ try {
   if (q.get("nohero")) return;
   function start() {
       var doc = document, root = doc.documentElement, pres = doc.querySelectorAll("pre[data-hero]"),
-          pre = pres[matchMedia("(min-width: 46.875rem)").matches ? 0 : 1], late = false, i, path;
+          pre = pres[matchMedia("(min-width: 93.75rem)").matches ? 0 : matchMedia("(min-width: 46.875rem)").matches ? 1 : 2],
+          late = false, i, path;
       try { late = pre.getAnimations().some(function (a) { return a.currentTime >= 600; }); } catch (e) {}
       path = !matchMedia("(prefers-reduced-motion: no-preference)").matches ? "reduced"
            : root.classList.contains("no-intro") ? "session" : late ? "late" : "intro";

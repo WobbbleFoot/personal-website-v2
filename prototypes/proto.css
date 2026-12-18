@@ -29,7 +29,7 @@
   --rule: var(--dim);
   --grid-line: rgb(255 255 255 / 0.18);
 
-  /* grid: one cell is 1ch wide and var(--lh) tall: 10 x 22 px */
+  /* grid: one cell is 1ch wide and var(--lh) tall: 10 x 22 px, and 15 x 33 px from 2240px (the last rule of "1.2 Wide screens") */
   --font: "JetBrains Mono WF", "WF Fallback Menlo", "WF Fallback Consolas", "WF Fallback DejaVu", "WF Fallback Liberation", monospace;
   --fs: 1rem;       /* 16px */
   --lh: 1.375rem;   /* 22px */
@@ -441,6 +441,49 @@ figcaption { color: var(--dim); }
 @keyframes sc-b { 0% { opacity: 0; } 33.3% { opacity: 1; } 66.7% { opacity: 0; } }
 @keyframes reveal { from { opacity: 0; transform: translateY(var(--lh)); } }
 @keyframes more-right { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- 1.2 Wide screens ---------- */
+/* The contents block of a post (spec 4.13) and the double-size wordmark (spec 6.1) are in the
+   page at every width and shown only on the wide sheet. */
+.art-xl { display: none; }
+.toc { display: none; }
+.toc + header { margin-top: 0; } /* the contents block comes first in the article and must not push the post header down */
+.toc > ul { max-width: none; }
+.toc > ul > li { padding-left: 0; }
+.toc > ul > li::before { content: none; }
+.toc > ul > li + li { margin-top: var(--lh); } /* links one blank row apart, as in the post list (spec 4.11) */
+
+/* From 150 columns the sheet is 146 wide: the double-size wordmark (73 x 2), which is also two
+   columns of the prose measure and a gap (72 + 2 + 72). 150 is the sheet, a gutter of one
+   character each side, and two characters for a scrollbar. */
+@media (min-width: 93.75rem) {
+  body { width: 146ch; }
+  @supports (width: round(down, 1px, 1px)) {
+    body { margin-left: round(down, calc((100% - 146ch) / 2), 1ch); }
+  }
+  .art-xl { display: block; }
+  .art-wide { display: none; }
+
+  /* home and styleguide: the sections fill two columns in source order; what is not a section,
+     the hero, and a section marked `across` span both */
+  main.cols { display: grid; grid-template-columns: 72ch 72ch; column-gap: 2ch; align-items: start; }
+  main.cols > :not(section), main.cols > :is(.hero, .across) { grid-column: 1 / -1; }
+
+  /* a post: prose keeps the left column; the contents, code, tables and images stand in the
+     right one, each starting on the row where it comes in the text */
+  article.flow { display: flow-root; }
+  article.flow > * { max-width: var(--measure); }
+  article.flow > :is(.toc, pre.code, .scroll-x, .media) { float: right; clear: right; width: var(--measure); }
+  /* a section starts below everything that stands beside the section before it. Its two blank
+     rows are padding here, so they also lie between it and whatever it cleared. The first
+     section does not clear: it may start beside the contents. */
+  article.flow > h2 ~ h2 { clear: right; margin-top: 0; padding-top: calc(2 * var(--lh)); }
+  .toc { display: block; }
+}
+
+/* From 2240px the same sheet at a cell of 15 x 33 px. The root stays at 16px, so the breakpoints,
+   which are in rem, do not move. 2240px is the sheet (2190px), two gutters and 20px for a scrollbar. */
+@media (min-width: 140rem) { :root { --fs: 1.5rem; --lh: 2.0625rem; } }
 
 /* ---------- Prototype-only controls ---------- */
 .worst { width: 30ch; max-width: 100%; } /* the 320px column, shown at every width */

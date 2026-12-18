@@ -50,8 +50,8 @@ const lines = [], failures = [];
 const say = s => { lines.push(s); console.log(s); };
 const ms = v => (v == null || Number.isNaN(v) ? '   -' : String(Math.round(v)).padStart(4));
 
-async function run(engineName, browser, label, { query = '', delay = 0, reduced = false, width = 1440, reuse = null, throttle = 0 } = {}) {
-  const ctx = reuse ? null : await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+async function run(engineName, browser, label, { query = '', delay = 0, reduced = false, width = 1440, height = 900, reuse = null, throttle = 0 } = {}) {
+  const ctx = reuse ? null : await browser.newContext({ viewport: { width, height }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
   const page = reuse || await ctx.newPage();
   if (!reuse) await page.addInitScript(sampler);
   if (throttle) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle }); }
@@ -92,11 +92,22 @@ for (const [engineName, engine] of Object.entries({ chromium, firefox })) {
 
   a = await run(engineName, browser, 'first visit, 360px', { width: 360 });
   expect(a.path === 'intro' && a.tag <= BUDGET.tagline, `${engineName}: 360px first visit outside budget`); await a.ctx.close();
+  // the wide sheet of spec 1.2: the double-size wordmark, at both cells
+  for (const [width, height] of [[1920, 1080], [2560, 1440]]) {
+    a = await run(engineName, browser, `first visit, ${width}px`, { width, height });
+    expect(a.path === 'intro' && a.art <= BUDGET.art && a.tag <= BUDGET.tagline, `${engineName}: ${width}px first visit outside budget`);
+    const form = await a.page.evaluate(() => { const p = [...document.querySelectorAll('pre[data-hero]')].filter(x => getComputedStyle(x).display !== 'none'); return p.length + ' shown: ' + p.map(x => x.className).join(', '); });
+    say(`   ${form}`);
+    expect(form === '1 shown: art art-xl', `${engineName}: at ${width}px the double-size wordmark alone should show, got ${form}`);
+    await a.ctx.close();
+  }
   a = await run(engineName, browser, 'stylesheet 1500ms slow', { delay: 1500 });
   expect(a.path === 'intro' && a.art <= BUDGET.art && a.tag <= BUDGET.tagline, `${engineName}: slow stylesheet run outside budget`); await a.ctx.close();
   if (engineName === 'chromium') {
     a = await run(engineName, browser, 'CPU slowed 4x', { throttle: 4 });
     expect(a.path === 'intro' && a.tag <= BUDGET.tagline, `${engineName}: throttled run outside budget`); await a.ctx.close();
+    a = await run(engineName, browser, 'CPU slowed 4x, 2560px', { throttle: 4, width: 2560, height: 1440 });
+    expect(a.path === 'intro' && a.art <= BUDGET.art && a.tag <= BUDGET.tagline, `${engineName}: throttled run at 2560px outside budget`); await a.ctx.close();
   }
   a = await run(engineName, browser, 'script 300ms late (?hold=300)', { query: '?hold=300' });
   expect(a.path === 'intro', `${engineName}: a script 300ms late should still play the intro, got ${a.path}`); await a.ctx.close();

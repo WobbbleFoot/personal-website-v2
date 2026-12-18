@@ -609,3 +609,197 @@ fresh session: `python -m venv <dir>` and `pip install -r prototypes/tools/requi
 4. **Dev Lead, UL-27:** the font-blocked audit's limits become 0.01px for the cell's width
    and 0.25px for a box's column and width; rows stay at 0.05px (2.4).
 5. **`CLAUDE.md` and `README.md`:** nothing from this entry.
+
+## 2026-12-17 19:00 · Phase 2 · wide-screen layout in the spec
+**Done:** UL-28 and UL-29. Direction C is in the spec as numbers, tokens and literal text, and
+in `prototypes/proto.css`. Commit: made right after this entry; see
+`git log -- docs/design prototypes`. **UL-30 (the pointer and tap effect, subtler, Q27) is not
+in this commit:** it is added to this entry in the next one. Until then 6.5 and 6.6 say what
+is built.
+- `docs/design/spec.md`. **Sections changed:** the table at the top; 0; 1.1, 1.2, 1.3, 1.4,
+  1.5, 1.6, 1.7, 1.8; 2.3, 2.4; 4.2, 4.3, 4.7, 4.8, 4.9, 4.11, 4.12; new 4.13 (the contents
+  block); 5.5, 5.7; 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7; 7 (its opening), 7.1, 7.2, 7.3, 7.4,
+  7.5; 8.
+- `prototypes/proto.css`: a new last part, "1.2 Wide screens". `prototypes/wide/wide.css` is
+  gone, with the A and B pages (my call: their 20 screenshots stay as the record of Q25, and
+  the pages are in commit `aa72577`).
+- `prototypes/wide/`: `c-home.html` and `c-post.html` at their old paths, now on `proto.css`
+  alone; new `c-post-plain.html`, `c-post-bare.html`, `c-post-stack.html`; sources in `src/`.
+- `prototypes/art/wordmark-xl.txt` and `wordmark-xl-hop.txt`, moved from `prototypes/wide/art/`.
+- `prototypes/index.html` and `intro-test.html` carry the third wordmark and the new first
+  statements; new `prototypes/font-test-wide.html`.
+- `prototypes/tools/`: `gen-wide.mjs`, `wide-shots.mjs` (rewritten for C alone, with Firefox
+  and four new checks), `shots.mjs` (widths checked; 1920 and 2560px), `font-test.mjs`
+  (`--wide`), `seam-sheet.py` (a second sheet), `intro-test.mjs`, `rest-test.mjs`,
+  `axe-targets.mjs` (each gains 1920 and 2560px).
+- `docs/design/screenshots/`: 55 new files and the results files made again.
+- **`npm test`: 203 of 203 pass** (UL-16), on this tree over `fa15223`. `npm run gate` on a
+  scratch export of `fa15223` with my `prototypes/` and `docs/design/` laid over it: exit 0
+  (0 errors, 203 tests, 8 pages, size PASS, guard PASS with 5 checks).
+
+**State:** complete. Dev Lead can build part B of DL-34 from the spec, and correct part A
+against it (request 1 lists what moved). To see the layout: open `prototypes/wide/index.html`
+in a window 1920px wide or more; `?grid` on a page's address turns the overlay on. To make
+everything again: `node prototypes/tools/gen-wide.mjs`, then
+`node prototypes/tools/wide-shots.mjs docs/design/screenshots/wide` (add `--engine firefox`),
+`node prototypes/tools/font-test.mjs prototypes docs/design/screenshots --wide`, and
+`python prototypes/tools/analyze-joins.py docs/design/screenshots`.
+
+**What the brief asked for, and where it is**
+
+| Asked | Answer | Spec |
+|---|---|---|
+| the breakpoints | `(min-width: 93.75rem)`, 1500px: the sheet of 146 columns. `(min-width: 140rem)`, 2240px: the cell becomes 15 x 33px (`--fs: 1.5rem; --lh: 2.0625rem`). Five breakpoints in all | 1.1, 1.2 |
+| the widths the grid audit must cover | to the present ones add 1499, 1500, 1920, 2239, 2240, 2560px; screenshots at 1920 and 2560px; four checks that belong to the sheet | 1.7 |
+| the third wordmark and its hop frame | 146 x 11, full blocks only, class `art-xl`, first of three `pre`s; hop columns 32-43, 46-57, 60-71, one whole row up | 6.1, 6.7 |
+| the originals for the guards | `prototypes/art/wordmark-xl.txt` and `prototypes/art/wordmark-xl-hop.txt` | 6.1 |
+| the hero script's changes | one changed line in the literal first statements (a second query, three `pre`s); it listens to both queries; the cell is measured; one multiplier per form | 6.3 |
+| the pointer radius in the third form | 14 columns: 140px, or 210px at the larger cell. The tap ring doubles too: 48 and 6 columns | 6.5, 6.6 |
+| the first-second budget at 1920 and 2560px | the same three: 100, 800, 1000ms | 5.7 |
+| the inline-script cap | **stays 3,000 B.** Scratch copy: 2,460 B as built, 2,528 B with UL-23, 2,602 B with the third form: 398 B of room. The third form costs 74 B | 6.3 |
+| a post with no code, table or image | the same two columns; the right one holds the contents and is empty below. Fewer than two `h2`: no contents block either | 7.4, 4.13 |
+| a post with several in a row | they stack in source order, one blank row apart; every `h2` after the first starts below them all | 7.4 |
+| UL-29, no first contentful paint | confirmed: count from the start of the page's first animation. Budgets unchanged | 5.7 |
+| UL-29, a width on a fallback font | **not a flat 0.25px:** 0.25px, or 0.2 % of the width if that is more. At the larger cell all three limits grow with the cell | 2.4 |
+
+**The post page differs from the one the owner judged, in two places. The home page does not.**
+Measured against the committed screenshots of 16:35: `wide.c.home.1920.png` and
+`wide.c.home.2560.png` are identical pixel for pixel. `wide.c.post.1920.png` differs inside one
+box of 80 x 170px, the contents links.
+1. **The contents links are one blank row apart**, with a blank row under "Contents": 9 rows
+   for four entries, where the page the owner judged had 5. As first drawn they sat in rows
+   that touch, which spec 4.11 forbids and WCAG 2.5.8 fails: axe reports 4 failures on that
+   page, with a clear space of 20 to 21.2px against 24, and 0 as specified.
+2. **Every `h2` after the first starts below the blocks beside the section before it**, with
+   its two blank rows kept. On the fixture two headings move down, "Tables" and "Images",
+   and the page is 102 rows where it was 93. Without the rule a post with much code drifts:
+   each block is pushed down by the ones before it and ends up beside a later section.
+   `wide.c.post-stack.1920.full.png` shows the rule at work.
+`wide.c.post.1920.q25.png` and `.q25.full.png` are the page as judged, kept to lay beside the
+new ones.
+
+**Closed from the entry of 16:35**
+- **The C pages in Firefox:** the audit passes on 5 pages at 10 widths, 50 runs, as in
+  Chromium. On the home page at 1920px every one of 9,408 cells is inked in both engines or
+  in neither; on the post one cell differs, the edge of one glyph.
+- **Seams on `wordmark-xl` and at the 15 x 33px cell:** 28 runs (Chromium at nine ratios,
+  Firefox at five, each at both cells), every treated value 0. Joins at the larger cell: 0 in
+  all 14 runs. `seam-proof-xl.png` is the picture.
+- **The contents block while a post scrolls:** it scrolls away; it is not sticky. Scrolled
+  600px it has moved 600px, in both engines. A block that stayed would lie over the code and
+  images that share its column.
+- **The two posts:** rules in 7.4, prototypes in `prototypes/wide/`, screenshots
+  `wide.c.post-plain.*`, `wide.c.post-bare.*`, `wide.c.post-stack.*`.
+- **More than was asked**, because the rules reach them: scroll reveals at 1920 and 2560px
+  (pass, both engines); axe at 1920 and 2560px (0 failures); the fallback font at both cells
+  (DejaVu, cell 10.0000 and 15.0000px, every box on the grid); images in the right column at
+  both cells (1.6).
+
+**Findings**
+1. **In headless Firefox the double-size assemble gets few frames.** With the real assemble in
+   a scratch copy: Chromium 43 frames in the 700ms at 1440, 1920 and 2560px; Firefox 20 to 40
+   at 1440px, 12 to 27 at 1920px, 8 to 12 at 2560px, the longest 100 to 234ms. It ends on
+   time (`hero:rest` 611 to 658ms). The cost is the seam guard's eight shadows over 1,606
+   cells: with none Firefox gets 24 to 36 frames. One `-webkit-text-stroke: 2px` in their
+   place gives 19 to 33 frames and reads 0 in all 42 seam runs. **Not adopted:** the numbers
+   are from a browser with no graphics card on a busy machine, and the eight shadows are
+   proven on three systems. Spec 6.4 has the table and what is not measured for the stroke.
+2. **Firefox draws the horizontal edges of block art one pixel soft at the 15 x 33px cell and
+   100 % scaling:** 4,235 grey pixels in 13 pixel rows on the wordmark at 2560px; none in
+   Chromium, none at 1920px in either. My entry of 16:35 said "C none at either size"; that
+   was Chromium only. The cause is the font's ascent of 25.5px at 24px. No CSS cures one
+   engine without spoiling the other. Spec 6.1.
+3. **At the 15 x 33px cell the seam guard is needed at 100 % scaling too.** Untreated, Firefox
+   reads 51 on a solid block and Chromium 131 on the 404 digits. With the guard: 0.
+4. **Two blank rows lie above the nav, and always have.** The spec said one and drew one in
+   every wireframe. The prototype, the built site and every screenshot the owner approved
+   have two (the nav's top border is on row 2). I corrected 1.3, 4.11, 4.12 and the ten
+   wireframes of section 7. Nothing changes in the build.
+
+**Decisions**
+- **The sheet starts at 1500px, not 1480px.** 1500 is the sheet, a gutter of one character
+  each side and 20px for a scrollbar; 2240px was already built the same way. At 1480px a
+  17px scrollbar left gutters of 0 and 3px. With the page 17px narrower than the window the
+  gutters measure 10 and 13px at 1500px. The owner's screen is 1920px, where nothing differs.
+- **A and B removed, their screenshots kept.** Two dead directions in the stylesheet a guard
+  reads from is a way to build the wrong one.
+- **The art moved to `prototypes/art/`**, the one folder both guards already read.
+- **The contents block is a `nav` named "On this page", first in the article.** It must come
+  before the title in the markup to stand on the title's row: a float cannot move up.
+- **Floats, not a grid, for the post.** The markup is the same at every width and no script
+  places anything. The built sample post took the rules with no change to its markup.
+- **The first `h2` does not clear.** A long contents list would otherwise push the first
+  section down the page.
+- **The styleguide takes the home page's rule** (two by two; the Hero section spans). I tried
+  it on the built styleguide: the pairs are close in height, Motion stands alone.
+- **An image at the larger cell is still never wider than its own pixels.** Enlarged, a 640px
+  image would blur on a 2560px screen at 100 %.
+- **Distances of the hero are in columns** and doubled in the third form, so the pointer's
+  reach and the tap's ring keep their proportion to the letters at both cells.
+- **The hop frame is not held whole.** The script already holds one raised b for each form;
+  the third is 132 characters. That is why the cap stands.
+- **UL-29, widths:** my request 4 of 16:45 said 0.25px "for a box's column and width". That was
+  wrong for a width. The two measured offsets were the width of a bold run, 0.010 to 0.013px
+  a cell; a bold heading of 25 characters is then 0.33px off.
+- **The scratch copy is kept as a patch,** `docs/design/screenshots/wide/scratch-copy.36ac2ee.patch`,
+  so the bytes and times can be made again. It is a rig for measuring; I did not touch `src/`.
+
+**Not verified**
+- **Anything in WebKit:** the sheet, the larger cell, its seams and joins, the third form.
+  WebKit does not start on this machine.
+- **A real screen of 1920 or 2560px, and a real Firefox:** every number is from a headless
+  browser at the ratio named. Findings 1 and 2 need a person and a screen.
+- **The third form as built:** the bytes and times are from my scratch copy at `36ac2ee`. I
+  checked its hop and its pointer reach there, not its tap ring.
+- Menlo and Consolas at the larger cell, and any width on either (2.4).
+- A real classic scrollbar: the headless browsers here have none, so I narrowed the page by
+  17px to stand in for one.
+- The nav's touch area at the larger cell: by rule 66px, not measured.
+- The stroke as a seam guard in WebKit, in forced colours, under the pointer effect, and on
+  the shades of the assemble.
+- Forced colours on the wide art.
+
+**Next:** the review, UL-17 to UL-21, when Dev Lead's log says the wide layout is built
+(DL-34), with 1920 and 2560px added to UL-18's widths. Setup for a fresh session:
+`python -m venv <dir>` and `pip install -r prototypes/tools/requirements.txt`. To preview the
+built site under new rules without touching `src/`: export a commit to a scratch folder on
+one disk, link `node_modules` into it and build there (`--outDir` on another disk fails).
+
+**Requests for Master:**
+1. **Dev Lead, part A of DL-34, to correct against the spec.** The C block it was told to
+   build from is no longer in `wide.css`; it is the last part of `prototypes/proto.css`,
+   changed in these ways:
+   - the sheet's query is `93.75rem` (1500px), not `92.5rem`; one pixel below is 1499px;
+   - `body`'s rounded margin is inside `@supports`, so a browser without `round()` centres
+     the sheet;
+   - the home page's `main` carries `cols` (it was `home`); what is not a `section` spans, as
+     do `.hero` and `.across`; the styleguide uses the same class and its Hero section
+     carries `across` (7.1, 7.2);
+   - the post's rules are on `article.flow`: every child is at most 72 wide; the four kinds
+     of block float right; `h2 ~ h2` clears with two rows of padding (7.4);
+   - the contents block is `<nav class="toc flow" aria-label="On this page">`, its entries one
+     blank row apart, left out with fewer than two `h2` (4.13);
+   - the selectors no longer start with `html[data-dir="c"]`.
+2. **Dev Lead, part B:** the third form (6.1 to 6.7); the source guard's list gains the two
+   art files and the build guard expects three `pre.art` on the home page (6.1); motion mode
+   measures 5.7 at 1920 x 1080 and 2560 x 1440.
+3. **Dev Lead, tooling:** the audit's new widths are 1499, 1500, 1920, 2239, 2240 and 2560px
+   and its four sheet checks are in 1.7. The fallback limits are in 2.4: a width within
+   0.25px or 0.2 %; all three limits half again as large at the 15px cell. Add a step
+   `node prototypes/tools/font-test.mjs prototypes <dir> --wide` to both seam jobs of the
+   cross-platform workflow, before `analyze-joins.py`, so macOS and Windows measure the
+   larger cell and the third wordmark.
+4. **"1480px" is now 1500px** in Status and "Owner wants changed" of `docs/master-log.md` and
+   in DL-34 of the Dev Lead brief ("1480, 1920, 2240 and 2560" and "Below 1480 px").
+5. **`CLAUDE.md`, when the build lands:** the cell sentence becomes "10 x 22 px in JetBrains
+   Mono at 16px, and 15 x 33 px from a viewport of 2240 px"; `npm run shots` gains the six
+   widths; "Done when" already names 1920 and 2560px.
+6. **For the owner, your call whether to ask:** the post page differs from the screenshot
+   judged for Q26 in the two ways above. The pair to show is `wide.c.post.1920.q25.full.png`
+   beside `wide.c.post.1920.full.png`. The home page is unchanged.
+7. **Findings 1 and 2 need eyes:** someone with Firefox on a 1920px or wider screen, once part
+   B is deployed. Does the wordmark assemble smoothly, and at 2560px are its top and bottom
+   edges as sharp as its sides? If the assemble stutters, I measure the 2px stroke as the
+   seam guard in full and bring it back as a spec change.
+8. **Finding 4, for information:** the spec now says two blank rows above the nav. Dev Lead
+   changes nothing.

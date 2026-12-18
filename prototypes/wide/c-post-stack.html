@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>A post with a lot to show · WobbbleFoot prototype</title>
+<link rel="icon" href="../art/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../runs.css">
+<link rel="stylesheet" href="../proto.css">
+</head>
+<body class="flow">
+<a class="skip-link" href="#main">Skip to content</a>
+<header>
+<nav class="nav" aria-label="Site">
+  <a class="nav-home" href="c-home.html"><span class="scramble" data-a="tooFelbbboW" data-b="leFootWobbb"><span>WobbbleFoot</span></span></a>
+  <ul class="nav-links">
+    <li><a href="#"><span class="scramble" data-a="tuoba" data-b="outab"><span>about</span></span></a></li>
+    <li><a href="#"><span class="scramble" data-a="stcejorp" data-b="ectsproj"><span>projects</span></span></a></li>
+    <li><a href="c-post.html" aria-current="page"><span class="scramble" data-a="golb" data-b="ogbl"><span>blog</span></span></a></li>
+    <li><a href="#"><span class="scramble" data-a="tcatnoc" data-b="tactcon"><span>contact</span></span></a></li>
+  </ul>
+</nav>
+</header>
+<main class="flow" id="main">
+<article class="flow">
+<nav class="toc flow" aria-label="On this page">
+<p class="rule-title">Contents</p>
+<ul>
+  <li><a class="solo" href="#three">Three in a row</a></li>
+  <li><a class="solo" href="#pair">A table and an image</a></li>
+  <li><a class="solo" href="#tall">A tall block beside a short paragraph</a></li>
+  <li><a class="solo" href="#none">Nothing beside this one</a></li>
+  <li><a class="solo" href="#first">A block straight after its heading</a></li>
+  <li><a class="solo" href="#wide">Wider than the column</a></li>
+</ul>
+</nav>
+<header>
+<h1>A post with a lot to show</h1>
+<p><small><time datetime="2026-12-09">2026-12-09</time> · 6 min read</small></p>
+</header>
+<p>This post is a fixture. Its sections hold code, tables and images in the worst arrangements a real post can have: several in a row, one much taller than its text, one straight after a heading.</p>
+
+<h2 id="three">Three in a row</h2>
+<p>Three code blocks follow this paragraph with no text between them.</p>
+<pre class="code" data-title="one.css"><code><span class="tok-k">:root</span> <span class="tok-c">{</span>
+  --fs<span class="tok-c">:</span> 1rem<span class="tok-c">;</span>
+<span class="tok-c">}</span></code></pre>
+<pre class="code" data-title="two.css"><code><span class="tok-k">:root</span> <span class="tok-c">{</span>
+  --lh<span class="tok-c">:</span> 1.375rem<span class="tok-c">;</span>
+<span class="tok-c">}</span></code></pre>
+<pre class="code" data-title="three.css"><code><span class="tok-k">body</span> <span class="tok-c">{</span>
+  font<span class="tok-c">:</span> 400 var(--fs) / var(--lh) var(--font)<span class="tok-c">;</span>
+<span class="tok-c">}</span></code></pre>
+<p>This paragraph comes after all three. On the wide sheet it starts beside the first of them.</p>
+
+<h2 id="pair">A table and an image</h2>
+<p>A table, then an image, again with nothing between them.</p>
+<div class="scroll-x" tabindex="0" role="region" aria-label="Table: Cell, Value">
+<table>
+  <thead><tr><th>Cell</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Width</td><td>1ch</td></tr>
+    <tr><td>Height</td><td>1.375rem</td></tr>
+  </tbody>
+</table>
+</div>
+<figure class="media" style="--ar: calc(640 / 370); --w: 640">
+  <img src="../art/sample.svg" width="640" height="370" alt="Grey test card, 640 by 370 pixels">
+  <figcaption>An image straight after a table.</figcaption>
+</figure>
+<p>The text goes on here.</p>
+
+<h2 id="tall">A tall block beside a short paragraph</h2>
+<p>One short paragraph, and a listing of thirty rows.</p>
+<pre class="code" data-title="rows.css"><code><span class="tok-k">:root</span> <span class="tok-c">{</span>
+  --row-01: calc(1 * var(--lh));
+  --row-02: calc(2 * var(--lh));
+  --row-03: calc(3 * var(--lh));
+  --row-04: calc(4 * var(--lh));
+  --row-05: calc(5 * var(--lh));
+  --row-06: calc(6 * var(--lh));
+  --row-07: calc(7 * var(--lh));
+  --row-08: calc(8 * var(--lh));
+  --row-09: calc(9 * var(--lh));
+  --row-10: calc(10 * var(--lh));
+  --row-11: calc(11 * var(--lh));
+  --row-12: calc(12 * var(--lh));
+  --row-13: calc(13 * var(--lh));
+  --row-14: calc(14 * var(--lh));
+  --row-15: calc(15 * var(--lh));
+  --row-16: calc(16 * var(--lh));
+  --row-17: calc(17 * var(--lh));
+  --row-18: calc(18 * var(--lh));
+  --row-19: calc(19 * var(--lh));
+  --row-20: calc(20 * var(--lh));
+  --row-21: calc(21 * var(--lh));
+  --row-22: calc(22 * var(--lh));
+  --row-23: calc(23 * var(--lh));
+  --row-24: calc(24 * var(--lh));
+  --row-25: calc(25 * var(--lh));
+  --row-26: calc(26 * var(--lh));
+  --row-27: calc(27 * var(--lh));
+  --row-28: calc(28 * var(--lh));
+<span class="tok-c">}</span></code></pre>
+
+<h2 id="none">Nothing beside this one</h2>
+<p>This section has no code, table or image. It starts below the listing of the section before it, not beside it.</p>
+<p>A second paragraph, so the section has some length.</p>
+
+<h2 id="first">A block straight after its heading</h2>
+<pre class="code" data-title="first.css"><code><span class="tok-k">hr</span> <span class="tok-c">{</span>
+  height<span class="tok-c">:</span> var(--lh)<span class="tok-c">;</span>
+<span class="tok-c">}</span></code></pre>
+<p>The code comes before any text of its section.</p>
+<hr>
+<p>A rule inside a post keeps to the measure.</p>
+
+<h2 id="wide">Wider than the column</h2>
+<p>A diagram that must not wrap, and a table with more columns than fit. Each scrolls sideways inside its own box, and the page does not.</p>
+<pre class="code nowrap" data-title="pipeline"><code tabindex="0">+----------+     +----------+     +----------+     +----------+     +----------+
+|  source  | --> |  subset  | --> |  rebuild | --> |  woff2   | --> |  the page |
++----------+     +----------+     +----------+     +----------+     +----------+</code></pre>
+<div class="scroll-x" tabindex="0" role="region" aria-label="Table: Engine, Ratio, Cell, Vertical gap, Horizontal gap, Untreated seam, Treated seam">
+<table>
+  <thead><tr><th>Engine</th><th class="num">Ratio</th><th>Cell</th><th class="num">Vertical gap</th><th class="num">Horizontal gap</th><th class="num">Untreated seam</th><th class="num">Treated seam</th></tr></thead>
+  <tbody>
+    <tr><td>Chromium</td><td class="num">1.25</td><td>10 x 22</td><td class="num">0</td><td class="num">50</td><td class="num">255</td><td class="num">0</td></tr>
+    <tr><td>Firefox</td><td class="num">1.25</td><td>10 x 22</td><td class="num">0</td><td class="num">3</td><td class="num">231</td><td class="num">0</td></tr>
+  </tbody>
+</table>
+</div>
+</article>
+<hr>
+<p><a class="solo" href="c-home.html">← All posts</a></p>
+</main>
+<footer>
+<hr>
+<p><small>© 2026 WobbbleFoot</small></p>
+</footer>
+<script>
+(function () {
+  if (!("IntersectionObserver" in window) || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+  var first = true, io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var c = e.target.classList;
+      if (e.isIntersecting) { if (c.contains("is-waiting")) { c.remove("is-waiting"); c.add("is-in"); } io.unobserve(e.target); }
+      else if (first && e.boundingClientRect.top > 0) c.add("is-waiting");
+      else if (first) io.unobserve(e.target);
+    });
+    first = false;
+  });
+  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+})();
+</script>
+<!-- Prototype only: ?grid in the URL turns the grid overlay on. -->
+<script>if (/[?&]grid\b/.test(location.search)) document.body.classList.add("show-grid");</script>
+</body>
+</html>

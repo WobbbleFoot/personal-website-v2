@@ -1,8 +1,10 @@
 // Screenshot prototypes/index.html for the spec, and audit the grid.
 // usage: node shots.mjs <prototypes dir> <output dir>      (needs playwright)
-// The audit checks that every block-level box starts on a whole column and row and is a whole
-// number of rows tall, measured from the top left of <body>. Exempt: anything clipped to nothing
-// (.vh, and the skip link while it does not have focus). Exits 1 if any box is off the grid.
+// The audit checks that every block-level box starts on a whole column and row, is a whole
+// number of columns wide and a whole number of rows tall, measured from the top left of <body>.
+// Exempt: anything clipped to nothing (.vh, and the skip link while it does not have focus).
+// Widths: 320, 360, 768 and 1440 px, and the wide sheet of spec 1.2 at 1920 px (cell 10 x 22)
+// and 2560 px (cell 15 x 33). Exits 1 if any box is off the grid.
 import { chromium, firefox } from 'playwright';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -22,8 +24,8 @@ const audit = `(() => {
     if (d === 'inline' || d === 'none' || d === 'contents' || el.closest('.vh') || el.matches('.vh, .skip-link:not(:focus), tr, thead, tbody, img')) continue;
     const r = el.getBoundingClientRect(); n++;
     const active = el.closest('.btn.is-active'); // a pressed button rests 1px down by design, with every box inside it
-    if (!near(r.left - o.left, cw) || !near(r.top - o.top - (active ? 1 : 0), lh) || !near(r.height, lh))
-      off.push(el.tagName.toLowerCase() + '.' + el.className + ' x=' + (r.left - o.left).toFixed(2) + ' y=' + (r.top - o.top).toFixed(2) + ' h=' + r.height.toFixed(2));
+    if (!near(r.left - o.left, cw) || !near(r.top - o.top - (active ? 1 : 0), lh) || !near(r.height, lh) || !near(r.width, cw))
+      off.push(el.tagName.toLowerCase() + '.' + el.className + ' x=' + (r.left - o.left).toFixed(2) + ' y=' + (r.top - o.top).toFixed(2) + ' w=' + r.width.toFixed(2) + ' h=' + r.height.toFixed(2));
   }
   return { cell: cw + ' x ' + lh, columns: o.width / cw, rows: o.height / lh, boxes: n, offGrid: off };
 })()`;
@@ -46,7 +48,7 @@ async function shoot(browser, name, { width, grid = true, skip = false }) {
 
 const browser = await chromium.launch();
 // the reference widths plus the smallest supported one, grid overlay on
-for (const width of [320, 360, 768, 1440]) await shoot(browser, `proto.${width}.grid`, { width });
+for (const width of [320, 360, 768, 1440, 1920, 2560]) await shoot(browser, `proto.${width}.grid`, { width });
 // the same page as a reader sees it
 for (const width of [360, 1440]) await shoot(browser, `proto.${width}`, { width, grid: false });
 // with the skip link focused: it must sit on the grid too
@@ -54,7 +56,7 @@ for (const width of [360, 1440]) await shoot(browser, `proto.${width}.skip-link`
 await browser.close();
 // Firefox, as a cross-engine check of the border technique
 const ff = await firefox.launch();
-for (const width of [360, 1440]) await shoot(ff, `proto.${width}.grid.firefox`, { width });
+for (const width of [360, 1440, 2560]) await shoot(ff, `proto.${width}.grid.firefox`, { width });
 await ff.close();
 console.log(offGrid ? `FAIL  ${offGrid} boxes off the grid` : 'PASS  no box off the grid');
 process.exit(offGrid ? 1 : 0);

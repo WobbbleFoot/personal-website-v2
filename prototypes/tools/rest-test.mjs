@@ -29,7 +29,8 @@ const settle = page => page.waitForFunction(() => document.getAnimations().every
 for (const [engineName, engine] of Object.entries({ chromium, firefox })) {
   const browser = await engine.launch();
   say(`${engineName}: scroll reveals`);
-  for (const width of [360, 1440]) for (const height of [500, 900, 1400]) {
+  // 1920 and 2560: the wide sheet of spec 1.2, where the sections stand two by two
+  for (const width of [360, 1440, 1920, 2560]) for (const height of [500, 900, 1400]) {
     const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'no-preference' });
     const page = await ctx.newPage();
     await page.goto(url);

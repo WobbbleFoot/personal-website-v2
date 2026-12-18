@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font test, wide screens: joins and seams at both cells</title>
+<link rel="stylesheet" href="runs.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+/* Measurement page: pure black on pure white, so a gap or seam shows as a light pixel.
+   The cell is the page's own: 10 x 22 px, and 15 x 33 px in a window of 2240px or more (spec 1.1).
+   The padding is one row and two columns, so everything starts on a cell edge at both cells. */
+:root { color-scheme: light; --bg: #fff; --fg: #000; --dim: #000; --rule: #000; }
+body { width: auto; margin: 0; padding: var(--lh) 2ch; }
+section { margin: 0 0 var(--lh); }
+section pre { display: block; width: fit-content; margin: 0 0 var(--lh); }
+.label { max-width: none; margin: 0 0 var(--lh); }
+/* .art in proto.css carries the treatment; .v-plain switches it off for comparison */
+.v-plain { text-shadow: none; }
+</style>
+</head>
+<body>
+<p class="label">Test page for docs/design/spec.md 2.3 and 6.1 on wide screens: the art a screen of 1500px or more shows, at the cell of the window it is opened in. <a href="font-test.html">The test for the other art</a>. <a href="index.html">Back to the prototype</a>.</p>
+
+<section class="ft">
+<p class="label">Box-drawing joins: a line through every cell edge</p>
+<pre data-test="lattice" data-cols="24" data-rows="6">┌┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┬┐
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+├┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┼┤
+└┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┴┘</pre>
+</section>
+
+<section class="st" data-variant="plain">
+<p class="label">Block art, no treatment (for comparison)</p>
+<pre class="art v-plain" data-test="art" data-name="block">████████████████████████
+████████████████████████
+████████████████████████
+████████████████████████</pre>
+<pre class="art v-plain" data-test="art" data-name="wordmark-xl">                                                                                                                                                  
+████  ████  ████                ████          ████          ████          ████                ████████████                                        
+████  ████  ████                ████          ████          ████          ████                ████                                                
+████  ████  ████                ████          ████          ████          ████                ████                                        ████    
+████  ████  ████                ████          ████          ████          ████                ████                                        ████    
+████  ████  ████    ████████    ██████████    ██████████    ██████████    ████    ████████    ██████████      ████████      ████████    ██████████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████    
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████          ████    ████  ████    ████    ████    
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████          ████    ████  ████    ████    ████    
+████████████████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████    
+  ████    ████      ████████    ██████████    ██████████    ██████████    ████    ████████    ████            ████████      ████████        ██████</pre>
+<pre class="art v-plain" data-test="art" data-name="404">██  ██ ▄█▀▀█▄ ██  ██
+██  ██ ██  ██ ██  ██
+██▄▄██ ██  ██ ██▄▄██
+    ██ ██  ██     ██
+    ██ ▀█▄▄█▀     ██</pre>
+</section>
+<section class="st" data-variant="treated">
+<p class="label">Block art, with the spec 6.1 treatment: eight 1px text-shadows</p>
+<pre class="art v-treated" data-test="art" data-name="block">████████████████████████
+████████████████████████
+████████████████████████
+████████████████████████</pre>
+<pre class="art v-treated" data-test="art" data-name="wordmark-xl">                                                                                                                                                  
+████  ████  ████                ████          ████          ████          ████                ████████████                                        
+████  ████  ████                ████          ████          ████          ████                ████                                                
+████  ████  ████                ████          ████          ████          ████                ████                                        ████    
+████  ████  ████                ████          ████          ████          ████                ████                                        ████    
+████  ████  ████    ████████    ██████████    ██████████    ██████████    ████    ████████    ██████████      ████████      ████████    ██████████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████    
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████          ████    ████  ████    ████    ████    
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████          ████    ████  ████    ████    ████    
+████████████████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████    
+  ████    ████      ████████    ██████████    ██████████    ██████████    ████    ████████    ████            ████████      ████████        ██████</pre>
+<pre class="art v-treated" data-test="art" data-name="404">██  ██ ▄█▀▀█▄ ██  ██
+██  ██ ██  ██ ██  ██
+██▄▄██ ██  ██ ██▄▄██
+    ██ ██  ██     ██
+    ██ ▀█▄▄█▀     ██</pre>
+</section>
+</body>
+</html>

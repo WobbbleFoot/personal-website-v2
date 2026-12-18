@@ -1,68 +1,63 @@
-// Build the six wide-screen prototype pages (UL-26) from the sources in prototypes/wide/src/.
+// Build the prototype pages of the wide-screen layout (spec 1.2, 7.1, 7.4) from the sources in
+// prototypes/wide/src/.
 // usage: node prototypes/tools/gen-wide.mjs
-// One home page and one post page per direction. The pages differ only in data-dir on the root,
-// which picks that direction's block of prototypes/wide/wide.css; the markup is the same, and it
-// is the site's markup. The wordmarks are read from the art files, never retyped.
+// The markup is the site's. Every page uses ../proto.css alone: the wide layout is in it, so
+// below 150 columns each page is the site as it was. The wordmarks are read from the art files,
+// never retyped. The file names keep the letter of the direction the owner picked (C, Q25):
+// both briefs name wide/c-home.html and wide/c-post.html.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const proto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (name) => readFileSync(path.join(proto, 'wide', 'src', name), 'utf8');
-const art = (file) => readFileSync(path.join(proto, file), 'utf8').replace(/\n$/, '');
+const art = (file) => readFileSync(path.join(proto, 'art', file), 'utf8').replace(/\n$/, '');
 
-const DIRECTIONS = { a: 'Magnify', b: 'Rail', c: 'Wide' };
-const CASES = {
-  a: 'The 80-column sheet stays as it is and the cell grows: 15 x 33 px from 1600 px, 20 x 44 px from 2400 px.',
-  b: 'From 1200 px the phone header and the narrow wordmark stand as a rail beside the 80-column column.',
-  c: 'From 1480 px the sheet is 146 columns: a double-size wordmark across it and two columns of 72 below.',
+// file name: [source, page title, what it shows]
+const PAGES = {
+  'c-home': ['home.html', 'WobbbleFoot', 'The home page: the double-size wordmark, then the sections two by two.'],
+  'c-post': ['post.html', 'Notes on a character grid', 'A post: prose at the left; the contents, code, a table and an image at the right.'],
+  'c-post-plain': ['post-plain.html', 'A post with words only', 'A post with no code, table or image: the right column holds the contents and nothing else.'],
+  'c-post-bare': ['post-bare.html', 'A short note', 'A post with one section and nothing to show: no contents block, an empty right column.'],
+  'c-post-stack': ['post-stack.html', 'A post with a lot to show', 'A post with several blocks in a row, one much taller than its text, and two wider than the column.'],
 };
-const PAGES = { home: 'WobbbleFoot', post: 'Notes on a character grid' };
 const ART = {
-  __ART_XL__: art('wide/art/wordmark-xl.txt'),
-  __ART_WIDE__: art('art/wordmark-wide.txt'),
-  __ART_NARROW__: art('art/wordmark-narrow.txt'),
+  __ART_XL__: art('wordmark-xl.txt'),
+  __ART_WIDE__: art('wordmark-wide.txt'),
+  __ART_NARROW__: art('wordmark-narrow.txt'),
 };
 
-for (const [dir, name] of Object.entries(DIRECTIONS)) {
-  for (const [page, title] of Object.entries(PAGES)) {
-    let html = src('head.html') + src(`${page}.html`) + src('foot.html');
-    html = html
-      .replaceAll('__DIR__', dir)
-      .replaceAll('__LETTER__', dir.toUpperCase())
-      .replaceAll('__NAME__', name)
-      .replaceAll('__TITLE__', title)
-      .replaceAll('__BLOG_CURRENT__', page === 'post' ? ' aria-current="page"' : '');
-    for (const [key, text] of Object.entries(ART)) html = html.replaceAll(key, text);
-    writeFileSync(path.join(proto, 'wide', `${dir}-${page}.html`), html);
-    console.log(`wide/${dir}-${page}.html`);
-  }
+for (const [name, [source, title]] of Object.entries(PAGES)) {
+  let html = src('head.html') + src(source) + src('foot.html');
+  html = html
+    .replaceAll('__TITLE__', title)
+    .replaceAll('__BLOG_CURRENT__', name === 'c-home' ? '' : ' aria-current="page"');
+  for (const [key, text] of Object.entries(ART)) html = html.replaceAll(key, text);
+  if (/__[A-Z_]+__/.test(html)) throw new Error(`${name}: a placeholder was left in the page`);
+  writeFileSync(path.join(proto, 'wide', `${name}.html`), html);
+  console.log(`wide/${name}.html`);
 }
 
-// An index of the six pages, for whoever opens the folder.
-const rows = Object.entries(DIRECTIONS).map(([dir, name]) => `<section class="flow">
-<p class="rule-title">${dir.toUpperCase()}. ${name}</p>
-<p>${CASES[dir]}</p>
-<ul>
-  <li><a class="solo" href="${dir}-home.html">Home page</a></li>
-  <li><a class="solo" href="${dir}-post.html">Blog post</a></li>
-</ul>
-</section>`).join('\n');
+// An index of the pages, for whoever opens the folder.
+const rows = Object.entries(PAGES).map(([name, [, title, shows]]) => `  <li><a class="solo" href="${name}.html">${title}</a><br>${shows}</li>`).join('\n');
 writeFileSync(path.join(proto, 'wide', 'index.html'), `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Wide-screen directions · WobbbleFoot prototype</title>
+<title>Wide-screen layout · WobbbleFoot prototype</title>
 <link rel="stylesheet" href="../runs.css">
 <link rel="stylesheet" href="../proto.css">
 </head>
 <body class="flow">
 <main class="flow">
-<h1>Wide-screen directions</h1>
-<p>Three ways the site could use a screen wider than its 80-column sheet. Open each page in a window at least 1920 px wide. Below 82 columns all six are the site as it is now. Add <code>?grid</code> to a page's address for the grid overlay.</p>
+<h1>Wide-screen layout</h1>
+<p>The site on a screen of 1500 px or more (spec 1.2): a sheet of 146 characters under a double-size wordmark, and from 2240 px the same sheet at a cell of 15 x 33 px. Open each page in a window at least 1920 px wide. Below 1500 px every page is the site as it was. Add <code>?grid</code> to a page's address for the grid overlay.</p>
+<ul class="posts">
 ${rows}
+</ul>
+<p>The owner chose this direction from three (Q25). The other two, Magnify and Rail, are in the screenshots <code>docs/design/screenshots/wide/wide.{a,b}.*.png</code> and in commit <code>aa72577</code>.</p>
 </main>
 </body>
 </html>

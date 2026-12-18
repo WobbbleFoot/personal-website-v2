@@ -32,10 +32,17 @@ are unchanged. What changed, by item of the UI Lead brief:
 | UL-24 | stub pages and empty lists say "Under construction." | 7.2, 7.3 |
 | UL-25 | WebKit seams are not measured yet; a box inside a pressed button; `!important` on the table arrow | 1.7, 2.3, 4.7, 6.1, 8 |
 | UL-27 | Menlo and Consolas measured; the fallback font has a tolerance | 2.4 |
+| UL-28 | wide screens (owner decisions Q25 and Q26): from 1500px a sheet of 146 columns under a double-size wordmark; from 2240px a cell of 15 x 33px; the contents block of a post; two blank rows above the nav, as built | 0, 1.1 to 1.8, 2.3, 2.4, 4.2, 4.3, 4.7 to 4.9, 4.11 to 4.13, 5.5, 5.7, 6.1 to 6.7, 7, 8 |
+| UL-29 | what the first second is counted from when a browser reports no first contentful paint; the fallback font's limit for a box's width | 2.4, 5.7 |
 
 Also new since the first edition: standalone links (4.4), the one-row checkbox (4.5), and the
 first statements of the hero script as literal code (6.3). Measurements for the amendments were
 taken on 2026-12-17 with the same tools; the evidence list is in section 8.
+
+**Amended for wide screens on 2026-12-17 (UL-28).** The owner chose the layout from
+`prototypes/wide/c-home.html` and `c-post.html`; those two pages and the last part of
+`prototypes/proto.css` ("1.2 Wide screens") are the reference. Below 1500px nothing changes.
+From 2240px the cell is larger; every other token is unchanged.
 
 ## 0. Direction
 
@@ -45,7 +52,9 @@ From `/design-consultation`, run with the closed decisions as constraints.
   the name, which wobbles.
 - **Aesthetic:** utilitarian and minimal. Type and box-drawing do all the work. No gradients, no
   rounded corners, no glow, no icons, no drop shadows.
-- **Layout:** grid-disciplined, one column, left-aligned. Nothing is centred but the column itself.
+- **Layout:** grid-disciplined and left-aligned. One column up to 1499px. From 1500px a sheet
+  exactly as wide as a double-size wordmark, which is also two columns of the same measure
+  (1.2). Nothing is centred but the column or the sheet itself.
 - **Colour:** restrained. One near-black, one off-white, two greys, one accent in five named places.
 - **Motion:** state changes are instant, like a terminal. The authored moments are the hero, the
   typewriter line and page transitions.
@@ -73,8 +82,8 @@ From `/design-consultation`, run with the closed decisions as constraints.
   A solid block `█` is exactly 22px tall, the font's ascent 17px and its descent 5px.
 - Set `font: var(--w-regular) var(--fs) / var(--lh) var(--font)` on `body`. **Never set a font
   size on the root**: `rem` and `--lh` depend on the root staying at the browser's 16px.
-- The cell is whole device pixels at 100, 150, 200 and 300 % display scaling. At 125 and 175 %
-  it is not (12.5 and 17.5 px wide); see the note in 6.1.
+- The 10 x 22 cell is whole device pixels at 100, 150, 200 and 300 % display scaling. At 125 and
+  175 % it is not (12.5 and 17.5 px wide); see the note in 6.1.
 - Use `1ch` for every width and `var(--lh)` for every height, margin and padding. Do not use the
   `lh` unit (see 1.8) or raw px.
 - Also on `body`: `font-variant-ligatures: none; font-kerning: none; font-optical-sizing: none;
@@ -84,9 +93,39 @@ From `/design-consultation`, run with the closed decisions as constraints.
 - Never: `letter-spacing`, `word-spacing`, `text-align: justify` or `center`, a second font
   size, `hyphens: auto`.
 
+**From 2240px the cell is 15 x 33px (UL-28).** Two tokens change, in one rule, and nothing
+else does:
+
+```css
+@media (min-width: 140rem) { :root { --fs: 1.5rem; --lh: 2.0625rem; } }
+```
+
+| | Up to 2239px | From 2240px |
+|---|---|---|
+| `--fs` | `1rem`: 16px | `1.5rem`: 24px |
+| `--lh` | `1.375rem`: 22px | `2.0625rem`: 33px |
+| one cell | 10 x 22px | 15 x 33px |
+
+- The page is the same sheet of 146 columns (1.2) drawn one and a half times as large, so a
+  2560px screen is filled as a 1920px one is: 76 % of 1920px, 86 % of 2560px.
+- **Why 1.5.** A cell is 0.625 and 1.375 times the font size. Both are whole pixels only when
+  the font size is a multiple of 8px, and 24px is the next one after 16px.
+- The root still has no font size. `rem` is 16px at both cells, so no breakpoint moves.
+- A page is set in one size: 16px, or 24px. Never both on one page.
+- Lengths written in px stay as they are at both cells: the 2px a border run reaches into a
+  corner (1.5), the 1px of the seam guard (6.1), the underline's 3px and the focus outline's
+  2px (4.4), the pressed button's 1px (4.5), the page transition's 8px (5.1).
+- The 15 x 33 cell is whole device pixels at 100, 200 and 300 % scaling. At 125, 150 and 175 %
+  it is not (18.75, 22.5 and 26.25px wide). A 3840px screen at 150 % is 2560px wide to the
+  page, so the fractional case is a common one. Joins and seams are measured there: 2.3, 6.1.
+- At 24px a block is 33px tall, but the font's ascent is 25.5px and its descent 7.5px: half
+  pixels. What that does to block art is in 6.1.
+
 ### 1.2 The column
 
-`body` is the one page column. Everything is a child of it.
+`body` is the one page column. Everything is a child of it. It has two forms: **the column**,
+at most 80 characters wide, and from a viewport of 150 characters (1500px) **the sheet**,
+exactly 146 (UL-28).
 
 ```css
 body { margin: 0 auto; padding: var(--lh) 0; width: min(80ch, 100% - 2ch); }      /* fallback */
@@ -97,33 +136,66 @@ body { margin: 0 auto; padding: var(--lh) 0; width: min(80ch, 100% - 2ch); }    
     margin-right: 0;
   }
 }
+@media (min-width: 93.75rem) {                                                    /* the sheet */
+  body { width: 146ch; }
+  @supports (width: round(down, 1px, 1px)) {
+    body { margin-left: round(down, calc((100% - 146ch) / 2), 1ch); }
+  }
+}
 ```
 
-| Viewport | Columns | Column width | Left margin | Right margin |
-|---|---|---|---|---|
-| 320px (smallest supported) | 30 | 300px | 1ch (10px) | 1ch (10px) |
-| 360px | 34 | 340px | 1ch (10px) | 1ch (10px) |
-| 768px | 74 | 740px | 1ch (10px) | 18px |
-| 1440px | 80 | 800px | 32ch (320px) | 32ch (320px) |
+The sheet's rules come after the column's in the stylesheet: they have the same specificity,
+so the later one applies.
 
-All four rows were measured in the prototype.
+| Viewport | Cell | Columns | Width | Left margin | Right margin |
+|---|---|---|---|---|---|
+| 320px (smallest supported) | 10 x 22 | 30 | 300px | 1ch (10px) | 1ch (10px) |
+| 360px | 10 x 22 | 34 | 340px | 1ch (10px) | 1ch (10px) |
+| 768px | 10 x 22 | 74 | 740px | 1ch (10px) | 18px |
+| 1440px | 10 x 22 | 80 | 800px | 32ch (320px) | 32ch (320px) |
+| 1499px | 10 x 22 | 80 | 800px | 34ch (340px) | 359px |
+| 1500px | 10 x 22 | 146 | 1460px | 2ch (20px) | 2ch (20px) |
+| 1920px | 10 x 22 | 146 | 1460px | 23ch (230px) | 23ch (230px) |
+| 2239px | 10 x 22 | 146 | 1460px | 38ch (380px) | 399px |
+| 2240px | 15 x 33 | 146 | 2190px | 1ch (15px) | 35px |
+| 2560px | 15 x 33 | 146 | 2190px | 12ch (180px) | 190px |
+
+All ten rows were measured in the prototype.
 
 - **Narrowing rule:** the column is 80 characters wide whenever the viewport is at least 82
-  characters (820px). Below that it loses one whole character for every 10px, keeping a gutter
-  of at least 1ch on each side. The left margin is always a whole number of characters, so the
-  column starts on a whole pixel; the right margin takes what is left over (under 1ch more).
-- **Breakpoints** are column counts written in rem (1ch = 0.625rem). There are exactly three,
-  all `min-width`, smallest layout first:
+  characters (820px) and less than 150. Below 82 it loses one whole character for every 10px,
+  keeping a gutter of at least 1ch on each side. The left margin is always a whole number of
+  characters, so the column starts on a whole pixel; the right margin takes what is left over
+  (under 1ch more).
+- **The sheet does not narrow.** It is 146 characters or it is not there: one pixel under
+  1500px the page is the 80-character column again.
+- **Why 146.** 146 = 73 x 2, the wide wordmark (6.1) at double size; and 146 = 72 + 2 + 72, two
+  columns of the prose measure with a gap of two. The width falls out of the name and the
+  measure.
+- **Why 150 characters, and 2240px.** The sheet, a gutter of one character each side, and 20px
+  for a scrollbar, which takes up to 17px of the viewport on Windows: 1460 + 20 + 20 = 1500px,
+  and at the larger cell 2190 + 30 + 20 = 2240px. With the page 17px narrower than the window
+  the gutters measure 10 and 13px at 1500px and 15 and 18px at 2240px. (The prototype the owner
+  judged started the sheet at 1480px. There a scrollbar left gutters of 0 and 3px. Nothing
+  else differs.)
+- **Without `round()`** (1.8) the sheet is centred by `margin: 0 auto` and may start on a part
+  of a character. Nothing overlaps.
+- **Breakpoints** are column counts written in rem (1ch = 0.625rem at the 10 x 22 cell). There
+  are exactly five, all `min-width`, smallest layout first:
 
 | Media query | Viewport | Columns | What changes |
 |---|---|---|---|
 | `(min-width: 22.5rem)` | 360px | 34 | nav links fit on one row (4.3); the narrow wordmark stops borrowing the gutters (6.1) |
 | `(min-width: 32.5rem)` | 520px | 50 | nav bar becomes a single row (4.3) |
 | `(min-width: 46.875rem)` | 750px | 73 | hero uses the wide wordmark (6.1) |
+| `(min-width: 93.75rem)` | 1500px | 150 | the sheet: 146 columns; the double-size wordmark (6.1); sections two by two (7.1, 7.2); a post in two columns, with its contents block (4.13, 7.4) |
+| `(min-width: 140rem)` | 2240px | 224 of the old cell, 149 of the new | the cell becomes 15 x 33px (1.1) |
 
 - Every component must fit in **30 columns** (a 320px viewport, which WCAG reflow requires).
-- The measure for prose (`p`, `ul`, `ol`, `blockquote`) is `--measure: 72ch`. Boxes, code blocks,
-  tables, dividers and the hero may use all 80.
+- The measure for prose (`p`, `ul`, `ol`, `blockquote`) is `--measure: 72ch`, at every width.
+  In the column, boxes, code blocks, tables, dividers and the hero may use all 80. On the
+  sheet everything but the nav bar, the hero and the footer is 72 wide or less, in one of the
+  two columns; section 7 says which.
 
 ### 1.3 Vertical rhythm
 
@@ -137,7 +209,8 @@ All spacing is space **above**, in whole rows, set by the flow rule. No element 
 
 | Between | Blank rows |
 |---|---|
-| top of page and nav; last element and bottom of page | 1 (`body` padding) |
+| top of page and nav | 2: the `body` padding and the header's flow space |
+| last element and bottom of page | 1 (`body` padding) |
 | the last block of `main` and the footer's rule | 1, on every page (UL-22 b) |
 | the footer's rule and its line | 0 (UL-22 c) |
 | any two blocks | 1 |
@@ -145,9 +218,20 @@ All spacing is space **above**, in whole rows, set by the flow rule. No element 
 | `h3` or `h4` and the block after it | 0 |
 | rows inside a box, above and below its content | 0 (the border row is the padding) |
 | list items | 0 |
+| on the sheet: two sections side by side (7.1) | start on the same row |
+| on the sheet: two blocks under each other in the right column of a post (7.4) | 1 |
+| on the sheet: a block in the right column of a post and the next section's heading | 2, as padding of the heading (7.4) |
 
-`body`, `main`, each `section`, `.box-in` and `blockquote` are flow containers. The footer is not:
-its line sits directly under its rule, as a heading's rule sits under the heading.
+`body`, `main`, each `section`, `.box-in`, `blockquote` and the contents block of a post (4.13)
+are flow containers. The footer is not: its line sits directly under its rule, as a heading's
+rule sits under the heading.
+
+**Two blank rows lie above the nav (corrected with UL-28).** The skip link (4.12) is the first
+child of `body`, so the header is a second child and takes one row of flow space under the
+`body` padding. Earlier editions said one row and drew one in every wireframe. The reference
+stylesheet has always given two, the site is built that way (the nav's top border is on row 2
+at every width) and the owner approved those pages. The spec now says what is there; the
+build does not change.
 
 ### 1.4 Tokens
 
@@ -173,7 +257,8 @@ its line sits directly under its rule, as a heading's rule sits under the headin
 }
 ```
 
-Plus the six run tokens in 1.5. There are no other design tokens. `--ease-out` and `--ease-in`
+Plus the six run tokens in 1.5. There are no other design tokens. From 2240px `--fs` and `--lh`
+take their second values (1.1); no other token changes with the width. `--ease-out` and `--ease-in`
 are used by the page transition (5.1) and the scroll reveal (5.5); the reference stylesheet now
 defines them and uses them there (UL-22 g).
 
@@ -243,7 +328,8 @@ oversized text overflows up and to the left, where it is clipped.
   it: `content: "┐"; content: "┐" / "";`. Browsers without the alt syntax keep the first line.
 - Border colour is `--rule`. Interactive frames (buttons) use `--fg`.
 - A piece never animates and never receives pointer events.
-- Limits: 200 columns wide, 400 rows (8800px) tall. Beyond 400 rows a box loses its side borders.
+- Limits: 200 columns wide, 400 rows (8800px, or 13,200px at the larger cell) tall. Beyond 400
+  rows a box loses its side borders. The widest frame on the site is the sheet's nav bar: 146.
 - Rounded corners, double-line boxes and heavy boxes are not part of the system. Heavy and double
   runs are used for horizontal rules only (4.1, 4.7).
 
@@ -283,6 +369,17 @@ The image keeps its aspect ratio, pinned top left; the spare space, less than on
 
   Measured in Chromium and Firefox; every figure is whole rows tall. The image is at the left
   of the column; the figure itself is still the column's full width.
+- **On the sheet** an image in a post stands in the right column, which is 72 columns (7.4):
+
+| Image | 72 columns, cell 10 x 22 | 72 columns, cell 15 x 33 |
+|---|---|---|
+| 640 x 370 | 640 x 374px (17 rows) | 630 x 396px (12 rows) |
+| 300 x 400 | 300 x 418px (19 rows) | 300 x 429px (13 rows) |
+| 1200 x 1600 | 490 x 660px (30 rows, the cap) | 735 x 990px (30 rows, the cap) |
+
+  Measured in Chromium and Firefox at 1920 and 2560px. **At the larger cell an image is still
+  never wider than its own pixels.** Text is one and a half times as large there and a 640px
+  image is not: enlarged, it would blur on a 2560px screen at 100 %.
 - **A linked image (UL-22 d):** the link goes inside the figure,
   `<figure class="media" ...><a href="…"><img ...></a></figure>`, as Dev Lead built it. The link
   is a block as wide as the image and shows no hover fill; with keyboard focus it shows the
@@ -321,11 +418,29 @@ body:is(.show-grid, :has(#grid:checked))::after {
 - **Fallback where `:has()` is missing** (before Chrome 105, Firefox 121, Safari 15.4): the
   checkbox could not do anything, so the `@supports` line hides it. The class still works.
 
-`tools/shots.mjs` also audits the grid: every block-level box must start on a whole column and row
-and be a whole number of rows tall. Result for the prototype: **188 boxes, 0 off grid**, at 320,
-360, 768 and 1440px in Chromium; 187 boxes, 0 off grid, at 360 and 1440px in Firefox (which
-counts a `button` drawn inline as inline, and so skips it); and 189 boxes, 0 off grid, with the
-skip link focused at 360 and 1440px. The tool exits 1 if any box is off the grid.
+`tools/shots.mjs` also audits the grid: every block-level box must start on a whole column and row,
+be a whole number of columns wide and a whole number of rows tall. (The width is checked since
+UL-28; before, a box could pass that started on a column and ended between two.) Result for the
+prototype: **188 boxes, 0 off grid**, at 320, 360, 768, 1440, 1920 and 2560px in Chromium; 187
+boxes, 0 off grid, at 360, 1440 and 2560px in Firefox (which counts a `button` drawn inline as
+inline, and so skips it); and 189 boxes, 0 off grid, with the skip link focused at 360 and
+1440px. The tool exits 1 if any box is off the grid. The overlay needs no change for the
+larger cell: its lines are `1ch` and `var(--lh)` apart.
+
+**Widths the audit covers (UL-28).** To its present widths the site's audit adds **1499, 1500,
+1920, 2239, 2240 and 2560px**: one pixel below and at each of the two new breakpoints, and the
+two widths "Done when" names. It screenshots 1920 and 2560px with the overlay. On those
+widths it also checks what `tools/wide-shots.mjs` checks on the prototype:
+
+| Check | Rule |
+|---|---|
+| sheet | the page is 146 columns from 1500px and the column of 1.2 below; the cell is 15 x 33px from 2240px and 10 x 22px below; each gutter is at least one character; the page does not scroll sideways |
+| columns | from 1500px every child of a post's `article` starts in column 0 and is at most 72 wide, or starts in column 74 and is exactly 72 wide; no two of them overlap |
+| sections | from 1500px every `h2` of a post after the first starts below everything before it, with two rows of padding above its text |
+| contents | the contents block shows from 1500px and not below; scrolled 600px, it has moved 600px |
+
+Result for the five pages in `prototypes/wide/` at ten widths (320, 360, 768, 1440, 1499, 1500,
+1920, 2239, 2240, 2560px): **50 runs in Chromium and 50 in Firefox, 0 checks failed.**
 
 The audit skips elements that are clipped to nothing: `.vh` and its descendants, and
 `.skip-link:not(:focus)` (4.12). It also skips inline boxes, `tr`, `thead`, `tbody` and `img`,
@@ -349,6 +464,9 @@ rows added in Phase 2.
 | `animation-timeline: scroll()` | the arrow on a table that scrolls sideways (4.7) | 115 | 159 | 26 | no arrow; the table scrolls all the same |
 | `forced-color-adjust` | keeping the seam guard in forced colours (3.4) | 89 | 113 | no | Safari has no forced-colours mode, so there is nothing to keep |
 | `ch` unit, `text-shadow`, `position: sticky`, `IntersectionObserver` | everything; seam guard (6.1); table arrow (4.7); scroll reveals (5.5) | all | all | all | none needed |
+| `float`, `clear` | a post in two columns on the sheet (7.4) | all | all | all | none needed |
+| `display: flow-root` | the article holds its right column (7.4) | 58 | 53 | 13 | the rule above `← All posts` could rise beside a tall block. Every browser that has `round()` has it |
+| CSS grid | sections two by two on the sheet (7.1, 7.2) | 57 | 52 | 10.1 | the sections stay one under the other, each 146 wide |
 
 Motion features are in section 5. Not used, on purpose:
 - the `lh` unit (Chrome 109, Firefox 120, Safari 16.4). `var(--lh)` does the same job everywhere
@@ -417,6 +535,8 @@ reports the worst step minus the typical step: 0 is a perfect join, 255 a line c
 | WebKitGTK 2.54.5, 1x | 19 | 13 | 10 x 22 |
 | WebKitGTK 2.54.5, zoom 1.5 | 0 | 0 | 10 x 22 |
 | WebKitGTK 2.54.5, zoom 2 | 0 | 0 | 10 x 22 |
+| Chromium 160, cell 15 x 33: 1x, 1.25x, 1.5x, 1.75x, 2x, 2.625x, 2.75x, 3x, 3.5x | 0 | 0 | 15 x 33 |
+| Firefox 162, cell 15 x 33: 1x, 1.25x, 1.5x, 1.75x, 2x | 0 | 0 | 15 x 33 |
 
 - **No gaps:** no line is cut in any run. **No visible overlaps:** borders are one opaque colour,
   so the overlap that makes the join cannot be seen.
@@ -428,6 +548,10 @@ reports the worst step minus the typical step: 0 is a perfect join, 255 a line c
 - The ratios: 1.25, 1.5 and 1.75 are Windows display scaling; 2.625, 2.75, 3 and 3.5 are common
   phones, measured in Chromium only. The Chromium and Firefox rows at 1, 1.5 and 2 were measured
   on 2026-12-16 and again on 2026-12-17: the screenshots are identical byte for byte.
+- **The 15 x 33 cell (UL-28)** is measured on `prototypes/font-test-wide.html`, the same lattice
+  in a window 2240px wide: 14 runs, no gap in any. In a window 1500px wide the page repeats
+  the 10 x 22 numbers above (Chromium 50 at 1.25x and 13 at 1.75x; Firefox 19 and 13 at 1x, 3 at
+  1.25x). `font-test.mjs --wide` makes both sets. WebKit is not measured at the larger cell.
 - **How WebKit was tested.** The WebKit here is the system WebKitGTK, driven headless. It can
   only run at a device pixel ratio of 1. Its 1.5 and 2 rows use CSS `zoom` at ratio 1, which
   produces the same glyph sizes and cell geometry in device pixels as a 1.5x or 2x screen but is
@@ -452,8 +576,9 @@ reports the worst step minus the typical step: 0 is a perfect join, 255 a line c
     check.
 - Raw numbers: `docs/design/screenshots/font-test.results.txt`. Screenshots:
   `font-test.chromium.{1,1.25,1.5,1.75,2,2.625,2.75,3,3.5}x.png`,
-  `font-test.firefox.{1,1.25,1.5,1.75,2}x.png` and `font-test.webkit.*.png` (one per test block,
-  from 2026-12-16), all in `docs/design/screenshots/`.
+  `font-test.firefox.{1,1.25,1.5,1.75,2}x.png`, `font-test.webkit.*.png` (one per test block,
+  from 2026-12-16) and `font-test-wide.{chromium,firefox}.{10,15}px.*x.png`, all in
+  `docs/design/screenshots/`.
 
 Block art (the wordmark) has its own test and treatment in 6.1.
 
@@ -515,6 +640,27 @@ re-wraps and no box moves.
     shows only until a preloaded, self-hosted file arrives, or where it is blocked.
   - Dev Lead's font-blocked audit should use these two limits for columns and widths, and keep
     0.05px for rows. Not measured: a layout-shift score on Windows or macOS with the fallback.
+  - **A box's width (UL-29).** The audit measures a box in cells of the page's own measured
+    cell, which is the regular face. The 0.25px does **not** hold for every width as a flat
+    number. Both measured offsets were a width to begin with: the bold home link, 13 cells,
+    came out 0.13px (Menlo) and 0.17px (Consolas) off, and moved what stands after it. That
+    is 0.010 to 0.013px for each bold cell, so a bold heading of 25 characters is about 0.33px
+    off 25 cells. **Limit for a width in a fallback font: 0.25px, or 0.2 % of the width if
+    that is more** (0.02px for each 10px column: 1.44px for a heading 72 columns wide). Text
+    in the regular face has no such error, because the cell is measured from it. A reader
+    cannot see it: nothing stands after a heading on its row, and its rule is as wide as it
+    is.
+  - **At the 15 x 33 cell the three limits grow with the cell (UL-28, UL-29):** the cell within
+    0.015px of 15px; a box within 0.375px of its column; a width within 0.375px or 0.2 %. A
+    row stays exact, 0.05px, at both cells. In one sentence for both cells: the cell within a
+    thousandth of itself, a column within a fortieth of a cell, a width within that or 0.2 %.
+  - Not measured: any width on Menlo or Consolas. Run 50157939412 measured positions only;
+    the rate is taken from its two offsets, and the workflow will show whether 0.2 % holds.
+- **At the 15 x 33 cell the fallback faces need no rule of their own:** `size-adjust` and the
+  overrides are ratios of the font size. Measured with DejaVu Sans Mono and the web font
+  blocked, in Chromium and Firefox, on the home page and a post of `prototypes/wide/`: cell
+  10.0000px wide at 1920px and 15.0000px at 2560px, every box on its column and row. Menlo
+  and Consolas are not measured at the larger cell.
 - Safari applies `size-adjust` (17+) but not the three override descriptors (preview only). The
   line-height is fixed, so no box moves; text may sit about 1px higher or lower until the swap.
 - The last entry, plain `monospace`, is unadjusted. It is reached only where none of the named
@@ -665,7 +811,8 @@ Regular weight, uppercase, dim.
   background: var(--bg)`, so it covers part of the top run. It is real text (a heading or a
   `figcaption`), `white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   max-width: calc(100% - 4ch)`.
-- A box is always the full width of its container. Boxes do not nest.
+- A box is always the full width of its container. Boxes do not nest. On the sheet its
+  container is one of the two columns, so a box on the home page is 72 wide (7.1).
 - States: a box is not interactive and has one state. A box that is one link is not part of the
   system; put a link inside it.
 - **A box may hold one link, as its last row:** a standalone link (4.4) after one blank row. A
@@ -715,6 +862,10 @@ link sits at the left and the links at the right.
 │ WobbbleFoot                                  [about] projects  blog  contact │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
+
+**On the sheet (146 columns)** the bar is this same form, 146 wide. There is no fourth form:
+the home link starts in column 1 and the last link ends in column 144, with the frame in
+columns 0 and 145 (drawn in 7.1).
 
 **34 to 49 columns** (shown at 34, a 360px viewport): 5 rows, with `├` and `┤` joining the
 divider to the frame. The link row is exactly 32 cells and fills the 34-column frame.
@@ -971,6 +1122,9 @@ Box        two elements, four piec
   - Without scroll timelines (1.8) there is no arrow. Measured in Chromium and Firefox at 320,
     360 and 1440px: opacity 1 at the start and part way, 0 at the end, 0 on a table that fits
     (`rest-test.results.txt`, `table-arrow.{chromium,firefox}.png`).
+- **On the sheet** a table in a post stands in the right column (7.4). Its wrapper is 72
+  columns wide there; a table wider than that scrolls sideways inside it and shows the arrow,
+  as at 360px.
 
 ### 4.8 Code
 
@@ -1010,6 +1164,8 @@ with `display: block`).
 - Opt-out for diagrams and ASCII art: class `nowrap` gives `white-space: pre`, and the inner
   `code` scrolls sideways with the hidden-scrollbar rules of 4.7 and `tabindex="0"`.
 - No line numbers, no copy button in the first pass.
+- **On the sheet** a code block in a post stands in the right column (7.4), 72 wide: 68
+  characters to a row before a line wraps.
 
 **At 360px (34 columns):** the long line wraps inside the frame.
 
@@ -1039,6 +1195,9 @@ with `display: block`).
   `::before { content: "── " }`, `::after { content: " " var(--run-h) }`. It is a `p` or a
   heading, by context.
 - Dividers follow normal flow spacing: one row above and below.
+- **On the sheet** an `hr` inside a post keeps to the measure, 72. The rule above
+  `← All posts` and the footer's rule span the sheet, 146. A titled rule is as wide as its
+  section or its contents block: 72.
 - **At 360px:** the same, 34 columns.
 
 ### 4.10 Favicon
@@ -1099,8 +1258,9 @@ How each case meets them:
 | the link row of a box (4.2) | at least 30 x 22px | rule 1: a blank row above it, the border row below it |
 | one-row checkbox, `[ ] grid overlay` | 160 x 22px | rules 1 and 2: the whole label is the target |
 | post list titles (7.1) | 22px tall, or 44px when wrapped | rule 1: posts are one blank row apart |
+| contents links of a post (4.13) | at least 30 x 22px | rules 1 and 2: the links are one blank row apart |
 | links in running text | 22px tall | exempt (inline) |
-| skip link (4.12) | 170 x 22px | rule 1: it is in row 0; row 1 is the nav's border |
+| skip link (4.12) | 170 x 22px | rule 1: it is in row 0; row 1 is blank and the nav's border is row 2 |
 
 Rules for content: a list whose items are each a link needs a blank row between items (as the
 post list has). A bracketed control is never narrower than `[x]` (3 cells) and should carry its
@@ -1113,6 +1273,13 @@ on a violation). As a control on 2026-12-16, with the blank row removed at 320px
 failed on `about` and `contact` with a spacing of 22 against the required 24. Lighthouse itself
 was not run on the prototype; Dev Lead's `npm run lighthouse` is the check on the site.
 
+**On the sheet (UL-28)**, same engine: the prototype at 1920 and 2560px, 38 targets each; and
+the home page (8 targets), a post (11) and the post with many blocks (13) of `prototypes/wide/`
+at 1920 and 2560px: 0 `target-size` failures, 0 other violations. The contents block is why a
+blank row lies between its links: with the links in rows that touch, as the page the owner
+judged had them, the same run fails on all four, with a clear space of 20 to 21.2px against the
+required 24. At the larger cell a row is 33px, so every target passes by size as well.
+
 **Nav links have a larger, invisible hit area on touch screens.** The rules above pass the
 audit; this makes the links easier to hit.
 
@@ -1124,7 +1291,8 @@ audit; this makes the links easier to hit.
 ```
 
 - Each link, the home link included, takes taps half a row (11px) above and below itself: 44px
-  tall in all, the size Apple's guidelines ask for.
+  tall in all, the size Apple's guidelines ask for. At the larger cell half a row is 16.5px
+  and the area 66px, by the same rule; not measured there.
 - The extra area lies in rows that hold no other target: the border rows, the divider row, and
   the blank row between wrapped link rows. Two neighbours' areas meet in the middle of the row
   between them and do not overlap.
@@ -1139,8 +1307,8 @@ audit; this makes the links easier to hit.
 ### 4.12 Skip link
 
 **Dev Lead's question.** The skip link is the first element in `body`. It is not moved with
-`transform`. It lives in **row 0**, the blank row of `body` padding above the nav, and is
-clipped to nothing until it has focus:
+`transform`. It lives in **row 0**, the blank row of `body` padding (row 1 is blank too, and
+the nav's border is row 2: 1.3), and is clipped to nothing until it has focus:
 
 ```css
 .skip-link { position: absolute; top: 0; left: 0; z-index: 20; padding: 0 1ch;
@@ -1157,6 +1325,57 @@ clipped to nothing until it has focus:
 - **Grid audit:** exempt while it does not have focus, exactly like `.vh`, because it is
   clipped to a 1px box. With focus it is audited and must be on the grid. Measured: on the grid
   at 360 and 1440px (`proto.{360,1440}.skip-link.png`).
+
+### 4.13 Contents block (UL-28)
+
+The sections of a post, listed at the top of its right column on the sheet (7.4). It is in
+the page at every width and shown only from 1500px.
+
+```text
+── Contents ────────────────────────────────────────────────────────────
+
+The cell
+
+Borders
+
+Tables
+
+Images
+```
+
+- Markup: the **first child of the post's `article`**, before its `header`:
+  `<nav class="toc flow" aria-label="On this page"><p class="rule-title">Contents</p><ul><li><a class="solo" href="#the-cell">The cell</a></li>…</ul></nav>`.
+  It comes first so that its first row is the row of the post's title.
+- **One entry for each `h2` of the post**, in order: the heading's text, linking to the
+  heading's `id`. `h3` and lower are not listed. The component builds the list at build time.
+- **A post with fewer than two `h2` has no contents block:** the element is left out of the
+  page, as an empty section is left out of the home page (7.1).
+- It is a titled rule (4.9), one blank row, then the entries **one blank row apart**: 2n + 1
+  rows for n entries. The blank rows are what 4.11 asks of a list of links.
+- Entries are standalone links (4.4): `--fg`, underlined, with the states of 4.4. No list
+  markers. An entry longer than 72 characters wraps. No entry is marked as current: nothing
+  on the site follows the scroll position.
+- **It scrolls away with the page.** It is not sticky. The right column is where a post's
+  code, tables and images stand, and a block that stayed on screen would lie over them.
+- Reading order for a screen reader: a navigation landmark named "On this page", then the
+  post's title. The skip link still goes to `#main`.
+- It takes no part in the accent rule (3.3): its links are standalone.
+
+```css
+.toc { display: none; }
+.toc + header { margin-top: 0; }              /* the block comes first and must not push the header down */
+.toc > ul { max-width: none; }
+.toc > ul > li { padding-left: 0; }
+.toc > ul > li::before { content: none; }
+.toc > ul > li + li { margin-top: var(--lh); }
+@media (min-width: 93.75rem) { .toc { display: block; } }   /* its place on the sheet: 7.4 */
+```
+
+- **Below 1500px** it is not shown and not announced (`display: none`). A post there has no
+  contents list; adding one to the column is not part of this pass.
+- Measured on `prototypes/wide/c-post.html` and `c-post-stack.html` in Chromium and Firefox:
+  hidden at 1499px and below, shown from 1500px; with the page scrolled 600px it has moved
+  600px (`tools/wide-shots.mjs`).
 
 ## 5. Motion
 
@@ -1356,6 +1575,10 @@ viewport height, and wherever scrolling stops.
   section below is waiting; over 8 to 27 scroll stops per run each waiting section was seen
   animating once, nothing in the viewport rested below full opacity or with a transform, and
   none was left waiting at the bottom (`rest-test.results.txt`, tool `tools/rest-test.mjs`).
+- **On the sheet** two sections stand side by side (7.1). They start on the same row, enter
+  the viewport together and are revealed together; no rule changes. The same test passes at
+  1920 and 2560px wide, at the three heights, in both engines. On a 1920 x 1080 screen the
+  home page is 39 rows and fits whole, so nothing there waits and nothing is revealed.
 
 ### 5.6 The intro plays once per session
 
@@ -1420,6 +1643,23 @@ contentful paint (FCP), with motion allowed.
 - Where the numbers come from on a page: FCP is `performance.getEntriesByName("first-contentful-paint")`;
   the cover is in `document.getAnimations()`; the wordmark's two times are the `hero:live` and
   `hero:rest` marks.
+- **When the browser reports no first contentful paint (UL-29): count from the start of the
+  page's first animation**, the earliest `startTime` in `document.getAnimations()`. WebKit left
+  the entry out in 11 of 18 loads of run 50157939412. Dev Lead's stand-in is confirmed, for
+  three reasons.
+  - It is the same moment seen from the other side. The typewriter's cover starts with the
+    first frame and FCP is stamped when that frame reaches the screen, which is why the
+    tagline reads a little under 967ms in the table below.
+  - It errs on the strict side. In loads that reported both, the animation started 11 to 164ms
+    before the paint and never after it (Dev Lead's entry of 18:47), so a time counted from it
+    is a little long and never short.
+  - The budgets still fit a good load: the cover ends 967ms after its own start, against 1000;
+    the wordmark rests 700ms after the script's first frame, which is that same frame, against
+    800.
+
+  The three budgets do not change. A line counted from the stand-in says so. If a page gives
+  neither a paint entry nor an animation, its row is not measured and says that; it does not
+  pass. With motion allowed the home page always has the cover's animation.
 - **When the hero script is late or absent** (6.3) the first row is bounded by the failsafe
   instead: 600ms after the hero was first styled, and the wordmark is then at rest at once.
   The tagline's time does not depend on the script.
@@ -1430,19 +1670,55 @@ contentful paint (FCP), with motion allowed.
 
 | Run | Chromium 160 | Firefox 162 |
 |---|---|---|
-| wordmark visible, first visit at 1440px and at 360px | 18 and 5ms before FCP | 6ms before FCP, and at FCP |
-| tagline readable, first visit at 1440px | 958ms | 955ms |
-| tagline readable, at 360px | 961ms | 948ms |
-| tagline readable, stylesheet delayed 1500ms | 959ms | 946ms |
-| tagline readable, CPU slowed 4x | 946ms | not measured (the tool can only slow Chromium) |
-| hero script never runs: wordmark visible by the failsafe | 605ms | 600ms |
+| wordmark visible, first visit at 1440px and at 360px | 15 and 9ms before FCP | 19ms before FCP, and at FCP |
+| tagline readable, first visit at 1440px | 959ms | 940ms |
+| tagline readable, at 360px | 952ms | 949ms |
+| tagline readable, stylesheet delayed 1500ms | 945ms | 947ms |
+| tagline readable, CPU slowed 4x | 942ms | not measured (the tool can only slow Chromium) |
+| hero script never runs: wordmark visible by the failsafe | 594ms | 579ms |
 
-  One run each; over three runs of the tool the tagline read between 928 and 961ms. The tagline reads a
+  One run each, measured again on 2026-12-17 after the page gained the third form (UL-28).
+  Over the two runs of the tool that day the tagline read between 884 and 962ms; before
+  UL-28, over three runs, between 928 and 961ms. The tagline reads a
   little under 967ms because the animation starts with the frame and FCP is stamped when that
-  frame reaches the screen. With the stylesheet 1500ms late the hero script still ran before
+  frame reaches the screen. The failsafe reads a little under 600ms for the same reason: its
+  clock starts when the hero is first styled, just before the paint. With the stylesheet 1500ms late the hero script still ran before
   the first paint and the wordmark was never hidden.
 - Not measured here: the wordmark-at-rest row, since the assemble is Dev Lead's to build; and
   anything in WebKit.
+
+**The same three budgets hold at 1920 and 2560px (UL-28): 100, 800 and 1000ms.** The
+double-size wordmark is 1,606 cells where the wide one is 438; the assemble is no longer for
+it (6.4). The site's motion check measures all three rows at 1920 x 1080 and 2560 x 1440 as
+well as at its present widths.
+
+- **Measured on the prototype** (`intro-test.results.txt`), which has no assemble:
+
+| Run | Chromium 160 | Firefox 162 |
+|---|---|---|
+| wordmark visible, first visit at 1920px and at 2560px | 29 and 24ms before FCP | at FCP, and 15ms before FCP |
+| tagline readable, first visit at 1920px | 946ms | 942ms |
+| tagline readable, first visit at 2560px | 958ms | 946ms |
+| tagline readable, at 2560px with the CPU slowed 4x | 939ms | not measured |
+
+- **Measured with the real assemble**, in a scratch copy of the site at `36ac2ee` that carries
+  the third form as 6.1 to 6.7 now give it (the copy is not in the repo; Dev Lead builds the
+  real one). Three runs each, times after FCP:
+
+| Run | Wordmark at rest, budget 800ms | Tagline readable, budget 1000ms |
+|---|---|---|
+| Chromium, 1920px | 596 to 669ms | 929 to 951ms |
+| Chromium, 2560px | 591 to 639ms | 924 to 939ms |
+| Chromium, 1920px, CPU slowed 4x | 627 to 631ms | 942 to 945ms |
+| Chromium, 2560px, CPU slowed 4x | 526 to 625ms | 924 to 942ms |
+| Firefox, 1920px | 611 to 646ms | 796 to 891ms |
+| Firefox, 2560px | 620 to 658ms | 867 to 889ms |
+
+  The same copy at 360 and 1440px, as a control: at rest after 649 to 676ms. The assemble
+  runs on a clock, so it ends on time whatever the frame rate; how smooth it is at these
+  sizes is a separate finding, in 6.4.
+- Not measured: anything in WebKit; a real screen of either size. The numbers are from
+  headless browsers at a device pixel ratio of 1.
 
 ## 6. Hero
 
@@ -1450,7 +1726,8 @@ contentful paint (FCP), with motion allowed.
 
 Half-block pixel art: each cell holds two stacked pixels (`█` both, `▀` upper, `▄` lower, space
 neither). One pixel is 10 x 11 px. The source pixel maps and generator are
-`prototypes/tools/gen-wordmark.py`; the text files are in `prototypes/art/`.
+`prototypes/tools/gen-wordmark.py`; the text files are in `prototypes/art/`. There are three
+forms; the third, for the sheet, is drawn with full blocks only.
 
 **Wide: 73 columns x 6 rows** (730 x 132px), used from 73 columns (`min-width: 46.875rem`).
 Row 0 is empty headroom. File: `art/wordmark-wide.txt`.
@@ -1479,20 +1756,51 @@ over "Foot". Row 0 is headroom and row 4 is blank. File: `art/wordmark-narrow.tx
 █    ▀▄▄▀ ▀▄▄▀  █▄
 ```
 
+**Double size: 146 columns x 11 rows** (1460 x 242px; 2190 x 363px at the larger cell), used
+on the sheet, from 150 columns (`min-width: 93.75rem`) (UL-28). It is the wide form's bold
+face with every pixel drawn as two full blocks side by side: one pixel is 2 cells x 1 row,
+20 x 22px, twice the wide form's 10 x 11px. **Full blocks and spaces only.** It has no half
+block, so at rest every edge of it is a cell edge. Row 0 is empty headroom. File:
+`art/wordmark-xl.txt`, written by `tools/gen-wordmark-xl.py` from the pixel map of
+`gen-wordmark.py`, which is untouched. Class `art-xl`.
+
+```text
+
+████  ████  ████                ████          ████          ████          ████                ████████████
+████  ████  ████                ████          ████          ████          ████                ████
+████  ████  ████                ████          ████          ████          ████                ████                                        ████
+████  ████  ████                ████          ████          ████          ████                ████                                        ████
+████  ████  ████    ████████    ██████████    ██████████    ██████████    ████    ████████    ██████████      ████████      ████████    ██████████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████          ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████          ████    ████  ████    ████    ████
+████████████████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████
+  ████    ████      ████████    ██████████    ██████████    ██████████    ████    ████████    ████            ████████      ████████        ██████
+```
+
 | Viewport | Columns | Form | Fit |
 |---|---|---|---|
 | 320 to 359px | 30 to 33 | narrow | 32 columns in a narrower column: the `pre` has `margin-inline: -1ch` and uses both gutters. At 320px it spans the viewport exactly. |
 | 360 to 749px | 34 to 72 | narrow | inside the column, from column 0 |
-| 750px and up | 73 to 80 | wide | inside the column, from column 0 |
+| 750 to 1499px | 73 to 80 | wide | inside the column, from column 0 |
+| 1500px and up | 146 | double size | it is the sheet's whole width, columns 0 to 145 |
 
-- Markup: both forms are in the page, the wide one first, each a
-  `<pre class="art" data-hero aria-hidden="true">`; CSS shows one (`display: none` on the other).
-  After them, `<h1 class="vh">WobbbleFoot</h1>` (visually hidden) and the tagline.
-- **Two blank rows lie between the nav and the first inked row of the wordmark, in both forms
-  (UL-22 a).** For the wide form they are the flow space and the art's own empty first row. For
-  the narrow form they are the flow space above the hero and the flow space the narrow `pre`
-  takes as a second child. That second row is intended; the 360px wireframe in 7.1 showed one
-  row and was wrong.
+- Markup: all three forms are in the page, in this order: double size, wide, narrow. Each is a
+  `<pre class="art" data-hero aria-hidden="true">` with its own class (`art-xl`, `art-wide`,
+  `art-narrow`); CSS shows one (`display: none` on the others). After them,
+  `<h1 class="vh">WobbbleFoot</h1>` (visually hidden) and the tagline. The double-size form
+  adds 2,976 bytes to the home page, 133 gzipped (measured on a scratch copy of the site).
+- **Originals for the guards (UL-28):** `prototypes/art/wordmark-xl.txt` and
+  `prototypes/art/wordmark-xl-hop.txt` (6.7), beside the other art. (They were in
+  `prototypes/wide/art/` while three directions were on the table.) The source guard's list
+  gains `src/art/wordmark-xl.txt` and `src/art/wordmark-xl-hop.txt`, compared as text. The
+  build guard expects exactly three `pre.art` in the home page, `art-xl`, `art-wide` and
+  `art-narrow` in that order, each with the text of its file.
+- **Two blank rows lie between the nav and the first inked row of the wordmark, in all three
+  forms (UL-22 a).** For the wide and double-size forms they are the flow space and the art's
+  own empty first row. For the narrow form they are the flow space above the hero and the flow
+  space the narrow `pre` takes as a second child. That second row is intended; the 360px
+  wireframe in 7.1 showed one row and was wrong.
 - The hero is: wordmark, one blank row, the tagline with typewriter and cursor (5.2, 5.3).
 - The wordmark is `--fg` only.
 
@@ -1502,10 +1810,11 @@ over "Foot". Row 0 is headroom and row 4 is blank. File: `art/wordmark-narrow.tx
   text-shadow: 1px 0 0 currentColor, -1px 0 0 currentColor, 0 1px 0 currentColor, 0 -1px 0 currentColor,
                1px 1px 0 currentColor, 1px -1px 0 currentColor, -1px 1px 0 currentColor, -1px -1px 0 currentColor;
 }
-.art-wide { display: none; }
+.art-wide, .art-xl { display: none; }
 .art-narrow { margin-inline: -1ch; }
 @media (min-width: 22.5rem) { .art-narrow { margin-inline: 0; } }
 @media (min-width: 46.875rem) { .art-wide { display: block; } .art-narrow { display: none; } }
+@media (min-width: 93.75rem) { .art-xl { display: block; } .art-wide { display: none; } }
 ```
 
 **The seam guard.** The eight `text-shadow` layers are the technique that keeps block art
@@ -1517,12 +1826,15 @@ by 2px and no hairline can show between them or on the outline. It applies to ev
 glyph. The shades `░ ▒ ▓` are drawn as solid blocks inside `.art`. Art, and every effect on
 it, uses full, half and quarter blocks only (6.5).
 
-Why it is needed: at 1x, 2x and 3x the rebuilt font puts every block edge on a whole device
-pixel and there are no seams even without it. At every other ratio a block edge lands on part
-of a pixel and untreated blocks show a hairline between cells.
+Why it is needed: at the 10 x 22 cell and 1x, 2x and 3x the rebuilt font puts every block edge
+on a whole device pixel and there are no seams even without it. At every other ratio a block
+edge lands on part of a pixel and untreated blocks show a hairline between cells. At the
+15 x 33 cell that happens at 1x as well (see "On wide screens" below).
 
-Test: `prototypes/font-test.html` renders a solid 24 x 4 block, both wordmarks and the 404
-digits, untreated and treated, in black on white. `tools/analyze-joins.py` builds the shape each
+Test: `prototypes/font-test.html` renders a solid 24 x 4 block, the wide and narrow wordmarks
+and the 404 digits, untreated and treated, in black on white. `prototypes/font-test-wide.html`
+does the same for the art a wide screen shows: the block, the double-size wordmark and the 404
+digits, at the cell of the window it is opened in. `tools/analyze-joins.py` builds the shape each
 piece of art should have, shrinks it by 2 device pixels on every side, and reports the lightest
 pixel inside: 0 is solid, 255 a full gap.
 
@@ -1573,6 +1885,34 @@ screenshot pixel to one picture pixel.
 - **Not tested here:** Safari on Apple hardware. The owner checks it on an iPhone or Mac. The
   cross-platform workflow runs this test in Chromium and Firefox on macOS and Windows; WebKit
   there is photographed and not yet measured (2.3).
+- **On wide screens (UL-28).** `font-test.mjs --wide` opens `font-test-wide.html` in a window
+  1500px wide (cell 10 x 22) and one 2240px wide (cell 15 x 33), at the same ratios.
+
+| Runs | Untreated, worst of the three, by ratio | **Treated** | Limit |
+|---|---|---|---|
+| Chromium 160, cell 10 x 22: 1, 1.25, 1.5, 1.75, 2, 2.625, 2.75, 3, 3.5x | 0, 192, 131, 192, 0, 207, 191, 0, 130 | **0 in all nine** | 0 or 25 |
+| Chromium 160, cell 15 x 33: the same nine ratios | 131, 208, 255, 207, 0, 184, 223, 130, 255 | **0 in all nine** | 0 or 25 |
+| Firefox 162, cell 10 x 22: 1, 1.25, 1.5, 1.75, 2x | 0, 144, 91, 134, 0 | **0 in all five** | 0 or 25 |
+| Firefox 162, cell 15 x 33: the same five ratios | 91, 184, 144, 101, 0 | **0 in all five** | 0 or 25 |
+
+  - **28 runs, 28 inside the limits, every treated value 0**, for the block, the double-size
+    wordmark and the 404 digits. `seam-proof-xl.png` shows the W of the double-size wordmark
+    in every run, untreated beside treated, at 100 %.
+  - **At the 15 x 33 cell the guard is needed at 100 % scaling too.** Untreated at 1x, Firefox
+    reads 51 on the solid block and on the double-size wordmark, and Chromium 131 on the 404
+    digits. At 24px the font's ascent is 25.5px and its descent 7.5px, and a half block is
+    16.5px tall: edges fall on half pixels. Only 2x is clean without the guard.
+  - **Known and cosmetic: soft edges at the 15 x 33 cell.** With the guard the art is solid
+    inside, but an edge that falls on half a pixel is drawn as one device pixel of grey.
+    Counted on the double-size wordmark of the home page prototype, pixels that are neither the
+    page's colour nor the text's: none at 1920px in Chromium or Firefox; none at 2560px in
+    Chromium; **4,235 in Firefox at 2560px and 100 % scaling**, in 13 pixel rows, one at each
+    horizontal edge. Firefox puts the baseline on a whole pixel, so the block's top and
+    bottom land on halves; Chromium does not. Vertical edges are whole in both. A rule that
+    moved the art half a pixel would cure Firefox and spoil Chromium, so there is none. The
+    404 digits use half blocks, whose inner edge is half a pixel soft at this cell in every
+    engine at 100 %.
+  - Not measured on wide screens: WebKit; forced colours; any real screen.
 - **If either finds a seam**, it is a problem with this spec, not with the build. The remedy on
   the table is to draw the wordmark on a `canvas` once the script runs, with the `pre` kept as
   the first frame; that stays inside T2. UI Lead takes it to Master. It was not needed for any
@@ -1580,8 +1920,8 @@ screenshot pixel to one picture pixel.
 
 ### 6.2 Server-rendered first frame
 
-The resting wordmark above **is** the first frame: literal text in the HTML. Its box is 6 or 9
-rows from the first paint, so nothing shifts. Without JavaScript the page is complete and still.
+The resting wordmark above **is** the first frame: literal text in the HTML. Its box is 11, 6
+or 9 rows from the first paint, so nothing shifts. Without JavaScript the page is complete and still.
 
 **The wordmark never waits on a download.** The home page carries two inline scripts and its
 first second depends on no other: the head script of 5.6 and the hero script of 6.3. (The first
@@ -1607,10 +1947,11 @@ One rule covers the case that should not happen, a paint that comes before the s
   the root has `no-intro` (5.6); with reduced motion; with scripting off; and in a browser
   without the `scripting` query (1.8).
 - **Measured** (`intro-test.results.txt`), Chromium and Firefox: with the script in place the
-  wordmark was hidden for 0ms, also when the stylesheet arrived 1500ms late (the script ran 8
-  and 13ms before first contentful paint). With the script held back 300ms it was hidden for
-  about 280ms and the intro then played. With the script removed the failsafe showed the
-  wordmark 605 and 600ms after first contentful paint.
+  wordmark was hidden for 0ms, also when the stylesheet arrived 1500ms late (the script ran 16
+  and 22ms before first contentful paint) and at 1920 and 2560px, where the form is the
+  double-size one. With the script held back 300ms it was hidden for 287 and 296ms and the
+  intro then played. With the script removed the failsafe showed the wordmark 594 and 579ms
+  after first contentful paint.
 
 ### 6.3 Script rules (T2)
 
@@ -1624,12 +1965,27 @@ One rule covers the case that should not happen, a paint that comes before the s
   the quarter-block table of 6.5 did not fit under the old cap with any room. With Astro's
   prefetch script the home page then carries at most about 4,100 B of the 10,000 B that T7
   allows. No dependencies.
+- **The cap holds the third form too (UL-28): it stays 3,000 B.** Measured on a scratch copy
+  of the site at `36ac2ee`, each script gzipped by itself at level 9, as `npm run size` does:
+
+| The three scripts | Hero script | All three | Room under 3,000 B |
+|---|---|---|---|
+| as built at `36ac2ee` | 1,938 B | 2,460 B | 540 B |
+| with the quarter-block table of 6.5 | 2,006 B | 2,528 B | 472 B |
+| with that and the third form of 6.1 to 6.7 | 2,080 B | 2,602 B | 398 B |
+
+  The third form costs 74 B, not a third hop frame's worth: the script holds the rows of one
+  raised b for each form (6.7), which for this form is 132 characters of two kinds. With
+  Astro's prefetch script (1,082 B) the home page then carries 3,684 B of the 10,000 B that T7
+  allows. The copy is a measurement, not the build: Dev Lead logs the real numbers. Its build
+  of 6.5 (DL-31, `550858c`) measures 2,516 B for the three, 12 B under the copy's second row.
 - **Its first statements are these, in this order**, before any other work. Names and
   minification are free; the calls and their order are not:
 
 ```js
 var doc = document, root = doc.documentElement, pres = doc.querySelectorAll("pre[data-hero]"),
-    pre = pres[matchMedia("(min-width: 46.875rem)").matches ? 0 : 1], late = false, i, path;
+    pre = pres[matchMedia("(min-width: 93.75rem)").matches ? 0 : matchMedia("(min-width: 46.875rem)").matches ? 1 : 2],
+    late = false, i, path;
 try { late = pre.getAnimations().some(function (a) { return a.currentTime >= 600; }); } catch (e) {}
 path = !matchMedia("(prefers-reduced-motion: no-preference)").matches ? "reduced"
      : root.classList.contains("no-intro") ? "session" : late ? "late" : "intro";
@@ -1637,10 +1993,13 @@ for (i = 0; i < pres.length; i++) pres[i].setAttribute("data-live", path);
 performance.mark("hero:live");
 ```
 
+  - **`pres` holds three elements (UL-28):** `pres[0]` the double-size form, `pres[1]` the wide,
+    `pres[2]` the narrow, the order of the markup (6.1). The second query is the only change
+    to these statements.
   - **`data-live` is set before anything that can throw.** The one call before it that can fail
     is inside `try`. From that line on the wordmark is visible whatever happens next. It is set
-    on both `pre` elements, so the hidden form is not caught by the rule of 6.2 if the viewport
-    later crosses 46.875rem.
+    on all three `pre` elements, so a hidden form is not caught by the rule of 6.2 if the
+    viewport later crosses 46.875rem or 93.75rem.
   - **`data-live` holds the path taken:** `intro`, `late`, `session` or `reduced`. CSS reads only
     that it is present. Tests read its value to know whether the intro played.
 - **The late rule and the failsafe use one clock: the failsafe's own.**
@@ -1678,12 +2037,20 @@ performance.mark("hero:live");
   cut short this way is over; it does not resume.
 - If `(prefers-reduced-motion: reduce)` matches, at load or later, it does nothing and restores
   the resting text.
-- If the viewport crosses 46.875rem it re-reads which `pre` is visible and starts from rest,
-  with no assemble.
+- If the viewport crosses 46.875rem or 93.75rem it re-reads which `pre` is visible and starts
+  from rest, with no assemble. It listens to both queries.
+- **The cell is measured, never assumed.** The script takes the cell's width and height from
+  the visible `pre`'s own box, divided by its columns and rows, when input first needs them
+  and again after a resize. Crossing 140rem changes the cell from 10 x 22 to 15 x 33px and
+  not the form: nothing restarts, and the next input measures again.
+- **Distances are in columns of the form** and are doubled in the double-size form, as its
+  pixels are: 6.5 and 6.6 give the numbers. One multiplier per form (1, 1, 2) is all the
+  script needs.
 - **Measured** on `prototypes/intro-test.html`, which runs these first statements and nothing
   else, in Chromium and Firefox: path `intro` on a first visit; `session` on the second visit in
   a tab; `reduced` with reduced motion; `intro` when the statements run 300ms late; `late` when
-  they run 900ms late (`intro-test.results.txt`).
+  they run 900ms late; and on a first visit at 1920 and 2560px the double-size form is the one
+  `pre` shown and the path is `intro` (`intro-test.results.txt`).
 
 ### 6.4 Assemble on load
 
@@ -1708,14 +2075,50 @@ for the font).
 - From its time on, a cell shows its resting character.
 - At 700ms every cell is at rest, the loop stops, and the script marks `hero:rest`. The budget
   for that mark is 800ms after first contentful paint (5.7).
+- **The double-size form assembles by the same rule, in the same 700ms (UL-28).** The resolve
+  time is a function of `column / (columns - 1)`, so the sweep from left to right is the same
+  at 146 columns. The glyph set is the same; its half blocks are half the height of this
+  form's pixels, so the noise is finer than the letters. A frame holds 1,606 cells where the
+  wide form's holds 438.
+- **Measured on the scratch copy of 5.7:** `hero:rest` 526 to 669ms after first contentful
+  paint in Chromium and 611 to 658ms in Firefox, at 1920 and 2560px, inside the 800ms.
+- **Finding: in Firefox the double-size assemble gets fewer frames.** Animation frames the page
+  got between first paint and `hero:rest`, headless, on the test machine while it was busy.
+  Three runs for each cell of the table, six for Firefox with eight shadows:
+
+| The seam guard | Chromium, 1440 / 1920 / 2560px | Firefox, 1440px (wide form) | Firefox, 1920px | Firefox, 2560px |
+|---|---|---|---|---|
+| eight shadows, as specified | 43 / 43 / 43 | 20 to 40 | 12 to 27 | 8 to 12 |
+| four shadows (diagonals only) | | 28 to 34 | 8 to 12 | 8 to 13 |
+| none | | 19 to 37 | 32 to 36 | 24 to 30 |
+| one `-webkit-text-stroke: 2px currentColor` | | 28 to 37 | 29 to 33 | 19 to 26 |
+
+  - In Chromium every frame arrived on time: the longest was 17 to 33ms. In Firefox at 2560px
+    the longest frame was 100 to 234ms. The assemble still ends on time, because it runs on a
+    clock; it shows as fewer, larger steps.
+  - The cost is the eight shadows over 1,606 cells: without them Firefox keeps up, and halving
+    them does not help.
+  - **What this does not say:** a headless Firefox draws without a graphics card. A real
+    Firefox on a real 1920 or 2560px screen is not measured, and may keep up.
+  - **Remedy on the table, not adopted:** one 2px text stroke in place of the eight shadows.
+    Measured in a scratch copy of the prototype: seams 0 in all 42 runs of both seam tests
+    (Chromium and Firefox, both cells, every ratio), and the frame counts in the last row. Not
+    measured for it: WebKit, forced colours, the pointer effect's ink (6.5), and how the
+    shades of the assemble draw under it. The guard stays the eight shadows, which are
+    measured in three engines here and passed the cross-platform workflow on macOS and Windows,
+    unless someone sees the assemble stutter in Firefox on a real wide screen. Then UI Lead
+    takes the stroke to Master.
 
 ### 6.5 Cursor reaction
 
 For mouse and pen (`pointermove` on the hero section, `pointerType` not `touch`).
 
-- **Radius:** 70px (7 columns, about 3 rows), measured from the pointer to each cell's centre.
-- **Effect:** a cell inside the radius gets energy `max(current, 1 - distance / 70)`. **Energy
-  takes quarters of a cell away (UL-23).** A cell is four quarters: `█` has all four, `▀` the
+- **Radius:** 7 columns of the form, measured in px from the pointer to each cell's centre.
+  In the wide and narrow forms that is 70px (about 3 rows). **In the double-size form every
+  distance is doubled, as its pixels are (UL-28): 14 columns**, which is 140px at the 10 x 22
+  cell and 210px at the 15 x 33 cell (about 6 rows).
+- **Effect:** a cell inside the radius gets energy `max(current, 1 - distance / radius)`.
+  **Energy takes quarters of a cell away (UL-23).** A cell is four quarters: `█` has all four, `▀` the
   upper two, `▄` the lower two. Energy never adds a quarter, so the wordmark thins out under
   the pointer and cannot grow. Empty cells do not change.
 
@@ -1760,6 +2163,13 @@ out = Q[Q.indexOf(rest) & KEEP[level]];
     from ratio to ratio.
   - All 32 block elements, U+2580 to U+259F, are in both font files (checked with fontTools on
     2026-12-17), so no quarter block falls back to another font.
+- **In the double-size form** the table is the same and only `█` occurs at rest. A quarter is
+  5 x 11px against a letter pixel of 20 x 22px, so the effect is finer in proportion to the
+  letters than in the wide form. At the 15 x 33 cell a quarter is 7.5 x 16.5px: its edges are
+  soft while the effect shows, and the resting art is whole again when it has healed.
+  Measured on the scratch copy of 5.7, pointer at the centre of the art: the furthest cell
+  that changed was 129px away at 1920px and 191px at 2560px (the effect starts at energy 0.10,
+  which is 126 and 189px), and the glyphs drawn were `█ ▙ ▚ ▘` and the space.
 - **Decay:** every frame, `energy *= 0.5 ^ (dt / 220)`: a half-life of 220ms. A moving pointer
   leaves a trail that heals behind it in about 700ms.
 - The loop stops when every cell's energy is below 0.02.
@@ -1773,16 +2183,22 @@ hero fills the top of the screen, so most scrolls begin on it.
 - If `pointerup` follows with no `pointercancel` in between (the browser sends `pointercancel`
   when it takes the touch for scrolling) and the pointer moved less than 10px, that was a tap:
   the ripple starts from the point of the `pointerdown`.
-- The ripple: a ring of radius `240 * easeOut(t / 600)` px over 600ms, 30px wide either side. A
-  cell gets energy `max(current, 1 - |distance - radius| / 30)` while the ring covers it, then
-  decays as in 6.5. A cell is drawn by its energy with the quarter blocks of 6.5 (UL-23).
+- The ripple: a ring that grows to 24 columns of the form over 600ms, its radius
+  `24 columns * easeOut(t / 600)`, and is 3 columns wide either side. In the wide and narrow
+  forms that is 240px and 30px. In the double-size form both are doubled (UL-28): 48 and 6
+  columns, 480 and 60px at the 10 x 22 cell, 720 and 90px at the 15 x 33 cell. A cell gets
+  energy `max(current, 1 - |distance - radius| / width)` while the ring covers it, then decays
+  as in 6.5. A cell is drawn by its energy with the quarter blocks of 6.5 (UL-23).
+- The 10px of the tap test is how far a finger may move. It is the same in every form.
 - The script never calls `preventDefault` and its listeners are passive, so scrolling is
   unaffected.
 
 ### 6.7 Idle
 
 When the wordmark is at rest, every cell's energy is below 0.02, and the hero is on screen:
-every 6000ms the three b's hop one pixel (half a row, 11px), one after another.
+every 6000ms the three b's hop one pixel of the form, one after another. In the wide and
+narrow forms a pixel is half a row, 11px. In the double-size form it is a whole row: 22px, or
+33px at the larger cell (UL-28).
 
 **At most three hops per page view.** After the third the idle timer is not set again. The
 wordmark still answers the pointer and touch. A hop that input cancels counts as one of the
@@ -1790,8 +2206,9 @@ three. The count belongs to the page view: it is not stored and does not reset w
 hidden and shown, so the motion that starts by itself is three hops of 360ms and then none
 (WCAG 2.2.2).
 
-- Hop frame: the same art with the three b's raised one pixel. Files `art/wordmark-wide-hop.txt`
-  and `art/wordmark-narrow-hop.txt`; the script holds them as strings.
+- Hop frame: the same art with the three b's raised one pixel. Files `art/wordmark-wide-hop.txt`,
+  `art/wordmark-narrow-hop.txt` and `art/wordmark-xl-hop.txt`; the script holds what it needs
+  of them as strings.
 
 ```text
                 ▄▄     ▄▄     ▄▄
@@ -1814,10 +2231,30 @@ hidden and shown, so the motion that starts by itself is three hops of 360ms and
 █    ▀▄▄▀ ▀▄▄▀  █▄
 ```
 
+```text
+                                ████          ████          ████
+████  ████  ████                ████          ████          ████          ████                ████████████
+████  ████  ████                ████          ████          ████          ████                ████
+████  ████  ████                ████          ████          ████          ████                ████                                        ████
+████  ████  ████                ██████████    ██████████    ██████████    ████                ████                                        ████
+████  ████  ████    ████████    ████    ████  ████    ████  ████    ████  ████    ████████    ██████████      ████████      ████████    ██████████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████          ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████          ████    ████  ████    ████    ████
+████████████████  ████    ████  ██████████    ██████████    ██████████    ████  ████    ████  ████          ████    ████  ████    ████    ████
+  ████    ████      ████████                                              ████    ████████    ████            ████████      ████████        ██████
+```
+
 - Letter `k` (0, 1, 2) shows its columns from the hop frame from `k * 90`ms to `k * 90 + 180`ms
   after the hop starts, and from the resting frame otherwise. A hop takes 360ms in all.
 - Columns of the three b's, 0-based, inclusive. Wide: 16-21, 23-28, 30-35, all 6 rows.
-  Narrow: 11-14, 16-19, 21-24, rows 0 to 3.
+  Narrow: 11-14, 16-19, 21-24, rows 0 to 3. Double size: 32-43, 46-57, 60-71, all 11 rows.
+- **The double-size hop frame is the resting art with those 36 columns moved up one row**, the
+  bottom row of each left blank: checked against the file, cell for cell. Its three raised b's
+  are one glyph, 12 columns x 11 rows, as in the other two forms. The frame and the resting
+  art differ in those columns and nowhere else. Measured on the scratch copy of 5.7 at 1920 and
+  2560px: during a hop the cells that changed were in columns 32 to 71, and every one of them
+  showed the character of the hop file.
 - Any pointer or touch input cancels a hop in progress and restarts the 6000ms wait, if hops
   remain.
 
@@ -1831,13 +2268,28 @@ with no assemble; the cursor reaction, the touch ripple and the idle hops still 
 ## 7. Page layouts
 
 Each wireframe is the page column, character for character. At 1440px the column is 80 wide with
-32 empty columns each side; at 360px it is 34 wide with 1 each side. The first and last rows,
-blank, are the `body` padding. Trailing spaces are trimmed; every row is as wide as the column.
+32 empty columns each side; at 360px it is 34 wide with 1 each side; at 1920px the sheet is 146
+wide with 23 each side. The first two rows, blank, are the `body` padding and the header's flow
+space (1.3; earlier editions drew one row there, and the pages have always had two). The last
+row is the `body` padding. Trailing spaces are trimmed; every row is as wide as the column.
 Copy is placeholder (real content is out of scope).
 
 Common to every page: the nav bar (4.3), then `main`, then one blank row and a footer: an `hr`
 with one `--dim` line directly under it (UL-22 b and c; the first edition's wireframes showed
 two blank rows above the rule on some pages and one on others).
+
+**On the sheet, from 1500px (UL-28).** The nav bar and the footer's rule are 146 wide on every
+page. What lies between them:
+
+| Page | On the sheet | Section |
+|---|---|---|
+| home | the hero spans the sheet; the sections stand two by two | 7.1 |
+| styleguide | its title and checkbox span the sheet; the sections stand two by two; the Hero section spans | 7.2 |
+| blog post | prose in the left column; the contents, code, tables and images in the right | 7.4 |
+| stub pages, blog index, 404 | no rule of their own: everything on them is at most 72 wide and stands at the left of the sheet | 7.3, 7.5 |
+
+At 2560px every wireframe marked 1920px holds as drawn: the same 146 columns at the larger
+cell, with 12 empty columns each side.
 
 **Page `<title>`:** the home page is `WobbbleFoot`. Every other page is its own title, a middle
 dot between spaces, and the site name: `About · WobbbleFoot`, `Notes on a character grid ·
@@ -1877,9 +2329,76 @@ standalone link (4.4), so a long title wraps under itself. Posts are one blank r
 All posts →
 ```
 
+**On the sheet (UL-28): the hero spans it and the sections stand two by two.** The home page's
+`main` carries the class `cols`:
+
+```css
+@media (min-width: 93.75rem) {
+  main.cols { display: grid; grid-template-columns: 72ch 72ch; column-gap: 2ch; align-items: start; }
+  main.cols > :not(section), main.cols > :is(.hero, .across) { grid-column: 1 / -1; }
+}
+```
+
+- The sections fill the two columns **in source order, row by row**: About and Projects, then
+  Writing and Contact. Reading order and tab order are the source order.
+- Two sections of a row start on the same row, two blank rows below the taller section of the
+  row above (the flow rule of 1.3 gives each section its two rows; grid items keep them).
+- **A section left out closes the gap by itself.** With three sections the third stands alone
+  at the left; with two (no posts and no projects) About and Contact stand side by side.
+- Inside a section nothing changes: a section is a column 72 wide, so its titled rule and its
+  boxes are 72, and the post list is the two-column list of 7.1 in 72.
+- The hero is the double-size wordmark (6.1), one blank row, the tagline. The tagline is not
+  enlarged and stays at the left.
+- At 1920 x 1080 the page below is 39 rows, 858px: it fits the screen whole.
+
+**1920px** (and 2560px, at the larger cell)
+
+```text
+
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ WobbbleFoot                                                                                                     about  projects  blog  contact │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+████  ████  ████                ████          ████          ████          ████                ████████████
+████  ████  ████                ████          ████          ████          ████                ████
+████  ████  ████                ████          ████          ████          ████                ████                                        ████
+████  ████  ████                ████          ████          ████          ████                ████                                        ████
+████  ████  ████    ████████    ██████████    ██████████    ██████████    ████    ████████    ██████████      ████████      ████████    ██████████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████          ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████          ████    ████  ████    ████    ████
+████████████████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████
+  ████    ████      ████████    ██████████    ██████████    ██████████    ████    ████████    ████            ████████      ████████        ██████
+
+Personal site, set on a grid.█
+
+
+── About ───────────────────────────────────────────────────────────────  ── Projects ────────────────────────────────────────────────────────────
+
+Hello. This is where my projects and notes will live. More soon.          ┌─ Project one ────────────────────────────────────────────────────────┐
+                                                                          │ One line on what it is and why it exists.                            │
+┌───────────────┐                                                         └──────────────────────────────────────────────────────────────────────┘
+│ More about me │
+└───────────────┘                                                         ┌─ Project two ────────────────────────────────────────────────────────┐
+                                                                          │ One line on what it is and why it exists.                            │
+                                                                          └──────────────────────────────────────────────────────────────────────┘
+
+
+── Writing ─────────────────────────────────────────────────────────────  ── Contact ─────────────────────────────────────────────────────────────
+
+2026-12-16  Notes on a character grid                                     Ways to reach me are coming soon.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+© 2026 WobbbleFoot
+
+```
+
 **1440px**
 
 ```text
+
 
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ WobbbleFoot                                   about  projects  blog  contact │
@@ -1932,6 +2451,7 @@ Ways to reach me are coming soon.
 **360px**
 
 ```text
+
 
 ┌────────────────────────────────┐
 │ WobbbleFoot                    │
@@ -1997,6 +2517,17 @@ One section per component of section 4, plus Worst case, Motion and Hero, each u
 rule and showing every state as drawn in this spec. The grid overlay checkbox (1.7, 4.5) is the
 first thing under the heading. The styleguide is reachable by URL only; it is not in the nav.
 
+**On the sheet (UL-28)** the styleguide follows the home page's rule: its `main` carries
+`cols`. The title and the checkbox are not sections, so they span the sheet. The eleven
+sections before Hero fill the two columns in source order: Typography and Boxes and borders;
+Nav bar and Links; Buttons and Lists; Tables and Code; Dividers and Worst case; then Motion
+alone at the left. **The Hero section carries the class `across`** and spans the sheet,
+because the form it shows there is 146 wide; it holds all three forms of the wordmark, as the home page does,
+and CSS shows the one for the width. Two sections of a row are seldom the same height; the
+shorter leaves its column empty below it. The contents block (4.13) has no section here: it
+is a titled rule and standalone links, which the page already shows, and the sample post
+shows it in place.
+
 **The worst-case block** is a column 30 characters wide (`width: 30ch; max-width: 100%`), the
 320px layout, so it shows the same at every viewport. It holds, in this order: the line of an
 empty list or stub page (7.3); a post whose title is 60 characters, wrapping in the 18 columns
@@ -2006,6 +2537,7 @@ cut at 24 characters (4.8). It is drawn in both wireframes below.
 **1440px**
 
 ```text
+
 
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ WobbbleFoot                                   about  projects  blog  contact │
@@ -2098,6 +2630,7 @@ Under construction.
 **360px**
 
 ```text
+
 
 ┌────────────────────────────────┐
 │ WobbbleFoot                    │
@@ -2206,6 +2739,7 @@ drawn in section 4)
 
 ```text
 
+
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ WobbbleFoot                                  [about] projects  blog  contact │
 └──────────────────────────────────────────────────────────────────────────────┘
@@ -2228,6 +2762,7 @@ Under construction.
 
 ```text
 
+
 ┌────────────────────────────────┐
 │ WobbbleFoot                    │
 ├────────────────────────────────┤
@@ -2244,6 +2779,30 @@ Under construction.
 └──────────────┘
 
 ──────────────────────────────────
+© 2026 WobbbleFoot
+
+```
+
+**1920px (UL-28).** No rule of its own: the heading, the line and the button are at the left
+of the sheet. With posts, the blog index's list is 72 wide at the left, as prose is.
+
+```text
+
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ WobbbleFoot                                                                                                    [about] projects  blog  contact │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ABOUT
+═════
+
+Under construction.
+
+┌──────────────┐
+│ Back to home │
+└──────────────┘
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 © 2026 WobbbleFoot
 
 ```
@@ -2267,9 +2826,124 @@ index. Two lines would point at a difference that is not there.
 A meta line in `--dim` sits directly under the heading rule. The body is long-form prose (4.1).
 The `▒` rows stand for an image (1.6). A link back to the index closes the post.
 
+**On the sheet (UL-28, owner decision Q26): prose keeps the left column; the contents block,
+code, tables and images stand in the right one.** Each of them starts on the row where it
+comes in the text, and the text after it goes on beside it.
+
+```css
+@media (min-width: 93.75rem) {
+  article.flow { display: flow-root; }
+  article.flow > * { max-width: var(--measure); }
+  article.flow > :is(.toc, pre.code, .scroll-x, .media) { float: right; clear: right; width: var(--measure); }
+  article.flow > h2 ~ h2 { clear: right; margin-top: 0; padding-top: calc(2 * var(--lh)); }
+  .toc { display: block; }
+}
+```
+
+- **What moves:** the contents block (4.13), a code block (`pre.code`), a table's wrapper
+  (`.scroll-x`) and a figure (`.media`), **when it is a child of the `article`**. Each is
+  exactly 72 wide in columns 74 to 145. Everything else is at most 72 wide from column 0.
+  A block inside a list item or a quotation stays where it is, in the text.
+- **Why floats.** The markup does not change with the width: a block stays where the writer
+  put it, for a screen reader, for the column below 1500px and with CSS off. No script
+  places anything.
+- A block in the right column starts one blank row below the text block before it, which is
+  the row a paragraph after it starts on; or one blank row below the block above it in the
+  right column, whichever is lower. It never starts above its place in the text.
+- **A section starts below everything that stands beside the section before it.** Every `h2`
+  after the first clears the right column. Its two blank rows are padding there, not margin,
+  so they lie between the heading's text and whatever it cleared, in either column.
+  Without this rule a block could stand beside the text of a later section and push that
+  section's own blocks further down still.
+- **The first `h2` does not clear.** The opening of a post may run on beside the contents
+  block; a long list of sections must not push the first of them down the page.
+- The post's title and meta line start on the same row as the contents block's rule.
+- An `hr` in the post keeps to the measure. The rule and the `← All posts` link after the
+  `article` are outside it: the rule spans the sheet and comes below both columns.
+
+**A post with no code, table or image** keeps the same two columns. The right one holds the
+contents block and is empty below it; the prose does not widen and nothing is moved in to
+fill the space. With fewer than two `h2` there is no contents block either (4.13), and the
+post is a column of prose at the left of the sheet, as a stub page is. Prototypes:
+`wide/c-post-plain.html` and `wide/c-post-bare.html`.
+
+**A post with several of them in a row** stacks them in the right column in the order of the
+text, one blank row apart, and the text after them starts beside the first. Within a section a
+later block can therefore start lower than its place in the text, by the height of the blocks
+before it; the next `h2` ends that, because it starts below them all. A block much taller than
+its section's text leaves the left column empty beside it. A block wider than 72 columns
+scrolls sideways inside its own frame (4.7, 4.8); the page never does. Prototype:
+`wide/c-post-stack.html`, which has three code blocks in a row, a table and an image in a
+row, a listing of 30 rows beside one line of text, a block straight after its heading, and
+a diagram and a table wider than the column.
+
+**Measured** on the five pages of `prototypes/wide/` at ten widths in Chromium and Firefox
+(1.7): every child of the article in one of the two columns, none overlapping, every later
+`h2` below all that came before it. The same rules were laid over the built sample post
+(scratch copy at `36ac2ee`) and its markup needed no change: its table, code block and four
+figures moved, and the image inside a list item stayed in its list.
+
+**1920px** (and 2560px, at the larger cell)
+
+```text
+
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ WobbbleFoot                                                                                                     about  projects [blog] contact │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+NOTES ON A CHARACTER GRID                                                 ── Contents ────────────────────────────────────────────────────────────
+═════════════════════════
+2026-12-16 · 4 min read                                                   A section heading
+
+Opening paragraph of the post, set to a measure of 72 characters at       Another section
+most. Prose wraps at whole characters and every row is one line tall.
+
+
+A section heading
+─────────────────
+
+A paragraph with a link, strong text, emphasis and inline `code`.
+
+• A list item
+• Another list item
+
+│ A quotation, with its rule down the left edge.                          ┌─ js ─────────────────────────────────────────────────────────────────┐
+                                                                          │ const cell = { w: '1ch', h: '1.375rem' };                            │
+                                                                          └──────────────────────────────────────────────────────────────────────┘
+
+
+Another section
+───────────────
+
+A paragraph, then a table and an image with no text between them.
+They stand one under the other, one blank row apart.
+
+The paragraph after them in the text starts beside the first of them.     ━━━━━━━━━━━━━━━━
+                                                                          Cell    Value
+                                                                          ────────────────
+                                                                          Width   1ch
+                                                                          Height  1.375rem
+                                                                          ━━━━━━━━━━━━━━━━
+
+                                                                          ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+                                                                          ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+                                                                          ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+                                                                          Image: its box is rounded up to whole rows.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+← All posts
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+© 2026 WobbbleFoot
+
+```
+
 **1440px**
 
 ```text
+
 
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ WobbbleFoot                                   about  projects [blog] contact │
@@ -2321,6 +2995,7 @@ Image: its box is rounded up to whole rows.
 **360px**
 
 ```text
+
 
 ┌────────────────────────────────┐
 │ WobbbleFoot                    │
@@ -2385,9 +3060,15 @@ in a `<pre class="art" aria-hidden="true">`, with the seam guard of 6.1. The `h1
 visible. The button goes home. The page has `<meta name="robots" content="noindex">`. No hero
 script runs here.
 
+**On the sheet (UL-28)** nothing on the page has a rule of its own: the digits, the heading,
+the line and the button stand at the left, under a nav bar 146 wide, as on a stub page (7.3).
+The digits are not doubled. At the larger cell they are 300 x 165px, and their half blocks
+have the soft inner edge noted in 6.1.
+
 **1440px**
 
 ```text
+
 
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ WobbbleFoot                                   about  projects  blog  contact │
@@ -2416,6 +3097,7 @@ Nothing lives at this address.
 **360px**
 
 ```text
+
 
 ┌────────────────────────────────┐
 │ WobbbleFoot                    │
@@ -2449,31 +3131,41 @@ All in `docs/design/screenshots/`, made by the tools in `prototypes/tools/`.
 
 | File | Shows | Tool |
 |---|---|---|
-| `proto.{320,360,768,1440}.grid.png` | the prototype at each width with the grid overlay (Chromium) | `shots.mjs` |
+| `proto.{320,360,768,1440,1920,2560}.grid.png` | the prototype at each width with the grid overlay (Chromium); 2560 is the 15 x 33 cell | `shots.mjs` |
 | `proto.{360,1440}.png` | the same without the overlay | `shots.mjs` |
-| `proto.{360,1440}.grid.firefox.png` | with the overlay in Firefox | `shots.mjs` |
+| `proto.{360,1440,2560}.grid.firefox.png` | with the overlay in Firefox | `shots.mjs` |
 | `proto.{360,1440}.skip-link.png` | the skip link focused, with the grid overlay | `shots.mjs` |
 | `font-test.chromium.{1,1.25,1.5,1.75,2,2.625,2.75,3,3.5}x.png`, `font-test.firefox.{1,1.25,1.5,1.75,2}x.png` | join and seam test, real device pixel ratios | `font-test.mjs` |
 | `font-test.chromium.forced.{1,1.25,1.5,1.75,2}x.png` | the same with forced colours on | `font-test.mjs --forced-colors` |
 | `font-test.webkit.{1x,1.5x-zoom,2x-zoom}.*.png` | the same in WebKitGTK, one shot per test block (2026-12-16) | `font-test-webkit.py` |
+| `font-test-wide.{chromium,firefox}.{10,15}px.*x.png`, `font-test.geometry.wide.json` | join and seam test of the art a wide screen shows, at both cells (2.3, 6.1) | `font-test.mjs --wide` |
 | `font-test.results.txt` | every number in 2.3 and 6.1, with the limits and PASS or FAIL | `analyze-joins.py` |
 | `seam-proof.png` | untreated and treated wordmark side by side at 100 %, 22 runs | `seam-sheet.py` |
+| `seam-proof-xl.png` | the same for the W of the double-size wordmark, 28 runs | `seam-sheet.py` |
 | `intro-test.results.txt` | the first second: typewriter timing, session rule, failsafe, late rule (5.2, 5.6, 5.7, 6.2, 6.3); the page transition (5.1) | `intro-test.mjs` |
 | `rest-test.results.txt` | scroll reveals at rest, the table arrow, the nav hit area (5.5, 4.7, 4.11) | `rest-test.mjs` |
 | `table-arrow.{chromium,firefox}.png` | the arrow on a table that scrolls, at 360px | `rest-test.mjs` |
 | `axe.results.txt` | axe-core `target-size` and all other rules at four widths | `axe-targets.mjs` |
 | `pointer-test.{chromium.{1,1.25,1.5,2},firefox.{1,1.5}}x.png`, `pointer-test.geometry.json` | the pointer effect drawn four ways (6.5); the ink counts are printed by `pointer-ink.py` | `pointer-test.mjs`, `pointer-ink.py` |
-| `wide/wide.{a,b,c}.{home,post}.{1920,2560}.png` and their `.grid` and `.full` forms | three wide-screen directions awaiting the owner's choice (UL-26); not part of this spec until one is picked | `wide-shots.mjs` |
+| `wide/wide.c.{home,post,post-plain,post-bare,post-stack}.{1920,2560}.png`, their `.grid` forms, and `.full` for the posts | the wide-screen layout as specified (1.2, 7.1, 7.4) | `wide-shots.mjs` |
+| `wide/wide.c.{home,post}.1920.firefox.png` | the home page and a post in Firefox | `wide-shots.mjs --engine firefox` |
+| `wide/wide.c.post.1920.q25.png`, `wide/wide.c.post.1920.q25.full.png` | the post as the owner judged it (Q25, Q26), before the contents links were set a blank row apart and a later `h2` cleared the right column: kept to lay beside `wide.c.post.1920.png` | the `wide-shots.mjs` of commit `aa72577` |
+| `wide/scratch-copy.36ac2ee.patch` | what the scratch copy of the site changed in the hero script, its art and the home page, against commit `36ac2ee`; with the wide rules of `proto.css` added to its stylesheet it gave the bytes of 6.3 and the times of 5.7 and 6.4. A measurement rig, not the build | by hand |
+| `wide/wide.{a,b}.{home,post}.{1920,2560}.png` and their `.grid` and `.full` forms | the two directions the owner did not pick (Q25): the record of the checkpoint. Their pages are in commit `aa72577` | the `wide-shots.mjs` of that commit |
 
 The tools that check something exit 1 when it fails: `analyze-joins.py`, `shots.mjs`,
 `axe-targets.mjs`, `intro-test.mjs`, `rest-test.mjs`, `pointer-ink.py`, `wide-shots.mjs`; and
-`seam-sheet.py` when it had to leave a run out. The Python tools that measure screenshots need
+`seam-sheet.py` when it had to leave a run out. `gen-wide.mjs` builds the pages of
+`prototypes/wide/` from `wide/src/`; `gen-wordmark-xl.py` writes the double-size wordmark and
+its hop frame. The Python tools that measure screenshots need
 `prototypes/tools/requirements.txt` (Pillow); `build-fonts.py` needs
 `requirements-fonts.txt`. The Node tools need the repo's `npm ci` and
 `npx playwright install chromium firefox`.
 
 To see it live: open `prototypes/index.html` from disk. Its controls box has the grid overlay
-checkbox and a link that replays the intro. `prototypes/intro-test.html` is the page behind
+checkbox and a link that replays the intro. For the wide-screen layout open
+`prototypes/wide/index.html` in a window at least 1920px wide; `?grid` on a page's address
+turns the overlay on. `prototypes/intro-test.html` is the page behind
 `intro-test.mjs`. The prototype now carries three inline scripts, each literal text from this
 spec: the head script (5.6), the first statements of the hero script (6.3) and the reveal
 script (5.5). It has no assemble: that is Dev Lead's to build.

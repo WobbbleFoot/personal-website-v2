@@ -1,4 +1,4 @@
-<main class="flow home" id="main">
+<main class="flow cols" id="main">
 
 <section class="hero flow" id="hero">
 <pre class="art art-xl" data-hero aria-hidden="true">
@@ -10,21 +10,30 @@ __ART_NARROW__</pre>
 <h1 class="vh">WobbbleFoot</h1>
 <p style="--n: 29"><span class="typewriter">Personal site, set on a grid.</span><span class="cursor" aria-hidden="true">█</span></p>
 <script>
-// The prototype has no assemble: the wordmark is at rest at once (spec 6.3 sets data-live first).
+// The first statements of the hero script, exactly as spec 6.3 gives them.
 (function () {
-  var pres = document.querySelectorAll("pre[data-hero]"), i;
-  for (i = 0; i < pres.length; i++) pres[i].setAttribute("data-live", "session");
+  var doc = document, root = doc.documentElement, pres = doc.querySelectorAll("pre[data-hero]"),
+      pre = pres[matchMedia("(min-width: 93.75rem)").matches ? 0 : matchMedia("(min-width: 46.875rem)").matches ? 1 : 2],
+      late = false, i, path;
+  try { late = pre.getAnimations().some(function (a) { return a.currentTime >= 600; }); } catch (e) {}
+  path = !matchMedia("(prefers-reduced-motion: no-preference)").matches ? "reduced"
+       : root.classList.contains("no-intro") ? "session" : late ? "late" : "intro";
+  for (i = 0; i < pres.length; i++) pres[i].setAttribute("data-live", path);
+  performance.mark("hero:live");
+  // The site's script goes on from here: frame 0 and the assemble when path is "intro", rest otherwise.
+  // The prototype has no assemble, so it is at rest at once.
+  performance.mark("hero:rest");
 })();
 </script>
 </section>
 
-<section class="flow" aria-labelledby="about">
+<section class="flow reveal" aria-labelledby="about">
 <p class="rule-title" id="about">About</p>
 <p>Hello. This is where my projects and notes will live. More soon.</p>
 <p><a class="btn" href="#">More about me</a></p>
 </section>
 
-<section class="flow" aria-labelledby="projects">
+<section class="flow reveal" aria-labelledby="projects">
 <p class="rule-title" id="projects">Projects</p>
 <div class="box">
   <div class="box-title">Project one</div>
@@ -36,14 +45,14 @@ __ART_NARROW__</pre>
 </div>
 </section>
 
-<section class="flow" aria-labelledby="writing">
+<section class="flow reveal" aria-labelledby="writing">
 <p class="rule-title" id="writing">Writing</p>
 <ul class="posts">
-  <li><time datetime="2026-12-16">2026-12-16</time><a href="__DIR__-post.html">Notes on a character grid</a></li>
+  <li><time datetime="2026-12-16">2026-12-16</time><a href="c-post.html">Notes on a character grid</a></li>
 </ul>
 </section>
 
-<section class="flow" aria-labelledby="contact">
+<section class="flow reveal" aria-labelledby="contact">
 <p class="rule-title" id="contact">Contact</p>
 <p>Ways to reach me are coming soon.</p>
 </section>
