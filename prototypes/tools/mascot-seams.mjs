@@ -1,4 +1,4 @@
-// Screenshot the owner's character (UL-31) at a list of device pixel ratios, with and without
+// Screenshot the character (spec 6.9) at a list of device pixel ratios, with and without
 // the seam guard of spec 6.1, and record where she is, for tools/mascot-seams.py.
 // usage: node prototypes/tools/mascot-seams.mjs <output dir>      (needs playwright)
 // Chromium and Firefox. Each size in the window that shows it: 360 px (30 x 13), 820 px
@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const outDir = process.argv[2];
 if (!outDir) { console.error('usage: node prototypes/tools/mascot-seams.mjs <output dir>'); process.exit(2); }
-const url = pathToFileURL(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'mascot', 'home.html')).href;
+const url = pathToFileURL(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'wide', 'c-home.html')).href;
 const DESK = [1, 1.25, 1.5, 1.75, 2], PHONE = [2.625, 2.75, 3, 3.5];
 const PLAN = { chromium: [[360, [...DESK, ...PHONE]], [820, [...DESK, ...PHONE]], [1920, DESK], [2560, DESK]], firefox: [[360, DESK], [820, DESK], [1920, DESK], [2560, DESK]] };
 const TYPES = { chromium, firefox };

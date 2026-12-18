@@ -493,14 +493,15 @@ figcaption { color: var(--dim); }
      s  30 x 13   pages of 30 to 43 columns
      m  44 x 16   pages of 44 to 80 columns
      l  72 x 31   the sheet
-   Up to 71 columns the band is one column: she at the right, the rule under her last row, then
-   the quote. From 72 columns the quote stands to her left and the rule closes the band. */
+   Up to 71 columns the band is one column: she from column 0, as everything on the page, the
+   rule under her last row, then the quote. From 72 columns she stands at the right, the quote
+   to her left, and the rule closes the band. */
 .band { display: grid; grid-template-columns: minmax(0, 1fr); }
 .band::after { /* the rule she stands on */
   content: var(--run-h); content: var(--run-h) / "";
   grid-row: 2; height: var(--lh); overflow: hidden; white-space: nowrap; color: var(--rule);
 }
-.mascot { grid-row: 1; justify-self: end; user-select: none; }
+.mascot { grid-row: 1; justify-self: start; user-select: none; }
 .mascot > div { position: relative; }
 .mascot-m, .mascot-l { display: none; }                 /* one size shows */
 .mascot-s { width: 30ch; }
@@ -515,7 +516,9 @@ figcaption { color: var(--dim); }
 .m-blue { color: #a3d9e0; }     /* the upper hair cube */
 .m-line { color: #3ebbee; }     /* the lines over the face */
 .m-pale { color: var(--fg); }   /* the lower face, the eyes, the highlight, the stripe */
-@media (forced-colors: active) { .mascot .art { color: CanvasText; } }
+/* Forced colours: she is a picture, and keeps her colours on the page's own ground, as an image
+   would. (These colour rules come after the .art rule of part 6, so they hold there too.) */
+@media (forced-colors: active) { .mascot > div { forced-color-adjust: none; background: var(--bg); } }
 
 /* The quote is the site's blockquote (4.1) with its words in bold --fg; who said it stays
    --dim. Four rows below the sheet, two on it: the breaks are in the markup, so no engine
@@ -536,10 +539,16 @@ figcaption { color: var(--dim); }
 }
 @media (min-width: 93.75rem) {            /* the sheet */
   .band { grid-template-columns: 72ch 72ch; }
+  .mascot { justify-self: end; }
+  .quote span > span { display: inline; }
+}
+/* The large size shows where the window is tall enough for her eyes and the quote to be on the
+   first screen: 39 rows, which is 858px at the 10 x 22 cell and 1287px at the 15 x 33 cell.
+   In a shorter window the sheet keeps the middle size. */
+@media (min-width: 93.75rem) and (max-width: 139.99rem) and (min-height: 53.625rem), (min-width: 140rem) and (min-height: 80.4375rem) {
   .mascot-m { display: none; }
   .mascot-l { display: block; width: 72ch; }
   .quote { margin-top: calc(15 * var(--lh)); }
-  .quote span > span { display: inline; }
 }
 
 /* ---------- Prototype-only controls ---------- */

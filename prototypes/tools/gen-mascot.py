@@ -20,7 +20,9 @@ How a form is made:
      thin strand at the left. Two things are drawn plainer than the picture has them, because
      fresh viewers could not read them (UL-31's recognition test): the two hair cubes are
      whole blocks in front of the pale strand that crosses them in the picture, and the gaps
-     in the fringe lose their tips where those are one sub-cell wide.
+     in the fringe lose their tips where those are one sub-cell wide. In the small form the
+     eyes keep the picture's proportion and a sliver of face between two locks is left out
+     (UL-33).
   4. Each class belongs to one of nine layers (TONES). One file is written for each layer:
      the quarter-block character of every cell's sub-cells of that layer, spaces elsewhere.
      Stacked, the files of a form make the figure; no quarter of a cell is inked twice.
@@ -83,10 +85,14 @@ FORMS = {
           "ops": eye(21, [(24, 27), (24, 27)]) + eye(19, [(54, 59), (54, 59)])
                  + [(19, 22, 26, "ink"), (18, 26, 30, "ink")]
                  + [(17, 50, 56, "ink"), (18, 60, 61, "ink")]},
+    # The small form's eyes are in the picture's own proportion: the white is three sub-cells by
+    # one, with the rim round it. Drawn four by two, as the vote would have them, they were two
+    # white blocks in a face of 30 columns, and the owner called them horrifying (Q31).
     "s": {"cols": 30, "lines": 2,
-          "ops": eye(14, [(16, 19), (16, 19)]) + eye(13, [(36, 40), (36, 40)])
-                 + [(12, 17, 21, "ink")]
-                 + [(11, 34, 38, "ink"), (12, 41, 42, "ink")]},
+          "ops": eye(14, [(16, 18)]) + eye(13, [(37, 39)])
+                 + [(13, 19, 19, "ink"), (12, 19, 21, "ink")]                             # the left brow rises to the right
+                 + [(12, 36, 36, "ink"), (12, 40, 41, "ink"), (11, 34, 36, "ink")]        # the right brow falls to the right
+                 + [(14, 49, 49, "hair"), (15, 49, 49, "hair")]},                         # a sliver of face between two locks: one sub-cell wide here, a stray bar
 }
 
 
