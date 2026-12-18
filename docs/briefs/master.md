@@ -82,25 +82,25 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 19:53)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `0128903`:
-direction C in full (the 146-column sheet from 1500 px under the double-size wordmark, the
-15 x 33 px cell from 2240 px), the subtler pointer and tap effect, "Under construction."
-stubs. The owner has kept the wide layout (Q28) and the effect (Q29). Phase 2 is open.
+## Where things stand (2026-12-17 20:31)
+**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `e0badea`:
+direction C in full, the subtler pointer and tap effect, and the wordmark with the o under
+the F's arm (142, 71 and 32 columns). The owner has kept the wide layout (Q28) and the
+effect (Q29). Phase 2 is open.
 
 **Open, in the order it should resolve:**
-1. **UI Lead: UL-32**, the gap between F and o in the double-size wordmark, which the owner
-   finds a little too wide. When logged: verify, push, message Dev Lead for DL-38; when
-   that is live, tell the owner and ask whether the gap is right.
+1. **The owner's look at the F-o gap**, asked as Q30 at 20:31. The name now ends 40 px short
+   of the sheet's right edge; UI Lead's rejected alternative keeps the edge with more space
+   between e and F.
 2. **UI Lead: UL-31**, the owner's picture as ASCII art, the character alone. The owner's
    bar is "immaculate". When its entry "owner's picture ready for Master" lands: look at
    every screenshot and the recognition results yourself; show the owner (screenshots'
    absolute paths, the D3 question if UI Lead raises one, and whether to credit the
    artist, whose mark "vb.o" is on the source); only then message Dev Lead for DL-36. The
    original stays out of the repo.
-3. **Dev Lead: DL-37**, two intermittent failures of `npm run check:browser` on `e7865f2`,
-   and its owed log entry for DL-34 part B and DL-35. After DL-38 and DL-37: re-run the
-   cross-platform workflow (it now also measures the wide forms).
+3. **Dev Lead's owed log entries** for DL-34 part B, DL-35, DL-37 and DL-38; all four are
+   verified by Master and live. Then re-run the cross-platform workflow (it now also
+   measures the wide forms and the new art).
 4. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once the wide
    layout is live. If the owner has Firefox on the 1920 px screen, add UI Lead's two points:
    does the double-size wordmark assemble smoothly, and are its top and bottom edges as
@@ -113,8 +113,8 @@ stubs. The owner has kept the wide layout (Q28) and the effect (Q29). Phase 2 is
 6. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
    against "Done when", every number measured by you.
 
-**Lead sessions.** Master messages them directly. UI Lead was sent UL-31 at 19:38 and 19:44
-and UL-32 at 19:53. Dev Lead was sent DL-37 at 19:49.
+**Lead sessions.** Master messages them directly. UI Lead is on UL-31. Dev Lead was asked at
+20:31 for its owed log entries and has nothing else open.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
