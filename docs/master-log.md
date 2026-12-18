@@ -9,16 +9,16 @@ is append-only.
 - **Master:** verified Dev Lead's double-size wordmark and subtler pointer effect (`e7865f2`)
   and pushed them; then the owner's look at the wide page and the effect. Handoff:
   `docs/briefs/master.md`.
-- **UI Lead:** open: the owner's picture as ASCII art (UL-31), then the review of the build
-  (UL-17 to UL-21).
-  Brief: `docs/briefs/ui-lead.md`.
-- **Dev Lead:** DL-34 (both parts) and DL-35 are committed; part B and DL-35 are not logged
-  yet. Waiting: the owner's picture (DL-36) once the owner has seen UI Lead's design; UI
-  Lead's discrepancies. Brief: `docs/briefs/dev-lead.md`.
+- **UI Lead:** open: the owner's picture as ASCII art (UL-31), the wordmark's F-o gap
+  (UL-32), then the review of the build (UL-17 to UL-21).
+- **Dev Lead:** DL-34 and DL-35 are live; its entry for part B and DL-35 is owed. Open: two
+  intermittent failures of the browser check (DL-37). Waiting on UI Lead: the F-o gap
+  (DL-38), the picture (DL-36). Brief: `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Owner wants changed:** a picture worked into the design as ASCII art, the character
-  alone (UL-31). Built and waiting for the owner's look: the wide-screen layout (direction
-  C) and the subtler pointer and tap effect (Q27).
+  alone (UL-31); the gap between F and o in the double-size wordmark, narrower (UL-32).
+- **Owner has kept:** the wide-screen layout as built (Q28) and the subtler pointer and tap
+  effect (Q29). No part of the live site is known wrong.
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
   `https://wobbblefoot.github.io` and `base` is `/personal-website-v2`. The repo exists (public,
@@ -47,6 +47,14 @@ None.
   the figure alone, cut from its black rectangle.
 
 ## Answers from the owner
+- **Q28, 2026-12-17 (on the live site at `0128903`).** Is the wide home page, direction C as
+  built, what the owner wanted? Options: keep as built; adjust it; not looked yet. Answer:
+  keep as built.
+- **Q29, 2026-12-17.** The subtler pointer and tap effect: keep as built; too faint now;
+  still too much; not looked yet. Answer, in the owner's words: "The gap between F and o in
+  WobbbleFoot big text is a little too wide, reduce it. rest is good, keep as built". So
+  the effect is kept, and the wordmark's F-o gap is routed as UL-32, then DL-38. The owner's
+  screenshot stays out of the repo: it shows unrelated browser tabs.
 - **Q27, 2026-12-17 (on the live site at `fa15223`).** The pointer and tap effect on the
   wordmark, now thinning with quarter blocks: keep or adjust? Options: keep as built; make it
   subtler; make it stronger; not looked yet. Answer: make it subtler. Routed as UL-30, then
@@ -712,3 +720,14 @@ and Master takes it to the owner.
   - Master looked at the home page at 1920 and 2560 px: the double-size wordmark spans the
     sheet as in the prototype judged for Q25. Pointer at 1440 px: a few cells nicked near
     the pointer. Tap at 360 px: two or three cells change, the letters keep their shape.
+- Pushed `main` at `0128903` at 19:45. Deploy run 50195025542 succeeded; `npm run
+  check:live` by Master: `0128903` is live, 8 of 8 routes answer 200.
+- The rest of Master's checks on `e7865f2`, finished after the push: motion mode PASS
+  including the at-rest scroll check; font-blocked audit PASS at twelve widths; Firefox 162
+  PASS at twelve widths. **`npm run check:browser` failed in two of three runs, on a
+  different line each time**, with the machine's load average near 14: "1920 px tap: the
+  cell under the finger never changed" once, "1440 px idle: 4 hops in the time for 6,
+  expected exactly 3" once, all pass once. Routed to Dev Lead as DL-37: site or check, with
+  evidence. CI does not run this check.
+- Asked Q28 and Q29. The owner keeps the wide layout and the subtler effect, and wants the
+  gap between F and o in the double-size wordmark reduced. Routed as UL-32 and DL-38.

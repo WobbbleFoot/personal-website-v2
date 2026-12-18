@@ -20,7 +20,7 @@ The owner approved the Phase 2 plan on 2026-12-17 after a four-part review. The 
 gaps in what only exists in motion and after the first click. Item numbers (UL-n) are for your
 log and for Master's map.
 
-### Open now (updated 2026-12-17 19:45), in this order
+### Open now (updated 2026-12-17 19:53), in this order
 UL-28, UL-29 and UL-30 are done (your entry of 19:00, commits `9de9f59` and `aa08489`) and
 routed to Dev Lead as DL-34 and DL-35.
 
@@ -71,6 +71,24 @@ routed to Dev Lead as DL-34 and DL-35.
     anything is built.
   - **Done when** your log entry is titled "owner's picture ready for Master" and lists the
     screenshots, the recognition results and what Dev Lead would have to build.
+- **UL-32. The wordmark: the gap between F and o (owner, 2026-12-17 19:51, on the live
+  site at 1920 px).** The owner kept the wide layout (Q28) and the subtler pointer effect
+  (Q29) as built, and said of the double-size wordmark: "The gap between F and o in
+  WobbbleFoot big text is a little too wide, reduce it. rest is good, keep as built".
+  In the art the F's arm runs right and the first o of "Foot" starts after it, so under the
+  arm there is a hole wider than the gap between any other two letters.
+  - Yours to decide: how much, and how (move the o under the arm, shorten the arm, both),
+    and whether the 73-column and the narrow form take the same correction so the three
+    stay one drawing. The owner spoke of the big one.
+  - What it touches: the sheet is 146 columns because the double-size wordmark is 146. If
+    the wordmark gets narrower, say what the sheet does (stays 146 with the wordmark
+    shorter, or the letters respaced to keep 146). The hop frames and their columns (6.7),
+    the art files, which are guarded, and the seam and recognition evidence follow.
+  - It is small and the owner is looking at the live page now: do it ahead of, or beside,
+    UL-31 (a subagent can take it), as long as the picture is not held up.
+  - **Done when** the art files and spec 6.1 carry it, `npm test` passes, and your log
+    entry says what moved by how many columns, with a before and after screenshot at
+    1920 px.
 - **The review**, UL-17 to UL-21 below, once Dev Lead's log says the wide layout is built
   (DL-34). Add 1920 and 2560 px to UL-18's widths. The review also covers the pointer and
   tap effect as built from 6.5 and 6.6 (DL-35); `prototypes/pointer-test.html` can be held

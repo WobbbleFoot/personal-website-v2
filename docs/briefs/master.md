@@ -17,7 +17,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - **Owner decisions are multiple-choice questions.** Ask with the question tool, up to four
   questions a dialog. Each question stands on its own: the owner may see only the dialog.
   Record the question, its options and the answer in the master log under Answers. Next free
-  number: Q28.
+  number: Q30.
 - **Creative decisions belong to UI Lead.** When the owner gives design feedback, write it into
   UI Lead's brief in the owner's words with a done-when line; bring options back to the owner
   with screenshots. Do not pick a layout yourself.
@@ -28,7 +28,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
   the first line say what changed, and point at the brief, which stays the authority. Ask
   to be notified when the session goes idle. Leads answer in their logs, not by message. If
   the owner cleared a lead's session, send it the start prompt (end of this file).
-- Number new brief items so logs can cite them. Next free: UL-32, DL-37.
+- Number new brief items so logs can cite them. Next free: UL-33, DL-39.
 - Keep replies to the owner short. Say what failed. Report your own measurements separately
   from a lead's.
 
@@ -82,31 +82,25 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 19:12)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `75693d0`: the
-styled grid with the animated wordmark, the quarter-block pointer effect, "Under
-construction." stubs and, from 1500 px, the 146-column layout (DL-34 part A). The wordmark
-is still the 80-column one. Phase 2 is open.
+## Where things stand (2026-12-17 19:53)
+**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `0128903`:
+direction C in full (the 146-column sheet from 1500 px under the double-size wordmark, the
+15 x 33 px cell from 2240 px), the subtler pointer and tap effect, "Under construction."
+stubs. The owner has kept the wide layout (Q28) and the effect (Q29). Phase 2 is open.
 
 **Open, in the order it should resolve:**
-1. **Cross-platform run 50187021187** on `fa15223`: all seven jobs passed (master log).
-   Run it again once the wide layout is built.
-2. **Dev Lead: DL-34**, the wide layout (sheet of 146 columns from 1500 px, cell of 15 x
-   33 px from 2240 px). Part A, the layout, is live at `75693d0` and verified by Master's
-   gate and grid audit at twelve widths; still to run on it: `--motion`, `check:browser`,
-   `--block-fonts`, Firefox. Part B, the double-size wordmark, is open. When logged: verify with `npm run
-   shots` at the new widths and `--motion`, look at the pictures at 1920 and 2560 px,
-   deploy, and ask the owner to look at the live site at 1920 px. Tell the owner then that
-   the post page differs from the screenshot judged for Q26 in two places (contents links
-   one blank row apart, for touch targets; each later heading starts below the blocks beside
-   the section before it); the pair to show is `wide.c.post.1920.q25.full.png` beside
-   `wide.c.post.1920.full.png` in `docs/design/screenshots/wide/`. Then correct `CLAUDE.md`:
-   the cell sentence ("and 15 x 33 px from a viewport of 2240 px") and the widths in the
-   `npm run shots` line and in step 2 of "Each time a lead logs an entry" above. Re-run the
-   cross-platform workflow.
-3. **Dev Lead: DL-35**, the subtler pointer and tap effect (Q27), numbers in spec 6.5 and
-   6.6 (UL-30, done). It comes with a DL-34 commit. After it is live, ask the owner about
-   the effect again; if too faint, UI Lead's first lever is the radius, to 5 columns.
+1. **UI Lead: UL-32**, the gap between F and o in the double-size wordmark, which the owner
+   finds a little too wide. When logged: verify, push, message Dev Lead for DL-38; when
+   that is live, tell the owner and ask whether the gap is right.
+2. **UI Lead: UL-31**, the owner's picture as ASCII art, the character alone. The owner's
+   bar is "immaculate". When its entry "owner's picture ready for Master" lands: look at
+   every screenshot and the recognition results yourself; show the owner (screenshots'
+   absolute paths, the D3 question if UI Lead raises one, and whether to credit the
+   artist, whose mark "vb.o" is on the source); only then message Dev Lead for DL-36. The
+   original stays out of the repo.
+3. **Dev Lead: DL-37**, two intermittent failures of `npm run check:browser` on `e7865f2`,
+   and its owed log entry for DL-34 part B and DL-35. After DL-38 and DL-37: re-run the
+   cross-platform workflow (it now also measures the wide forms).
 4. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once the wide
    layout is live. If the owner has Firefox on the 1920 px screen, add UI Lead's two points:
    does the double-size wordmark assemble smoothly, and are its top and bottom edges as
@@ -119,9 +113,8 @@ is still the 80-column one. Phase 2 is open.
 6. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
    against "Done when", every number measured by you.
 
-**Lead sessions.** Master messages them directly since 19:01. UI Lead has nothing open until
-the build lands; message it then for the review. Dev Lead has DL-34 and DL-35 and uncommitted
-work in `src/` and `scripts/`.
+**Lead sessions.** Master messages them directly. UI Lead was sent UL-31 at 19:38 and 19:44
+and UL-32 at 19:53. Dev Lead was sent DL-37 at 19:49.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening

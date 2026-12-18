@@ -24,11 +24,10 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-17 19:04), in this order
-DL-30 to DL-33 are verified, deployed and live at `fa15223`; cross-platform run 50187021187
-on it passed in all seven jobs. The wide layout is in the spec (UI Lead's entry of 19:00,
-commit `9de9f59`), so the whole of DL-34 is open. The owner wants it standing as soon as
-possible.
+### Open now (updated 2026-12-17 19:49), in this order
+DL-34 (both parts) and DL-35 are verified by Master, deployed and live at `0128903`; your
+log entry for part B and DL-35 is still owed. Open now: DL-37 first. DL-36 waits for the
+owner.
 
 - **DL-34. Wide screens: build direction C (owner decisions Q25 and Q26).** The spec is the
   authority now; the table at its top maps UL-28 to its sections, and `prototypes/proto.css`
@@ -68,6 +67,23 @@ possible.
   columns wide either side (was 3), with energy 0.5 on its centre line (new). In the
   double-size form the three distances double. It is a change of constants: put it in with
   whichever DL-34 commit comes next, and do not hold part A back for it.
+- **DL-37. `npm run check:browser` failed in two of Master's three runs on `e7865f2`, each
+  time on a different line** (clean export, Chromium 160, machine load average about 14
+  while both leads were also running browsers):
+  - run 1: "FAIL 1920 px tap: the cell under the finger never changed, so the ring did not
+    start where the tap was" (the same line passed in runs 2 and 3: 123 cells, furthest
+    178.0 px);
+  - run 2: all pass;
+  - run 3: "FAIL 1440 px idle: 4 hops in the time for 6, expected exactly 3 (15 writes)".
+  Say for each whether the site or the check is wrong, with evidence. A fourth hop would
+  break the cap of spec 6.7, so rule that out in the script itself, not only in the check.
+  If it is the check under load, make it hold under load. The build is live; nothing else
+  failed (gate, twelve-width audit in Chromium and Firefox, font-blocked audit, motion
+  mode).
+- **DL-38. The wordmark's F and o (owner, 2026-12-17).** The owner finds the gap between
+  F and o in the double-size wordmark a little too wide. UI Lead corrects the art and spec
+  6.1 (UL-32). When its log says so: take the new art files, the hop columns and whatever
+  else 6.1 to 6.7 name, and log it. Nothing to build before that.
 - **DL-36. The owner's picture (owner request, 2026-12-17).** The owner wants a picture
   worked into the design as ASCII art. UI Lead is designing it (UL-31) and the owner sees it
   before anything is built. Build nothing for it yet; expect new art files, possibly new
