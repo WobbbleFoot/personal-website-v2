@@ -94,29 +94,29 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Clears every session, Master's included, to free context, and expects the briefs and logs
   to carry the work across. Asks to be told the moment it is safe.
 
-## Where things stand (2026-12-18 05:31)
+## Where things stand (2026-12-18 05:53)
 **The first pass is signed off** (owner, Q40) and the owner's Safari check on iPhone and Mac
 found all seven points fine (Q41). Live: https://wobbblefoot.github.io/personal-website-v2/
-serves commit `bfe03eb`; "Done when" is met by Master's measurements (master log, "Phase
-3"); cross-platform run 50233098283 is green in all seven jobs.
+serves commit `d3ffd79`, which has DL-40 in it: the prototype freeze is over, `src/` and
+`public/fonts/` are the authority, and the built site is byte for byte what it was.
 
 **The owner is clearing every session, Master's included** (05:30: "dont start new tasks
 until i clear yall. keep doing current tasks"). So a fresh Master starts here.
 
 **Open, in the order it should resolve:**
-1. **Dev Lead: DL-40**, the end of the prototype freeze (P13): remove the source guard,
-   repoint the build guard to `src/`; then its "handoff" log entry. At 05:31 it was in
-   progress, uncommitted, in `scripts/`, `.github/workflows/`, `.gitattributes`.
-   - **First thing on resuming: `git status --short` and the last entry of
-     `docs/logs/dev-lead.md`.** If DL-40 is logged and the tree is clean: read the entry,
-     check that `dist/` did not change for a reader, verify (gate, CI's grid audit), push,
-     deploy, check live, run the cross-platform workflow once more (it reads
-     `prototypes/`), and correct the `npm test`, `npm run guard` and Measurements lines of
-     `CLAUDE.md` from the entry.
-   - If the tree holds uncommitted files under Dev Lead's paths and no DL-40 entry, the
-     work was cut off. They are Dev Lead's: send a Dev Lead session its start prompt; its
-     brief has DL-40 under "Open now" and tells it to finish or to commit only a state on
-     which the gate passes. Do not commit, stash or discard them yourself.
+1. **Closing the pass, three small ends:**
+   - **Dev Lead's two log entries**, for DL-40 and its "handoff". At 05:53 they were drafted
+     and uncommitted while its last checks ran. If `docs/logs/dev-lead.md` ends with an
+     entry titled "handoff" and `git status` is clean, read both, route their requests,
+     and push them by commit id after the batch check (they are docs; no deploy). If the
+     file is changed but uncommitted, it is Dev Lead's: a Dev Lead session finishes it.
+   - **Cross-platform run 50279781336** on `d3ffd79`, started 05:51: the first run since
+     the guards changed. `gh run view 50279781336`. Expected green in all seven jobs, as
+     run 50233098283 was; log the result, route any finding.
+   - **DL-41**, in Dev Lead's brief and not started: a Markdown highlighter test that fails
+     on a busy machine (found while verifying DL-40; it predates it; never seen in CI).
+     It is the first task for the next Dev Lead session. Until it is settled, a red gate
+     on that one test is this fault: run the gate again before you call a commit bad.
 2. **The content pass, with the owner** (Sequence in the master log): real about, project
    and post content; the real tagline and contact line; `noindex` removed page by page; a
    guard for characters outside the font subset; then RSS feed, sitemap and share card.
@@ -130,8 +130,9 @@ them up in the session list. Both briefs are resume documents since 05:17 on 202
 point at a "handoff" entry in the lead's own log.
 - **UI Lead:** its handoff entry is in and pushed (05:24, commit `1919019`). Nothing open.
   Safe to clear since 05:30; the owner was told.
-- **Dev Lead:** told at 05:31 to finish DL-40, write its handoff entry, message Master the
-  commit ids and start nothing else.
+- **Dev Lead:** DL-40 is committed, verified and live. Told at 05:31 to write its two log
+  entries, message Master the commit ids and start nothing else. Safe to clear once those
+  entries are committed.
 - A cleared session gets its start prompt (end of this file) only when there is work for it.
 
 **Loose ends that are in no log.**

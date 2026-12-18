@@ -1131,3 +1131,6 @@ a band of her own with the quote, in her own colours, credited to the artist.
     double-size wordmark: exit 1, naming `src/art/wordmark-xl.txt` and the row.
 - `CLAUDE.md`: `npm test` and `npm run guard` no longer speak of the prototypes; a line
   under Grid rules says where the authority lies since the sign-off.
+- Pushed `main` at `d3ffd79` at 05:49. Deploy run 50279481056 succeeded (gate on Node 22,
+  grid job, deploy); `npm run check:live`: `d3ffd79` is live, 8 of 8 routes answer 200.
+  Started cross-platform run 50279781336 on it (Q17), the first since the guards changed.
