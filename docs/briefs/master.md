@@ -21,9 +21,13 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - **Creative decisions belong to UI Lead.** When the owner gives design feedback, write it into
   UI Lead's brief in the owner's words with a done-when line; bring options back to the owner
   with screenshots. Do not pick a layout yourself.
-- **Leads act on their briefs and do not re-read them unprompted.** After you change a brief,
-  give the owner one line to paste into that lead's session. If the owner cleared a lead's
-  session, give the full start prompt (end of this file).
+- **You handle all communication with the leads (owner, 2026-12-17).** The owner talks only
+  to you and opens a lead's session only to clear its context. Never give the owner a line
+  to paste. After you change a brief, message that lead's session yourself: find it with the
+  session list (the leads rename themselves after their task, "UL-..." or "DL-..."), make
+  the first line say what changed, and point at the brief, which stays the authority. Ask
+  to be notified when the session goes idle. Leads answer in their logs, not by message. If
+  the owner cleared a lead's session, send it the start prompt (end of this file).
 - Number new brief items so logs can cite them. Next free: UL-31, DL-36.
 - Keep replies to the owner short. Say what failed. Report your own measurements separately
   from a lead's.
@@ -74,7 +78,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-17 19:00)
+## Where things stand (2026-12-17 19:12)
 **Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `fa15223`: the
 styled grid with the animated wordmark, the quarter-block pointer effect and "Under
 construction." stubs, still capped at 80 columns. Phase 2 is open.
@@ -82,19 +86,24 @@ construction." stubs, still capped at 80 columns. Phase 2 is open.
 **Open, in the order it should resolve:**
 1. **Cross-platform run 50187021187** on `fa15223`: all seven jobs passed (master log).
    Run it again once the wide layout is built.
-2. **Dev Lead: DL-34 part A**, the wide layout built from the prototype, started on the
-   owner's wish for speed. When logged: verify with `npm run shots` at the new widths, look
-   at the pictures at 1920 and 2560 px, deploy, and ask the owner to look at the live site at
-   1920 px. Then correct `CLAUDE.md`: the Grid rules sentence on the cell (15 x 33 px from
-   2240 px) and the widths in the `npm run shots` line and in step 2 of "Each time a lead
-   logs an entry" above.
-3. **UI Lead: UL-28** (direction C into the spec; the owner picked C with code, tables and
-   images in a post's right column, Q25 and Q26), **UL-29** (two spec questions) and
-   **UL-30** (the owner wants the pointer and tap effect subtler, Q27). When its entry
-   "wide-screen layout in the spec" lands: verify, push, and give Dev Lead the line for
-   DL-34 part B and DL-35. After DL-35 is live, ask the owner about the effect again.
+2. **Dev Lead: DL-34**, the wide layout. The spec carries it since UI Lead's entry of 19:00
+   (sheet of 146 columns from 1500 px, cell of 15 x 33 px from 2240 px). Part A (layout) may
+   be logged before part B (the double-size wordmark). When logged: verify with `npm run
+   shots` at the new widths and `--motion`, look at the pictures at 1920 and 2560 px,
+   deploy, and ask the owner to look at the live site at 1920 px. Tell the owner then that
+   the post page differs from the screenshot judged for Q26 in two places (contents links
+   one blank row apart, for touch targets; each later heading starts below the blocks beside
+   the section before it); the pair to show is `wide.c.post.1920.q25.full.png` beside
+   `wide.c.post.1920.full.png` in `docs/design/screenshots/wide/`. Then correct `CLAUDE.md`:
+   the cell sentence ("and 15 x 33 px from a viewport of 2240 px") and the widths in the
+   `npm run shots` line and in step 2 of "Each time a lead logs an entry" above. Re-run the
+   cross-platform workflow.
+3. **UI Lead: UL-30**, a subtler pointer and tap effect (Q27). When logged: message Dev Lead
+   for DL-35; after it is live, ask the owner about the effect again.
 4. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once the wide
-   layout is live. Six points: wordmark solid with no hairlines; borders meet at every
+   layout is live. If the owner has Firefox on the 1920 px screen, add UI Lead's two points:
+   does the double-size wordmark assemble smoothly, and are its top and bottom edges as
+   sharp as its sides. Six points: wordmark solid with no hairlines; borders meet at every
    corner; nothing jumps when the font loads; page changes smooth or instant; the intro does
    not replay on coming back to home in the same tab; sections further down rise in on
    scrolling.
@@ -103,9 +112,9 @@ construction." stubs, still capped at 80 columns. Phase 2 is open.
 6. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
    against "Done when", every number measured by you.
 
-**Lead sessions.** Both running. UI Lead has uncommitted UL-28 work in the tree and has not
-been told about UL-29 and UL-30 unless the owner pasted the line given at 19:00. Dev Lead
-was given the line for DL-34 part A at 18:55.
+**Lead sessions.** Master messages them directly since 19:01. UI Lead logged UL-28 and
+UL-29 at 19:00 and has UL-30 open. Dev Lead was sent DL-34 at 19:01 and again at 19:12 with
+the spec; it had been idle since 18:47.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
@@ -124,7 +133,7 @@ was given the line for DL-34 part A at 18:55.
   entry. It is harmless. Start your own all the same.
 
 ## Start prompts for the leads
-Give these to the owner when a lead session is new or was cleared. Replace the last paragraph
+Send these to a lead session that is new or was cleared. Replace the last paragraph
 with the lead's current first task.
 
 **UI Lead**
@@ -137,7 +146,7 @@ Phase 2 is open. Work through the "Open now" section of your brief in its order.
 
 Edit only the paths CLAUDE.md assigns to UI Lead. End every work block with a log entry in docs/logs/ui-lead.md and a commit of your own paths, using the commit command in CLAUDE.md. Run npm test after any change under prototypes/.
 
-When your log entry titled "wide-screen layout in the spec" is written, tell me it is ready for Master.
+Master watches the logs and messages you when your brief changes. You do not need to tell the owner when an item is ready.
 ```
 
 **Dev Lead**
@@ -150,5 +159,5 @@ Phase 2 is open. Work through the "Open now" section of your brief in its order.
 
 Edit only the paths CLAUDE.md assigns to Dev Lead. End every work block with a log entry in docs/logs/dev-lead.md and a commit of your own paths, using the commit command in CLAUDE.md. Push nothing and change nothing on GitHub.
 
-When an "Open now" item is done and logged, tell me it is ready for Master.
+Master watches the logs and messages you when your brief changes. You do not need to tell the owner when an item is ready.
 ```

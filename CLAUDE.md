@@ -1,7 +1,9 @@
 # WobbbleFoot personal site
 
 A static Astro 7 site on a strict character grid, deployed to GitHub Pages. Three sessions build
-it side by side: Master, UI Lead and Dev Lead. They coordinate through files, not chat.
+it side by side: Master, UI Lead and Dev Lead. They coordinate through files: briefs and logs
+hold every decision and result. Master also messages a lead's session directly to say that its
+brief changed (owner rule, 2026-12-17). The owner talks to Master only.
 
 ## Start of every session
 1. Read your brief: `docs/briefs/ui-lead.md`, `docs/briefs/dev-lead.md`, or for Master

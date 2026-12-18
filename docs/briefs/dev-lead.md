@@ -24,34 +24,42 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-17 18:55), in this order
-DL-30 to DL-33 are done (your entry of 18:47); Master verifies and deploys them. The owner
-wants the wide layout standing as soon as possible, so DL-34 is split: start part A now, from
-the prototype, while UI Lead finishes the spec.
+### Open now (updated 2026-12-17 19:10), in this order
+DL-30 to DL-33 are verified, deployed and live at `fa15223`; cross-platform run 50187021187
+on it passed in all seven jobs. The wide layout is in the spec (UI Lead's entry of 19:00,
+commit `9de9f59`), so the whole of DL-34 is open. The owner wants it standing as soon as
+possible.
 
-- **DL-34. Wide screens: build direction C (owner decisions Q25 and Q26).** The owner chose
-  from `prototypes/wide/c-home.html` and `c-post.html`, so the build must match them: from
-  1480 px a page of 146 columns under a double-size wordmark; home sections two by two; on a
-  post, prose in the left column and the contents, code, tables and images in the right;
-  from 2240 px a cell of 15 x 33 px.
-  - **Part A, start now: the layout.** Build from the C block of
-    `prototypes/wide/wide.css` and the two C pages: the 146-column page, the nav at 146, the
-    home sections two by two, the post's right column with its contents block, stubs, 404
-    and styleguide, the larger cell from 2240 px. UI Lead is editing those prototype files
-    for UL-28 as you read them: take them as they stand in the working tree, name in your
-    log what you took, and correct against the spec when its entry lands. Below 1480 px
-    nothing may change.
-  - **Part A, tooling:** `npm run shots` covers 1480, 1920, 2240 and 2560 px and one pixel
-    below each breakpoint, and checks that every width is whole characters (UI Lead's
-    `wide-shots.mjs` does, `shots.mjs` does not; 0.25 px on a fallback font). The deploy
-    workflow's grid job gains 1920 and 2560 px.
-  - **Part B, when UI Lead's log has the entry "wide-screen layout in the spec":** the third
-    wordmark and its hop frame, the hero script's changes as 6.3 writes them, the pointer
-    radius in that form, the guards over the new art, and motion mode's 5.7 budget at 1920
-    and 2560 px. Until then the wide page may show the present wordmark.
-  - Log part A as soon as it passes `npm run gate` and the grid audit at the new widths, so
-    Master can deploy it for the owner to look at. In your log, list the changed defaults
-    and flags so Master can correct `CLAUDE.md`.
+- **DL-34. Wide screens: build direction C (owner decisions Q25 and Q26).** The spec is the
+  authority now; the table at its top maps UL-28 to its sections, and `prototypes/proto.css`
+  (last part, "1.2 Wide screens") with `prototypes/wide/c-home.html`, `c-post.html` and the
+  three `c-post-*.html` pages is the reference. From 1500 px (`93.75rem`, not the 1480 px of
+  the first prototype) a sheet of 146 columns under a double-size wordmark; home sections
+  two by two; on a post, prose in the left column and the contents, code, tables and images
+  in the right; from 2240 px a cell of 15 x 33 px. Below 1500 px nothing may change.
+  - **Part A, the layout:** spec 1.1, 1.2, 4.3, 4.13 (the contents block), 7.1 to 7.5.
+    Request 1 of UI Lead's entry lists what moved since the first prototype: `cols` on
+    `main`, `.across`, `article.flow`, `h2 ~ h2` clearing, `<nav class="toc flow">`, the
+    `@supports` around `round()`.
+  - **Part A, tooling (request 3):** the audit covers 1499, 1500, 1920, 2239, 2240 and
+    2560 px with the four sheet checks of spec 1.7 and checks widths; the fallback limits of
+    2.4 (a width within 0.25 px or 0.2 %, all three limits half again as large at the 15 px
+    cell); the deploy workflow's grid job gains 1920 and 2560 px; both seam jobs of the
+    cross-platform workflow gain `node prototypes/tools/font-test.mjs prototypes <dir>
+    --wide` before `analyze-joins.py`.
+  - **Part B, the third wordmark (request 2):** spec 6.1 to 6.7. Art from
+    `prototypes/art/wordmark-xl.txt` and `wordmark-xl-hop.txt`; the source guard's list
+    gains both and the build guard expects three `pre.art` on the home page; the hero
+    script's first statements as 6.3 writes them; distances in columns, doubled in the third
+    form; the inline-script cap stays 3,000 B (UI Lead's scratch copy measured 2,602 B);
+    motion mode measures 5.7 at 1920 x 1080 and 2560 x 1440.
+  - **Log part A as soon as it passes `npm run gate` and the audit at the new widths**, so
+    Master can deploy it for the owner to look at, then go on to part B. If A and B are
+    quicker built together, one entry is fine. In your log, list the changed defaults and
+    flags so Master can correct `CLAUDE.md`.
+  - UI Lead's finding 1, for you to watch while building part B: in headless Firefox the
+    double-size assemble gets few frames (8 to 12 in 700 ms at 2560 px) because the seam
+    guard's eight shadows cover 1,606 cells. It still ends on time. Log what you measure.
 - **DL-35. Pointer and tap effect, subtler (owner decision Q27).** The owner looked at DL-31
   on the live site and answered "Make it subtler". UI Lead puts the new numbers into spec 6.5
   and 6.6 (UL-30). Build them when its log says so; no guess before that.

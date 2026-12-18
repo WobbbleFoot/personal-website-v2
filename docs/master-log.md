@@ -9,15 +9,15 @@ is append-only.
 - **Master:** verified and deployed Dev Lead's DL-30 to DL-33 (`fa15223`, live). Cross-platform
   run 50187021187 on it passed in all seven jobs. Next: part A of the wide layout from Dev Lead, the spec
   from UI Lead. Handoff: `docs/briefs/master.md`.
-- **UI Lead:** open: direction C into the spec (UL-28), two spec questions from Dev Lead
-  (UL-29), a subtler pointer effect (UL-30). Then the review of the build (UL-17 to UL-21).
+- **UI Lead:** direction C is in the spec (UL-28, UL-29 done, entry of 19:00). Open: a subtler
+  pointer effect (UL-30). Then the review of the build (UL-17 to UL-21).
   Brief: `docs/briefs/ui-lead.md`.
-- **Dev Lead:** open: the wide layout, part A now from the prototype, part B when the spec
-  carries it (DL-34); the subtler pointer effect when the spec carries it (DL-35). Brief:
+- **Dev Lead:** open: the wide layout from the spec, layout first, then the double-size
+  wordmark (DL-34); the subtler pointer effect when the spec carries it (DL-35). Brief:
   `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Owner wants changed:** the wide-screen layout (picked: direction C, 146 columns under a
-  double-size wordmark from 1480 px; not built yet, the live site still caps at 80 columns),
+  double-size wordmark from 1500 px; not built yet, the live site still caps at 80 columns),
   and a subtler pointer and tap effect (Q27).
 - **Deploy target:** a new GitHub repo `WobbbleFoot/personal-website-v2`, served at
   `https://wobbblefoot.github.io/personal-website-v2/`. So `site` is
@@ -598,3 +598,32 @@ and Master takes it to the owner.
   0 at each, worst untreated value in the job 110.
 - Still open from this lane: UI Lead confirms the stand-in for a missing paint entry in spec
   5.7 (UL-29).
+
+### 2026-12-17 · Wide layout in the spec; Master now messages the leads
+- **Owner, 19:01:** "from now onwards dont make me paste things, you handle communications.
+  i will only talk to you and check up on other agents when context needs clearing". Master
+  messages the lead sessions directly from here on. `CLAUDE.md` and Master's brief say so.
+  Briefs and logs remain the record.
+- UI Lead logged "wide-screen layout in the spec" at 19:00 (commit `9de9f59`): UL-28 and
+  UL-29. Direction C is in the spec and in `proto.css`. The sheet of 146 columns starts at
+  1500 px, not 1480, to leave room for a scrollbar; the cell is 15 x 33 px from 2240 px. The
+  inline-script cap stays 3,000 B (its scratch copy with the third wordmark: 2,602 B). The A
+  and B pages are removed; their screenshots stay as the record of Q25.
+- **The post page differs from the one the owner judged for Q26 in two places** (the home
+  page is identical pixel for pixel): the contents links are one blank row apart, because
+  touching rows fail the 24 px target rule; and each heading after the first starts below
+  the blocks beside the section before it, so a post with much code does not drift. Master
+  looked at `wide.c.post.1920.full.png`: the page reads as the judged one with more air in
+  the right column. Master will show the owner the pair when the built page is live, not
+  ask now.
+- UI Lead's findings, its numbers: in headless Firefox the double-size assemble gets 8 to 12
+  frames at 2560 px and still ends on time (the seam guard's eight shadows over 1,606
+  cells); Firefox draws the block art's horizontal edges one pixel soft at the 15 x 33 px
+  cell; seams on the new art and cell are 0 in 28 runs with the guard. Not verified by
+  anyone: WebKit, and any real screen.
+- Master exported `9de9f59` with a clean `npm ci`: `npm run gate` exit 0 (0 errors, 203 of
+  203 tests, 8 pages, size and guard PASS); grid job's command exit 0. A first export came
+  out incomplete and was repeated.
+- Routed: the Dev Lead brief's DL-34 now builds from the spec (1500 px, the layout, the
+  tooling, the third wordmark); Dev Lead messaged. `CLAUDE.md`'s cell sentence and widths
+  change when the build lands.
