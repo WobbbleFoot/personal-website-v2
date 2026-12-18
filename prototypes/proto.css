@@ -486,20 +486,20 @@ figcaption { color: var(--dim); }
 @media (min-width: 140rem) { :root { --fs: 1.5rem; --lh: 2.0625rem; } }
 
 /* ---------- 6.9 The character ---------- */
-/* Her band on the home page (spec 6.9, 7.1): the figure, the rule she stands on, the quote.
+/* Her band on the home page (spec 6.9, 7.1): the figure, the rule she stands on, and under it
+   the quote, at every width.
    The figure is block art in nine layers, one colour each, stacked in one box; no quarter of a
    cell is inked by two layers. Each layer is a pre.art, so each carries the seam guard of 6.1
-   in its own colour. One of three sizes shows:
-     s  30 x 13   pages of 30 to 43 columns
-     m  44 x 16   pages of 44 to 80 columns
-     l  72 x 31   the sheet
-   Up to 71 columns the band is one column: she from column 0, as everything on the page, the
-   rule under her last row, then the quote. From 72 columns she stands at the right, the quote
-   to her left, and the rule closes the band. */
+   in its own colour. One of three sizes shows, and it changes where the page already changes:
+     s  30 x 13   below 520px (pages of 30 to 49 columns)
+     m  44 x 16   from 520px, where the nav bar becomes one row
+     l  72 x 31   on the sheet, in a window of 39 rows or more
+   She stands under the wordmark: from column 0 under the narrow one, in the middle of the page
+   under the wide and the double-size one. The quote hangs from her left edge. */
 .band { display: grid; grid-template-columns: minmax(0, 1fr); }
-.band::after { /* the rule she stands on */
+.band::after { /* the rule she stands on: the row under her last row, across the page */
   content: var(--run-h); content: var(--run-h) / "";
-  grid-row: 2; height: var(--lh); overflow: hidden; white-space: nowrap; color: var(--rule);
+  grid-row: 2; grid-column: 1 / -1; height: var(--lh); overflow: hidden; white-space: nowrap; color: var(--rule);
 }
 .mascot { grid-row: 1; justify-self: start; user-select: none; }
 .mascot > div { position: relative; }
@@ -521,34 +521,32 @@ figcaption { color: var(--dim); }
 @media (forced-colors: active) { .mascot > div { forced-color-adjust: none; background: var(--bg); } }
 
 /* The quote is the site's blockquote (4.1) with its words in bold --fg; who said it stays
-   --dim. Four rows below the sheet, two on it: the breaks are in the markup, so no engine
+   --dim. Four rows below 520px, two from there: the breaks are in the markup, so no engine
    wraps it another way. */
-.quote { grid-row: 3; margin-top: var(--lh); max-width: none; color: var(--fg); font-weight: var(--w-bold); }
+.quote { grid-row: 3; justify-self: start; margin-top: var(--lh); max-width: none; color: var(--fg); font-weight: var(--w-bold); }
 .quote > p + p { color: var(--dim); font-weight: var(--w-regular); }
 .quote span { display: block; white-space: nowrap; }
 
-@media (min-width: 28.75rem) {            /* 46 columns: the page is 44 or more */
+@media (min-width: 32.5rem) {             /* 520px: the page is 50 columns or more */
   .mascot-s { display: none; }
   .mascot-m { display: block; width: 44ch; }
-}
-@media (min-width: 46.25rem) {            /* 74 columns: the page is 72 or more, 26 for the quote, 2, and 44 for her */
-  .band { grid-template-columns: minmax(0, 1fr) 44ch; column-gap: 2ch; }
-  .band::after { grid-column: 1 / -1; }
-  .mascot { grid-column: 2; }
-  .quote { grid-row: 1; grid-column: 1; align-self: start; margin-top: calc(7 * var(--lh)); }
-}
-@media (min-width: 93.75rem) {            /* the sheet */
-  .band { grid-template-columns: 72ch 72ch; }
-  .mascot { justify-self: end; }
   .quote span > span { display: inline; }
 }
-/* The large size shows where the window is tall enough for her eyes and the quote to be on the
+@media (min-width: 46.875rem) {           /* 750px: the wide wordmark; she stands in the middle */
+  .band { --fig: 44ch; grid-template-columns: 1fr var(--fig) 1fr; }      /* fallback: may start on half a column */
+  @supports (width: round(down, 1px, 1px)) {
+    .band { grid-template-columns: round(down, calc((100% - var(--fig)) / 2), 1ch) var(--fig) minmax(0, 1fr); }
+  }
+  .mascot { grid-column: 2; }
+  .quote { grid-column: 2 / -1; }
+}
+/* The large size shows on the sheet where the window is tall enough for her eyes to be on the
    first screen: 39 rows, which is 858px at the 10 x 22 cell and 1287px at the 15 x 33 cell.
    In a shorter window the sheet keeps the middle size. */
 @media (min-width: 93.75rem) and (max-width: 139.99rem) and (min-height: 53.625rem), (min-width: 140rem) and (min-height: 80.4375rem) {
+  .band { --fig: 72ch; }
   .mascot-m { display: none; }
   .mascot-l { display: block; width: 72ch; }
-  .quote { margin-top: calc(15 * var(--lh)); }
 }
 
 /* ---------- Prototype-only controls ---------- */
