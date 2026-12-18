@@ -5,14 +5,14 @@ is waiting on the owner. Status and Open questions are rewritten in place. The L
 is append-only.
 
 ## Status
-- **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** every numbered item of both briefs is done. The cross-platform workflow runs
-  again on the pushed commit; then Phase 3, the measured report to the owner. Handoff:
+- **Phase:** 3. Master's measurements against "Done when" are in (Log, 2026-12-18): every
+  line is met. Waiting for the owner's sign-off and the owner's Safari check.
+- **Master:** reported to the owner. After sign-off: Dev Lead retires the source guard and
+  repoints the build guard (P13); `README.md`'s status line; then the content pass. Handoff:
   `docs/briefs/master.md`.
 - **UI Lead:** UL-36, the review (UL-17 to UL-21) and UL-37 done. Nothing open.
 - **Dev Lead:** DL-39 done and logged (00:32). Nothing open. Brief:
   `docs/briefs/dev-lead.md`.
-- **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Owner has kept:** the wide-screen layout as built (Q28), the subtler pointer and tap
   effect (Q29), the wordmark with the narrower F-o gap (Q30) and the character in her band
   (Q39). No part of the live site is known wrong.
@@ -1011,3 +1011,62 @@ and Master takes it to the owner.
   run with a write error (-122). Master deleted its own scratch files, moved its scratch
   work to the home disk and started the measurements again. The largest folder there
   belongs to a session outside this project; the owner was told.
+
+### 2026-12-18 · Phase 3: the live build measured against "Done when"
+Every number here was measured by Master on a clean export of `06c4f99`, the live commit, with
+`npm ci`, Node 24.18.1, on a quiet machine (load average 1 to 3), unless a line says otherwise.
+
+- **`astro check` and `astro build` pass, and the deploy workflow succeeds.** `npm run gate`
+  exit 0: `astro check` 0 errors; 265 of 265 tests; 8 pages built; guard PASS with 6 checks
+  (fonts, art, character, media, preload, origin). Deploy run 50232905090 succeeded (build
+  with the gate on Node 22, grid audit, deploy). `npm run check:live`: `06c4f99` is live,
+  8 of 8 routes answer 200, an unknown URL gets the site's own 404 page.
+- **Screenshots at 360, 768, 1440, 1920 and 2560 px show every character and border on the
+  grid.** `npm run shots`, 8 routes at twelve widths and the home page in 8 more windows:
+  Chromium 160, 104 pages, 6,510 boxes, 0 off the grid, 0 sheet checks and 0 band checks
+  failed; Firefox 162, 104 pages, 6,462 boxes, 0, 0 and 0; the same in both engines with
+  the web font blocked. Master took the 40 screenshots at the five widths and looked at the
+  home page at each of them over the day, at 768 and 2560 px last. Cross-platform run
+  50233098283 passes the same audit in WebKit 27.2 on macOS at 1x and 2x and in Chromium on
+  Windows at 1, 1.25 and 1.5, on the web font and on Menlo and Consolas.
+- **The budgets of T7.**
+  - JavaScript on the home page: 3,717 B gzipped of 10,000 (37.2%): hero script 2,113 B,
+    head script 174 B, reveal script 348 B, Astro's prefetch script 1,082 B. No UI
+    framework runtime.
+  - Lighthouse 13.9.0, mobile, 3 runs each: home performance 100 (100, 100, 100),
+    accessibility 100, layout shift 0, first contentful paint 654 ms; styleguide
+    performance 100 (100, 100, 100), accessibility 100, layout shift 0, 604 ms.
+  - The home page's HTML is 11,995 B gzipped with the character in it.
+- **Readable with JavaScript disabled and with reduced motion on.** `npm run check:browser`
+  PASS: 16 of 16 pages (8 routes at 360 and 1440 px) are pixel for pixel the same with
+  JavaScript off, with reduced motion on; the wordmark is in the page without scripts at
+  every width; with reduced motion nothing is written to it. With scripts blocked the
+  failsafe shows the wordmark at 601 ms.
+- **Motion, beyond "Done when".** Motion mode PASS in Chromium and Firefox: wordmark at rest
+  after first contentful paint 586 to 659 ms unthrottled and 508 to 722 ms throttled in
+  Chromium at 360, 1440, 1920 and 2560 px, 648 to 684 ms in Firefox; budget 800. The cursor
+  blinks four times and ends within 5,000 ms. At rest: 440 scroll stops, 16,254 elements
+  in Chromium and 16,252 in Firefox, 0 failed. In WebKit on macOS the same mode passes
+  (run 50233098283).
+- **Seams.** By the leads' tools on GitHub's machines, run 50233098283: the wordmark inside
+  its limits in 42 runs on Windows and 45 on macOS; the character with no page showing
+  through in 58 runs on Windows and 73 on macOS, Playwright's WebKit included.
+- **All three logs are current enough to resume from cold.** Both leads' briefs say
+  "nothing open"; their last entries are 00:19 (UI Lead) and 00:32 (Dev Lead).
+- **UI Lead's review** (its entry of 23:25, its own measurements): every component, every
+  motion, the hero and the band pass; its one discrepancy is fixed (`044c08b`).
+
+**Not verified by any session, and why.**
+- Safari itself on an iPhone and a Mac: only the owner can (Q9, Q24). The six points are
+  in Master's brief.
+- A real phone, a real wide screen, a screen reader. UI Lead's two Firefox points need a
+  person at a 1920 px or wider screen: whether the double-size wordmark assembles
+  smoothly, and at 2560 px whether its top and bottom edges are as sharp as its sides.
+- An Android phone (P15).
+
+**What the owner changed and decided on the way** (all under Answers): direction C for wide
+screens; a subtler pointer and tap effect; a narrower gap between F and o; the character in
+a band of her own with the quote, in her own colours, credited to the artist.
+
+**Left for the content pass, by design:** placeholder copy ("Project one", "More soon.",
+"Under construction."), straight quotes, the real tagline and contact line, `noindex`.

@@ -17,7 +17,7 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - **Owner decisions are multiple-choice questions.** Ask with the question tool, up to four
   questions a dialog. Each question stands on its own: the owner may see only the dialog.
   Record the question, its options and the answer in the master log under Answers. Next free
-  number: Q40.
+  number: Q42.
 - **Creative decisions belong to UI Lead.** When the owner gives design feedback, write it into
   UI Lead's brief in the owner's words with a done-when line; bring options back to the owner
   with screenshots. Do not pick a layout yourself.
@@ -82,38 +82,28 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Judges the site on a 1920 px wide screen.
 - Clears lead sessions to free their context; the leads resume from brief and log.
 
-## Where things stand (2026-12-18 00:21)
-**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves the whole first pass:
-direction C, the corrected wordmark, the subtler pointer effect and the character in her
-band. The owner has kept each of them (Q28, Q29, Q30, Q39). UI Lead's review passes with one
-polish item. Phase 2 is open until the three items below close.
+## Where things stand (2026-12-18 00:55)
+**Live:** https://wobbblefoot.github.io/personal-website-v2/ serves commit `06c4f99`, the
+whole first pass. Every line of "Done when" is met by Master's own measurements (master log,
+"Phase 3"), cross-platform run 50233098283 is green in all seven jobs, and both leads have
+nothing open.
 
 **Open, in the order it should resolve:**
-1. **Dev Lead: DL-39** (the review's polish item; the gutter check on a fallback font; her
-   seams in WebKit). UL-37 is closed: the Windows reading of 129 was not a seam, and UI
-   Lead's commit `54456fd` (unpushed, tool and spec) goes out with DL-39. When Dev Lead
-   logs: verify, push, deploy, check live.
-2. **Cross-platform workflow again** on that commit. It should be green; if not, the findings
-   go back by number.
-3. **Phase 3.** Measure the live build yourself against "Done when" (gate, shots in Chromium
-   and Firefox, font-blocked, motion, `check:browser`, Lighthouse, size, `check:live`, the
-   cross-platform run), write the numbers into the master log, and report to the owner.
-   Then tell Dev Lead to retire the source guard and repoint the build guard (its brief,
-   "Later"; P13), and update `README.md`'s status line.
-4. **The owner's Safari check** on iPhone and Mac: not done yet (Q24). Ask again once the wide
-   layout is live. If the owner has Firefox on the 1920 px screen, add UI Lead's two points:
-   does the double-size wordmark assemble smoothly, and are its top and bottom edges as
-   sharp as its sides. Six points: wordmark solid with no hairlines; borders meet at every
-   corner; nothing jumps when the font loads; page changes smooth or instant; the intro does
-   not replay on coming back to home in the same tab; sections further down rise in on
-   scrolling.
-5. **UI Lead's review of the build** (UL-17 to UL-21), after DL-34. Dev Lead fixes its
-   numbered discrepancies.
-6. **Phase 3.** The list is under Sequence in the master log. End with a report to the owner
-   against "Done when", every number measured by you.
+1. **The owner's sign-off** (asked as Q40) and **the owner's Safari check** on iPhone and Mac
+   (asked again as Q41; first asked as Q24). Six points: wordmark solid with no hairlines;
+   borders meet at every corner; nothing jumps when the font loads; page changes smooth or
+   instant; the intro does not replay on coming back to home in the same tab; sections
+   further down rise in on scrolling. With her on the page, a seventh: no hairlines inside
+   the character. If the owner has Firefox on the 1920 px screen: does the double-size
+   wordmark assemble smoothly, and are its top and bottom edges as sharp as its sides.
+2. **After sign-off:** message Dev Lead to retire the source guard and repoint the build
+   guard (its brief, "Later"; P13, P13's freeze ends); change `README.md`'s status line;
+   verify, push, deploy. `prototypes/` is then archived evidence.
+3. **Next, not part of this pass: the content pass** (Sequence in the master log). It needs
+   the owner's real text; plan it with the owner as multiple-choice questions.
 
-**Lead sessions.** Master messages them directly. Both were messaged at 00:11 on 2026-12-18:
-Dev Lead with DL-39, UI Lead with UL-37. The owner was last heard from at 23:00 (Q39).
+**Lead sessions.** Master messages them directly. Both have nothing open and were last
+messaged at 00:11 on 2026-12-18; both have long contexts by now and can be cleared.
 
 **Loose ends that are in no log.**
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
@@ -127,7 +117,9 @@ Dev Lead with DL-39, UI Lead with UL-37. The owner was last heard from at 23:00 
 - `/tmp` on this machine is a 7.7 GB memory disk with a quota, and three sessions keep
   scratch folders there. Full, it stops every session's command output and `npm test`
   fails with "Unknown system error -122". Delete your own old `verify-*` folders before
-  each new export; never another session's.
+  each new export; never another session's. Since 00:35 on 2026-12-18 Master's scratch
+  work is on the home disk, in `~/.cache/pw2-master-scratch/` (with `TMPDIR` set to its
+  `tmp/`), which can be deleted whole when the pass is signed off.
 - gstack 1.112.0.0 is available (1.105.3.0 installed). The owner has been told and has not
   decided. Leave it unless asked.
 - `/autoplan` has run (P12). It took 45 minutes and seven reviewer passes; run it again only
