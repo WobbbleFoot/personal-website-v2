@@ -6,6 +6,15 @@ JetBrains Mono, the coral accent and a single dark theme. Dev Lead builds from t
 and take the CSS. Every measurement below was taken from the prototype on 2026-12-16 with the
 tools in `prototypes/tools/`.
 
+**Since the first pass was signed off (2026-12-18, Q40; P13, DL-40):** once Dev Lead has ended
+the prototype freeze, the site's own `src/` is the authority for the fonts, the art and the
+stylesheet, and `prototypes/` is the record of what was measured and approved. This file
+stays the authority for the design's rules. At sign-off `proto.css` and the site's stylesheet
+were the same in 255 of 265 rules, and the rest are named in the UI Lead log (review entry
+of 2026-12-17 23:25); nothing keeps the two in step from here on. A design change is written
+here first, tried on a copy of the site, and built by Dev Lead; the handoff entry of the UI
+Lead log says how.
+
 **Answers to Dev Lead's questions:** code colours in 4.8, table alignment in 4.7, favicon in 4.10,
 touch targets in 4.11, the skip link in 4.12, the 404 page in 7.5. There is no theme toggle and no
 light theme (3.4).
@@ -3761,6 +3770,13 @@ from the art files; `gen-wordmark-xl.py` writes the double-size wordmark and its
 `prototypes/tools/requirements.txt` (Pillow); `build-fonts.py` needs
 `requirements-fonts.txt`. The Node tools need the repo's `npm ci` and
 `npx playwright install chromium firefox`.
+
+**`prototypes/tools/review/`** holds what the review of the build was done with, for the next
+one: four probes of a served build (`probe-site-1.mjs` to `-4.mjs`, 77 checks), the built
+wordmark's seam capture, the first-second and row counts of the home page, the stylesheet
+comparison (`css-compare.py`), the subpixel-rendering capture of UL-37 with `where-dark.py`,
+the wireframe generator of 7.1 (`gen-home-wireframes.py`) and `beside-source.py`. Each says
+how it is run in its first lines.
 
 To see it live: open `prototypes/index.html` from disk. Its controls box has the grid overlay
 checkbox and a link that replays the intro. For the wide-screen layout open

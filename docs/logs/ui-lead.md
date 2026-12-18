@@ -1686,3 +1686,206 @@ screen: the finding is from GitHub's machine and its headless Chromium.
    pixels, and the FAIL line's wording. Nothing in `scripts/` or the workflows reads that
    text. With this tool the Windows job passes on the same screenshots.
 2. Nothing for the owner.
+
+## 2026-12-18 05:24 · after sign-off · handoff
+**Done:** the first pass is signed off (owner, Q40) and nothing is open for UI Lead. This entry
+is for a UI Lead who starts with no memory of the work. Read it, then `docs/design/spec.md`
+from its first page to the end of its header table. Commit: the one made right after this
+entry; with it `prototypes/tools/review/` (my review scripts, until now only in a scratch
+folder) and one paragraph at the top of the spec.
+- **Discrepancy 1 of the review is closed.** Re-checked on a build of `7206c96`: the
+  styleguide's "active" nav sample shows keyboard focus (Dev Lead's `044c08b`). The four
+  review probes run from the repo give 77 checks, 0 failed, on that build.
+
+**State:** the site is live and signed off. The character's band, the wide-screen layout,
+the wordmark and the pointer effect are as the owner kept them (Q28, Q29, Q30, Q39).
+
+### 1. Where design stands, and what is the authority for what
+
+| Thing | What it is now | Authority for |
+|---|---|---|
+| `docs/design/spec.md` | the design system and every page, with the measurements behind each rule. Its header table lists every amendment by item (UL-1 to UL-37) | **the design's rules**: tokens, metrics, components, motion, layouts, copy that is fixed (the quote, the credit, her screen-reader text) |
+| `docs/design/mascot.md` | the record of the tests behind the character: 37 fresh viewers, the colourings and arrangements not chosen | nothing. It is evidence |
+| `prototypes/proto.css` | the stylesheet the spec was measured on | until DL-40 lands, the reference when prose and CSS disagree. After it, the site's `src/styles/global.css` is what is real |
+| `prototypes/*.html`, `prototypes/wide/` | the pages the tools measure: `index.html` (styleguide), `wide/c-home.html` (**the home page, at every width**), `wide/c-post*.html`, `font-test*.html`, `intro-test.html`, `pointer-test.html`. `wide/c-*.html` are written by `tools/gen-wide.mjs` from `wide/src/`; edit the sources | nothing after DL-40 |
+| `prototypes/art/`, `prototypes/fonts/` | the originals of the art and the two font files | fonts and art **until DL-40**; then `src/art/` and `public/fonts/` are |
+| `docs/design/screenshots/` | the evidence spec section 8 lists | |
+
+**P13 and DL-40.** Dev Lead is removing the source guard and pointing the build guard at
+`src/`. From then on nothing keeps `prototypes/` equal to the site. At sign-off they were
+equal: fonts and art byte for byte (the guards), the stylesheet in 255 of 265 rules, and the
+ten that differ are named in my entry of 2026-12-17 23:25.
+
+**So a design change from now on goes like this:**
+1. **Write it into `spec.md` first**, as numbers, tokens and literal text, with a row in the
+   header table. Dev Lead builds from the spec.
+2. **Try it on a copy of the site, not on the prototype.** Section 2 below has the scratch
+   export. Change the copy's `src/`, build it, measure it with the site's own scripts and
+   the review probes. The repo's `src/` is never touched.
+3. If the prototype is the handier place to try a shape, **bring it in step first**:
+   `python prototypes/tools/review/css-compare.py prototypes/proto.css src/styles/global.css`,
+   and `cmp` the art files against `src/art/`.
+4. **New or changed art:** make it with the tools (`gen-wordmark*.py`, `gen-mascot.py`) into a
+   folder under `docs/design/`, say so in the log, and Dev Lead copies it into `src/art/`.
+   Writing it into `prototypes/art/` no longer reaches the site.
+5. A patch of what the scratch copy changed is good evidence: keep it under
+   `docs/design/screenshots/`, as `wide/scratch-copy.36ac2ee.patch` was.
+
+### 2. Working setup, exactly
+
+**Python.** One virtual environment in the session's scratch folder:
+`python3 -m venv <scratch>/venv && <scratch>/venv/bin/pip install -r prototypes/tools/requirements-mascot.txt`
+(Pillow and numpy; `requirements.txt` is Pillow alone and is covered). `requirements-fonts.txt`
+(fonttools, brotli) is for `build-fonts.py` only and was not installed: the fonts were not
+rebuilt in Phase 2. **Run Python with `-B`**, so no cache is written into the repo.
+
+**Node tools** need the repo's `npm ci` and `npx playwright install chromium firefox`. Run them
+from the repo root.
+
+| Tool, in `prototypes/tools/` | Run | Writes |
+|---|---|---|
+| `gen-wide.mjs` | `node prototypes/tools/gen-wide.mjs` | `wide/c-*.html` and `wide/index.html` from `wide/src/` and the art files |
+| `gen-wordmark.py`, `gen-wordmark-xl.py` | `<out-dir>` | the wordmark's three forms and their hop frames |
+| `gen-mascot.py` | `<picture> <out-dir>`; needs Pillow and numpy | her 27 art files. The picture is the owner's, outside the repo; the Master brief names it |
+| `gen-runs.py` | `> prototypes/runs.css` | the border runs |
+| `build-fonts.py` | `<source-dir> <out-dir>`; needs fonttools | the two woff2 files |
+| `shots.mjs` | `<prototypes dir> <out dir>` | `proto.*.png` of the styleguide prototype, and the grid audit |
+| `wide-shots.mjs` | `<out dir> [--audit-only] [--engine chromium\\|firefox]` | `wide.c.*.png`, and the audit of the sheet |
+| `mascot-shots.mjs` | the same arguments | `mascot.home.*`, `mascot.figure.*`, and the band's audit in 20 windows |
+| `mascot-seams.mjs`, then `mascot-seams.py` | `<out dir> [--engine <list>]`; then `<that dir> [--margin n] > results.txt` | PNG pairs and a geometry file; then the seam table. The py also judges any capture in the same format: `review/built-wordmark-seams.mjs` makes one of the built wordmark |
+| `font-test.mjs`, `font-test-webkit.py`, `analyze-joins.py`, `seam-sheet.py` | `<prototypes dir> <out dir> [--wide \\| --forced-colors \\| --engine <list>]`; then `<dir>` | the join and seam test of the wordmark and borders: screenshots, `font-test.results.txt`, `seam-proof*.png` |
+| `intro-test.mjs`, `rest-test.mjs`, `axe-targets.mjs` | `<prototypes dir> <out dir>` | `intro-test.results.txt`, `rest-test.results.txt`, `axe.results.txt` |
+| `pointer-test.mjs`, then `pointer-ink.py` | `<out dir>`; then `<that dir>` | the pointer effect drawn five ways, and its ink counts |
+| `contrast.py` | no argument | every contrast pair the spec quotes |
+| `review/probe-site-1.mjs` to `-4.mjs` | `<base url of a served build>` | one line a check: ok or FAIL. 36, 17, 8 and 16 checks |
+| `review/css-compare.py` | `<first.css> <second.css>` | the rules that differ |
+| `review/first-second.mjs`, `review/rows.mjs` | `<a COPY of the prototypes dir>` | the first second and the rows of the home page, with and without the band |
+| `review/lcd-capture.mjs`, `review/where-dark.py` | `<out dir> lcd`; `<dir> <part of a file name>` | her figure with subpixel rendering forced on, and what its dark pixels are made of (UL-37) |
+| `review/ax-tree.mjs`, `review/gen-home-wireframes.py`, `review/beside-source.py` | see their first lines | the accessibility-tree count of UL-36; the wireframes of spec 7.1; her sizes beside the picture |
+
+**Building the site without touching `src/` or Dev Lead's `dist/`:**
+```
+mkdir <scratch>/rev
+git archive HEAD -- . ':(exclude)docs/design/screenshots' | tar -x -C <scratch>/rev
+ln -s <repo>/node_modules <scratch>/rev/node_modules
+cd <scratch>/rev && npx astro build --force          # into <scratch>/rev/dist
+```
+- `astro build --outDir` onto `/tmp` fails (a rename across devices): build inside the export.
+- The site's scripts, run from inside the export, measure that build: `node scripts/screenshots.mjs`,
+  `--browser firefox`, `--motion`, `node scripts/browser-check.mjs`, `js-size.mjs`, `guard.mjs`,
+  `lighthouse.mjs`. Give them `--out <repo>/reports/ui-review/...`: `reports/` is git-ignored
+  and is not under the scratch folder's quota. The whole set takes about 25 minutes; run it in
+  the background.
+- To serve it for the probes: `ln -s <scratch>/rev/dist <dir>/personal-website-v2`, then
+  `python3 -m http.server 4399 --bind 127.0.0.1` in `<dir>`. The base url is
+  `http://127.0.0.1:4399/personal-website-v2`. Stop the python process by its id when done.
+
+**Scratch files.** The scratch folder belongs to the session and is under `/tmp`: a new session
+gets an empty one and a reboot clears it. **Count on nothing in it.** What mattered is in the
+repo now (`prototypes/tools/review/`). Two things are not, on purpose:
+- **Her sizes beside the picture.** They contain the picture, so they may not be committed.
+  `review/beside-source.py` makes them again from the picture and
+  `docs/design/screenshots/mascot/mascot.figure.*.png`.
+- The outputs of the review, in `reports/ui-review/` in the repo's ignored folder, and the
+  design-review report in gstack's folder for this project under `~/.gstack/`. Both are
+  results, not sources; the numbers are in my entry of 23:25.
+
+### 3. Traps I hit, and how to avoid each
+
+1. **The scratch folder has a quota.** When a command answers "Disk quota used up" it still
+   ran; only its output was lost. Send logs and big outputs to the repo's `reports/`.
+2. **A tool that measures the wrong window.** After the sheet learned to keep her middle size
+   in a short window, `mascot-seams.mjs`, with its 900px window, measured the middle size at
+   2560px for three rounds while my spec said "large". Dev Lead found it. **Whenever a rule
+   reads the window, make each tool say which state its window must show, and stop if it does
+   not.** `mascot-seams.mjs` now does.
+3. **A run cut short leaves new screenshots beside an old geometry file**, and the analysis
+   then reports seams that are not there. Let a capture finish, or empty its folder first.
+   Give long runs a long timeout and the background.
+4. **WebKit does not start here** (Playwright's build needs libraries this system lacks).
+   `font-test-webkit.py` drives the system's WebKitGTK for the wordmark's tests. For
+   everything else the cross-platform workflow on GitHub's macOS is the WebKit check: it now
+   runs `mascot-seams.mjs --engine webkit` too, 15 runs, inside the limits (Master's log).
+5. **A grey level is not a seam.** Windows mixes two neighbouring colours channel by channel at
+   an edge, and the mix can be darker than both. `mascot-seams.py` asks whether the page is
+   in the pixel (spec 6.9, UL-37). Do not answer such a finding by moving a limit.
+6. **Fresh viewers are not blank.** A subagent started in this repo sees the git status and
+   the last commit subjects. Commit first, word that commit plainly, keep the screenshot
+   outside the repo under a neutral name, and ask each viewer what its context told it.
+7. **Probing motion:** `effect.getTiming().easing` is the effect's, not the keyframes'; read
+   `getKeyframes()[n].easing`. CSS gives `120ms` back as `.12s`. With JavaScript off the
+   typewriter and the cursor still run, so compare pages with reduced motion on both sides.
+   A visually hidden checkbox shows its focus on the label beside it.
+8. **Never write an absolute path under the home directory, or the picture's path, into a
+   committed file.** The repo is public. Before a commit, search `docs/design`,
+   `docs/logs/ui-lead.md` and `prototypes` for the home directory's path and for the
+   picture's file name.
+9. **Add paths by name and look at `git status` first.** `git add prototypes` once took a
+   Python cache file with it. Never `git stash` here: three sessions share the tree.
+10. **The harness refuses `rm -r` on a path built from shell variables.** Write the path out.
+11. **`/design-review` wants to fix and commit.** Run it report-only: `src/` is Dev Lead's. It
+    also offers to update itself; that is the owner's to accept.
+12. **The owner's words beat a clever arrangement.** I built the quote either side of her,
+    which tested well, and the owner chose a plain left and right. Show the literal reading
+    of a request beside any other.
+
+### 4. Still unverified
+
+- **A real Windows screen, an Android phone.** The owner checked Safari on iPhone and Mac
+  (Q41); Windows is known from GitHub's machines only.
+- **What a screen reader says**, on any page. The tree was read, not a reader.
+- The assemble in Firefox at 2560px on a real screen (15 frames in a headless browser; it
+  ends on time), and the soft horizontal edges of half blocks at the 15 x 33px cell there.
+- Her band in a window under 28 rows at the larger cell (2560 x 1080 with browser bars): her
+  eyes are below the first screen even at the middle size.
+- Forced colours on the built pages other than her band; print (out of scope so far).
+- The final arrangement, she at the right, was never shown to fresh viewers; the owner chose
+  it and kept it live (Q39). No recognition test was ever run with people.
+- `review/first-second.mjs` times loads from files. The site's motion mode and Lighthouse are
+  the measures that count.
+
+### 5. Ideas set aside
+
+- **A 2px text stroke as the seam guard** instead of eight shadows. In a scratch copy it gave
+  the double-size assemble 19 to 33 frames in Firefox at 2560px against 8 to 12, with 0 seams
+  in 42 runs. Not adopted: the shadows are measured everywhere. If the owner finds the
+  assemble stutters, measure the stroke in full and bring it as a spec change.
+- **The character on the 404 page.** Her face suits it. Never asked for.
+- **A skin tone for her lower face in the small size.** Every viewer read the pale band as a
+  mask there. It is the picture's and the owner approved the drawing, so it stayed.
+- **A mirrored drawing.** Not drawn: her hair cubes would change sides.
+- **Her large size cut to 28 rows**, so that she and her rule fit a 1080px screen whole.
+- **The pointer effect's reach.** 4 columns, 8 in the double-size form, as the owner kept it
+  (Q29). Nothing is pending; a wider or narrower reach is one constant (spec 6.5).
+- The `canvas` fallback for the wordmark: not needed, there is no seam on any system measured.
+
+### 6. What the content pass will need from design
+
+- **Pages that are stubs today need layouts.** About, Projects and Contact are one line and a
+  button (spec 7.3). Real ones need a place in section 7: what stands in the right column on
+  the sheet beside prose, whether projects stand two by two, how Contact lists its ways.
+- **The home page holds no link inside a sentence** (3.3), so that the cursor stays its one
+  coral thing. Real copy there puts each link on a line of its own.
+- **The tagline's length is a budget.** It types one character every thirtieth of a second
+  and must be readable inside 1000ms: 29 characters today, 30 at most. A longer line means
+  a faster pace or a new budget (5.2, 5.7).
+- **Limits that copy must fit:** 30 columns at 320px for every label; a box title is cut with
+  an ellipsis; a code block's title at 24 characters; the home page shows 3 posts and 4
+  projects and then a link to all (7.1). A section with nothing in it is left out.
+- **Quotes and apostrophes are straight ones today**; the font has the curly ones. One
+  decision for the whole site, not line by line.
+- **Italics load a second font file.** Fine in a post; keep them off the home page.
+- **Images** go in `figure.media` with their size and alt text; 30 rows tall at most (1.6).
+- **Fixed copy, approved by the owner:** the quote and "— Me" (Q37), the credit line (Q38),
+  her screen-reader text. Placeholder copy to replace: "Project one", "Project two", "More
+  soon.", "Under construction.", "Ways to reach me are coming soon."
+- On the sheet two sections of a row are seldom the same height. With real copy, look at the
+  home page again at 1920px: her band is 32 rows and the rows under it will be uneven.
+
+**Decisions:** the review scripts went into `prototypes/tools/review/` so that they outlast the
+session; their four checks that had judged wrongly are corrected there, and all four pass on
+a build of `7206c96`.
+
+**Next:** nothing is open. A new UI Lead starts from Master's brief and this entry.
+
+**Requests for Master:** none.
