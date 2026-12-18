@@ -94,18 +94,18 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 - Clears every session, Master's included, to free context, and expects the briefs and logs
   to carry the work across. Asks to be told the moment it is safe.
 
-## Where things stand (2026-12-18 05:33)
+## Where things stand (2026-12-18 05:31)
 **The first pass is signed off** (owner, Q40) and the owner's Safari check on iPhone and Mac
 found all seven points fine (Q41). Live: https://wobbblefoot.github.io/personal-website-v2/
 serves commit `bfe03eb`; "Done when" is met by Master's measurements (master log, "Phase
 3"); cross-platform run 50233098283 is green in all seven jobs.
 
-**The owner is clearing every session, Master's included** (05:31: "dont start new tasks
+**The owner is clearing every session, Master's included** (05:30: "dont start new tasks
 until i clear yall. keep doing current tasks"). So a fresh Master starts here.
 
 **Open, in the order it should resolve:**
 1. **Dev Lead: DL-40**, the end of the prototype freeze (P13): remove the source guard,
-   repoint the build guard to `src/`; then its "handoff" log entry. At 05:33 it was in
+   repoint the build guard to `src/`; then its "handoff" log entry. At 05:31 it was in
    progress, uncommitted, in `scripts/`, `.github/workflows/`, `.gitattributes`.
    - **First thing on resuming: `git status --short` and the last entry of
      `docs/logs/dev-lead.md`.** If DL-40 is logged and the tree is clean: read the entry,
@@ -130,7 +130,7 @@ them up in the session list. Both briefs are resume documents since 05:17 on 202
 point at a "handoff" entry in the lead's own log.
 - **UI Lead:** its handoff entry is in and pushed (05:24, commit `1919019`). Nothing open.
   Safe to clear since 05:30; the owner was told.
-- **Dev Lead:** told at 05:32 to finish DL-40, write its handoff entry, message Master the
+- **Dev Lead:** told at 05:31 to finish DL-40, write its handoff entry, message Master the
   commit ids and start nothing else.
 - A cleared session gets its start prompt (end of this file) only when there is work for it.
 
