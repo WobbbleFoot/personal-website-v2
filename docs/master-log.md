@@ -6,12 +6,12 @@ is append-only.
 
 ## Status
 - **Phase:** 2, open since 2026-12-17. The hero is built and deployed (`e2dfd1f`).
-- **Master:** the character is live and kept by the owner (Q39); UI Lead's review is in with
-  every verdict passing. Open before Phase 3: two findings of the cross-platform run and one
-  polish item. Handoff: `docs/briefs/master.md`.
+- **Master:** every numbered item of both briefs is done. The cross-platform workflow runs
+  again on the pushed commit; then Phase 3, the measured report to the owner. Handoff:
+  `docs/briefs/master.md`.
 - **UI Lead:** UL-36, the review (UL-17 to UL-21) and UL-37 done. Nothing open.
-- **Dev Lead:** open: DL-39 (the review's polish item, the gutter check on a fallback font,
-  her seams in WebKit). Brief: `docs/briefs/dev-lead.md`.
+- **Dev Lead:** DL-39 done and logged (00:32). Nothing open. Brief:
+  `docs/briefs/dev-lead.md`.
 - **Gate, visual work in `src/`:** OPEN. **Gate, hero:** OPEN since UI Lead's entry of 15:10.
 - **Owner has kept:** the wide-screen layout as built (Q28), the subtler pointer and tap
   effect (Q29), the wordmark with the narrower F-o gap (Q30) and the character in her band
@@ -970,3 +970,22 @@ and Master takes it to the owner.
   48 runs with the guard pass, the one pixel named as a mix of her colours; without the
   guard it still counts 1,301, 2,390 and 8,218 page pixels at 1.25x in her three sizes.
   macOS, exit 0, 48 runs pass.
+
+### 2026-12-18 · DL-39 verified: the focus sample, the gutter check, her seams in WebKit
+- Dev Lead logged DL-39 at 00:32 (commits `044c08b`, `df3ead1`, `2d66f82`, log `55a7687`) and
+  messaged Master.
+  - Styleguide: the focus rule now follows the active rule, so the "active" nav sample shows
+    keyboard focus. That answers the review's discrepancy 1.
+  - Gutter check: the check was wrong, not the site. Where the page is narrower than its
+    column the left margin is one character, and the engine stores it in 64ths of a pixel,
+    rounded down: on Consolas (cell 9.996 px) 9.984375 px, 0.99884 of a character, under
+    the old limit of 0.999. On a fallback font a gutter now has the limit of a box's
+    column, a fortieth of a cell (spec 1.7 since `54456fd`). Linux could not show it:
+    both engines here give the fallback's characters an advance of exactly 10 px. Planted
+    gutters of 0.5 and 0.9 characters still fail on both fonts.
+  - Workflow: the macOS seam job measures her in WebKit; exit 3 is a warning. Not run yet.
+- Master, on a clean export of `55a7687`: `npm run gate` exit 0 (0 errors, 265 of 265 tests,
+  size 37.2% and 87.8% of its budgets, guard PASS with 6 checks); `npm run shots` at twelve
+  widths PASS with the band in 20 windows, and the same on the fallback font; `npm run
+  check:browser` PASS. Motion mode and Lighthouse not run again on this commit: one CSS
+  rule moved and tools changed.

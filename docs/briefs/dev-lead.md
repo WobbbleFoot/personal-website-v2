@@ -24,32 +24,12 @@ scripts are done, verified and deployed. Your log holds the detail.
 The owner approved this plan on 2026-12-17 after a four-part review. Item numbers (DL-n) are
 for your log and for Master's map.
 
-### Open now (updated 2026-12-18 00:11), in this order
-DL-30 to DL-38 are done, logged, verified by Master and live. The owner keeps the character as
-built (Q39). UI Lead's review is in (its entry of 23:25): every verdict passes, one polish
-item. Cross-platform run 50221144398 on the live commit passed with the web font everywhere
-and failed on two checks, one of them yours.
+### Open now (updated 2026-12-18 00:35)
+DL-30 to DL-39 are done, logged and verified by Master. Nothing is open for you. Master runs
+the cross-platform workflow on the pushed commit and then measures the live site against
+"Done when" (Phase 3). After the owner's sign-off comes the item under "Later": retire the
+source guard and repoint the build guard. Master messages you for it.
 
-- **DL-39. Three small things; one entry.**
-  - **Review discrepancy 1 (polish):** on the styleguide the nav bar's "active" sample shows
-    no keyboard focus. In `src/styles/global.css` the rule for `.nav-demo a.is-focus,
-    .nav-demo a:focus-visible` must come after the rule for `.nav-demo a.is-active`
-    (spec 7.2 and `proto.css` are corrected).
-  - **The sheet's gutter check fails on a fallback font, in all five grid jobs of run
-    50221144398** (Menlo in WebKit on macOS, Consolas in Chromium on Windows): "sheet: the
-    gutters are 1.00 and 1.00 characters, each must be at least 1", 52 sheet checks on
-    macOS and 44 on Windows, at widths from 320 px up, on every route. With the web font
-    the same jobs pass (0 sheet checks, 0 band checks in 20 windows), and on the fallback
-    0 boxes are off the grid and 0 band checks fail. The gutter is a hair under one
-    character because the fallback cell is 9.996 or 9.998 px. Give the gutter check the
-    fallback limits of spec 2.4, as the box checks have, and show with a planted case that
-    a real half-gutter still fails on both fonts. DejaVu here did not show it; say why.
-  - **Her seams in WebKit:** `prototypes/tools/mascot-seams.mjs` now takes `--engine`
-    (UL-36). In the macOS seam job add `node prototypes/tools/mascot-seams.mjs <same dir>
-    --engine webkit` before `mascot-seams.py`, treating exit 3 as a warning.
-  The Windows seam job also failed, on her small form (darkest pixel 129, limit 130, in
-  Chromium at 2.625x). That one is UI Lead's tool and limit (UL-37); nothing for you unless
-  its answer changes the build.
 - **UI Lead's numbered discrepancies**, as they are logged after DL-34.
 - **Hero tuning: none.** At the checkpoint on 2026-12-17 the owner kept the assemble, the
   typing speed and the hop as built (Q21 to Q23).
