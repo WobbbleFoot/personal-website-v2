@@ -102,7 +102,7 @@ serves it; "Done when" is met by Master's measurements (master log, "Phase 3").
    be cleared; `/tmp` holds another session's 3.3 GB scratch folder; gstack has an update.
 
 **Lead sessions.** Master messages them directly. Both briefs were rewritten as resume
-documents at 05:25 on 2026-12-18, and both leads were asked for a "handoff" entry in their
+documents at 05:17 on 2026-12-18, and both leads were asked for a "handoff" entry in their
 own log: UI Lead now, Dev Lead after DL-40. Once those entries are committed and pushed, tell
 the owner both sessions can be cleared; send the start prompt (end of this file) to a cleared
 session only when there is work for it.
