@@ -137,7 +137,7 @@ ol > li { counter-increment: item; padding-left: 4ch; }
 ol > li::before { content: counter(item) "."; position: absolute; left: 0; width: 3ch; text-align: right; color: var(--dim); }
 
 /* post list (spec 7.1): date and title, one blank row between posts (spec 4.11) */
-.posts > li { display: grid; grid-template-columns: 10ch 1fr; column-gap: 2ch; padding: 0; }
+.posts > li { display: grid; grid-template-columns: 10ch minmax(0, 1fr); column-gap: 2ch; padding: 0; } /* minmax: a title that cannot break does not widen the list */
 .posts > li::before { content: none; }
 .posts > li + li { margin-top: var(--lh); }
 .posts time { color: var(--dim); }
@@ -366,6 +366,7 @@ figcaption { color: var(--dim); }
 /* ---------- 6. Hero ---------- */
 .art {
   white-space: pre; overflow: hidden; user-select: none; color: var(--fg);
+  contain: layout paint; /* a frame of the hero stays inside its pre; .art clips already, so no pixel changes */
   /* Seam guard: each glyph is painted again 1px away in all eight directions, so neighbouring
      blocks overlap and no hairline shows between them, or on the outline, at fractional pixel
      ratios. */
@@ -563,8 +564,9 @@ figcaption { color: var(--dim); }
 .nav-demo { display: inline-block; }
 .nav-demo a { display: block; padding: 0 1ch; color: var(--fg); text-decoration: none; }
 .nav-demo a:hover, .nav-demo a.is-hover { background: var(--fg); color: var(--bg); }
-.nav-demo a.is-focus, .nav-demo a:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
 .nav-demo a.is-active { background: var(--dim); color: var(--bg); }
+/* after the forced states, so that a sample which has keyboard focus shows it (review, UL-21) */
+.nav-demo a.is-focus, .nav-demo a:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
 .nav-demo a[aria-current="page"] { padding: 0; font-weight: var(--w-bold); }
 .nav-demo a[aria-current="page"]::before { content: "["; color: var(--accent); font-weight: var(--w-regular); }
 .nav-demo a[aria-current="page"]::after { content: "]"; color: var(--accent); font-weight: var(--w-regular); }

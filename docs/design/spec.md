@@ -40,6 +40,7 @@ are unchanged. What changed, by item of the UI Lead brief:
 | UL-34 | the band as the owner decided it (Q35 to Q38): from 750px she and the quote stand side by side, below it the quote is under her; the credit names the artist only; her text for a screen reader names nobody | 1.2, 1.7, 4.1, 5.7, 6.9, 7.1, 8 |
 | UL-35 | the owner reversed the two sides so that she faces the quote: from 750px **the quote stands at the left and she at the right**. She is not mirrored | 1.2, 1.7, 6.9, 7.1, 8 |
 | UL-36 | three points from the build of the band: each of her 27 `pre` is `aria-hidden`; her seams are measured in every size at both cells; the weight of the band on the site | 5.7, 6.9, 8 |
+| UL-17 to UL-21 | the review of the build: three lines of this spec now say what the build does or should do: the post list's grid track, `contain` on block art, and keyboard focus on the styleguide's state samples | 6.1, 7.1, 7.2, 8 |
 
 Also new since the first edition: standalone links (4.4), the one-row checkbox (4.5), and the
 first statements of the hero script as literal code (6.3). Measurements for the amendments were
@@ -1961,6 +1962,12 @@ between its stem and the o.
 @media (min-width: 93.75rem) { .art-xl { display: block; } .art-wide { display: none; } }
 ```
 
+**`.art` also has `contain: layout paint`** (from Dev Lead's build, DL-22; into the spec with
+the review of UL-21): a frame of the hero rewrites the text of one `pre`, and the rule keeps
+that frame's layout and paint inside it. It changes no pixel: `.art` already clips with
+`overflow: hidden`, and the build, which has the rule, matched the prototype, which did not,
+pixel for pixel in 54 runs (Dev Lead's entry of 22:52).
+
 **The seam guard.** The eight `text-shadow` layers are the technique that keeps block art
 solid. Each glyph is painted again 1px away in every direction, so neighbouring blocks overlap
 by 2px and no hairline can show between them or on the outline. It applies to every `.art`
@@ -2707,7 +2714,7 @@ WobbbleFoot`, `Page not found · WobbbleFoot`.
 The hero, then the character's band (6.9), then the sections. Sections each start with a
 titled rule and carry `.reveal`. Projects are boxes.
 Writing is a list of posts: `ul.posts`, no markers, each item a two-column grid
-(`grid-template-columns: 10ch 1fr; column-gap: 2ch`) of the date in `--dim` and the title as a
+(`grid-template-columns: 10ch minmax(0, 1fr); column-gap: 2ch`) of the date in `--dim` and the title as a
 standalone link (4.4), so a long title wraps under itself. Posts are one blank row apart (4.11).
 
 **Empty and full.**
@@ -3034,6 +3041,13 @@ and CSS shows the one for the width. Two sections of a row are seldom the same h
 shorter leaves its column empty below it. The contents block (4.13) has no section here: it
 is a titled rule and standalone links, which the page already shows, and the sample post
 shows it in place.
+
+**A sample that shows a state by a class is still a tab stop, and shows keyboard focus when
+it has it** (review, UL-21). The nav bar's samples have rules of their own
+(`.nav-demo a.is-hover`, `.is-focus`, `.is-active`): there the rule for `.is-focus` and
+`:focus-visible` comes after the one for `.is-active`. With the order reversed, as the
+prototype had it, the "active" sample kept its `--dim` fill under keyboard focus and showed
+nothing. Links and buttons were never affected: their focus has a ring or a frame of its own.
 
 **The worst-case block** is a column 30 characters wide (`width: 30ch; max-width: 100%`), the
 320px layout, so it shows the same at every viewport. It holds, in this order: the line of an
@@ -3660,6 +3674,13 @@ All in `docs/design/screenshots/`, made by the tools in `prototypes/tools/`.
 | `wide/wide.c.post.1920.q25.png`, `wide/wide.c.post.1920.q25.full.png` | the post as the owner judged it (Q25, Q26), before the contents links were set a blank row apart and a later `h2` cleared the right column: kept to lay beside `wide.c.post.1920.png` | the `wide-shots.mjs` of commit `aa72577` |
 | `wide/scratch-copy.36ac2ee.patch` | what the scratch copy of the site changed in the hero script, its art and the home page, against commit `36ac2ee`; with the wide rules of `proto.css` added to its stylesheet it gave the bytes of 6.3 and the times of 5.7 and 6.4. A measurement rig, not the build | by hand |
 | `wide/wide.{a,b}.{home,post}.{1920,2560}.png` and their `.grid` and `.full` forms | the two directions the owner did not pick (Q25): the record of the checkpoint. Their pages are in commit `aa72577` | the `wide-shots.mjs` of that commit |
+
+**The built site (review, UL-20), in `screenshots/built/`:**
+
+| File | Shows | Tool |
+|---|---|---|
+| `built-wordmark.chromium.{1,1.25,1.5,1.75,2,2.625,2.75,3,3.5}x.png`, `built-wordmark.firefox.{1,1.25,1.5,1.75,2}x.png` | the wide wordmark of the built home page at rest, at each device pixel ratio, with the seam guard as built (commit `203b05a`) | by hand: a capture of the built page, in the review's log entry |
+| `built-wordmark-seams.results.txt` | the darkest pixel inside the built wordmark in its narrow, wide and double-size forms and at both cells, 48 runs, with and without the guard | `mascot-seams.py` on that capture |
 
 **The character (6.9, 7.1), in `screenshots/mascot/`:**
 

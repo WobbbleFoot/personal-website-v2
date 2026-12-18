@@ -1484,3 +1484,131 @@ layers, and one attribute settles it in every engine for 4 B gzipped.
    `mascot-seams.py`, and treat exit 3 as a warning, as for the wordmark. The first run will
    be the first time that path runs anywhere.
 2. Nothing for the owner.
+
+## 2026-12-17 23:25 · Phase 2 · review of the build (UL-17 to UL-21): all verdicts in, one polish item for Dev Lead
+**Done:** the review of the running site. Every component of spec section 4, every motion of
+section 5, the hero and the character's band have a verdict below. **Nothing blocks sign-off.
+One numbered discrepancy, polish.** Commit: the one made right after this entry.
+
+**What was reviewed (UL-17).** My own build of commit `203b05a`, whose `src/` is that of
+`c9d3808`, the commit that is live. Built in a scratch export, never Dev Lead's `dist/`. Every
+number below was measured on that build. I did not load the live address: Master's
+`check:live` covers what is deployed.
+
+**How (UL-18)**
+- **The site's own checks, run on my build, all exit 0:**
+  - `shots`, Chromium and Firefox: 8 routes at 320, 360, 390, 412, 768, 1440, 1499, 1500, 1920,
+    2239, 2240 and 2560px with the grid overlay, reduced motion on. 104 pages, 6,510 boxes,
+    **0 off the grid**, every page on its column or sheet, the band in its place in 20 windows.
+  - `shots --motion`, both engines: the intro inside its budget and every page at rest on the
+    grid at full opacity, at every scroll stop. 83 checks in Chromium, 0 failed.
+  - `check:browser`: page transitions, 16 of 16 pages pixel for pixel the same with JavaScript
+    off, the table arrow, the hero at 360, 1440, 1920 and 2560px.
+  - `size`: 2,635 B of inline script against 3,000. `guard`: 6 checks. `lighthouse`, mobile,
+    home and styleguide: performance 100, accessibility 100, layout shift 0.
+- **The stylesheet, rule by rule, against `prototypes/proto.css`:** 255 of 265 rules are the
+  same text. The ten that differ are harmless and listed under Decisions.
+- **By eye**, with the overlay: the styleguide whole at 360 and 1440px, the post at 1920px,
+  the stub, blog index and 404 pages at 1440px, the home page at 360, 1440, 1920px.
+- **My own probes on the build** (36 checks; the scripts are in the scratchpad, their output in
+  `reports/ui-review/probe*.out`, which is not in the repo): head and titles, the skip link,
+  the nav bar's three forms, the touch hit area, scramble, reveals, the page-transition
+  rules, images, the contents block, the pointer and tap effect, the idle hops, reduced
+  motion, the session rule, links, tab order and focus.
+- **axe-core** on five pages at 360, 1440 and 1920px: 0 violations in all 15.
+- **`/design-review`**, report only, on six pages: below.
+
+**Components, spec section 4**
+
+| | Verdict | Seen or measured |
+|---|---|---|
+| 4.1 Typography | pass | one family, 16px on 22px rows, weights 400 and 700; h1 to h4, blockquote, `small` as drawn |
+| 4.2 Boxes and borders | pass | titled, untitled, a title cut with an ellipsis; every box on the grid |
+| 4.3 Nav bar | pass | 7 rows at 320 and 359px, 5 at 360 and 519px, 3 from 520px; current page in coral brackets |
+| 4.4 Links | pass | underlined coral in a sentence, `--fg` standalone; external links unmarked, same tab |
+| 4.5 Buttons | pass | five states, the one-row button, the checkbox |
+| 4.6 Lists | pass | markers, hanging indent, numbers right-aligned in three cells |
+| 4.7 Tables | pass | heavy rules, numbers at the right; a table that scrolls has its arrow, a name and a tab stop |
+| 4.8 Code | pass | titled, wrapped, and a diagram that scrolls instead |
+| 4.9 Dividers | pass | |
+| 4.10 Favicon | pass | SVG, 32px PNG and touch icon are linked and answer |
+| 4.11 Touch targets | pass | on a touch screen each nav link's hit area is 11px taller each side; axe `target-size` 0 failures |
+| 4.12 Skip link | pass | the first tab stop, in row 0, 22px tall, on the accent; goes to `#main` |
+| 4.13 Contents block | pass | hidden below 1500px, shown from there, its links 44px apart |
+| Styleguide samples | **discrepancy 1** | the nav bar's "active" sample shows no keyboard focus |
+
+**Motion, spec section 5, and the hero, 6.1 to 6.8 (UL-19)**
+
+| | Verdict | Trigger, duration, properties as measured |
+|---|---|---|
+| 5.1 Page transitions | pass | old page out in 120ms, new page in over 240ms after 60ms, `opacity` and `transform`; done in 305 to 329ms; the nav bar does not animate; none with reduced motion |
+| 5.2 Typewriter | pass | 966.7ms from the first paint, a cover moved by `transform` |
+| 5.3 Cursor | pass | shown at 966.7ms, four blinks of 1000ms, then solid; `opacity` |
+| 5.4 Scramble | pass | on hover where there is hover: three animations of 240ms in single steps, `opacity`; none with reduced motion |
+| 5.5 Scroll reveals | pass | at load nothing in view is hidden; on entering, 240ms, ease-out, `opacity` and `transform`; at rest no transform is left |
+| 5.6 Once a session | pass | first visit `intro`, second visit in the tab `session` with nothing playing, `?intro=1` plays it again |
+| 5.7 First second | pass | wordmark at rest 556 to 689ms after first paint (budget 800), tagline readable 880 to 956ms (budget 1000), both engines, four window sizes, also with the CPU slowed |
+| 6.1 Wordmark | pass | the art is the prototype's, by the guard; seams below |
+| 6.2 First frame | pass | with the script blocked the failsafe shows the wordmark at 601ms |
+| 6.3 Script rules, T2 | pass | one `pre`, `aria-hidden`, text only; 2,635 B inline |
+| 6.4 Assemble | pass | 700ms, 21 writes; 42 frames in Chromium at every size. In Firefox 40, 38, 27 and 15 frames at 360, 1440, 1920 and 2560px: it ends on time, and is less smooth at 2560px, as found before |
+| 6.5 Pointer | pass | cells within 3 columns of the pointer lose quarters and gain none (6 in the double-size form); whole again inside 700ms |
+| 6.6 Tap | pass | a ring that reaches 8.6 columns from the tap; at rest 566ms after it |
+| 6.7 Idle | pass | three hops, 5.5, 11.8 and 18.2s after rest, and none in the 12s after |
+| 6.8 Reduced motion, no script | pass | the resting frame at once, nothing running, no reaction, no hop in 7s; JavaScript off gives the same pixels |
+| T3, T4 | pass | every animation named above moves `opacity` or `transform` only; with reduced motion none runs |
+
+**The character's band (6.9, 7.1): pass.** In her place in 20 windows in both engines; the
+build guard holds her art, colours, words and label; Dev Lead's 0 pixels against my
+screenshots stands, and my probes found nothing more. **Pages (7.1 to 7.5): pass.**
+
+**Seams on the built site (UL-20): none.** The built wordmark in its narrow, wide and
+double-size forms, at rest, at ratios 1, 1.25, 1.5, 1.75 and 2 in both engines and 2.625,
+2.75, 3 and 3.5 in Chromium, at both cells: 48 runs. **With the guard as built the darkest
+pixel inside it is its own colour, 230 or 231 of 255, in every run.** Without the guard the
+page shows through at every fractional ratio (down to 14). Screenshots of the wide form at
+each ratio and the table: `docs/design/screenshots/built/`. No `canvas` fallback is needed.
+
+**`/design-review`** (report only; its fix loop and its outside voices were not run)
+- **Design score A-, AI slop score A.** Its detector found no slop on six pages; its two
+  advisory rows are the one type size, which is this design's first rule.
+- Its three findings: placeholder copy on the live page (medium, content); discrepancy 1
+  below (polish); straight quotes and apostrophes throughout, where the font has curly ones
+  (polish, content). The report is outside the repo:
+  `/home/wobbblefoot/.gstack/projects/personal-website-v2/designs/design-audit-20261217/design-audit-localhost.md`.
+
+**Discrepancies for Dev Lead (UL-21)**
+1. **Polish. Spec 7.2, styleguide, the nav bar's state samples.** The sample that shows the
+   active state (`.nav-demo a.is-active`) keeps its `--dim` fill when it has keyboard focus
+   and shows no focus at all. The rule for `.nav-demo a.is-focus, .nav-demo a:focus-visible`
+   must come after the rule for `.nav-demo a.is-active`; today it comes before. The fault was
+   in my prototype and the build copied it faithfully; `proto.css` and spec 7.2 are corrected.
+   The real nav bar is not affected.
+
+**Decisions:** three places where the build and the spec's words differed, and the build is
+right or harmless, so the spec and `proto.css` now say what the build does:
+- 7.1: the post list's second track is `minmax(0, 1fr)`, where the spec had `1fr`.
+- 6.1: `.art` has `contain: layout paint` (DL-22). No pixel changes: the six prototype
+  screenshots I made again with it are byte for byte the committed ones.
+- 7.2: the focus rule of discrepancy 1.
+The other differences of the stylesheet need nothing: font URLs with the site's base;
+`h5`, `h6`, `dl`, `dd` in the heading and margin rules, which spec 4.1 asks for; `!important`
+on the table arrow (UL-25); two rules that let a heading be a titled rule.
+
+**State:** done. `npm test` 265 of 265. The prototype audits pass after the three changes.
+
+**Not verified**
+- **WebKit, any real screen, any phone.** The cross-platform workflow measures WebKit.
+- What a screen reader says on any page.
+- The two findings of 19:00 as the owner sees them: the assemble in Firefox at 2560px (15
+  frames in a headless browser, above) and the soft horizontal edges at the 15 x 33 cell.
+- Forced colours and print on the built pages; Dev Lead checked forced colours for the band.
+
+**Next:** re-check discrepancy 1 when Dev Lead answers it. Otherwise nothing is open.
+
+**Requests for Master:**
+1. **Dev Lead:** discrepancy 1, two rules change places in `src/styles/global.css`.
+2. **For the owner, when the content pass comes:** the live page still carries placeholder
+   copy ("Project one", "More soon.", "Under construction."), and its quotes and apostrophes
+   are straight ones. Both are content, not build.
+3. The review tool offered an update of itself and I did not take it; that is the owner's.
