@@ -34,24 +34,30 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 
 ## Each time a lead logs an entry
 1. Read the new entry in full.
-2. Verify the committed tree the way CI sees it, in a scratch folder outside the repo:
+2. Verify the committed tree the way CI sees it, in a scratch folder outside the repo and
+   off `/tmp` (its quota has killed runs: "Loose ends"):
    ```sh
-   SHA=$(git rev-parse HEAD); V=<scratchpad>/verify-${SHA:0:7}
-   mkdir -p "$V" && git archive HEAD | tar -x -C "$V" && cd "$V"
-   export SHARP_IGNORE_GLOBAL_LIBVIPS=1 ASTRO_TELEMETRY_DISABLED=1 GITHUB_SHA=$SHA
+   SHA=$(git rev-parse HEAD); H=~/.cache/pw2-master-scratch; V=$H/verify-${SHA:0:7}
+   rm -rf "$H"/verify-*; mkdir -p "$V" "$H/tmp" || exit 1
+   git archive $SHA | tar -x -C "$V" || exit 1; cd "$V" || exit 1; test -d src || exit 1
+   export TMPDIR=$H/tmp SHARP_IGNORE_GLOBAL_LIBVIPS=1 ASTRO_TELEMETRY_DISABLED=1 GITHUB_SHA=$SHA
    npm ci --no-audit --no-fund && npm run gate \
      && npm run shots -- --no-screenshots --width 320,360,768,1440,1920,2560
    ```
-   For visual or motion work also run `npm run shots` and `npm run shots -- --motion` there
-   and look at the pictures in `reports/screenshots/`. Without the sharp variable `npm ci`
-   silently drops image support on this machine.
+   Stop on a failed export: a command chained with `;` after a failed `cd` once ran the
+   audit inside the shared tree. For visual or motion work also run `npm run shots`,
+   `npm run shots -- --motion` and `npm run check:browser` there and look at the pictures
+   in `reports/screenshots/`. Without the sharp variable `npm ci` silently drops image
+   support on this machine.
 3. Before every push, check the batch: no `Co-Authored-By` or AI credit line, every author
    and committer email ends in `users.noreply.github.com`, no private string in the diff.
+   Check each commit, not only the net diff: an absolute path under the home directory
+   reached one lead commit's history on 2026-12-18 and a later commit only hid it.
    **Read the list before pushing and stop if it holds a commit you have not verified.** A
    lead can commit between your check and your push: on 2026-12-17 at 19:11 a docs push
    carried Dev Lead's two layout commits to the live site before Master had run them (CI's
    gate and grid job passed, so nothing broke). Run the check and the push as two commands.
-4. Push `main`. A push that touches anything outside `docs/**` and root `*.md` runs "Deploy
+4. Push the commit you checked, by its id (`git push origin <sha>:main`). A push that touches anything outside `docs/**` and root `*.md` runs "Deploy
    to GitHub Pages" (jobs: build with `npm run gate`, grid, deploy). Watch it with
    `gh run watch <id> --exit-status`.
 5. After a deploy, from the scratch folder:
@@ -78,53 +84,80 @@ fresh session resumes from it. Rewrite **Where things stand** at the end of ever
 
 ## What the owner is like to work with
 - Answers multiple-choice questions fast, and does not always take the recommendation
-  (JetBrains Mono, coral, dark only, "Under construction.").
-- Judges the site on a 1920 px wide screen.
-- Clears lead sessions to free their context; the leads resume from brief and log.
+  (JetBrains Mono, coral, dark only, "Under construction."). Often answers in the dialog's
+  free text with something none of the options said: read every answer for what it asks.
+- Judges the site on a 1920 px wide screen, live, and then says what to change in a line
+  ("the gap between F and o is a little too wide", "I want the direction reversed").
+- Wants speed ("chop chop", "go go go") and no mistakes. Run the leads in parallel, verify
+  before a deploy, and say plainly what failed or what was pushed too early.
+- Pastes nothing: Master carries every message to the leads.
+- Clears every session, Master's included, to free context, and expects the briefs and logs
+  to carry the work across. Asks to be told the moment it is safe.
 
-## Where things stand (2026-12-18 05:12)
+## Where things stand (2026-12-18 05:33)
 **The first pass is signed off** (owner, Q40) and the owner's Safari check on iPhone and Mac
 found all seven points fine (Q41). Live: https://wobbblefoot.github.io/personal-website-v2/
-serves it; "Done when" is met by Master's measurements (master log, "Phase 3").
+serves commit `bfe03eb`; "Done when" is met by Master's measurements (master log, "Phase
+3"); cross-platform run 50233098283 is green in all seven jobs.
+
+**The owner is clearing every session, Master's included** (05:31: "dont start new tasks
+until i clear yall. keep doing current tasks"). So a fresh Master starts here.
 
 **Open, in the order it should resolve:**
 1. **Dev Lead: DL-40**, the end of the prototype freeze (P13): remove the source guard,
-   repoint the build guard to `src/`. When logged: check that `dist/` did not change for a
-   reader, verify (gate, CI's grid audit), push, deploy, check live, run the cross-platform
-   workflow once more (it reads `prototypes/`), and correct the `npm test`, `npm run guard`
-   and "Measurements" lines of `CLAUDE.md` from its entry.
+   repoint the build guard to `src/`; then its "handoff" log entry. At 05:33 it was in
+   progress, uncommitted, in `scripts/`, `.github/workflows/`, `.gitattributes`.
+   - **First thing on resuming: `git status --short` and the last entry of
+     `docs/logs/dev-lead.md`.** If DL-40 is logged and the tree is clean: read the entry,
+     check that `dist/` did not change for a reader, verify (gate, CI's grid audit), push,
+     deploy, check live, run the cross-platform workflow once more (it reads
+     `prototypes/`), and correct the `npm test`, `npm run guard` and Measurements lines of
+     `CLAUDE.md` from the entry.
+   - If the tree holds uncommitted files under Dev Lead's paths and no DL-40 entry, the
+     work was cut off. They are Dev Lead's: send a Dev Lead session its start prompt; its
+     brief has DL-40 under "Open now" and tells it to finish or to commit only a state on
+     which the gate passes. Do not commit, stash or discard them yourself.
 2. **The content pass, with the owner** (Sequence in the master log): real about, project
    and post content; the real tagline and contact line; `noindex` removed page by page; a
    guard for characters outside the font subset; then RSS feed, sitemap and share card.
-   It starts with the owner's text: ask what they want to write first, as multiple-choice
-   questions, and brief the leads from the answers. Do not start it unasked.
-3. **Housekeeping the owner may want:** both lead sessions have very long contexts and can
-   be cleared; `/tmp` holds another session's 3.3 GB scratch folder; gstack has an update.
+   **Do not start it unasked.** When the owner asks: find out what they want to write
+   first, as multiple-choice questions, and brief the leads from the answers.
+3. **Housekeeping, only if the owner asks:** gstack has an update; another project's session
+   still holds 1.2 GB of logs and results in `/tmp`.
 
-**Lead sessions.** Master messages them directly. Both briefs were rewritten as resume
-documents at 05:17 on 2026-12-18, and both leads were asked for a "handoff" entry in their
-own log: UI Lead now, Dev Lead after DL-40. Once those entries are committed and pushed, tell
-the owner both sessions can be cleared; send the start prompt (end of this file) to a cleared
-session only when there is work for it.
+**Lead sessions.** Master messages them directly; after a clear they have new names, so look
+them up in the session list. Both briefs are resume documents since 05:17 on 2026-12-18 and
+point at a "handoff" entry in the lead's own log.
+- **UI Lead:** its handoff entry is in and pushed (05:24, commit `1919019`). Nothing open.
+  Safe to clear since 05:30; the owner was told.
+- **Dev Lead:** told at 05:32 to finish DL-40, write its handoff entry, message Master the
+  commit ids and start nothing else.
+- A cleared session gets its start prompt (end of this file) only when there is work for it.
 
 **Loose ends that are in no log.**
+- An idle or busy session named "master" has been in the session list all along beside this
+  one. It is not this project's Master; do not message it.
 - The owner answered "keep" to the three hero questions (Q21 to Q23) possibly before opening
   the page. They opened it afterwards and raised only the wide-screen point.
 - The 15 x 33 px cell from 2240 px is part of C as prototyped. The owner's screen is 1920 px,
   so they chose without seeing that step on their own screen; UI Lead says it can be dropped.
+- The owner read "the direction reversed" (22:00 on 2026-12-17) as Master did: the sides
+  swapped, she not mirrored; Q39 confirmed it on the live page.
 - A push that touches `prototypes/**` starts a deploy even when `src/` is unchanged.
 - The owner wants the artist credited and nothing else (Q38): keep the character's and the
   series' names out of the footer and `README.md`. They do appear in logs and in file
-  names such as `bocchi.png`; that is the record, not the credit.
-- `/tmp` on this machine is a 7.7 GB memory disk with a quota, and three sessions keep
-  scratch folders there. Full, it stops every session's command output and `npm test`
-  fails with "Unknown system error -122". Delete your own old `verify-*` folders before
-  each new export; never another session's without the owner's word. On 2026-12-18 the
-  owner said "clear the space yourself": Master deleted five Rust build caches (2.2 GB)
-  from the scratch folder of a session of another project and left its logs, results and
-  source copies. Since 00:35 on 2026-12-18 Master's scratch
-  work is on the home disk, in `~/.cache/pw2-master-scratch/` (with `TMPDIR` set to its
-  `tmp/`), which can be deleted whole when the pass is signed off.
+  names such as `bocchi.png`; that is the record, not the credit. The original picture is
+  in the owner's Downloads folder and never goes into the repo.
+- `/tmp` on this machine is a 7.7 GB memory disk with a per-user quota, and every session
+  keeps a scratch folder there. Full, it stops every session's command output and `npm
+  test` fails with "Unknown system error -122". Keep Master's scratch work on the home
+  disk, in `~/.cache/pw2-master-scratch/` with `TMPDIR` set to its `tmp/`; delete your own
+  old `verify-*` folders before each export; never touch another session's folder without
+  the owner's word. On 2026-12-18 the owner said "clear the space yourself" and Master
+  deleted five Rust build caches (2.2 GB) from another project's scratch folder, leaving
+  its logs, results and source copies.
+- UI Lead's seam tool needs Pillow, which is not installed system-wide: `python3 -m venv
+  <dir>` and `pip install -r prototypes/tools/requirements.txt` in a scratch folder.
 - gstack 1.112.0.0 is available (1.105.3.0 installed). The owner has been told and has not
   decided. Leave it unless asked.
 - `/autoplan` has run (P12). It took 45 minutes and seven reviewer passes; run it again only
