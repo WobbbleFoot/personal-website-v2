@@ -23,11 +23,14 @@
 //     rate it is at rest within 700 ms and one slow frame of its first frame (spec 6.4, DL-30);
 //   - under the pointer there is at most one write a frame, and the loop stops by itself;
 //   - every frame written under the pointer takes quarters of a cell away and adds none, and
-//     holds no shade character (spec 6.5, DL-31);
+//     holds no shade character (spec 6.5, DL-31); a still pointer changes no cell further
+//     away than the form's reach, and a tap takes one quarter from cells inside its ring's
+//     reach and no other (spec 6.5, 6.6, DL-35), at both cells;
 //   - the loop stops and the resting text is back when the hero is off screen and when the tab
 //     is hidden;
 //   - at most three idle hops in a page view (the 6 s wait is shortened for the check);
-//   - a second visit in the tab, reduced motion and a narrower viewport start at rest;
+//   - a second visit in the tab, reduced motion and another form of the wordmark start at
+//     rest; in a hop only the columns of the three b's change;
 //   - with JavaScript off the wordmark is simply there.
 import { EXIT_FAIL, EXIT_UNMEASURED, readFlags } from './lib/args.mjs';
 import { engineName, launch, newPage, Unmeasured, visit } from './lib/browser.mjs';
@@ -199,6 +202,24 @@ const ASSEMBLE_MS = 700;
 const QUARTERS = ' ▗▖▄▝▐▞▟▘▚▌▙▀▜▛█';
 /** The first edition's pointer effect, which the seam guard drew as solid blocks. */
 const SHADES = '░▒▓';
+/**
+ * The three forms of the wordmark in the order of the markup (spec 6.1), with what the check
+ * needs of each: the viewport from which it shows, its columns and rows, the multiplier of
+ * its distances (spec 6.3) and the columns of its three b's (spec 6.7).
+ */
+const FORMS = [
+  { name: 'double-size', from: 1500, cols: 146, rows: 11, scale: 2, hop: [32, 71] },
+  { name: 'wide', from: 750, cols: 73, rows: 6, scale: 1, hop: [16, 35] },
+  { name: 'narrow', from: 0, cols: 32, rows: 9, scale: 1, hop: [11, 24] },
+];
+const formIndex = (width) => FORMS.findIndex((form) => width >= form.from);
+/** Spec 6.5 and 6.6, in columns of the form: the pointer's radius, and the tap ring's reach and width. */
+const POINTER_RADIUS_COLS = 4;
+const RIPPLE_COLS = 8;
+const RIPPLE_WIDTH_COLS = 2;
+/** A quarter is taken from an energy of 0.25 (spec 6.5); the ring's centre line has 0.5 (spec 6.6). */
+const FIRST_LEVEL = 0.25;
+const RIPPLE_ENERGY = 0.5;
 
 /**
  * Runs in the page before its own scripts. Counts every write to the wordmark, lets the check
@@ -267,17 +288,58 @@ const heroState = () => {
   };
 };
 
+/**
+ * Where the visible wordmark's text is and how large its cell is, measured from the text
+ * itself: the element is as wide as its column, and the wide and narrow forms are narrower
+ * than that. With it, the centre of the full block nearest the middle of the art, in px of
+ * the viewport: a point that has ink under it in every form.
+ */
+async function artGeometry(page, width, rest) {
+  const form = FORMS[formIndex(width)];
+  const text = await page
+    .locator('pre[data-hero]')
+    .nth(formIndex(width))
+    .evaluate((el) => {
+      // The element for the corner and the height, the text for the width, as the hero script does.
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const box = el.getBoundingClientRect();
+      return { x: box.left, y: box.top, width: range.getBoundingClientRect().width, height: box.height };
+    });
+  const cell = { width: text.width / form.cols, height: text.height / form.rows };
+  const centreOf = (column, row) => ({ x: text.x + (column + 0.5) * cell.width, y: text.y + (row + 0.5) * cell.height });
+  let onInk = null;
+  rest.split('\n').forEach((line, row) => {
+    [...line].forEach((char, column) => {
+      if (char !== '█') return;
+      const away = Math.hypot(column - form.cols / 2, (row - form.rows / 2) * 2.2);
+      if (onInk === null || away < onInk.away) onInk = { ...centreOf(column, row), column, row, away };
+    });
+  });
+  /** Every cell of `frame` that differs from the resting text, with its distance from a point in px. */
+  const changedFrom = (frame, point) =>
+    [...frame].flatMap((char, i) => {
+      if (char === rest[i] || char === '\n') return [];
+      const at = centreOf(i % (form.cols + 1), Math.floor(i / (form.cols + 1)));
+      return [{ char, was: rest[i], column: i % (form.cols + 1), away: Math.hypot(at.x - point.x, at.y - point.y) }];
+    });
+  return { form, cell, onInk, changedFrom };
+}
+
 /** Wait until nothing has been written to the wordmark for `quiet` ms. Returns the state then. */
 async function untilQuiet(page, quiet = 400, limit = 6000) {
   await page.waitForFunction((ms) => performance.now() - (window.__writes.at(-1) ?? 0) > ms, quiet, { timeout: limit }).catch(() => {});
   return page.evaluate(heroState);
 }
 
-/** A viewport short enough that scrolling to the end of the home page takes the whole hero off screen. */
-const HERO_VIEWPORT_HEIGHT = 500;
+/**
+ * A viewport short enough that scrolling to the end of the home page takes the whole hero off
+ * screen. On the sheet the page is 34 rows, so the viewport must be shorter still.
+ */
+const heroViewportHeight = (width) => (width >= 2240 ? 400 : width >= 1500 ? 300 : 500);
 
 async function heroPage(browser, origin, { width = 1440, motion = true, shortHops = false, frameEvery = 1, url = `${BASE}/` } = {}) {
-  const { context, page } = await newPage(browser, { width, height: HERO_VIEWPORT_HEIGHT, motion });
+  const { context, page } = await newPage(browser, { width, height: heroViewportHeight(width), motion });
   await context.addInitScript(instrumentHero, { interval: HOP_INTERVAL_MS, shortInterval: shortHops ? HOP_INTERVAL_IN_CHECK_MS : HOP_INTERVAL_MS, frameEvery });
   await visit(page, origin + url);
   return { context, page };
@@ -289,7 +351,7 @@ async function restingText(browser, origin, width) {
   const page = await context.newPage();
   await visit(page, `${origin}${BASE}/`);
   // Nothing can be evaluated in a page without JavaScript; read the DOM through locators.
-  const pre = page.locator('pre[data-hero]').nth(width >= 750 ? 0 : 1);
+  const pre = page.locator('pre[data-hero]').nth(formIndex(width));
   const text = await pre.textContent();
   const opacity = await pre.evaluate((el) => getComputedStyle(el).opacity).catch(() => null);
   const visible = await pre.isVisible();
@@ -298,8 +360,9 @@ async function restingText(browser, origin, width) {
 }
 
 async function checkHero(browser, origin) {
-  for (const width of [1440, 360]) {
+  for (const width of [2560, 1920, 1440, 360]) {
     const at = `${width} px`;
+    const form = FORMS[formIndex(width)];
     const noScript = await restingText(browser, origin, width);
     if (noScript.visible && noScript.text && noScript.text.trim() !== '') console.log(`  ${at}, JavaScript off: the wordmark is there (${noScript.text.split('\n').length} rows)`);
     else fail(`${at}, JavaScript off: the wordmark is not visible`);
@@ -308,14 +371,14 @@ async function checkHero(browser, origin) {
     // First visit: the intro, then rest and silence.
     let { context, page } = await heroPage(browser, origin, { width });
     let state = await untilQuiet(page);
-    if (state.live.join() !== 'intro,intro') fail(`${at} first visit: data-live is "${state.live}", expected "intro" on both pre`);
+    if (state.live.join() !== 'intro,intro,intro') fail(`${at} first visit: data-live is "${state.live}", expected "intro" on all three pre`);
     if (state.text !== rest) fail(`${at} first visit: after the intro the wordmark is not the resting text`);
     if (state.rest !== 1) fail(`${at} first visit: ${state.rest} hero:rest marks, expected 1`);
     if (state.writes < 5) fail(`${at} first visit: ${state.writes} writes during the intro, expected an assemble`);
     console.log(`  ${at} first visit: path intro, ${state.writes} writes, then the resting text and no more writes`);
 
     // Under the pointer: at most one write a frame, and the loop stops by itself.
-    const box = await page.locator('pre[data-hero]').nth(width >= 750 ? 0 : 1).boundingBox();
+    const box = await page.locator('pre[data-hero]').nth(formIndex(width)).boundingBox();
     const before = state.writes;
     for (let i = 0; i <= 12; i++) {
       await page.mouse.move(box.x + (box.width * i) / 12, box.y + box.height / 2);
@@ -350,13 +413,32 @@ async function checkHero(browser, origin) {
     else if (thinned.size === 0) fail(`${at} pointer: no cell changed under the pointer in ${drawn.length} frames`);
     else console.log(`  ${at} pointer: ${drawn.length} frames, every changed cell lost quarters and none gained one: ${[...thinned.keys()].sort().join(', ')}`);
 
+    // The pointer's reach (spec 6.5): 4 columns of the form, doubled in the double-size form,
+    // in px of the cell as it is at this width. A quarter goes from an energy of 0.25. The
+    // pointer rests on the centre of an inked cell, so that cell must be among the changed.
+    const { cell, onInk, changedFrom } = await artGeometry(page, width, rest);
+    const writesAtRest = state.writes;
+    await page.mouse.move(onInk.x - 1, onInk.y);
+    await page.mouse.move(onInk.x, onInk.y);
+    await page.waitForTimeout(60);
+    const reached = changedFrom((await page.evaluate((from) => window.__texts.slice(from), writesAtRest)).at(0) ?? rest, onInk);
+    const reach = POINTER_RADIUS_COLS * form.scale * cell.width * (1 - FIRST_LEVEL);
+    const furthest = Math.max(0, ...reached.map((each) => each.away));
+    const nearest = Math.min(Infinity, ...reached.map((each) => each.away));
+    const size = `a cell of ${cell.width} x ${cell.height} px`;
+    if (reached.length === 0) fail(`${at} reach: a pointer on the inked cell in column ${onInk.column}, row ${onInk.row} changed no cell`);
+    else if (nearest > 1.5) fail(`${at} reach: the cell under the pointer did not change; the nearest that did is ${nearest.toFixed(1)} px away (the effect is not where the pointer is)`);
+    else if (furthest > reach + 1.5) fail(`${at} reach: a cell ${furthest.toFixed(1)} px from the pointer changed; the ${form.name} form reaches ${reach} px at ${size} (spec 6.5)`);
+    else console.log(`  ${at} reach: ${reached.length} cells changed, the cell under the pointer among them, the furthest ${furthest.toFixed(1)} px away; the ${form.name} form reaches ${reach} px at ${size}`);
+    state = await untilQuiet(page);
+
     // Off screen: stop at once, resting text back.
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.move(box.x + box.width / 3, box.y + box.height / 2);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(150);
     const stillOnScreen = await page.evaluate(() => document.querySelector('#hero').getBoundingClientRect().bottom > 0);
-    if (stillOnScreen) fail(`${at} off screen: the check could not scroll the hero out of a ${HERO_VIEWPORT_HEIGHT} px viewport, so it proved nothing`);
+    if (stillOnScreen) fail(`${at} off screen: the check could not scroll the hero out of a ${heroViewportHeight(width)} px viewport, so it proved nothing`);
     const offScreen = await page.evaluate(heroState);
     await page.waitForTimeout(500);
     state = await page.evaluate(heroState);
@@ -382,19 +464,19 @@ async function checkHero(browser, origin) {
     await page.evaluate(() => window.__setHidden(false));
     await page.reload();
     state = await untilQuiet(page, 300);
-    if (state.live.join() !== 'session,session' || !state.noIntro || state.writes !== 0 || state.text !== rest) {
+    if (state.live.join() !== 'session,session,session' || !state.noIntro || state.writes !== 0 || state.text !== rest) {
       fail(`${at} second visit: expected path "session", no-intro on the root and no writes; got "${state.live}", no-intro ${state.noIntro}, ${state.writes} writes`);
     } else console.log(`  ${at} second visit in the tab: path session, no writes`);
     await context.close();
 
     // Reduced motion: nothing moves, ever.
     ({ context, page } = await heroPage(browser, origin, { width, motion: false }));
-    const reducedBox = await page.locator('pre[data-hero]').nth(width >= 750 ? 0 : 1).boundingBox();
+    const reducedBox = await page.locator('pre[data-hero]').nth(formIndex(width)).boundingBox();
     await page.mouse.move(reducedBox.x + 40, reducedBox.y + 40);
     await page.mouse.move(reducedBox.x + 80, reducedBox.y + 40);
     await page.waitForTimeout(400);
     state = await page.evaluate(heroState);
-    if (state.live.join() !== 'reduced,reduced' || state.writes !== 0 || state.text !== rest || state.rest !== 1) {
+    if (state.live.join() !== 'reduced,reduced,reduced' || state.writes !== 0 || state.text !== rest || state.rest !== 1) {
       fail(`${at} reduced motion: expected path "reduced", no writes and one hero:rest mark; got "${state.live}", ${state.writes} writes, ${state.rest} marks`);
     } else console.log(`  ${at} reduced motion: path reduced, no writes, also under the pointer`);
     await context.close();
@@ -426,29 +508,87 @@ async function checkHero(browser, origin) {
     await slow.context.close();
   }
 
-  // Idle hops, with the wait shortened: three, then none (spec 6.7).
-  let { context, page } = await heroPage(browser, origin, { width: 1440, shortHops: true });
-  await page.waitForFunction(() => performance.getEntriesByName('hero:rest').length > 0, null, { timeout: 5000 }).catch(() => {});
-  await page.waitForTimeout(HOP_CAP * (HOP_INTERVAL_IN_CHECK_MS + HOP_MS) + 3 * (HOP_INTERVAL_IN_CHECK_MS + HOP_MS));
-  const hops = await page.evaluate((gap) => {
-    const rested = performance.getEntriesByName('hero:rest')[0].startTime;
-    const after = window.__writes.filter((time) => time > rested + 1);
-    // A hop is a burst of writes; bursts are separated by the idle wait.
-    return { bursts: after.filter((time, i) => i === 0 || time - after[i - 1] > gap).length, writes: after.length };
-  }, HOP_INTERVAL_IN_CHECK_MS - 40);
-  if (hops.bursts !== HOP_CAP) fail(`idle: ${hops.bursts} hops in the time for ${HOP_CAP + 3}, expected exactly ${HOP_CAP} (${hops.writes} writes)`);
-  else console.log(`  idle: ${hops.bursts} hops (${hops.writes} writes) and then none, in the time for ${HOP_CAP + 3}`);
+  // A tap (spec 6.6): one quarter from the cells its ring passes, and none beyond its reach.
+  for (const width of [2560, 1920, 360]) {
+    const form = FORMS[formIndex(width)];
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: true, reducedMotion: 'no-preference', colorScheme: 'dark' });
+    await context.addInitScript(instrumentHero, { interval: HOP_INTERVAL_MS, shortInterval: HOP_INTERVAL_MS });
+    const page = await context.newPage();
+    await visit(page, `${origin}${BASE}/`);
+    const state = await untilQuiet(page);
+    const rest = state.text;
+    const { cell, onInk: tap, changedFrom } = await artGeometry(page, width, rest);
+    await page.touchscreen.tap(tap.x, tap.y);
+    // The ring's first frame comes with the next animation frame; only then can it be quiet.
+    await page.waitForTimeout(150);
+    const after = await untilQuiet(page);
+    const frames = await page.evaluate((from) => window.__texts.slice(from), state.writes);
+    // On the ring's centre line a cell has an energy of 0.5; a quarter goes down to 0.25,
+    // which is half the ring's width away from the line.
+    const reach = (RIPPLE_COLS + (RIPPLE_WIDTH_COLS * (1 - FIRST_LEVEL / RIPPLE_ENERGY))) * form.scale * cell.width;
+    let furthest = 0;
+    let wrong = null;
+    const touched = new Set();
+    let underTheFinger = false;
+    for (const frame of frames) {
+      for (const each of changedFrom(frame, tap)) {
+        const lost = QUARTERS.indexOf(each.was) & ~QUARTERS.indexOf(each.char);
+        const gained = QUARTERS.indexOf(each.char) & ~QUARTERS.indexOf(each.was);
+        if (QUARTERS.indexOf(each.char) < 0 || gained !== 0 || ![1, 2, 4, 8].includes(lost)) wrong ??= `"${each.was}" drawn as "${each.char}"`;
+        furthest = Math.max(furthest, each.away);
+        if (each.away < 1.5) underTheFinger = true;
+        touched.add(`${each.column},${each.away}`);
+      }
+    }
+    const what = `${width} px tap`;
+    if (touched.size === 0) fail(`${what}: a tap on the wordmark changed no cell in ${frames.length} frames`);
+    else if (!underTheFinger) fail(`${what}: the cell under the finger never changed, so the ring did not start where the tap was`);
+    else if (wrong) fail(`${what}: ${wrong}; a tap takes exactly one quarter of a cell (spec 6.6)`);
+    else if (furthest > reach + 1.5) fail(`${what}: a cell ${furthest.toFixed(1)} px from the tap changed; the ring of the ${form.name} form reaches ${reach} px at a cell of ${cell.width} px (spec 6.6)`);
+    else if (after.text !== rest) fail(`${what}: the wordmark did not come back to rest`);
+    else console.log(`  ${what}: ${touched.size} cells lost one quarter each, the furthest ${furthest.toFixed(1)} px away; the ring of the ${form.name} form reaches ${reach} px; then rest`);
+    await context.close();
+  }
 
-  // A narrower viewport: the other form takes over at rest, with no assemble.
-  const writesBefore = (await page.evaluate(heroState)).writes;
-  await page.setViewportSize({ width: 360, height: 900 });
-  await page.waitForTimeout(400);
-  const narrow = await page.evaluate(heroState);
-  const narrowRest = (await restingText(browser, origin, 360)).text;
-  if (narrow.text !== narrowRest || narrow.writes - writesBefore > 1) {
-    fail(`crossing 46.875rem: the narrow wordmark is ${narrow.text === narrowRest ? '' : 'not '}at rest, ${narrow.writes - writesBefore} writes`);
-  } else console.log('  crossing 46.875rem: the narrow wordmark shows at rest, with no assemble');
-  await context.close();
+  // Idle hops, with the wait shortened: three, then none, and only the b's move (spec 6.7).
+  for (const width of [1920, 1440]) {
+    const form = FORMS[formIndex(width)];
+    const { context, page } = await heroPage(browser, origin, { width, shortHops: true });
+    await page.waitForFunction(() => performance.getEntriesByName('hero:rest').length > 0, null, { timeout: 5000 }).catch(() => {});
+    const rest = (await restingText(browser, origin, width)).text;
+    await page.waitForTimeout(HOP_CAP * (HOP_INTERVAL_IN_CHECK_MS + HOP_MS) + 3 * (HOP_INTERVAL_IN_CHECK_MS + HOP_MS));
+    const hops = await page.evaluate((gap) => {
+      const rested = performance.getEntriesByName('hero:rest')[0].startTime;
+      const from = window.__writes.findIndex((time) => time > rested + 1);
+      const after = from < 0 ? [] : window.__writes.slice(from);
+      // A hop is a burst of writes; bursts are separated by the idle wait.
+      return { bursts: after.filter((time, i) => i === 0 || time - after[i - 1] > gap).length, writes: after.length, texts: from < 0 ? [] : window.__texts.slice(from) };
+    }, HOP_INTERVAL_IN_CHECK_MS - 40);
+    const columns = hops.texts.flatMap((frame) => [...frame].flatMap((char, i) => (char === rest[i] ? [] : [i % (form.cols + 1)])));
+    const outside = columns.filter((column) => column < form.hop[0] || column > form.hop[1]).length;
+    if (hops.bursts !== HOP_CAP) fail(`${width} px idle: ${hops.bursts} hops in the time for ${HOP_CAP + 3}, expected exactly ${HOP_CAP} (${hops.writes} writes)`);
+    else if (columns.length === 0 || outside > 0) fail(`${width} px idle: ${outside} of ${columns.length} changed cells were outside columns ${form.hop[0]} to ${form.hop[1]}, where the three b's are (spec 6.7)`);
+    else console.log(`  ${width} px idle: ${hops.bursts} hops (${hops.writes} writes) and then none, in the time for ${HOP_CAP + 3}; every changed cell in columns ${Math.min(...columns)} to ${Math.max(...columns)}`);
+
+    if (width !== 1440) {
+      await context.close();
+      continue;
+    }
+    // Another form takes over at rest, with no assemble: narrower, then the sheet.
+    for (const [to, query] of [[360, '46.875rem'], [1920, '93.75rem']]) {
+      const writesBefore = (await page.evaluate(heroState)).writes;
+      await page.setViewportSize({ width: to, height: 900 });
+      await page.waitForTimeout(400);
+      const now = await page.evaluate(heroState);
+      const wanted = (await restingText(browser, origin, to)).text;
+      const name = FORMS[formIndex(to)].name;
+      // One write per query crossed at most: each puts the form it leaves back at rest.
+      if (now.text !== wanted || now.writes - writesBefore > 2) {
+        fail(`crossing ${query}: the ${name} wordmark is ${now.text === wanted ? '' : 'not '}at rest, ${now.writes - writesBefore} writes`);
+      } else console.log(`  crossing ${query}: the ${name} wordmark shows at rest, with no assemble`);
+    }
+    await context.close();
+  }
 }
 
 const routes = listRoutes();

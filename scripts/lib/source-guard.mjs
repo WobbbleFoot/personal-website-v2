@@ -20,6 +20,9 @@ export const COPIES = [
   { site: 'src/art/wordmark-narrow.txt', original: 'prototypes/art/wordmark-narrow.txt', by: 'text' },
   { site: 'src/art/wordmark-wide-hop.txt', original: 'prototypes/art/wordmark-wide-hop.txt', by: 'text' },
   { site: 'src/art/wordmark-narrow-hop.txt', original: 'prototypes/art/wordmark-narrow-hop.txt', by: 'text' },
+  // The double-size wordmark of the sheet and its hop frame (spec 6.1, UL-28).
+  { site: 'src/art/wordmark-xl.txt', original: 'prototypes/art/wordmark-xl.txt', by: 'text' },
+  { site: 'src/art/wordmark-xl-hop.txt', original: 'prototypes/art/wordmark-xl-hop.txt', by: 'text' },
   { site: 'src/art/404.txt', original: 'prototypes/art/404.txt', by: 'text' },
   { site: 'src/styles/runs.css', original: 'prototypes/runs.css', by: 'text' },
 ];

@@ -40,12 +40,14 @@ export const FONT_FAMILY = 'JetBrains Mono WF';
 
 /**
  * The art each page shows, and the file it must equal. `className` picks the `pre.art` on a
- * page that has two.
+ * page that has several. On the home page they must also come in this order: the hero script
+ * takes the three forms of the wordmark by their place in the page (spec 6.1, 6.3).
  */
 export const ART = [
   {
     page: 'index.html',
     art: [
+      { className: 'art-xl', file: 'wordmark-xl.txt' },
       { className: 'art-wide', file: 'wordmark-wide.txt' },
       { className: 'art-narrow', file: 'wordmark-narrow.txt' },
     ],
@@ -213,8 +215,8 @@ function artCause(build, piece, expected, actual) {
 }
 
 /**
- * `index.html` has exactly two `pre.art` and `404.html` exactly one, and the `textContent` of
- * each equals its art file with one trailing newline removed.
+ * `index.html` has exactly three `pre.art`, in the order of `ART`, and `404.html` exactly one,
+ * and the `textContent` of each equals its art file with one trailing newline removed.
  * @param {Build} build
  * @returns {Result}
  */
@@ -262,6 +264,17 @@ export function checkArt(build) {
       const actual = textContent(found[0]);
       const where = firstDifference(expected, actual, 'row');
       if (where) fail(page, `${name} with the text of ${from}, ${where.expected}`, where.actual, artCause(build, piece, expected, actual));
+    }
+    // The right pieces in the wrong order: each is found by its class above, so only this sees it.
+    const wanted = art.map((piece) => piece.className);
+    const got = pres.map((pre) => wanted.find((className) => className !== null && hasWord(pre, 'class', className)) ?? null);
+    if (wanted.length > 1 && got.length === wanted.length && wanted.every((className) => got.filter((each) => each === className).length === 1) && got.join() !== wanted.join()) {
+      fail(
+        page,
+        `the pre.art in the order ${wanted.join(', ')}`,
+        got.join(', '),
+        'the hero script takes the forms of the wordmark by their place in the page (spec 6.3), so in another order it would animate the wrong one',
+      );
     }
   }
 

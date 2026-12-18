@@ -11,13 +11,15 @@
 // saved.
 //
 //   --block-fonts     the same, with every woff2 request aborted: the audit must pass on the
-//                     fallback font (DL-13), where a box may be 0.25 px from its column
-//                     (spec 2.4). In every mode the cell must be within 0.01 px of 0.625 em
+//                     fallback font (DL-13), where a box may be a fortieth of a cell from its
+//                     column and its width that or 0.2 % off (spec 2.4). In every mode the
+//                     cell must be within a thousandth of 0.625 em
 //   --motion          reduced motion off: the intro budget, a filmstrip and the at-rest check
 //                     (DL-14, DL-15; see lib/motion.mjs and lib/motion-budget.mjs). The budget
-//                     and the filmstrip are taken at 360 and 1440 px and the at-rest check at
-//                     every default width but 1499 and 2239 px; with --width, all three at
-//                     the widths given
+//                     and the filmstrip are taken at 360, 1440, 1920 and 2560 px (the last
+//                     two as screens of 1920 x 1080 and 2560 x 1440) and the at-rest check
+//                     at every default width but 1499 and 2239 px; with --width, all three
+//                     at the widths given
 //
 //   --browser <name>  chromium (default), firefox or webkit
 //   --width <list>    viewport widths in px; default 320,360,390,412,768,1440,1499,1500,
@@ -158,7 +160,7 @@ async function runAudit(browser, origin) {
 
         if (audit.offGrid.length > 0) fail(route, width, `${audit.offGrid.length} box${audit.offGrid.length === 1 ? '' : 'es'} off the grid`);
         for (const line of sheet.problems) fail(route, width, line);
-        if (!audit.cellOk) fail(route, width, `the cell is ${audit.cellWidth} px wide, more than 0.01 px from ${audit.cellExpected} px (0.625 em, spec 1.1 and 2.4)`);
+        if (!audit.cellOk) fail(route, width, `the cell is ${audit.cellWidth} px wide, more than a thousandth from ${audit.cellExpected} px (0.625 em, spec 1.1 and 2.4)`);
         if (overlay === 'script') fail(route, width, 'no overlay for body.show-grid (spec 1.7), so the script drew its own');
         if (skip.problem) fail(route, width, `skip link: ${skip.problem}`);
         else if (!skip.onGrid) fail(route, width, `the focused skip link is off the grid: ${skip.text}`);
@@ -188,7 +190,7 @@ async function runAudit(browser, origin) {
     summary,
     passed:
       `every box and the focused skip link on the grid, every page on its column or sheet, at ${list(widths)} px` +
-      (blockFonts ? ', on the fallback font (a box within 0.25 px of its column, the cell within 0.01 px of its width; spec 2.4)' : ''),
+      (blockFonts ? ', on the fallback font (a box within a fortieth of a cell of its column, a width within that or 0.2 %, the cell within a thousandth; spec 2.4)' : ''),
   };
 }
 

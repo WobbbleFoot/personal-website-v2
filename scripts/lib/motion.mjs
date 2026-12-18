@@ -28,8 +28,13 @@ import { animationLine, BUDGET_STATUS, budgetLines, judgeIntro, WATCH_AT_LEAST_M
 import { BASE, routeName } from './site.mjs';
 import { list } from './shots-flags.mjs';
 
-/** DL-14: the intro budget and the filmstrip are taken at these widths unless `--width` is given. */
-export const INTRO_WIDTHS = [360, 1440];
+/**
+ * DL-14, and spec 5.7 since UL-28: the intro budget and the filmstrip are taken at these
+ * widths unless `--width` is given: a phone, the column, and the sheet at both cells.
+ */
+export const INTRO_WIDTHS = [360, 1440, 1920, 2560];
+/** Spec 5.7 measures the sheet on screens of 1920 x 1080 and 2560 x 1440; anything else is 900 tall. */
+export const introHeight = (width) => (width === 1920 ? 1080 : width === 2560 ? 1440 : 900);
 /** DL-14: frames at these times after navigation start. */
 export const FILM_FRAMES_MS = [0, 250, 500, 1000, 1500];
 /** DL-15: two viewport heights, a small phone and a tall window. */
@@ -184,7 +189,7 @@ const untilTimeout = (waiting) =>
 
 /** One load of one page, watched until its intro is over. */
 async function measureIntro(browser, url, { run, isHome, width, dpr, blockFonts }) {
-  const { context, page } = await newPage(browser, { width, dpr, motion: true, blockFonts });
+  const { context, page } = await newPage(browser, { width, height: introHeight(width), dpr, motion: true, blockFonts });
   try {
     await page.addInitScript(recordMotion, MAX_FRAMES);
     if (run === 'throttled') await throttle(page);
@@ -202,7 +207,7 @@ async function measureIntro(browser, url, { run, isHome, width, dpr, blockFonts 
 
 /** Frames of one load at fixed times. Returns when each was really taken, in ms. */
 async function filmstrip(browser, url, fileFor, { width, dpr, blockFonts }) {
-  const { context, page } = await newPage(browser, { width, dpr, motion: true, blockFonts });
+  const { context, page } = await newPage(browser, { width, height: introHeight(width), dpr, motion: true, blockFonts });
   try {
     await visit(page, url, 'commit');
     const taken = [];
@@ -315,7 +320,7 @@ export async function runMotion({ browser, origin, routes, widths, introWidths, 
   // The browser's first page, at the first width that will be judged.
   const first = routes[0];
   const warmUp = await measureIntro(browser, origin + first, { run: 'unthrottled', isHome: first === `${BASE}/`, width: introWidths[0], ...shared });
-  printIntro(`warm-up, measured and not judged: the browser's first page, ${label(first)} at ${introWidths[0]} px`, warmUp, judgeIntro(warmUp), false);
+  printIntro(`warm-up, measured and not judged: the browser's first page, ${label(first)} at ${introWidths[0]} x ${introHeight(introWidths[0])} px`, warmUp, judgeIntro(warmUp), false);
 
   let loads = 0;
   for (const route of routes) {
@@ -325,7 +330,7 @@ export async function runMotion({ browser, origin, routes, widths, introWidths, 
       for (const run of runs) {
         const measured = await measureIntro(browser, origin + route, { run, isHome, width, ...shared });
         const verdict = judgeIntro(measured);
-        const heading = `${label(route)} at ${width} px, ${run}`;
+        const heading = `${label(route)} at ${width} x ${introHeight(width)} px, ${run}`;
         printIntro(`intro: ${heading}`, measured, verdict);
         for (const line of verdict.failed) failures.push(`intro, ${heading}: ${line}`);
         loads++;

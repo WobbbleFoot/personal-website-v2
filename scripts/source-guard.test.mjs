@@ -112,7 +112,7 @@ describe('what the guard prints when a copy differs', () => {
     assert.doesNotMatch(problem, /\bcp\b/);
   });
 
-  test('the list is the nine files DL-9 names, each compared the way it says', () => {
+  test('the list is the nine files DL-9 names and the two of the double-size wordmark, each compared the way it says', () => {
     assert.deepEqual(
       COPIES.map((copy) => `${copy.by} ${copy.site}`),
       [
@@ -123,6 +123,8 @@ describe('what the guard prints when a copy differs', () => {
         'text src/art/wordmark-narrow.txt',
         'text src/art/wordmark-wide-hop.txt',
         'text src/art/wordmark-narrow-hop.txt',
+        'text src/art/wordmark-xl.txt',
+        'text src/art/wordmark-xl-hop.txt',
         'text src/art/404.txt',
         'text src/styles/runs.css',
       ],

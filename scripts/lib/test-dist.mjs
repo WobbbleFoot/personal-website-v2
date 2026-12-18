@@ -1,6 +1,6 @@
 // A small built site in a temp directory, for the tests of the build guard and the live
 // check. It holds what those look at and nothing more: the fonts and their licence, a home
-// page with both wordmarks, an about page, a post with an image, the 404 page, one
+// page with the three wordmarks, an about page, a post with an image, the 404 page, one
 // stylesheet and the build stamp.
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,6 +10,8 @@ const FONT_FILES = ['jetbrains-mono-wf.woff2', 'jetbrains-mono-italic-wf.woff2',
 
 /** Stand-in art with the hard cases of the real files: a blank first row, trailing spaces. */
 const STAND_IN_ART = {
+  'wordmark-xl.txt': `${' '.repeat(8)}\n████  ██\n████████\n`,
+  'wordmark-xl-hop.txt': `      ██\n████  ██\n██████  \n`,
   'wordmark-wide.txt': `${' '.repeat(12)}\n██ ▄█▀▀█▄   \n▀█ ▀█▄▄█▀ ▀▄\n`,
   'wordmark-wide-hop.txt': `    ▄▄      \n██ ▄█▀▀█▄   \n▀█ ▀█▄▄█▀ ▀▄\n`,
   'wordmark-narrow.txt': `▄   ▄ \n█ █ █ \n      \n▀▄▀▄▀ \n`,
@@ -116,7 +118,10 @@ export function makeDist(site, { sha = 'a'.repeat(40) } = {}) {
   write('_astro/sample.png', Buffer.from('png'));
   write(
     'index.html',
-    page(site, `<h1 class="vh">WobbbleFoot</h1>\n${artPre(art('wordmark-wide.txt'), 'art-wide')}\n${artPre(art('wordmark-narrow.txt'), 'art-narrow')}`),
+    page(
+      site,
+      `<h1 class="vh">WobbbleFoot</h1>\n${artPre(art('wordmark-xl.txt'), 'art-xl')}\n${artPre(art('wordmark-wide.txt'), 'art-wide')}\n${artPre(art('wordmark-narrow.txt'), 'art-narrow')}`,
+    ),
   );
   write('about/index.html', page(site, '<h1>About</h1>\n<p>One plain line.</p>'));
   write(

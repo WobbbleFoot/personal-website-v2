@@ -51,7 +51,7 @@ test('a sound build passes, and the summary says what was checked', () => {
       summary:
         'fonts/jetbrains-mono-wf.woff2, fonts/jetbrains-mono-italic-wf.woff2 and fonts/OFL-JetBrainsMono.txt equal fonts/ by sha256; no other woff2 file',
     },
-    { name: 'art', summary: '2 pre.art in index.html, 1 pre.art in 404.html; each has exactly the text of its file in art/' },
+    { name: 'art', summary: '3 pre.art in index.html, 1 pre.art in 404.html; each has exactly the text of its file in art/' },
     { name: 'media', summary: '1 figure.media, each --ar equal to its img width / height and --w to its width; 1 img in articles, none outside a figure.media' },
     {
       name: 'preload',
@@ -111,13 +111,13 @@ describe('fonts: exactly the two woff2 files and the licence of the originals', 
   });
 });
 
-describe('art: two pre.art on the home page, one on the 404 page, each with the text of its file', () => {
+describe('art: three pre.art on the home page, in their order, one on the 404 page, each with the text of its file', () => {
   const home = (dist) => dist.read('index.html');
 
-  test('a third pre.art on the home page', () => {
+  test('a fourth pre.art on the home page', () => {
     assert.equal(
       oneLine((dist) => dist.write('index.html', home(dist).replace('</main>', `${artPre('▄▄', 'art-hop')}</main>`))),
-      'FAIL art: dist/index.html: expected exactly 2 pre.art; actual 3: pre.art.art-wide, pre.art.art-narrow, pre.art.art-hop. Likely cause: an extra ' +
+      'FAIL art: dist/index.html: expected exactly 3 pre.art; actual 4: pre.art.art-xl, pre.art.art-wide, pre.art.art-narrow, pre.art.art-hop. Likely cause: an extra ' +
         'piece of art is rendered as markup (hop frames belong in the hero script, not in the page), or the page shows art that is not its own.',
     );
   });
@@ -137,10 +137,22 @@ describe('art: two pre.art on the home page, one on the 404 page, each with the 
     );
   });
 
-  test('two pre.art, but not one of each kind', () => {
+  test('three pre.art, but not one of each kind', () => {
     assert.match(
       oneLine((dist) => dist.write('index.html', home(dist).replace('art art-narrow', 'art art-small'))),
-      /^FAIL art: dist\/index\.html: expected one pre\.art\.art-narrow; actual 0; the page has pre\.art\.art-wide, pre\.art\.art-small\. Likely cause: the `art-narrow` class/,
+      /^FAIL art: dist\/index\.html: expected one pre\.art\.art-narrow; actual 0; the page has pre\.art\.art-xl, pre\.art\.art-wide, pre\.art\.art-small\. Likely cause: the `art-narrow` class/,
+    );
+  });
+
+  test('the three forms in another order', () => {
+    const swapped = (dist) => {
+      const [xl, wide] = home(dist).match(/<pre class="art art-(?:xl|wide)"[^]*?<\/pre>/g);
+      return home(dist).replace(xl, 'XL').replace(wide, xl).replace('XL', wide);
+    };
+    assert.equal(
+      oneLine((dist) => dist.write('index.html', swapped(dist))),
+      'FAIL art: dist/index.html: expected the pre.art in the order art-xl, art-wide, art-narrow; actual art-wide, art-xl, art-narrow. Likely cause: the hero ' +
+        'script takes the forms of the wordmark by their place in the page (spec 6.3), so in another order it would animate the wrong one.',
     );
   });
 
