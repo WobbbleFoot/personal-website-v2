@@ -1,39 +1,41 @@
 Times in ms. FCP and script are since navigation start; the rest are after FCP.
 Budgets: wordmark seen 100 when the intro plays, 600 + one frame by the failsafe; tagline done 1000.
 
-chromium first visit, 1440px                path intro     FCP   72  script   57  wordmark seen  -15  hidden for    0  tagline done  959  cursor  960  html class ""
-chromium same tab, second visit             path session   FCP   28  script   16  wordmark seen  -11  hidden for    0  tagline done    -  cursor    -  html class "no-intro"
+chromium first visit, 1440px                path intro     FCP  292  script  190  wordmark seen -101  hidden for    0  tagline done  925  cursor  926  html class ""
+chromium same tab, second visit             path session   FCP  136  script   97  wordmark seen  -35  hidden for    0  tagline done    -  cursor    -  html class "no-intro"
    at rest: cover transform matrix(1, 0, 0, 1, 290, 0), cover animation none, cursor opacity 1, cursor animation none
-chromium same tab, ?intro=1 (replay)        path intro     FCP   56  script   34  wordmark seen  -10  hidden for    0  tagline done  954  cursor  955  html class ""
-chromium first visit, 360px                 path intro     FCP   32  script   22  wordmark seen   -9  hidden for    0  tagline done  952  cursor  953  html class ""
-chromium first visit, 1920px                path intro     FCP   84  script   53  wordmark seen  -29  hidden for    0  tagline done  946  cursor  947  html class ""
+chromium same tab, ?intro=1 (replay)        path intro     FCP  196  script  168  wordmark seen  -27  hidden for    0  tagline done  929  cursor  930  html class ""
+chromium first visit, 360px                 path intro     FCP  180  script  126  wordmark seen  -52  hidden for    0  tagline done  945  cursor  946  html class ""
+chromium first visit, 1920px                path intro     FCP  204  script  122  wordmark seen  -82  hidden for    0  tagline done  927  cursor  928  html class ""
    1 shown: art art-xl
-chromium first visit, 2560px                path intro     FCP   44  script   19  wordmark seen  -24  hidden for    0  tagline done  958  cursor  959  html class ""
+chromium first visit, 2560px                path intro     FCP  256  script  129  wordmark seen -120  hidden for    0  tagline done  921  cursor  922  html class ""
    1 shown: art art-xl
-chromium stylesheet 1500ms slow             path intro     FCP 1548  script 1532  wordmark seen  -14  hidden for    0  tagline done  945  cursor  946  html class ""
-chromium CPU slowed 4x                      path intro     FCP  148  script   83  wordmark seen  -61  hidden for    0  tagline done  942  cursor  943  html class ""
-chromium CPU slowed 4x, 2560px              path intro     FCP  172  script   84  wordmark seen  -84  hidden for    0  tagline done  939  cursor  940  html class ""
-chromium script 300ms late (?hold=300)      path intro     FCP   44  script  322  wordmark seen  291  hidden for  287  tagline done  953  cursor  954  html class ""
-chromium script 900ms late (?hold=900)      path late      FCP   84  script  934  wordmark seen  600  hidden for  619  tagline done  950  cursor  951  html class ""
-chromium script never runs (?nohero=1)      path no script FCP   36  script    -  wordmark seen  594  hidden for  590  tagline done  944  cursor  945  html class ""
-chromium reduced motion                     path reduced   FCP   52  script   30  wordmark seen  -21  hidden for    0  tagline done    -  cursor    -  html class ""
+chromium stylesheet 1500ms slow             path intro     FCP 1684  script 1596  wordmark seen  -87  hidden for    0  tagline done  923  cursor  924  html class ""
+chromium CPU slowed 4x                      path intro     FCP  272  script  207  wordmark seen  -60  hidden for    0  tagline done  957  cursor  958  html class ""
+chromium CPU slowed 4x, 2560px              path intro     FCP  188  script  119  wordmark seen  -63  hidden for    0  tagline done  952  cursor  953  html class ""
+chromium script 300ms late (?hold=300)      path intro     FCP  108  script  377  wordmark seen  277  hidden for  297  tagline done  943  cursor  944  html class ""
+chromium script 900ms late (?hold=900)      path late      FCP   56  script  928  wordmark seen  603  hidden for  602  tagline done  952  cursor  953  html class ""
+chromium script never runs (?nohero=1)      path no script FCP   48  script    -  wordmark seen  603  hidden for  582  tagline done  951  cursor  952  html class ""
+   the failsafe fired 15ms before 600ms after FCP; the wordmark was seen 18ms after it fired
+chromium reduced motion                     path reduced   FCP   60  script   35  wordmark seen  -24  hidden for    0  tagline done    -  cursor    -  html class ""
 chromium page transition, motion on:      ran true, finished true; page animations: ::view-transition-group(root) -ua-view-transition-group-anim-root, ::view-transition-new(root) vt-in, ::view-transition-old(root) vt-out; nav animations: none
 chromium page transition, reduced motion:      ran false, finished false; page animations: none; nav animations: none
 
-firefox  first visit, 1440px                path intro     FCP  297  script  276  wordmark seen  -19  hidden for    0  tagline done  940  cursor  941  html class ""
-firefox  same tab, second visit             path session   FCP   49  script   41  wordmark seen   -1  hidden for    0  tagline done    -  cursor    -  html class "no-intro"
+firefox  first visit, 1440px                path intro     FCP  308  script  294  wordmark seen  -10  hidden for    0  tagline done  947  cursor  948  html class ""
+firefox  same tab, second visit             path session   FCP   99  script   84  wordmark seen   -2  hidden for    0  tagline done    -  cursor    -  html class "no-intro"
    at rest: cover transform matrix(1, 0, 0, 1, 290, 0), cover animation none, cursor opacity 1, cursor animation none
-firefox  same tab, ?intro=1 (replay)        path intro     FCP   39  script   30  wordmark seen   -1  hidden for    0  tagline done  962  cursor  963  html class ""
-firefox  first visit, 360px                 path intro     FCP   68  script   61  wordmark seen    0  hidden for    0  tagline done  949  cursor  950  html class ""
-firefox  first visit, 1920px                path intro     FCP   92  script   78  wordmark seen    0  hidden for    0  tagline done  942  cursor  943  html class ""
+firefox  same tab, ?intro=1 (replay)        path intro     FCP   96  script   76  wordmark seen   -1  hidden for    0  tagline done  959  cursor  960  html class ""
+firefox  first visit, 360px                 path intro     FCP  119  script  102  wordmark seen   -3  hidden for    0  tagline done  925  cursor  926  html class ""
+firefox  first visit, 1920px                path intro     FCP   86  script   68  wordmark seen   -8  hidden for    0  tagline done  956  cursor  957  html class ""
    1 shown: art art-xl
-firefox  first visit, 2560px                path intro     FCP  104  script   83  wordmark seen  -15  hidden for    0  tagline done  946  cursor  947  html class ""
+firefox  first visit, 2560px                path intro     FCP   87  script   72  wordmark seen    0  hidden for    0  tagline done  929  cursor  930  html class ""
    1 shown: art art-xl
-firefox  stylesheet 1500ms slow             path intro     FCP 1576  script 1554  wordmark seen  -17  hidden for    0  tagline done  947  cursor  948  html class ""
-firefox  script 300ms late (?hold=300)      path intro     FCP   81  script  369  wordmark seen  297  hidden for  296  tagline done  945  cursor  946  html class ""
-firefox  script 900ms late (?hold=900)      path late      FCP   73  script  950  wordmark seen  598  hidden for  582  tagline done  946  cursor  947  html class ""
-firefox  script never runs (?nohero=1)      path no script FCP   86  script    -  wordmark seen  579  hidden for  573  tagline done  928  cursor  929  html class ""
-firefox  reduced motion                     path reduced   FCP   59  script   47  wordmark seen  -17  hidden for    0  tagline done    -  cursor    -  html class ""
+firefox  stylesheet 1500ms slow             path intro     FCP 1581  script 1569  wordmark seen   -1  hidden for    0  tagline done  944  cursor  945  html class ""
+firefox  script 300ms late (?hold=300)      path intro     FCP  112  script  397  wordmark seen  299  hidden for  303  tagline done  931  cursor  932  html class ""
+firefox  script 900ms late (?hold=900)      path late      FCP  134  script 1029  wordmark seen  598  hidden for  577  tagline done  945  cursor  946  html class ""
+firefox  script never runs (?nohero=1)      path no script FCP   85  script    -  wordmark seen  594  hidden for  594  tagline done  942  cursor  943  html class ""
+   the failsafe fired 25ms before 600ms after FCP; the wordmark was seen 19ms after it fired
+firefox  reduced motion                     path reduced   FCP  135  script  120  wordmark seen  -25  hidden for    0  tagline done    -  cursor    -  html class ""
 firefox  page transition, motion on:      ran true, finished true; page animations: ::view-transition-group(root) -ua-view-transition-group-anim-root, ::view-transition-old(root) vt-out, ::view-transition-new(root) vt-in; nav animations: none
 firefox  page transition, reduced motion:      ran false, finished false; page animations: none; nav animations: none
 

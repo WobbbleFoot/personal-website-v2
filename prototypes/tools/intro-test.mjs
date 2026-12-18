@@ -67,8 +67,12 @@ async function run(engineName, browser, label, { query = '', delay = 0, reduced 
   const tag = cover ? cover.start + cover.end - r.fcp : NaN;        // tagline cover fully left, after FCP
   const cursor = show ? show.start + show.end - r.fcp : NaN;        // cursor appears, after FCP
   const hid = hidden.length ? hidden[hidden.length - 1][0] - hidden[0][0] : 0;
+  // The failsafe's own clock starts when the hero is first styled, which can be well before the
+  // paint entry is stamped (spec 5.7, UL-29). How long after the failsafe fired was the wordmark seen?
+  const safe = r.anims.find(a => a.name === 'art-failsafe');
+  const afterSafe = first && safe ? first[0] - (safe.start + BUDGET.failsafe) : NaN;
   say(`${engineName.padEnd(8)} ${label.padEnd(34)} path ${path_.padEnd(9)} FCP ${ms(r.fcp)}  script ${ms(r.live)}  wordmark seen ${ms(art)}  hidden for ${ms(hid)}  tagline done ${ms(tag)}  cursor ${ms(cursor)}  html class "${r.cls}"`);
-  return { page, ctx, r, path: path_, art, tag, hid, cover };
+  return { page, ctx, r, path: path_, art, tag, hid, cover, afterSafe };
 }
 const expect = (ok, what) => { if (!ok) { failures.push(what); say('   FAIL ' + what); } };
 
@@ -115,7 +119,9 @@ for (const [engineName, engine] of Object.entries({ chromium, firefox })) {
   expect(a.path === 'late', `${engineName}: a script 900ms late should rest, got ${a.path}`);
   expect(a.art <= BUDGET.failsafe + 50, `${engineName}: failsafe showed the wordmark after ${Math.round(a.art)}ms`); await a.ctx.close();
   a = await run(engineName, browser, 'script never runs (?nohero=1)', { query: '?nohero=1' });
-  expect(a.art <= BUDGET.failsafe + 50 && a.art >= BUDGET.failsafe - 50, `${engineName}: failsafe showed the wordmark after ${Math.round(a.art)}ms, expected about ${BUDGET.failsafe}`);
+  say(`   the failsafe fired ${Math.round(BUDGET.failsafe - (a.art - a.afterSafe))}ms before ${BUDGET.failsafe}ms after FCP; the wordmark was seen ${Math.round(a.afterSafe)}ms after it fired`);
+  expect(a.art <= BUDGET.failsafe + 50, `${engineName}: failsafe showed the wordmark ${Math.round(a.art)}ms after FCP, budget ${BUDGET.failsafe} and one frame`);
+  expect(a.afterSafe >= -2 && a.afterSafe <= 50, `${engineName}: the wordmark was seen ${Math.round(a.afterSafe)}ms after the failsafe fired, expected within 50ms of it`);
   expect(a.tag <= BUDGET.tagline, `${engineName}: tagline without the script outside budget`); await a.ctx.close();
   a = await run(engineName, browser, 'reduced motion', { reduced: true });
   expect(a.path === 'reduced' && a.hid === 0 && !a.cover, `${engineName}: reduced motion should show everything at once`); await a.ctx.close();

@@ -853,3 +853,95 @@ one disk, link `node_modules` into it and build there (`--outDir` on another dis
    the ring are counted in columns of the form, so the px constants go.
 10. **For the owner, once DL-35 is live:** the same question as Q27, on a phone and with a
     mouse. `tap.built-and-subtler.360.png` can go with it, to show what changed.
+
+## 2026-12-17 20:25 · Phase 2 · UL-32: the o stands under the F's arm in all three wordmarks
+**Done:** UL-32 (owner decision Q29: "The gap between F and o in WobbbleFoot big text is a
+little too wide, reduce it"). Commit: made right after this entry; see
+`git log -- docs/design prototypes`. UL-31, the owner's picture, is in progress and is not in
+this commit.
+- `prototypes/art/`: `wordmark-wide.txt`, `wordmark-wide-hop.txt`, `wordmark-narrow.txt`,
+  `wordmark-narrow-hop.txt`, `wordmark-xl.txt`, `wordmark-xl-hop.txt`, made again by
+  `tools/gen-wordmark.py` and `tools/gen-wordmark-xl.py`, which now take a kerning pair.
+  `404.txt` and `favicon.svg` came out byte for byte as they were.
+- `docs/design/spec.md`: the table at the top; 0; 1.2; 5.7; 6.1 (a table of what moved); 6.4;
+  6.7; the three wireframes of 7.1; the drawings of 6.1 and 6.7.
+- Every prototype page that carries a wordmark: `index.html`, `intro-test.html`,
+  `font-test.html`, `font-test-wide.html`, `pointer-test.html`, `wide/c-home.html`.
+- `prototypes/tools/intro-test.mjs`: the failsafe is now also timed on its own clock (below).
+- `docs/design/screenshots/`: every screenshot and results file that shows a wordmark, made
+  again, the WebKitGTK ones included.
+
+**State:** complete on my side. Dev Lead builds it as DL-38; in the shared working tree it has
+already copied the six files into `src/art/` (uncommitted when I looked).
+
+**What moved, by how much**
+
+| | Before | Now |
+|---|---|---|
+| double-size form: "oot" | from column 108 | **4 columns left**, from column 104 (2 pixels of 2 columns) |
+| double-size form: the F's middle bar | 10 columns | **8 columns** (1 pixel shorter) |
+| double-size form: between the F's stem and the o | 10 columns, 100px | **6 columns, 60px** |
+| double-size form: width | 146 columns | **142 columns** |
+| wide form: "oot" and the bar | | **2 columns left; the bar 1 column shorter**; 73 columns become **71** |
+| narrow form: "oot" | | **1 column left**; the F is unchanged; still 32 columns |
+| the three b's, and the hop columns of 6.7 | | **unchanged** in all three forms |
+
+**Before and after at 1920px:** `docs/design/screenshots/wide/wide.c.home.1920.ul32-before.png`
+and `wide.c.home.1920.png`.
+
+**Decisions**
+- **The o goes under the arm, and the bar gives way by one pixel.** I drew four: as built;
+  "oot" 2 pixels left with the bar shortened; the same with the bar left alone; 1 pixel only.
+  With the bar left alone it meets the o's shoulder at a corner and the two read as one
+  shape. One pixel still reads wide. The gap is now 3 pixels where every other pair has 1,
+  with the arm over part of it.
+- **All three forms take it.** The wide and double-size forms are one pixel map and cannot
+  differ. The narrow form had the same hole in proportion, so it gets the same idea.
+- **The sheet stays 146 columns.** It is two columns of the measure and a gap. The wordmark is
+  now 142, so its `t` ends 4 columns, 40px, short of the sheet's right edge, where it used
+  to end on it. **That is the cost, and the owner should see it** (request 2). The way to
+  keep the edge is 2 pixels more between the e and the F; I drew it and it reads as two
+  words, "Wobbble Foot", so I did not take it.
+- **The wide form's breakpoint stays at 73 columns.** Nothing gains from moving it 20px.
+- **`intro-test.mjs`:** one run failed on "the failsafe showed the wordmark after 548ms,
+  expected about 600" in Firefox. Nothing was wrong on the page: the tool timed the failsafe
+  from the paint entry, which Firefox stamps late on a busy machine (UL-29). It now also
+  times it on the failsafe's own clock: seen within 50ms of it firing (18 and 19ms), and
+  no later than 650ms after the paint.
+
+**Checked by running**
+- **`npm test` on this commit alone** (scratch export of `be0dd22` with my files over it): 216
+  tests, 208 pass, **8 fail, and each is the art:** the six comparisons
+  `src/art/wordmark-*.txt equals prototypes/art/wordmark-*.txt` of the source guard, and two
+  tests in `scripts/` that carry the old wide form's first row of 73 spaces
+  (`source-guard.test.mjs`, "a real file that drifts is caught"; `guard.test.mjs`, "exit 1 on
+  a mismatch, with one line for each"). Nothing else fails.
+- **`npm test` in the shared working tree**, with Dev Lead's uncommitted copy of the six files
+  and its changed tests: 217 of 217 pass.
+- Seams: 50 runs, all inside the limits, every treated value 0. The lightest-pixel values of
+  2.3 and 6.1 are the same to the digit; only the counts in brackets moved. The WebKitGTK
+  runs are of today's art. (My first WebKitGTK run was cut short by my own time limit and
+  left new screenshots beside the old geometry file, which read as five seams of 255; run to
+  the end, they read 0.)
+- Grid: the prototype at six widths and the five wide pages at ten, Chromium and Firefox, 0
+  off the grid. Scroll reveals, axe and the pointer test pass.
+- The hop frames still differ from the resting art in the columns of 6.7 and nowhere else
+  (16 to 35, 11 to 24, 32 to 71).
+
+**Not verified**
+- Anything in WebKit beyond WebKitGTK's seam test; a real screen.
+- The cell counts in 5.7 and 6.4 (frames, bytes, times) were measured with the 146-column
+  wordmark. The form is now 1,562 cells, 44 fewer; I did not measure them again.
+
+**Next:** UL-31, the owner's picture: the character alone, in block art, with the recognition
+test. Then the review, UL-17 to UL-21.
+
+**Requests for Master:**
+1. **Dev Lead, DL-38:** copy the six art files; the two tests in `scripts/` that expect 73
+   spaces; the wide form is 71 columns and the double-size form 142, so anything that
+   assumes 73 or 146 for the art's own width changes (the sheet's 146 does not). Spec 6.1
+   has the table.
+2. **For the owner, with the F and o:** the name used to end exactly on the sheet's right
+   edge and now ends 40px before it. If that matters more than one-word spacing, the
+   alternative is in the Decisions above.
+3. **Push this commit together with DL-38**, as you said: alone it fails the source guard.

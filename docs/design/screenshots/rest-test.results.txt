@@ -25,7 +25,7 @@ firefox: scroll reveals
     360 x 1400  at load: 1 in view, all at rest; 5 waiting below.  12 scroll stops, reveals seen running 5, 0 left waiting
    1440 x 500   at load: 0 in view, all at rest; 6 waiting below.  29 scroll stops, reveals seen running 6, 0 left waiting
    1440 x 900   at load: 1 in view, all at rest; 5 waiting below.  16 scroll stops, reveals seen running 5, 0 left waiting
-   1440 x 1400  at load: 1 in view, all at rest; 5 waiting below.  11 scroll stops, reveals seen running 5, 0 left waiting
+   1440 x 1400  at load: 1 in view, all at rest; 5 waiting below.  11 scroll stops, reveals seen running 3, 0 left waiting
    1920 x 500   at load: 1 in view, all at rest; 5 waiting below.  25 scroll stops, reveals seen running 5, 0 left waiting
    1920 x 900   at load: 1 in view, all at rest; 5 waiting below.  14 scroll stops, reveals seen running 5, 0 left waiting
    1920 x 1400  at load: 3 in view, all at rest; 3 waiting below.  9 scroll stops, reveals seen running 3, 0 left waiting

@@ -7,8 +7,8 @@ It reads the bold pixel map of gen-wordmark.py and draws each pixel as two full 
 row: 2ch wide and one line tall, 20 x 22 px at the spec's cell. No half blocks are used, so every
 edge is a cell edge. One row of headroom lets a letter hop one pixel up without changing the box.
 
-Writes wordmark-xl.txt and wordmark-xl-hop.txt, 146 columns x 11 rows. gen-wordmark.py and the
-files it writes are not touched.
+Writes wordmark-xl.txt and wordmark-xl-hop.txt, 142 columns x 11 rows (146 before UL-32 moved the
+o under the F's arm). It uses the letters and the kerning of gen-wordmark.py as they are.
 """
 import importlib.util
 import os
@@ -21,7 +21,7 @@ spec.loader.exec_module(gw)
 
 
 def xl(hop=()):
-    rows = gw.pixels("WobbbleFoot", gw.BOLD, 10, 1, hop)
+    rows = gw.pixels("WobbbleFoot", gw.BOLD, 10, 1, hop, gw.KERN_BOLD)
     return ["".join("██" if px == "#" else "  " for px in row) for row in rows]
 
 

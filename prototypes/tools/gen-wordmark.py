@@ -8,7 +8,7 @@ One character cell holds two pixels, stacked: upper half and lower half.
 So a pixel is 1ch wide and half a line tall: 10 x 11 px at the spec's 10 x 22 px cell.
 
 Writes:
-  wordmark-wide.txt     73 columns x 6 rows   bold face, one line
+  wordmark-wide.txt     71 columns x 6 rows   bold face, one line
   wordmark-wide-hop.txt same size, with the three b's raised one pixel (idle wobble frames)
   wordmark-narrow.txt   32 columns x 9 rows   light face, "Wobbble" over "Foot"
   wordmark-narrow-hop.txt
@@ -25,7 +25,8 @@ BOLD = {  # 10 px tall; lowercase x-height is the lower 6 px
     "b": ["##....", "##....", "##....", "##....", "#####.", "##..##", "##..##", "##..##", "##..##", "#####."],
     "l": ["##"] * 10,
     "e": ["......"] * 4 + [".####.", "##..##", "######", "##....", "##..##", ".####."],
-    "F": ["######", "##....", "##....", "##....", "#####.", "##....", "##....", "##....", "##....", "##...."],
+    # the middle bar is 4 px (it was 5), so that the o can stand under the arm (UL-32)
+    "F": ["######", "##....", "##....", "##....", "####..", "##....", "##....", "##....", "##....", "##...."],
     "t": [".....", ".....", ".##..", ".##..", "#####", ".##..", ".##..", ".##..", ".##..", "..###"],
     "4": ["##..##"] * 5 + ["######"] + ["....##"] * 4,
     "0": [".####."] + ["##..##"] * 8 + [".####."],
@@ -41,18 +42,35 @@ LIGHT = {  # 7 px tall; lowercase x-height is the lower 5 px
 }
 
 
-def pixels(word, face, height, headroom, hop=()):
-    """Return rows of pixels for one line of text. hop lists letter indexes raised by one pixel."""
-    rows = [""] * (height + headroom)
+# Pairs that stand closer than the one pixel between letters: pixels to take from the gap.
+# The o stands under the arm of the F (UL-32: the owner found the gap between them too wide).
+KERN_BOLD = {"Fo": 2}
+KERN_LIGHT = {"Fo": 1}
+
+
+def pixels(word, face, height, headroom, hop=(), kern=None):
+    """Return rows of pixels for one line of text. hop lists letter indexes raised by one pixel.
+    kern maps a pair of letters to the pixels its second letter moves left. Two letters may
+    share a column but never a pixel."""
+    kern = kern or {}
+    placed, width = [], 0
     for i, ch in enumerate(word):
-        g = face[ch]
-        w = len(g[0])
-        col = ["." * w] * headroom + g
+        if i:
+            width += 1 - kern.get(word[i - 1] + ch, 0)
+        placed.append((width, i, face[ch]))
+        width += len(face[ch][0])
+    rows = [["."] * width for _ in range(height + headroom)]
+    for x, i, g in placed:
+        col = ["." * len(g[0])] * headroom + g
         if i in hop:
-            col = col[1:] + ["." * w]
-        gap = "." if i < len(word) - 1 else ""
-        rows = [r + c + gap for r, c in zip(rows, col)]
-    return rows
+            col = col[1:] + ["." * len(g[0])]
+        for y, line in enumerate(col):
+            for dx, px in enumerate(line):
+                if px == "#":
+                    if rows[y][x + dx] == "#":
+                        raise ValueError(f"{word}: letters {i - 1} and {i} share a pixel")
+                    rows[y][x + dx] = "#"
+    return ["".join(r) for r in rows]
 
 
 def halfblocks(rows):
@@ -69,12 +87,12 @@ def halfblocks(rows):
 
 
 def wide(hop=()):
-    return halfblocks(pixels("WobbbleFoot", BOLD, 10, 2, hop))
+    return halfblocks(pixels("WobbbleFoot", BOLD, 10, 2, hop, KERN_BOLD))
 
 
 def narrow(hop=()):
     top = halfblocks(pixels("Wobbble", LIGHT, 7, 1, hop))
-    bottom = halfblocks(pixels("Foot", LIGHT, 7, 1))
+    bottom = halfblocks(pixels("Foot", LIGHT, 7, 1, kern=KERN_LIGHT))
     width = len(top[0])
     return top + [" " * width] + [b.ljust(width) for b in bottom]
 

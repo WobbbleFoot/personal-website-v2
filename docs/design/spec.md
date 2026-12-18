@@ -35,6 +35,7 @@ are unchanged. What changed, by item of the UI Lead brief:
 | UL-28 | wide screens (owner decisions Q25 and Q26): from 1500px a sheet of 146 columns under a double-size wordmark; from 2240px a cell of 15 x 33px; the contents block of a post; two blank rows above the nav, as built | 0, 1.1 to 1.8, 2.3, 2.4, 4.2, 4.3, 4.7 to 4.9, 4.11 to 4.13, 5.5, 5.7, 6.1 to 6.7, 7, 8 |
 | UL-29 | what the first second is counted from when a browser reports no first contentful paint; the fallback font's limit for a box's width | 2.4, 5.7 |
 | UL-30 | the pointer and tap effect is subtler (owner decision Q27): a smaller radius, at most two quarters taken, a faster heal, a small ring on a tap | 6.3, 6.5, 6.6 |
+| UL-32 | the o stands under the arm of the F in all three wordmarks (owner decision Q29): the wide form is 71 columns and the double-size form 142; the sheet stays 146 | 0, 1.2, 5.7, 6.1, 6.4, 6.7, 7.1 |
 
 Also new since the first edition: standalone links (4.4), the one-row checkbox (4.5), and the
 first statements of the hero script as literal code (6.3). Measurements for the amendments were
@@ -54,8 +55,8 @@ From `/design-consultation`, run with the closed decisions as constraints.
 - **Aesthetic:** utilitarian and minimal. Type and box-drawing do all the work. No gradients, no
   rounded corners, no glow, no icons, no drop shadows.
 - **Layout:** grid-disciplined and left-aligned. One column up to 1499px. From 1500px a sheet
-  exactly as wide as a double-size wordmark, which is also two columns of the same measure
-  (1.2). Nothing is centred but the column or the sheet itself.
+  of two columns of the same measure, under a double-size wordmark (1.2). Nothing is centred
+  but the column or the sheet itself.
 - **Colour:** restrained. One near-black, one off-white, two greys, one accent in five named places.
 - **Motion:** state changes are instant, like a terminal. The authored moments are the hero, the
   typewriter line and page transitions.
@@ -170,9 +171,11 @@ All ten rows were measured in the prototype.
   (under 1ch more).
 - **The sheet does not narrow.** It is 146 characters or it is not there: one pixel under
   1500px the page is the 80-character column again.
-- **Why 146.** 146 = 73 x 2, the wide wordmark (6.1) at double size; and 146 = 72 + 2 + 72, two
-  columns of the prose measure with a gap of two. The width falls out of the name and the
-  measure.
+- **Why 146.** 146 = 72 + 2 + 72: two columns of the prose measure with a gap of two. When the
+  owner chose this layout the double-size wordmark was 146 columns too, twice the 73 of the
+  wide form, and the name ended on the sheet's last column. Since UL-32 it is 142 (6.1): it
+  starts in column 0 and its `t` ends four columns short of the sheet's right edge. The sheet
+  does not follow it: 142 would be two columns of 70, and the measure is 72.
 - **Why 150 characters, and 2240px.** The sheet, a gutter of one character each side, and 20px
   for a scrollbar, which takes up to 17px of the viewport on Windows: 1460 + 20 + 20 = 1500px,
   and at the larger cell 2190 + 30 + 20 = 2240px. With the page 17px narrower than the window
@@ -188,7 +191,7 @@ All ten rows were measured in the prototype.
 |---|---|---|---|
 | `(min-width: 22.5rem)` | 360px | 34 | nav links fit on one row (4.3); the narrow wordmark stops borrowing the gutters (6.1) |
 | `(min-width: 32.5rem)` | 520px | 50 | nav bar becomes a single row (4.3) |
-| `(min-width: 46.875rem)` | 750px | 73 | hero uses the wide wordmark (6.1) |
+| `(min-width: 46.875rem)` | 750px | 73 | hero uses the wide wordmark (6.1), which is 71 columns since UL-32; the breakpoint stays where it was |
 | `(min-width: 93.75rem)` | 1500px | 150 | the sheet: 146 columns; the double-size wordmark (6.1); sections two by two (7.1, 7.2); a post in two columns, with its contents block (4.13, 7.4) |
 | `(min-width: 140rem)` | 2240px | 224 of the old cell, 149 of the new | the cell becomes 15 x 33px (1.1) |
 
@@ -1671,25 +1674,30 @@ contentful paint (FCP), with motion allowed.
 
 | Run | Chromium 160 | Firefox 162 |
 |---|---|---|
-| wordmark visible, first visit at 1440px and at 360px | 15 and 9ms before FCP | 19ms before FCP, and at FCP |
-| tagline readable, first visit at 1440px | 959ms | 940ms |
-| tagline readable, at 360px | 952ms | 949ms |
-| tagline readable, stylesheet delayed 1500ms | 945ms | 947ms |
-| tagline readable, CPU slowed 4x | 942ms | not measured (the tool can only slow Chromium) |
-| hero script never runs: wordmark visible by the failsafe | 594ms | 579ms |
+| wordmark visible, first visit at 1440px and at 360px | 101 and 52ms before FCP | 10 and 3ms before FCP |
+| tagline readable, first visit at 1440px | 925ms | 947ms |
+| tagline readable, at 360px | 945ms | 925ms |
+| tagline readable, stylesheet delayed 1500ms | 923ms | 944ms |
+| tagline readable, CPU slowed 4x | 957ms | not measured (the tool can only slow Chromium) |
+| hero script never runs: wordmark visible by the failsafe | 603ms | 594ms |
 
-  One run each, measured again on 2026-12-17 after the page gained the third form (UL-28).
-  Over the two runs of the tool that day the tagline read between 884 and 962ms; before
-  UL-28, over three runs, between 928 and 961ms. The tagline reads a
+  One run each, measured again on 2026-12-17 after the page gained the third form (UL-28)
+  and the corrected wordmarks (UL-32). Over four runs of the tool that day, on a busy
+  machine, the tagline read between 847 and 962ms; before UL-28, over three runs, between
+  928 and 961ms. The tagline reads a
   little under 967ms because the animation starts with the frame and FCP is stamped when that
-  frame reaches the screen. The failsafe reads a little under 600ms for the same reason: its
-  clock starts when the hero is first styled, just before the paint. With the stylesheet 1500ms late the hero script still ran before
+  frame reaches the screen. The failsafe can read under 600ms for the same reason: its
+  clock starts when the hero is first styled, before the paint entry is stamped. One run read
+  548ms in Firefox. So the tool now checks the failsafe on its own clock as well: the
+  wordmark must be seen within 50ms of the failsafe firing (18 and 19ms in this run), and no
+  later than 650ms after FCP. With the stylesheet 1500ms late the hero script still ran before
   the first paint and the wordmark was never hidden.
 - Not measured here: the wordmark-at-rest row, since the assemble is Dev Lead's to build; and
   anything in WebKit.
 
 **The same three budgets hold at 1920 and 2560px (UL-28): 100, 800 and 1000ms.** The
-double-size wordmark is 1,606 cells where the wide one is 438; the assemble is no longer for
+double-size wordmark is 1,562 cells where the wide one is 426 (1,606 and 438 when the numbers
+below were measured, before UL-32 took four columns from it); the assemble is no longer for
 it (6.4). The site's motion check measures all three rows at 1920 x 1080 and 2560 x 1440 as
 well as at its present widths.
 
@@ -1697,10 +1705,10 @@ well as at its present widths.
 
 | Run | Chromium 160 | Firefox 162 |
 |---|---|---|
-| wordmark visible, first visit at 1920px and at 2560px | 29 and 24ms before FCP | at FCP, and 15ms before FCP |
-| tagline readable, first visit at 1920px | 946ms | 942ms |
-| tagline readable, first visit at 2560px | 958ms | 946ms |
-| tagline readable, at 2560px with the CPU slowed 4x | 939ms | not measured |
+| wordmark visible, first visit at 1920px and at 2560px | 82 and 120ms before FCP | 8ms before FCP, and at FCP |
+| tagline readable, first visit at 1920px | 927ms | 956ms |
+| tagline readable, first visit at 2560px | 921ms | 929ms |
+| tagline readable, at 2560px with the CPU slowed 4x | 952ms | not measured |
 
 - **Measured with the real assemble**, in a scratch copy of the site at `36ac2ee` that carries
   the third form as 6.1 to 6.7 now give it (the copy is not in the repo; Dev Lead builds the
@@ -1730,16 +1738,16 @@ neither). One pixel is 10 x 11 px. The source pixel maps and generator are
 `prototypes/tools/gen-wordmark.py`; the text files are in `prototypes/art/`. There are three
 forms; the third, for the sheet, is drawn with full blocks only.
 
-**Wide: 73 columns x 6 rows** (730 x 132px), used from 73 columns (`min-width: 46.875rem`).
-Row 0 is empty headroom. File: `art/wordmark-wide.txt`.
+**Wide: 71 columns x 6 rows** (710 x 132px), used from 73 columns (`min-width: 46.875rem`).
+Row 0 is empty headroom. File: `art/wordmark-wide.txt`. (73 columns before UL-32.)
 
 ```text
 
 ██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀
-██ ██ ██        ██     ██     ██     ██        ██                    ██
-██ ██ ██ ▄█▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██ ▄█▀▀█▄ ██▀▀▀  ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
-██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██     ██  ██ ██  ██  ██
-▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██     ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄
+██ ██ ██        ██     ██     ██     ██        ██                  ██
+██ ██ ██ ▄█▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██ ▄█▀▀█▄ ██▀▀ ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
+██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██   ██  ██ ██  ██  ██
+▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██   ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄
 ```
 
 **Narrow: 32 columns x 9 rows** (320 x 198px), used below 73 columns. A lighter face, "Wobbble"
@@ -1752,45 +1760,77 @@ over "Foot". Row 0 is headroom and row 4 is blank. File: `art/wordmark-narrow.tx
 ▀▄▀▄▀ ▀▄▄▀ █▄▄▀ █▄▄▀ █▄▄▀ █ ▀▄▄▄
 
 ▄▄▄▄
-█     ▄▄   ▄▄  ▄█▄
-█▀▀  █  █ █  █  █
-█    ▀▄▄▀ ▀▄▄▀  █▄
+█    ▄▄   ▄▄  ▄█▄
+█▀▀ █  █ █  █  █
+█   ▀▄▄▀ ▀▄▄▀  █▄
 ```
 
-**Double size: 146 columns x 11 rows** (1460 x 242px; 2190 x 363px at the larger cell), used
+**Double size: 142 columns x 11 rows** (1420 x 242px; 2130 x 363px at the larger cell), used
 on the sheet, from 150 columns (`min-width: 93.75rem`) (UL-28). It is the wide form's bold
 face with every pixel drawn as two full blocks side by side: one pixel is 2 cells x 1 row,
 20 x 22px, twice the wide form's 10 x 11px. **Full blocks and spaces only.** It has no half
 block, so at rest every edge of it is a cell edge. Row 0 is empty headroom. File:
-`art/wordmark-xl.txt`, written by `tools/gen-wordmark-xl.py` from the pixel map of
-`gen-wordmark.py`, which is untouched. Class `art-xl`.
+`art/wordmark-xl.txt`, written by `tools/gen-wordmark-xl.py` from the pixel map and the
+kerning of `gen-wordmark.py`. Class `art-xl`. (146 columns before UL-32.)
 
 ```text
 
 ████  ████  ████                ████          ████          ████          ████                ████████████
 ████  ████  ████                ████          ████          ████          ████                ████
-████  ████  ████                ████          ████          ████          ████                ████                                        ████
-████  ████  ████                ████          ████          ████          ████                ████                                        ████
-████  ████  ████    ████████    ██████████    ██████████    ██████████    ████    ████████    ██████████      ████████      ████████    ██████████
-████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████
-████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████          ████    ████  ████    ████    ████
-████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████          ████    ████  ████    ████    ████
-████████████████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████
-  ████    ████      ████████    ██████████    ██████████    ██████████    ████    ████████    ████            ████████      ████████        ██████
+████  ████  ████                ████          ████          ████          ████                ████                                    ████
+████  ████  ████                ████          ████          ████          ████                ████                                    ████
+████  ████  ████    ████████    ██████████    ██████████    ██████████    ████    ████████    ████████    ████████      ████████    ██████████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████      ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████      ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████      ████    ████  ████    ████    ████
+████████████████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████      ████    ████  ████    ████    ████
+  ████    ████      ████████    ██████████    ██████████    ██████████    ████    ████████    ████        ████████      ████████        ██████
 ```
 
 | Viewport | Columns | Form | Fit |
 |---|---|---|---|
 | 320 to 359px | 30 to 33 | narrow | 32 columns in a narrower column: the `pre` has `margin-inline: -1ch` and uses both gutters. At 320px it spans the viewport exactly. |
 | 360 to 749px | 34 to 72 | narrow | inside the column, from column 0 |
-| 750 to 1499px | 73 to 80 | wide | inside the column, from column 0 |
-| 1500px and up | 146 | double size | it is the sheet's whole width, columns 0 to 145 |
+| 750 to 1499px | 73 to 80 | wide | inside the column, columns 0 to 70 |
+| 1500px and up | 146 | double size | columns 0 to 141 of the sheet's 146 |
+
+**The o stands under the arm of the F (UL-32, owner decision Q29).** The owner found the gap
+between the F and the o of the double-size wordmark a little too wide. It was: every other
+pair of letters is one pixel apart, and under the F's arm there were five pixels of nothing
+between its stem and the o.
+
+| | Before | **Now** |
+|---|---|---|
+| bold face (wide and double size): "oot" | one pixel after the F's arm | **2 pixels further left**, the o under the arm |
+| bold face: the F's middle bar | 5 pixels | **4 pixels**, so that it does not meet the o |
+| bold face: between the F's stem and the o | 5 pixels | **3 pixels** |
+| bold face: between the F's middle bar and the top of the o | 3 pixels | **2 pixels** |
+| light face (narrow): "oot" | one pixel after the F's arm | **1 pixel further left** |
+| light face: between the F's stem and the o | 4 pixels | **3 pixels** |
+| wide form | 73 columns | **71 columns** |
+| double-size form | 146 columns: "oot" from column 108 | **142 columns: "oot" from column 104** |
+| narrow form | 32 columns | **32 columns** ("Foot" is the shorter line) |
+
+- A pixel is one column in the wide and narrow forms and two in the double-size form.
+- **All three forms take it.** The wide and double-size forms are one pixel map, so they
+  cannot differ; the narrow form had the same hole in proportion.
+- In the generator it is a kerning pair, `Fo`: 2 pixels in the bold face, 1 in the light.
+  Two letters may share a column and never a pixel; the generator stops if they would.
+- **Tried and not taken:** the same move with the F's bar left at 5 pixels (the bar meets
+  the o's shoulder at a corner and the two read as one shape); one pixel only (the gap still
+  reads wide); and two pixels added between the e and the F to keep the double-size form at
+  146 columns (it reads as two words, "Wobbble Foot").
+- **What it costs:** the double-size wordmark no longer ends on the sheet's last column
+  (1.2). Everything else on the sheet still does.
+- **The three b's do not move**, so the hop columns of 6.7 stand. The assemble, the pointer
+  and the tap work on whatever art is in the page and need no change.
 
 - Markup: all three forms are in the page, in this order: double size, wide, narrow. Each is a
   `<pre class="art" data-hero aria-hidden="true">` with its own class (`art-xl`, `art-wide`,
   `art-narrow`); CSS shows one (`display: none` on the others). After them,
   `<h1 class="vh">WobbbleFoot</h1>` (visually hidden) and the tagline. The double-size form
-  adds 2,976 bytes to the home page, 133 gzipped (measured on a scratch copy of the site).
+  adds 2,976 bytes to the home page, 133 gzipped (measured on a scratch copy of the site,
+  at 146 columns).
 - **Originals for the guards (UL-28):** `prototypes/art/wordmark-xl.txt` and
   `prototypes/art/wordmark-xl-hop.txt` (6.7), beside the other art. (They were in
   `prototypes/wide/art/` while three directions were on the table.) The source guard's list
@@ -1948,10 +1988,10 @@ One rule covers the case that should not happen, a paint that comes before the s
   the root has `no-intro` (5.6); with reduced motion; with scripting off; and in a browser
   without the `scripting` query (1.8).
 - **Measured** (`intro-test.results.txt`), Chromium and Firefox: with the script in place the
-  wordmark was hidden for 0ms, also when the stylesheet arrived 1500ms late (the script ran 16
-  and 22ms before first contentful paint) and at 1920 and 2560px, where the form is the
-  double-size one. With the script held back 300ms it was hidden for 287 and 296ms and the
-  intro then played. With the script removed the failsafe showed the wordmark 594 and 579ms
+  wordmark was hidden for 0ms, also when the stylesheet arrived 1500ms late (the script ran 88
+  and 12ms before first contentful paint) and at 1920 and 2560px, where the form is the
+  double-size one. With the script held back 300ms it was hidden for 297 and 303ms and the
+  intro then played. With the script removed the failsafe showed the wordmark 603 and 594ms
   after first contentful paint.
 
 ### 6.3 Script rules (T2)
@@ -2081,8 +2121,9 @@ for the font).
 - **The double-size form assembles by the same rule, in the same 700ms (UL-28).** The resolve
   time is a function of `column / (columns - 1)`, so the sweep from left to right is the same
   at 146 columns. The glyph set is the same; its half blocks are half the height of this
-  form's pixels, so the noise is finer than the letters. A frame holds 1,606 cells where the
-  wide form's holds 438.
+  form's pixels, so the noise is finer than the letters. A frame holds 1,562 cells where the
+  wide form's holds 426 (1,606 and 438 before UL-32, which is when the frames below were
+  counted).
 - **Measured on the scratch copy of 5.7:** `hero:rest` 526 to 669ms after first contentful
   paint in Chromium and 611 to 658ms in Firefox, at 1920 and 2560px, inside the 800ms.
 - **Finding: in Firefox the double-size assemble gets fewer frames.** Animation frames the page
@@ -2278,10 +2319,10 @@ hidden and shown, so the motion that starts by itself is three hops of 360ms and
 ```text
                 ▄▄     ▄▄     ▄▄
 ██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀
-██ ██ ██        ██▄▄▄  ██▄▄▄  ██▄▄▄  ██        ██                    ██
-██ ██ ██ ▄█▀▀█▄ ██  ██ ██  ██ ██  ██ ██ ▄█▀▀█▄ ██▀▀▀  ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
-██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██     ██  ██ ██  ██  ██
-▀██▀▀██▀ ▀█▄▄█▀ ▀▀▀▀▀  ▀▀▀▀▀  ▀▀▀▀▀  ██ ▀█▄▄█▀ ██     ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄
+██ ██ ██        ██▄▄▄  ██▄▄▄  ██▄▄▄  ██        ██                  ██
+██ ██ ██ ▄█▀▀█▄ ██  ██ ██  ██ ██  ██ ██ ▄█▀▀█▄ ██▀▀ ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
+██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██   ██  ██ ██  ██  ██
+▀██▀▀██▀ ▀█▄▄█▀ ▀▀▀▀▀  ▀▀▀▀▀  ▀▀▀▀▀  ██ ▀█▄▄█▀ ██   ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄
 ```
 
 ```text
@@ -2291,31 +2332,32 @@ hidden and shown, so the motion that starts by itself is three hops of 360ms and
 ▀▄▀▄▀ ▀▄▄▀ ▀▀▀  ▀▀▀  ▀▀▀  █ ▀▄▄▄
 
 ▄▄▄▄
-█     ▄▄   ▄▄  ▄█▄
-█▀▀  █  █ █  █  █
-█    ▀▄▄▀ ▀▄▄▀  █▄
+█    ▄▄   ▄▄  ▄█▄
+█▀▀ █  █ █  █  █
+█   ▀▄▄▀ ▀▄▄▀  █▄
 ```
 
 ```text
                                 ████          ████          ████
 ████  ████  ████                ████          ████          ████          ████                ████████████
 ████  ████  ████                ████          ████          ████          ████                ████
-████  ████  ████                ████          ████          ████          ████                ████                                        ████
-████  ████  ████                ██████████    ██████████    ██████████    ████                ████                                        ████
-████  ████  ████    ████████    ████    ████  ████    ████  ████    ████  ████    ████████    ██████████      ████████      ████████    ██████████
-████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████
-████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████          ████    ████  ████    ████    ████
-████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████          ████    ████  ████    ████    ████
-████████████████  ████    ████  ██████████    ██████████    ██████████    ████  ████    ████  ████          ████    ████  ████    ████    ████
-  ████    ████      ████████                                              ████    ████████    ████            ████████      ████████        ██████
+████  ████  ████                ████          ████          ████          ████                ████                                    ████
+████  ████  ████                ██████████    ██████████    ██████████    ████                ████                                    ████
+████  ████  ████    ████████    ████    ████  ████    ████  ████    ████  ████    ████████    ████████    ████████      ████████    ██████████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████      ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████      ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████      ████    ████  ████    ████    ████
+████████████████  ████    ████  ██████████    ██████████    ██████████    ████  ████    ████  ████      ████    ████  ████    ████    ████
+  ████    ████      ████████                                              ████    ████████    ████        ████████      ████████        ██████
 ```
 
 - Letter `k` (0, 1, 2) shows its columns from the hop frame from `k * 90`ms to `k * 90 + 180`ms
   after the hop starts, and from the resting frame otherwise. A hop takes 360ms in all.
 - Columns of the three b's, 0-based, inclusive. Wide: 16-21, 23-28, 30-35, all 6 rows.
   Narrow: 11-14, 16-19, 21-24, rows 0 to 3. Double size: 32-43, 46-57, 60-71, all 11 rows.
+  UL-32 moved "oot" and nothing left of the F, so these are as they were.
 - **The double-size hop frame is the resting art with those 36 columns moved up one row**, the
-  bottom row of each left blank: checked against the file, cell for cell. Its three raised b's
+  bottom row of each left blank: checked against the file, cell for cell, again after UL-32. Its three raised b's
   are one glyph, 12 columns x 11 rows, as in the other two forms. The frame and the resting
   art differ in those columns and nowhere else. Measured on the scratch copy of 5.7 at 1920 and
   2560px: during a hop the cells that changed were in columns 32 to 71, and every one of them
@@ -2428,14 +2470,14 @@ All posts →
 
 ████  ████  ████                ████          ████          ████          ████                ████████████
 ████  ████  ████                ████          ████          ████          ████                ████
-████  ████  ████                ████          ████          ████          ████                ████                                        ████
-████  ████  ████                ████          ████          ████          ████                ████                                        ████
-████  ████  ████    ████████    ██████████    ██████████    ██████████    ████    ████████    ██████████      ████████      ████████    ██████████
-████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████
-████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████          ████    ████  ████    ████    ████
-████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████          ████    ████  ████    ████    ████
-████████████████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████          ████    ████  ████    ████    ████
-  ████    ████      ████████    ██████████    ██████████    ██████████    ████    ████████    ████            ████████      ████████        ██████
+████  ████  ████                ████          ████          ████          ████                ████                                    ████
+████  ████  ████                ████          ████          ████          ████                ████                                    ████
+████  ████  ████    ████████    ██████████    ██████████    ██████████    ████    ████████    ████████    ████████      ████████    ██████████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████      ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████████████  ████      ████    ████  ████    ████    ████
+████  ████  ████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████          ████      ████    ████  ████    ████    ████
+████████████████  ████    ████  ████    ████  ████    ████  ████    ████  ████  ████    ████  ████      ████    ████  ████    ████    ████
+  ████    ████      ████████    ██████████    ██████████    ██████████    ████    ████████    ████        ████████      ████████        ██████
 
 Personal site, set on a grid.█
 
@@ -2471,10 +2513,10 @@ Hello. This is where my projects and notes will live. More soon.          ┌─
 
 
 ██ ██ ██        ██     ██     ██     ██        ██▀▀▀▀
-██ ██ ██        ██     ██     ██     ██        ██                    ██
-██ ██ ██ ▄█▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██ ▄█▀▀█▄ ██▀▀▀  ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
-██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██     ██  ██ ██  ██  ██
-▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██     ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄
+██ ██ ██        ██     ██     ██     ██        ██                  ██
+██ ██ ██ ▄█▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██▀▀█▄ ██ ▄█▀▀█▄ ██▀▀ ▄█▀▀█▄ ▄█▀▀█▄ ▀██▀▀
+██ ██ ██ ██  ██ ██  ██ ██  ██ ██  ██ ██ ██▀▀▀▀ ██   ██  ██ ██  ██  ██
+▀██▀▀██▀ ▀█▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██▄▄█▀ ██ ▀█▄▄█▀ ██   ▀█▄▄█▀ ▀█▄▄█▀  ▀█▄▄
 
 Personal site, set on a grid.█
 
@@ -2531,9 +2573,9 @@ Ways to reach me are coming soon.
 ▀▄▀▄▀ ▀▄▄▀ █▄▄▀ █▄▄▀ █▄▄▀ █ ▀▄▄▄
 
 ▄▄▄▄
-█     ▄▄   ▄▄  ▄█▄
-█▀▀  █  █ █  █  █
-█    ▀▄▄▀ ▀▄▄▀  █▄
+█    ▄▄   ▄▄  ▄█▄
+█▀▀ █  █ █  █  █
+█   ▀▄▄▀ ▀▄▄▀  █▄
 
 Personal site, set on a grid.█
 
