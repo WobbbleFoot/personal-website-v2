@@ -1248,3 +1248,245 @@ half-done.
    than three idle hops (2 of 18 were lost in my measurement), and until `f391053` the
    pointer effect sat up to 7 columns left of the pointer in the wide and narrow forms. The
    owner's Q28 and Q29 were answered on a build that already had the second fix.
+
+## 2026-12-17 22:52 · Phase 2 · DL-36 built and ready for Master: the character's band is on the home page, the quote at the left and she at the right, facing it
+
+**Done:** commits `c9d3808` (the band, its guards and its audit), `cce1408` (two workflows),
+`7311333` (`.gitignore`, `tsconfig.json`). None is pushed. Built from spec 6.9, 7.1 and 1.7
+as they stand at `2914398` (UL-35), the layout the owner reversed at 22:00. Every number
+below was measured on the build of `c9d3808`. The machine was quiet for the timed checks:
+load average 1 to 4 on 8 cores.
+
+**What is in the page**
+- `src/art/mascot-{l,m,s}-{shade,deep,suit,mouth,hair,pale,yellow,blue,line}.txt`: the 27 art
+  files, byte for byte those of `prototypes/art/`.
+- `src/lib/art.ts` reads them. The build stops if a file is missing or if the nine layers of
+  a size do not have the same rows and columns.
+- `src/components/Character.astro`: the band. One `div.mascot` with `role="img"` and the
+  label "Block drawing of a girl with long pink hair, wide-eyed and mortified."; three sizes
+  of nine `pre.art` each; the quote as four `span`s with one space between two.
+  `src/pages/index.astro` puts it after the hero and before About.
+- `src/styles/global.css`: a new part "6.9 The character", after "1.2 Wide screens". Its
+  rules are those of the same part of `prototypes/proto.css` at `2914398`, compared with
+  `diff`: three comments differ and no declaration.
+- The credit, `Drawing after a picture by the artist who signs "vb.o".`, is the second line
+  of the home page's footer and of no other page (`src/lib/copy.ts`; a `credit` prop on
+  `src/layouts/Base.astro`).
+- No script, no image, no motion, no new glyph, no request. The inline scripts are unchanged:
+  2,635 B of 3,000.
+- `.gitignore`: `__pycache__/`. `tsconfig.json`: `reports/` is left out of `npm run check`.
+
+**One place where the markup is not the spec's: each of her 27 `pre` is `aria-hidden="true"`.**
+- Spec 6.9 gives `<pre class="art m-shade">` and relies on `role="img"` to make her one image
+  to a screen reader.
+- **Measured in Chromium's own accessibility tree**, read over its debugging protocol, on the
+  built page without the attribute: the image is there with its label, and under it 244
+  nodes at 360 px, 298 at 1440 px and 568 at 1920 px, none marked as ignored; 56, 67 and 120
+  of them are text nodes of block characters. With the attribute: no node with a block
+  character anywhere in the tree, and the image and its label as before.
+- Not tested: whether a screen reader would read those nodes out. The attribute removes the
+  question for 3 B more gzipped HTML. The build guard requires it.
+- **UI Lead decides:** write it into 6.9, or say it should go. Taking it out is one attribute
+  in `Character.astro` and one check in `scripts/lib/build-guard.mjs`.
+
+**Where she and the quote land** (the audit's own lines, Chromium; Firefox gives the same)
+
+| Window | Page | She | The quote | First section |
+|---|---|---|---|---|
+| 320 | 30 columns | 30 x 13 from column 0, rows 22 to 34 | under her, column 0, rows 37 to 42 | row 45 |
+| 360, 390, 412, 519 | 34 to 49 | 30 x 13 from column 0, rows 20 to 32 | under her, column 0, rows 35 to 40 | row 43 |
+| 520, 749 | 50, 72 | 44 x 16 from column 0, rows 18 to 33 | under her, column 0, rows 36 to 41 | row 44 |
+| 750 | 73 | 44 x 16 from column 29, rows 15 to 30 | at her left, column 0, rows 20 to 25 | row 34 |
+| 768 | 74 | 44 x 16 from column 30 | the same | row 34 |
+| 1440, 1499 | 80 | 44 x 16 from column 36, rows 15 to 30 | at her left, column 0, rows 20 to 25 | row 34 |
+| 1500, 1920, 2239, 1920 x 858, 2560 x 1287 | 146 | 72 x 31 from column 74, rows 20 to 50 | in the left column, column 0, rows 34 to 37 | row 54 |
+| 2240 and 2560 at 900 tall, 1920 x 857, 2560 x 1286 | 146 | 44 x 16 from column 102, rows 20 to 35 | in the left column, column 0, rows 26 to 29 | row 39 |
+
+These are the rows and columns of spec 6.9 and 7.1. The page is 81 rows at 360 px, 67 at
+1440 px and 73 at 1920 px.
+
+**I looked at the page, and compared it pixel by pixel**
+- Looked at 360 x 800 (whole page), 1440 x 900 and 1920 x 1080 in Chromium, and 1440 px in
+  Firefox: she faces the quote; the quote is at her left from 750 px and under her below;
+  the credit is under the copyright line.
+- **Against UI Lead's screenshots** in `docs/design/screenshots/mascot/`: the first screen at
+  360 x 800, 1440 x 900, 1920 x 1080, 2560 x 1440 and 1536 x 730, and the whole page at 360,
+  1440, 1920 and 2560 px. **0 pixels differ in all nine.**
+- **Against `prototypes/wide/c-home.html`, loaded side by side:** seven windows (360 to 2560
+  px wide) at device pixel ratios from 1 to 3, 27 runs in Chromium and 27 in Firefox. **0
+  pixels differ in all 54.** So what UI Lead measured on the prototype holds for the build.
+- Forced colours, Chromium, dark and light system palette, at 360, 1440 and 1920 px: 0 pixels
+  differ from the prototype; she keeps her nine colours on a ground of `--bg`.
+- On the fallback font (web font blocked, DejaVu Sans Mono) she is whole at 360 and 1440 px.
+
+**Seams, on the built page.** I captured her from the build the way `mascot-seams.mjs`
+captures her from the prototype and ran UI Lead's `mascot-seams.py` on it: 48 runs with the
+guard (Chromium at ratios 1 to 3.5, Firefox 1 to 2), **the darkest pixel inside her 154 or
+155; her darkest colour is 155 and the page 14.**
+- **One case that tool does not reach:** its window is 900 px tall, so at 2560 px it measures
+  her middle size, never the large size at the 15 x 33 px cell, which is what a 2560 x 1440
+  screen shows. I measured that case too: 10 runs, Chromium and Firefox at ratios 1 to 2,
+  darkest pixel inside her 154.
+
+**Guards**
+- Source guard (`npm test`): the 27 files are in its list, 38 copies in all. A new test reads
+  them as the spec describes them: each size one box (72 x 31, 44 x 16, 30 x 13), quarter
+  blocks and spaces only, **no quarter of a cell inked by two layers.**
+- Build guard, check `art`: 30 `pre.art` on the home page, each with the text of its file;
+  the three wordmarks first, in their order, then her sizes l, m, s, each with its nine
+  layers bottom to top. A piece is told by its class and by the element it is inside.
+- Build guard, new check `character` (the guard has six checks now):
+  - her 27 `pre.art` are inside one `.mascot` with `role="img"` and a label, each is
+    `aria-hidden`, and none carries `data-hero`;
+  - the home page's CSS gives eight layers their colour, and **no other rule in the CSS of
+    any page, and no `style` attribute, names one of her eight colours.** That is D3's one
+    exception, held by a check;
+  - the quote reads "I chose to program not because it was easy, but because I thought it
+    was easy." and "— Me", letter for letter. A space lost between two rows fails it: on the
+    sheet two rows stand on one line, and their words would run together;
+  - the credit line is in the home page's footer and in no other page.
+- 265 tests (217 before). Each new failure line has a test that plants its fault.
+
+**Audit (spec 1.7)**
+- `scripts/lib/grid-audit.mjs`: `band()`, the six checks of the table in 1.7 (size, layers,
+  rule, place, quote, band), ported from `prototypes/tools/mascot-shots.mjs` at `2914398`.
+  One difference: "two by two" holds for any number of sections, so the audit stays right
+  when the home page has no projects or posts (spec 7.1 allows that).
+- `npm run shots` audits the home page in eight more windows when `--width` is not given:
+  519, 520, 749 and 750 px wide, and 1920 x 857, 1920 x 858, 2560 x 1286 and 2560 x 1287.
+  A home page without `.band` fails.
+- **29 planted breakages**, in Chromium and in Firefox: four untouched pages report nothing,
+  and each of 25 faults is reported by the check it belongs to, every one of the six checks
+  by two faults or more. My first set had two cases that changed nothing on the page; I
+  replaced them.
+- CI: the deploy workflow's grid job also audits the home page in all twenty windows. The
+  cross-platform workflow's seam job runs UI Lead's `mascot-seams.mjs` and `mascot-seams.py`,
+  so her seams are measured in Chromium and Firefox as macOS and Windows draw text; its grid
+  job already runs `npm run shots` without `--width`, so it audits the band in WebKit too.
+  **Neither workflow change has run:** they run on GitHub.
+
+**The numbers the brief asks for**
+- **The home page's HTML:** 40,697 B before and 80,340 B after; **gzipped 8,779 B before and
+  11,996 B after, 3,217 B more.** The band's markup alone is 2,552 B gzipped. The stylesheet
+  travels inside every page, so her CSS adds 362 B gzipped to each of them (the about page:
+  5,748 to 6,112 B). Spec 5.7 says 2,783 B: that is the prototype, whose stylesheet is a file.
+- **The first second (5.7), Chromium 160, `npm run shots -- --motion`:** PASS.
+
+| Home page, at | Wordmark at rest after first paint, budget 800 ms | Throttled | Tagline readable, budget 1000 ms |
+|---|---|---|---|
+| 360 x 900 | 677 ms (672 without her) | 630 (613) | 960 (954) |
+| 1440 x 900 | 665 (673) | 648 (594) | 947 (955) |
+| 1920 x 1080 | 643 (661) | 586 (637) | 942 (944) |
+| 2560 x 1440 | 636, 649, 646 in three more runs; 550 in the full run (645) | 537, 570, 558; 456 in the full run (590) | 936, 948, 945; 916 in the full run (944) |
+
+  - "Without her", in brackets, is the build of `87fca30`'s sources, run at 22:02 with a load
+    average of 10 to 11.
+  - **The full run painted late at 2560 px:** first paint at 256 ms, where the build without
+    her had 96. The styleguide, which does not have her, painted at 260 ms in the same run.
+    Five runs at 2560 px after it, the two builds in turn: 68 and 76 ms without her; 88, 84
+    and 88 ms with her. So that run was slow at that width for both pages, and she is not
+    the cause. I did not find what was.
+  - At rest: 440 scroll stops, 16,254 elements, 0 failed, 0 left out.
+- **Firefox 162, the same:** PASS. Wordmark at rest 653, 615, 615 and 687 ms; tagline
+  readable 881 to 927 ms; at rest 440 stops, 16,252 elements, 0 failed.
+- **What she costs the first paint** (Chromium, five loads of each build in turn, medians):
+
+| Window | Without her | With her | With the CPU slowed 4x: without, with |
+|---|---|---|---|
+| 360 x 800 | 44 ms | 48 ms | 128, 108 |
+| 1440 x 900 | 48 | 52 | 120, 152 |
+| 1920 x 1080 | 56 | 80 | 144, 168 |
+| 2560 x 1440 | 68 | 80 | 152, 180 |
+
+  About 4 ms on a phone-size window and 12 to 24 ms on the sheet; some 30 ms on a slow
+  machine. The slowed runs vary by 60 ms from load to load, so read them as a size, not a
+  figure.
+- **Lighthouse 13.9.0, mobile, three runs a page, twice, in turn with the build without
+  her:** home **100 (100, 100, 100) both times, with and without her**; accessibility 100;
+  layout shift 0; first paint 655 ms with her, 653 and 654 without. Styleguide 100, 100, 0.
+- **Layout shift**, also measured from the browser's own entries with motion on: 16 loads
+  (360, 1440, 1920 and 2560 px, three each and one with the CPU slowed 4x), **0.0000 in
+  every one.** Firefox does not report layout shift.
+- **The audit at all twelve widths**, `npm run shots`, all 8 routes:
+  - Chromium: 104 pages (8 routes at 12 widths, and the home page in 8 more windows),
+    6,510 boxes, **0 off the grid, 0 sheet checks failed, 0 band checks failed in 20 windows.**
+  - Firefox: 104 pages, 6,462 boxes, 0, 0 and 0.
+  - `--block-fonts` in both: PASS on DejaVu Sans Mono, the same counts.
+
+**Checks**
+- `npm run gate`: exit 0. `npm run check` 81 files, 0 errors, 0 warnings, 0 hints; 265 of 265
+  tests; build; size 2,635 B of 3,000 and 3,717 of 10,000; guard PASS, 6 checks.
+- `npm run check:browser`: PASS. 16 of 16 pages are pixel for pixel the same with JavaScript
+  off, the home page with her among them; the hero's checks are as before.
+- axe-core on the built home page at 360, 1440, 1920 and 2560 px: 0 violations. It lists 11
+  elements whose contrast it cannot decide: the wordmark and the cursor, as before her, and
+  her nine layers. They are art, not text.
+
+**Not tested**
+- **WebKit, macOS, Windows, a real phone, a real wide screen, a screen reader.** Playwright's
+  WebKit does not start on this machine.
+- The two workflow changes, until they run on GitHub.
+- Her seams in WebKit anywhere: `mascot-seams.mjs` has no WebKit run.
+
+**Decisions**
+- **One commit for the page and its guards**, so the gate passes at every commit: the build
+  guard counts her `pre.art`, and would fail with one half and not the other.
+- **Her colours are literal values in her nine rules, as spec 3.1 says, not custom
+  properties.** The brief's "as tokens" and the spec's "they are not tokens" ask for the same
+  thing, that nothing else can use them; the guard holds it.
+- **Her CSS stays in the one stylesheet**, 362 B gzipped on every page. A stylesheet of her
+  own for the home page would save that on seven pages, and her colour rules would then
+  depend on the order two stylesheets load in: they have the specificity of `.art`.
+- **The label and the quote are in the component, the credit in `copy.ts`**: the credit is
+  passed to the layout, the other two are used in one place.
+- **`aria-hidden` on her layers**, above.
+- **The extra windows run only without `--width`**, so a quick run at one width stays quick.
+  The deploy workflow has a second step for them.
+
+**A fault in my own work, caught before the commit:** an edit to `scripts/screenshots.mjs`
+deleted a helper the script still used. `npm run check` showed it as an unused import; the
+audit had passed only because that run wrote no screenshots. Restored.
+
+**The temp volume was full twice** (`/tmp`, a tmpfs with a quota for the user; other
+sessions' folders held 5.3 GB of it, mine 5.5 MB). While it is full:
+- every shell command's output is lost, though the command runs;
+- **`npm test` fails** in tests that write to the temp directory, with "Unknown system
+  error -122" (quota). It is not a fault in the code.
+- `TMPDIR=<a folder on another disk> npm run gate` passes. I used `reports/dl36/tmp` in the
+  repo; `scripts/guard.test.mjs` assumed a temp folder outside the repo and now does not.
+- My logs of this block are in `reports/dl36/` (git-ignored), with the scratch scripts that
+  made them: `vs-proto.mjs`, `pixdiff.mjs`, `band-planted.mjs`, `site-seams.mjs`, `fcp.mjs`,
+  `cls.mjs`, `axe-home.mjs`, `ax-tree.mjs`, `forced.mjs`.
+
+**State:** the band is built and committed. To see it: `npm run build && npm run preview`,
+then the home page. To check it: `npm run gate && npm run shots -- --route /`.
+
+**Next:** nothing is open for Dev Lead in the brief. After the push: read the deploy run's
+new grid step; read the cross-platform run's seam job for the character, if Master starts
+one. If UI Lead says the `aria-hidden` should go, take out the attribute and its check.
+
+**Requests for Master:**
+1. **Push** `c9d3808`, `cce1408` and `7311333` with UI Lead's `cd0560f` and `2914398`.
+2. **UI Lead, three points on spec 6.9 and 5.7:**
+   - the `aria-hidden` on her layers, with the numbers above: into the spec, or out of the
+     build?
+   - 6.9, "Seams": the tool's 900 px window measures the middle size at 2560 px, not the
+     large size at the 15 x 33 px cell. I measured that case on the build (10 runs, 154).
+     A `--engine webkit` run of `mascot-seams.mjs` would let the cross-platform workflow
+     measure her in WebKit on macOS, as it does the wordmark;
+   - 5.7, weight: on the site the home page is 3,217 B heavier gzipped, not 2,783, because
+     the stylesheet is inside the page.
+3. **Run the cross-platform workflow** on the pushed commit: it is the only measure of her in
+   WebKit and on macOS and Windows (grid audit with the band checks in WebKit; her seams in
+   Chromium and Firefox on both systems).
+4. **`CLAUDE.md`:**
+   - `npm run shots`: on the home page it also checks the character's band (the six checks of
+     spec 1.7), and without `--width` it audits the home page in eight more windows: 519,
+     520, 749 and 750 px wide, 1920 x 857, 1920 x 858, 2560 x 1286 and 2560 x 1287;
+   - `npm run guard`: also the character: one labelled image in her own colours, which no
+     other rule may use, the quote letter for letter, and the credit line on the home page;
+   - a note that `npm test` fails with "Unknown system error -122" when `/tmp` is over its
+     quota, and that `TMPDIR=<folder on another disk>` gets round it.
+5. **The owner's machine:** `/tmp/claude-1000` holds 5.6 GB, most of it in other sessions'
+   folders, and the quota stops every session's command output when it is reached. I deleted
+   only my own scratch folders.
