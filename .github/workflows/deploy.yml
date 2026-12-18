@@ -74,6 +74,11 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Grid audit at 320, 360, 768, 1440, 1920 and 2560 px
         run: npm run shots -- --no-screenshots --width 320,360,768,1440,1920,2560
+      # Without --width the home page is audited at all twelve widths and in the eight windows
+      # of the character's band (spec 1.7): each side of 520 and 750 px, and each side of the
+      # 39 rows her large size needs.
+      - name: Grid audit of the home page in every window, for the character's band
+        run: npm run shots -- --no-screenshots --route /
 
   deploy:
     needs: [build, grid]

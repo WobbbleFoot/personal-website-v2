@@ -143,6 +143,21 @@ jobs:
       - name: Screenshot the wide font test page at both cells
         if: ${{ !cancelled() && steps.capture.outcome == 'success' }}
         run: node prototypes/tools/font-test.mjs prototypes reports/cross-platform/seams --wide
+      # The character of the home page (spec 6.9, DL-36): nine layers of block art in one
+      # box, each with the seam guard. Each size in the window that shows it, at every ratio
+      # of mascot-seams.mjs, with and without the guard, in Chromium and Firefox as this
+      # system draws text. The tool reads prototypes/wide/c-home.html, whose band the built
+      # home page equals pixel for pixel on Linux. It has no WebKit run.
+      - name: Screenshot the character
+        id: character
+        if: ${{ !cancelled() && steps.capture.outcome == 'success' }}
+        run: node prototypes/tools/mascot-seams.mjs reports/cross-platform/mascot-seams
+      # Exit 1 means the page shows through inside her on this system, with the guard on.
+      - name: Measure the seams in the character
+        if: ${{ !cancelled() && steps.character.outcome == 'success' }}
+        run: >-
+          python prototypes/tools/mascot-seams.py reports/cross-platform/mascot-seams
+          | tee reports/cross-platform/mascot-seams/mascot-seams.results.txt
       # Adds font-test.geometry.playwright-webkit.json beside the files of the steps above. It
       # may fail without failing the job: the two engines above are measured either way.
       - name: Screenshot the font test page in WebKit
